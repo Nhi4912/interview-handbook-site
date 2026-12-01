@@ -1,0 +1,285 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Hands-on labs · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a data-section href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/operating-systems.html">Operating Systems</a></p><h1 id="hands-on-labs">Hands-on labs</h1>
+<p>Dùng <strong>Linux VM</strong> với Bash, Python 3 và các gói có <code>strace</code>, <code>readelf</code>, <code>file</code>, <code>ps</code>, <code>vmstat</code>. Ví dụ trên Debian/Ubuntu, các gói tương ứng thường là <code>strace binutils file procps python3</code>. Chạy từng block trong terminal bằng tài khoản thường. Bài ELF/boot hoạt động đầy đủ hơn trên VM dùng systemd. Containers có thể không cấp quyền đọc boot log hoặc tracing. Nhiều thí nghiệm Python vẫn chạy được trên macOS, còn <code>/proc</code>, cgroup và syntax của <code>ps</code> ở đây dành cho Linux.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#lab-01--trace-chương-trình">Lab 01 · Trace chương trình</a></li><li><a href="#lab-02--elf-và-boot">Lab 02 · ELF và boot</a></li><li><a href="#lab-03--process-state">Lab 03 · Process state</a></li><li><a href="#lab-04--ipc-và-eof">Lab 04 · IPC và EOF</a></li><li><a href="#lab-05--scheduling">Lab 05 · Scheduling</a></li><li><a href="#lab-06--lost-update">Lab 06 · Lost update</a></li><li><a href="#lab-07--demand-paging">Lab 07 · Demand paging</a></li><li><a href="#lab-08--memory-pressure">Lab 08 · Memory pressure</a></li><li><a href="#lab-09--inode-và-unlink">Lab 09 · Inode và unlink</a></li><li><a href="#lab-10--write-và-fsync">Lab 10 · Write và fsync</a></li><li><a href="#lab-11--deadlock-và-lock-order">Lab 11 · Deadlock và lock order</a></li></ul></details></nav>
+<p>Với mỗi bài, ghi một dự đoán, một số đo, và một giải thích cho kết quả lệch dự đoán. Timing tuyệt đối thay đổi theo VM, filesystem và tải nền.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Câu muốn kiểm tra</th>
+<th scope="col">Mở lab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ai nạp chương trình và worker chờ ở đâu?</td>
+<td><a href="#lab-01--trace-ch%C6%B0%C6%A1ng-tr%C3%ACnh">01 · Syscalls</a>, <a href="#lab-02--elf-v%C3%A0-boot">02 · ELF và boot</a>, <a href="#lab-03--process-state">03 · Process state</a>, <a href="#lab-04--ipc-v%C3%A0-eof">04 · EOF</a></td>
+</tr>
+<tr>
+<td>Quantum và thứ tự các thao tác thay đổi kết quả ra sao?</td>
+<td><a href="#lab-05--scheduling">05 · Scheduling</a>, <a href="#lab-06--lost-update">06 · Lost update</a>, <a href="#lab-11--deadlock-v%C3%A0-lock-order">11 · Lock order</a></td>
+</tr>
+<tr>
+<td>Khi nào bộ nhớ được cấp và phạm vi nào đang chịu áp lực?</td>
+<td><a href="#lab-07--demand-paging">07 · Demand paging</a>, <a href="#lab-08--memory-pressure">08 · Memory pressure</a></td>
+</tr>
+<tr>
+<td>File còn đọc được hay đã bền vững?</td>
+<td><a href="#lab-09--inode-v%C3%A0-unlink">09 · Inode và unlink</a>, <a href="#lab-10--write-v%C3%A0-fsync">10 · Write và fsync</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="lab-01--trace-chương-trình">Lab 01 · Trace chương trình</h2>
+<p>Dự đoán syscall bắt đầu image mới và syscall ghi stdout, rồi đọc trace. Chạy với binary <code>/bin/echo</code> để tránh shell built-in.</p>
+<pre tabindex="0"><code class="language-bash">lab=$(mktemp -d)
+strace -o "$lab/trace" -e trace=execve,openat,mmap,write,exit_group /bin/echo 'hello OS'
+head -n 12 "$lab/trace"
+tail -n 5 "$lab/trace"
+</code></pre>
+<p>Kỳ vọng thấy <code>execve</code>, <code>write(1, ...)</code> và <code>exit_group</code>. Với binary liên kết động, thường có <code>openat</code> và <code>mmap</code> từ loader hoặc runtime. Trace cho thấy syscall. Dùng nó cùng nguồn khác nếu muốn xác định page fault hoặc context switch.</p>
+<h2 id="lab-02--elf-và-boot">Lab 02 · ELF và boot</h2>
+<pre tabindex="0"><code class="language-bash">file /bin/echo
+readelf -l /bin/echo | sed -n '/INTERP/,+2p'
+ps -p 1 -o pid,comm,args
+if [ -d /run/systemd/system ] &amp;&amp; command -v systemd-analyze &gt;/dev/null; then
+  systemd-analyze time
+fi
+</code></pre>
+<p>Kỳ vọng tìm thấy interpreter với ELF động và process PID 1. Trên VM systemd, đầu ra timing có thể nêu thời gian kernel/userspace tùy môi trường. Nối từng thông tin với vị trí của nó trong đường boot hoặc đường chạy binary. Trên container, so sánh PID 1 với giả định kernel đã boot ở host.</p>
+<h2 id="lab-03--process-state">Lab 03 · Process state</h2>
+<pre tabindex="0"><code class="language-bash">sleep 10 &amp;
+child=$!
+ps -p "$child" -o pid,ppid,stat,wchan:24,comm
+wait "$child"
+</code></pre>
+<p><code>sleep</code> thường ở <code>S</code> khi được quan sát. Snapshot rất sớm có thể bắt gặp <code>R</code>. So timestamp với chương trình cha. Giải thích vì sao sau <code>wait</code> PID không còn được liệt kê cho child đó, trừ trường hợp PID đã tái sử dụng.</p>
+<h2 id="lab-04--ipc-và-eof">Lab 04 · IPC và EOF</h2>
+<pre tabindex="0"><code class="language-bash">python3 - &lt;&lt;'PY'
+import os
+
+read_end, write_end = os.pipe()
+extra_writer = os.dup(write_end)
+os.write(write_end, b"order\n")
+os.close(write_end)
+print("payload:", os.read(read_end, 32))
+os.set_blocking(read_end, False)
+try:
+    os.read(read_end, 32)
+except BlockingIOError:
+    print("empty but a writer is still open")
+os.close(extra_writer)
+assert os.read(read_end, 32) == b""
+print("EOF after last writer closes")
+os.close(read_end)
+PY
+</code></pre>
+<p>Dự đoán kết quả lần đọc thứ hai. Mở rộng câu hỏi sang child kế thừa <code>extra_writer</code> sau fork và chạy một executable mới. Nêu chỗ phải đóng FD hoặc cấu hình close-on-exec.</p>
+<h2 id="lab-05--scheduling">Lab 05 · Scheduling</h2>
+<p>So sánh quantum 2 và 4 với A/B/C = 8/4/2, tất cả đến lúc 0. Dùng kết quả tính tay trước khi chạy simulator.</p>
+<pre tabindex="0"><code class="language-bash">python3 - &lt;&lt;'PY'
+from collections import deque
+
+burst = {"A": 8, "B": 4, "C": 2}
+for quantum in (2, 4):
+    remaining = burst.copy()
+    pending = deque(burst)
+    first, finish, timeline = {}, {}, []
+    now = 0
+    while pending:
+        job = pending.popleft()
+        first.setdefault(job, now)
+        elapsed = min(quantum, remaining[job])
+        timeline.append((now, now + elapsed, job))
+        now += elapsed
+        remaining[job] -= elapsed
+        if remaining[job]:
+            pending.append(job)
+        else:
+            finish[job] = now
+    waiting = {job: finish[job] - burst[job] for job in burst}
+    print(quantum, timeline, first, waiting, finish)
+    expected = {2: {"A": 6, "B": 6, "C": 4}, 4: {"A": 6, "B": 4, "C": 8}}
+    assert waiting == expected[quantum]
+PY
+</code></pre>
+<p>Quantum 4 cho C first response 8, so với 4 ở quantum 2. Thay đổi simulator để thêm switch cost. Quyết định có tính handoff khi về cùng job hay không trước khi sửa code.</p>
+<h2 id="lab-06--lost-update">Lab 06 · Lost update</h2>
+<p>Đây là mô phỏng interleaving có kiểm soát với Python. Barrier buộc hai thread đọc giá trị cũ trước khi ghi. Ở lượt có mutex, lock bao quanh toàn bộ update.</p>
+<pre tabindex="0"><code class="language-bash">python3 - &lt;&lt;'PY'
+from threading import Barrier, Lock, Thread
+
+def run(locked):
+    count = 0
+    barrier = Barrier(2)
+    mutex = Lock()
+
+    def increment():
+        nonlocal count
+        if locked:
+            with mutex:
+                count += 1
+        else:
+            previous = count
+            barrier.wait(timeout=5)
+            count = previous + 1
+
+    threads = [Thread(target=increment) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    return count
+
+before, after = run(False), run(True)
+print(before, after)
+assert (before, after) == (1, 2)
+PY
+</code></pre>
+<p>Dự đoán 1 rồi 2. Liên hệ với check-and-update stock. Nếu mỗi read và write có mutex riêng, hãy chỉ ra cách hai thread vẫn đọc cùng giá trị.</p>
+<h2 id="lab-07--demand-paging">Lab 07 · Demand paging</h2>
+<pre tabindex="0"><code class="language-bash">python3 - &lt;&lt;'PY'
+import mmap
+import resource
+
+def snapshot(label):
+    with open("/proc/self/status", encoding="utf-8") as status:
+        fields = [line.strip() for line in status if line.startswith(("VmSize:", "VmRSS:"))]
+    usage = resource.getrusage(resource.RUSAGE_SELF)
+    print(label, *fields, "minor", usage.ru_minflt, "major", usage.ru_majflt)
+
+snapshot("before")
+with mmap.mmap(-1, 16 * 1024 * 1024, flags=mmap.MAP_PRIVATE | mmap.MAP_ANONYMOUS) as region:
+    snapshot("mapped")
+    for offset in range(0, len(region), mmap.PAGESIZE):
+        region[offset] = 1
+    snapshot("touched")
+PY
+</code></pre>
+<p>Kỳ vọng virtual size tăng sau <code>mapped</code>, sau đó RSS và minor faults tăng khi chạm các page. Không yêu cầu mỗi page sinh chính xác một fault vì kernel có thể dùng mapping/fault granularity khác. Major faults thường gần như không đổi cho anonymous first-touch trong bài này.</p>
+<h2 id="lab-08--memory-pressure">Lab 08 · Memory pressure</h2>
+<p>Chạy bằng Bash trên Linux với <code>findmnt</code> (gói util-linux) và <code>vmstat</code>. Ghi hai dự đoán: shell thuộc cgroup nào, và hai giây nhàn rỗi có làm bộ đếm <code>oom_kill</code> tăng hay không?</p>
+<pre tabindex="0"><code class="language-bash">vmstat 1 3
+if [ -r /proc/pressure/memory ]; then
+  echo 'PSI toàn hệ thống'
+  cat /proc/pressure/memory
+fi
+
+member=$(sed -n 's/^0:://p' "/proc/$$/cgroup")
+group_dir=
+while read -r encoded_root encoded_mount; do
+  printf -v mount_root '%b' "$encoded_root"
+  printf -v mount_dir '%b' "$encoded_mount"
+  # Thử đường tương đối với root của mount và root của cgroup namespace.
+  for relative in "${member#"$mount_root"}" "$member" /; do
+    candidate="${mount_dir%/}/${relative#/}"
+    if [ -r "$candidate/cgroup.procs" ] &amp;&amp;
+       grep -Fxq "$$" "$candidate/cgroup.procs" 2&gt;/dev/null; then
+      group_dir=$candidate
+      break 2
+    fi
+  done
+done &lt; &lt;(findmnt -rn -t cgroup2 -o FSROOT,TARGET)
+
+if [ -n "$member" ] &amp;&amp; [ -n "$group_dir" ]; then
+  printf 'cgroup v2 của shell: %s (đường dẫn: %s)\n' "$member" "$group_dir"
+  for sample in 1 2; do
+    echo "Mẫu $sample"
+    for metric in memory.current memory.events memory.pressure; do
+      if [ -r "$group_dir/$metric" ]; then
+        echo "$metric"
+        cat "$group_dir/$metric"
+      else
+        echo "$metric không có ở phạm vi này"
+      fi
+    done
+    if [ "$sample" = 1 ]; then sleep 2; fi
+  done
+else
+  echo 'Không xác định được cgroup v2 của shell trong các mount đọc được.'
+fi
+</code></pre>
+<p><code>memory.current</code> là số byte đang được tính cho nhóm và các nhóm con. Lấy hiệu bộ đếm <code>oom_kill</code> trong <code>memory.events</code> giữa hai mẫu. Hiệu 0 chỉ cho biết số lần bị OOM kill trong khoảng đó bằng 0. Nếu có PSI, đối chiếu <code>total</code> của dòng <code>some</code> trong <code>memory.pressure</code> của chính nhóm để tìm thời gian có task bị stall. Ở root thật của hierarchy, <code>memory.current</code> và <code>memory.events</code> có thể vắng. Ghi lại phạm vi trên màn hình trước khi so với số của toàn VM. Thí nghiệm chỉ quan sát tải hiện tại. Dòng đầu <code>vmstat</code> có chỉ số tổng hợp từ lúc boot, các dòng sau dùng interval. <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html#memory">Linux cgroup v2</a> · <a href="https://docs.kernel.org/accounting/psi.html#cgroup2-interface">PSI theo cgroup</a></p>
+<h2 id="lab-09--inode-và-unlink">Lab 09 · Inode và unlink</h2>
+<pre tabindex="0"><code class="language-bash">python3 - &lt;&lt;'PY'
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as directory:
+    first = Path(directory, "orders.log")
+    second = Path(directory, "alias.log")
+    first.write_bytes(b"order-42\n")
+    os.link(first, second)
+    with first.open("rb") as opened:
+        original = os.fstat(opened.fileno())
+        assert original.st_ino == second.stat().st_ino
+        first.unlink()
+        second.unlink()
+        retained = os.fstat(opened.fileno())
+        print("inode", retained.st_ino, "links", retained.st_nlink)
+        assert retained.st_nlink == 0
+        assert opened.read() == b"order-42\n"
+PY
+</code></pre>
+<p>Hai tên có chung inode. Sau unlink cuối, FD cũ tiếp tục đọc dữ liệu. Thử giải thích điều gì xảy ra nếu tạo một file mới dùng path cũ khi FD cũ còn sống.</p>
+<h2 id="lab-10--write-và-fsync">Lab 10 · Write và fsync</h2>
+<pre tabindex="0"><code class="language-bash">lab=$(mktemp -d)
+strace -o "$lab/trace" -e trace=openat,write,fsync,close python3 - "$lab/orders.log" &lt;&lt;'PY'
+import os
+import sys
+
+with open(sys.argv[1], "wb") as log:
+    log.write(b"order-42\n")
+    log.flush()
+    os.fsync(log.fileno())
+PY
+tail -n 8 "$lab/trace"
+</code></pre>
+<p>Tìm FD của file và thứ tự <code>write</code> → <code>fsync</code> → <code>close</code>. Đây là phép quan sát syscall. Nếu cần durability của tên file vừa tạo hoặc rename, thực hiện và quan sát sync parent directory theo bài 06. So sánh overhead trên cùng filesystem và nhiều lượt trước khi kết luận về performance.</p>
+<h2 id="lab-11--deadlock-và-lock-order">Lab 11 · Deadlock và lock order</h2>
+<p>Hai thread trong lượt đầu giữ locks ngược thứ tự. Barrier bảo đảm cả hai giữ lock đầu. Timeout ở lock thứ hai và một barrier nữa cho phép quan sát hai lần chờ thất bại rồi cả hai thoát.</p>
+<pre tabindex="0"><code class="language-bash">python3 - &lt;&lt;'PY'
+from threading import Barrier, Lock, Thread
+
+def run(ordered):
+    a, b = Lock(), Lock()
+    holding_first = Barrier(2)
+    observed_timeout = Barrier(2)
+    result = [None, None]
+
+    def acquire_pair(index, first, second):
+        with first:
+            if not ordered:
+                holding_first.wait(timeout=5)
+            acquired = second.acquire(timeout=1)
+            result[index] = acquired
+            if acquired:
+                second.release()
+            if not ordered:
+                observed_timeout.wait(timeout=5)
+
+    pairs = ((a, b), (a, b) if ordered else (b, a))
+    threads = [Thread(target=acquire_pair, args=(i, *pair)) for i, pair in enumerate(pairs)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    return result
+
+inverted, fixed = run(False), run(True)
+print("inverted:", inverted, "ordered:", fixed)
+assert inverted == [False, False]
+assert fixed == [True, True]
+PY
+</code></pre>
+<p>Vẽ graph hai thread đang chờ trước khi timeout. Thêm một tài nguyên C và chọn thứ tự total order. Hỏi điều gì xảy ra nếu callback chỉ có thể trả về sau khi reacquire một lock thấp hơn.</p>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="10-cheat-sheet.html">Cheat sheet · 20 phút trước phỏng vấn</a></li></ul></nav>
+</main></div></body></html>

@@ -1,0 +1,123 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Portfolio · Subscription Management SaaS · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a data-section href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/react-product.html">React và Product</a></p><h1 id="portfolio--subscription-management-saas">Portfolio · Subscription Management SaaS</h1>
+<p><strong>5 phút.</strong> Người dùng đổi từ Starter sang Pro. Ai có quyền đổi? Khi nào UI nên xác nhận entitlement mới? Vẽ người dùng → API → dữ liệu đã commit → quyền được cấp. <a href="33-react-product-engineer-roadmap.html">Lộ trình React → Product Engineer</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--discovery-và-phạm-vi-mvp">1 · Discovery và phạm vi MVP</a></li><li><a href="#2--dữ-liệu-và-quyền">2 · Dữ liệu và quyền</a></li><li><a href="#3--từ-click-đến-quyền-đã-cập-nhật">3 · Từ click đến quyền đã cập nhật</a></li><li><a href="#4--milestone-và-tiêu-chí-chấp-nhận">4 · Milestone và tiêu chí chấp nhận</a></li></ul></details></nav>
+<h2 id="1--discovery-và-phạm-vi-mvp">1 · Discovery và phạm vi MVP</h2>
+<p><strong>Là gì.</strong> Subscription mô tả một tổ chức đang dùng plan nào theo hợp đồng và chu kỳ. Price là điều kiện trả tiền theo currency, interval và phiên bản. Entitlement trả lời tổ chức được dùng tính năng nào. <strong>Vì sao tách.</strong> Một khách đang trả giá cũ có thể vẫn được dùng plan hiện tại. Billing xác định số tiền, còn policy xác định quyền truy cập.</p>
+<p><strong>Ví dụ giả lập.</strong> Admin của một nhóm nhỏ chỉ muốn biết plan hiện tại, vì sao một tính năng bị khóa và lúc nào thay đổi có hiệu lực. Chọn workflow xem plan → đổi plan → thấy trạng thái. Để payment thật và proration ra khỏi MVP. Khi có phản hồi từ người dùng, lưu câu hỏi, bằng chứng, điều thay đổi và giả định còn mở. <a href="practice/react-product/checkout.html">Checkout practice</a></p>
+<p>PRD một trang gồm actor, tình huống, scope, non-goals, failure và tiêu chí. Ví dụ “Org admin đổi sang Pro, retry cùng key trả cùng change ID, org khác không thể đọc kết quả”. Sắp backlog theo tác động, công sức, độ tin cậy và rủi ro. Có thể dùng RICE để tạo giả thuyết, xem lại điểm khi có feedback thay vì xem điểm là quyết định cuối.</p>
+<h2 id="2--dữ-liệu-và-quyền">2 · Dữ liệu và quyền</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Thực thể</th>
+<th scope="col">Điều giữ nhất quán</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Organization, membership</td>
+<td>Unique <code>(org_id, user_id)</code>. Permission check cả role và tài nguyên trong org.</td>
+</tr>
+<tr>
+<td>Plan, price</td>
+<td>Price có currency, minor unit, interval, phiên bản và hiệu lực. Lưu price version mà subscription đã chấp nhận.</td>
+</tr>
+<tr>
+<td>Plan feature, entitlement</td>
+<td>Quyền lấy từ policy và lifecycle. Cache theo scope và version. Sau downgrade hoặc revoke, định nghĩa độ trễ chấp nhận được.</td>
+</tr>
+<tr>
+<td>Subscription</td>
+<td>Cho phép bao nhiêu subscription hoạt động trên mỗi org theo luật sản phẩm. State transition phải kiểm điều kiện cũ.</td>
+</tr>
+<tr>
+<td>Subscription change, inbox, outbox</td>
+<td>Change ID làm identity nghiệp vụ. Dedupe incoming event theo ID. Ghi event outgoing cùng transaction với dữ liệu nguồn.</td>
+</tr>
+</tbody></table></div>
+<p>Mô hình trên tách dữ liệu có vòng đời riêng. Một payload đưa vào UI có thể join hoặc denormalize cho nhanh sau khi đã chỉ ra cách cập nhật và nguồn chân lý. <a href="15-database.html">Database và normalization</a> · <a href="18-web-security.html">Authorization</a></p>
+<h2 id="3--từ-click-đến-quyền-đã-cập-nhật">3 · Từ click đến quyền đã cập nhật</h2>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+  A["Admin yêu cầu đổi plan"] --&gt;|"quyền và key theo tenant"| B["Go API kiểm contract"]
+  B --&gt;|"ghi change và outbox"| C["PostgreSQL commit"]
+  C --&gt; D["UI thấy đang chờ hoặc đã xác nhận"]
+  C --&gt; E["Worker gửi và đối chiếu kết quả"]
+  E --&gt;|"event đúng version"| F["Cập nhật subscription, entitlement"]
+  F --&gt; G["Đo activation, lỗi và độ trễ"]
+</code></pre>
+<p><strong>Bằng chữ.</strong> API xác thực quản trị viên và ghi ý định cùng outbox. Worker gửi tác động mô phỏng. Kết quả được xác minh, dedupe và đối chiếu version. State chuyển sang xác nhận theo hợp đồng, sau đó UI và metric đọc dữ liệu đã commit.</p>
+<p><strong>Ví dụ đã giải.</strong> Hai lần delivery event E17 chỉ được ghi một inbox record. Sau khi thấy state revision 4, một event revision 3 về muộn không làm giảm revision. Nếu provider không cung cấp thứ tự đáng tin cho trạng thái nghiệp vụ, lấy canonical state qua contract của provider và đối chiếu thay vì suy ra từ timestamp nhận. Nếu mất response sau cùng key, trả lại cùng change ID. <a href="https://docs.stripe.com/billing/subscriptions/webhooks">Stripe · Using webhooks with subscriptions</a> · <a href="37-system-design.html">System Design</a></p>
+<details>
+<summary>Tự kiểm · Cùng org, hai update trái ngược gần đồng thời</summary><p>Unique idempotency key xử lý retry của một thao tác. Hai thao tác khác nhau vẫn cần policy. Ví dụ dùng optimistic concurrency với expected revision và trả 409 khi revision đã đổi, rồi UI refetch để admin quyết định. Test cả hai trạng thái cuối và quyền của org khác.</p>
+</details><h3 id="diễn-tập-một-lần-đổi-plan-từ-đầu-đến-cuối">Diễn tập một lần đổi plan từ đầu đến cuối</h3>
+<p>Admin xem Starter revision 7. Giao diện gửi lựa chọn Pro cùng <code>Idempotency-Key</code> và <code>expected_revision=7</code>. Server kiểm membership, lấy giá Pro theo version, lưu change C42 và event outbox. UI nhận C42 và hiển thị đang xử lý nếu quyền mới còn phụ thuộc bước sau. Mô hình tách trạng thái thao tác khỏi quyền sử dụng tính năng để UI giải thích đúng điều người dùng đang chờ.</p>
+<p>Worker nhận C42 và chạy billing mô phỏng. Khi có kết quả được xác nhận, update subscription revision 8 và entitlement trong cùng ranh giới nghiệp vụ đã chọn. Dashboard kiểm revision 8 rồi hiển thị Pro. Số liệu activation dựa trên quyền đã cập nhật, còn số lần click dùng để hiểu hành vi. Retry cùng key nhận lại C42. Một admin khác dùng expected revision cũ có thể gặp 409 theo contract và cần đọc lại.</p>
+<details>
+<summary>Lời giải · Số click tăng nhưng số đổi plan thành công giảm</summary><p>So denominator là những lượt bắt đầu hợp lệ và numerator là change đã xác nhận, dedupe theo identity. Tách conversion khỏi số lần gọi API hoặc số webhook. Kiểm xem mất event, lỗi quyền, provider delay hay UI giữ pending quá lâu. Một test tốt gửi lại cùng key sau commit, chạy event trùng và kiểm chỉ có một change cùng một lần đổi quyền.</p>
+</details><h2 id="4--milestone-và-tiêu-chí-chấp-nhận">4 · Milestone và tiêu chí chấp nhận</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Mốc</th>
+<th scope="col">Đầu ra kiểm được</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M0 · Discovery</td>
+<td>Mini PRD, user journey, phạm vi và success event.</td>
+</tr>
+<tr>
+<td>M1 · Foundation</td>
+<td>React, Go, PostgreSQL chạy local, có migration, sơ đồ và API contract.</td>
+</tr>
+<tr>
+<td>M2 · Auth và organization</td>
+<td>Đăng nhập, protected actions, membership/RBAC, hai test isolation.</td>
+</tr>
+<tr>
+<td>M3 · Plans và pricing</td>
+<td>CRUD plan, price version, currency/optional extras và dữ liệu đầu vào hợp lệ.</td>
+</tr>
+<tr>
+<td>M4 · Entitlements</td>
+<td>Endpoint đánh giá access, test downgrade/revoke và scoped cache.</td>
+</tr>
+<tr>
+<td>M5 · Subscription lifecycle</td>
+<td>Subscribe, upgrade, downgrade, cancel theo state machine. Replay duplicate có đúng một tác động.</td>
+</tr>
+<tr>
+<td>M6 · Notifications</td>
+<td>Worker gửi mô phỏng, retry budget, DLQ hoặc reconcile và dedupe.</td>
+</tr>
+<tr>
+<td>M7 · Analytics</td>
+<td>Định nghĩa activation, conversion và plan usage, dùng fixture có mất hoặc trùng event.</td>
+</tr>
+<tr>
+<td>M8 · AI assistant</td>
+<td>Ingestion tài liệu tenant, retrieval có scope, citations, abstention và eval với dữ liệu synthetic.</td>
+</tr>
+<tr>
+<td>M9 · Production</td>
+<td>CI, container, staging, logs/metrics/traces, rollback và security review.</td>
+</tr>
+<tr>
+<td>M10 · Showcase</td>
+<td>README, sơ đồ, demo có dữ liệu mẫu, case study và một trade-off có bằng chứng.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Công sức và luồng học.</strong> M0–M5 tạo lát cắt trước. M6–M10 tăng tính thực tế theo năng lực cần chứng minh. Với phần AI, dùng <a href="24-rag-retrieval-grounding.html">lab retrieval</a> làm baseline. Với phần vận hành, tập <a href="43-delivery-observability.html">release và incident</a>. Với mỗi release, chốt metric, guardrail, người chịu trách nhiệm rollback và một điều đã đổi nhờ phản hồi.</p>
+<p><strong>Phỏng vấn 5 phút.</strong> Kể user problem, quyết định hẹp scope, một invariant, phép thử retry, metric và việc bạn làm tiếp. Chuẩn bị một câu về phối hợp PM/design và một câu về lúc kết quả khác dự đoán. <a href="41-international-interview.html">Mock và rubric</a></p>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="practice/react-product/checkout.html">Checkout từ React đến rollout</a></li><li><span>Bài tiếp</span><a href="34-interview-practice-and-learning.html">Ôn sâu và apply · Frontend và Product Engineering</a></li></ul></nav>
+</main></div></body></html>

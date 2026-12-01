@@ -1,0 +1,229 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>01 · OS Overview — From Application Code to Hardware · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a data-section href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/operating-systems.html">Operating Systems</a></p><h1 id="01--os-overview--from-application-code-to-hardware">01 · OS Overview — From Application Code to Hardware</h1>
+<p><strong>Câu hỏi trục</strong> — What happens when a program runs?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#bức-tranh-tổng-quan">Bức tranh tổng quan</a></li><li><a href="#what--why--how--when">WHAT · WHY · HOW · WHEN</a></li><li><a href="#đi-sâu-vào-đường-chạy-của-chương-trình-linux">Đi sâu vào đường chạy của chương trình Linux</a></li><li><a href="#đi-sâu-vào-đường-vào-kernel">Đi sâu vào đường vào kernel</a></li><li><a href="#boot-từ-firmware-đến-dịch-vụ">Boot từ firmware đến dịch vụ</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#interview-qa">Interview Q&amp;A</a></li><li><a href="#thực-hành-và-tự-kiểm-tra">Thực hành và tự kiểm tra</a></li><li><a href="#tóm-tắt-một-trang">Tóm tắt một trang</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
+<h2 id="bức-tranh-tổng-quan">Bức tranh tổng quan</h2>
+<p>Khi chạy <code>./orders-api</code>, shell xử lý câu lệnh, kernel chuẩn bị không gian địa chỉ và runtime đưa CPU tới mã ứng dụng. Khi chương trình đọc request hoặc ghi file, kernel kiểm tra quyền và điều phối tài nguyên. Câu chuyện có bốn lớp: mã ứng dụng, thư viện/runtime, kernel và phần cứng. Hãy xác định lớp nào đang xử lý ở từng bước, thread nào đang chạy và khi nào thread có thể bị chặn.</p>
+<p>OS giải quyết ba vấn đề cùng lúc. <strong>Abstraction</strong> cho ứng dụng thao tác với file và socket thay vì biết giao thức của từng thiết bị. <strong>Resource management</strong> phân thời gian CPU, bộ nhớ và băng thông cho nhiều workload. <strong>Protection</strong> dùng quyền CPU, bit quyền trang, danh tính và chính sách kernel để kiểm soát truy cập. Khi API mở file log, một lần gọi có thể chạm cả ba: tên file thuận tiện, page cache dùng chung và quyền ghi được kiểm tra.</p>
+<h2 id="what--why--how--when">WHAT · WHY · HOW · WHEN</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Khái niệm</th>
+<th scope="col">What · Why</th>
+<th scope="col">How · When</th>
+<th scope="col">Chi phí và liên hệ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kernel và OS · P0</td>
+<td>Kernel là lõi quản lý tài nguyên và cung cấp ABI. Một hệ điều hành sử dụng được còn có user-space như init, thư viện và công cụ.</td>
+<td>Kernel khởi tạo scheduler, bộ nhớ và driver khi boot. Dịch vụ và shell khởi chạy sau đó.</td>
+<td>API thân thiện ở user-space. ABI ổn định giúp một executable tiếp tục chạy qua nhiều thay đổi nội bộ kernel.</td>
+</tr>
+<tr>
+<td>User mode và kernel mode · P0</td>
+<td>CPU giới hạn thao tác nhạy cảm để một ứng dụng lỗi khó phá bộ nhớ và thiết bị của tiến trình khác.</td>
+<td>CPU dùng mức đặc quyền và quyền trang. System call, interrupt hoặc exception đưa CPU tới entry point kernel theo cơ chế kiến trúc.</td>
+<td>Vào kernel có overhead và có thể đi qua các bước phòng vệ tùy máy. Thread có thể vẫn là thread cũ. User <code>root</code> vẫn chạy mã ứng dụng ở user mode.</td>
+</tr>
+<tr>
+<td>System call · P0</td>
+<td>Điểm vào có kiểm soát cho tác vụ cần kernel, ví dụ mở file, đổi mapping, lập endpoint.</td>
+<td>Wrapper chuẩn bị số syscall và tham số theo ABI. Kernel kiểm tra đối số, quyền và dữ liệu từ user-space, rồi trả kết quả hoặc chờ khi cần.</td>
+<td>Batching giảm số lần vào kernel, có thể thêm độ trễ chờ gom. Một số API như <code>clock_gettime</code> có đường vDSO khi được hỗ trợ.</td>
+</tr>
+<tr>
+<td>Interrupt và exception · P0</td>
+<td>Interrupt báo một sự kiện bất đồng bộ. Exception phát sinh đồng bộ do instruction đang thực thi.</td>
+<td>Thiết bị hoặc timer kích hoạt IRQ. Một truy cập thiếu mapping phù hợp có thể tạo page fault. Kernel xử lý, có thể đánh thức thread hoặc sửa mapping.</td>
+<td>Nhiều IRQ có overhead. NIC có thể gom ngắt và Linux có thể poll theo NAPI. Từ “trap” thay đổi nghĩa theo tài liệu, nên mô tả cơ chế cụ thể.</td>
+</tr>
+<tr>
+<td>Loader · P0</td>
+<td>Chuẩn bị executable và môi trường ban đầu cho runtime.</td>
+<td>Linux xử lý <code>execve</code>, đọc ELF và map các segment. ELF liên kết động chỉ định interpreter. Loader user-space chuẩn bị shared libraries rồi chuyển điều khiển.</td>
+<td>Dynamic linking giúp chia sẻ và cập nhật thư viện, có chi phí lookup hoặc relocation lúc load hay first use.</td>
+</tr>
+<tr>
+<td>Boot · P2</td>
+<td>Tạo môi trường để kernel và user-space đầu tiên có thể chạy.</td>
+<td>Firmware khởi tạo phần cứng tối thiểu và chọn đường boot. Loader hoặc EFI stub đưa kernel lên, thường kèm initramfs và tham số. Kernel khởi tạo subsystem rồi chạy PID 1 trong host namespace.</td>
+<td>Initramfs giúp nạp driver và tìm root filesystem. Một container thông thường dùng kernel đã boot của host.</td>
+</tr>
+</tbody></table></div>
+<h2 id="đi-sâu-vào-đường-chạy-của-chương-trình-linux">Đi sâu vào đường chạy của chương trình Linux</h2>
+<ol>
+<li><strong>Shell chuẩn bị lệnh.</strong> Shell phân tích argument, biến môi trường, redirect và pipeline. Built-in có thể chạy ngay trong shell. Với external executable foreground, mô hình thường gặp là shell tạo child rồi chờ. Shell hoặc runtime có thể dùng <code>posix_spawn</code> hay tối ưu theo ngữ cảnh. Redirection thường sắp file descriptor của child trước khi chạy chương trình.</li>
+<li><strong>Kernel xử lý <code>execve</code>.</strong> Tên file, quyền, loại executable và các mapping cần thiết được kiểm tra. <code>execve</code> thành công thay thế program image của tiến trình và giữ PID. Nó không quay lại instruction sau syscall ở image cũ. FD có cờ close-on-exec sẽ bị đóng. Khi lỗi như thiếu interpreter, caller cũ nhận lỗi.</li>
+<li><strong>Kernel dựng address space.</strong> Các ELF loadable segments, stack ban đầu, arguments, environment và auxiliary vector được thiết lập theo ABI. File mapping có thể được nạp theo nhu cầu. Một lần start chương trình không yêu cầu đọc toàn bộ executable vào RAM trước khi chạy.</li>
+<li><strong>Runtime nhận điều khiển.</strong> Với ELF động, control ban đầu đi vào dynamic loader. Loader map shared libraries và xử lý relocation cần thiết. Startup code thiết lập runtime rồi gọi <code>main</code> đối với chương trình C điển hình. Static executable bỏ qua bước external dynamic loader. Ngôn ngữ khác có entry/runtime tương ứng.</li>
+<li><strong>Chương trình chạy user code.</strong> Sau khi scheduler cấp CPU, phép cộng và nhiều truy cập bộ nhớ bình thường chạy trực tiếp. Cache miss thường do phần cứng xử lý. Page fault cần kernel. Khi gọi <code>read</code> trên socket, kernel có thể trả dữ liệu ngay hoặc block tùy state và flags.</li>
+<li><strong>Thoát và thu trạng thái.</strong> Runtime có thể flush buffer user-space ở đường thoát bình thường trước khi gọi syscall kết thúc. Kernel thu nhiều tài nguyên và để lại thông tin exit cho tiến trình cha lấy bằng <code>wait</code>. Một signal kết thúc đột ngột có thể bỏ qua cleanup của runtime.</li>
+</ol>
+<pre tabindex="0"><code class="language-text">shell ── tạo child / chuẩn bị FD ──► child
+child ── execve ──► kernel ── ELF mappings / stack ──► loader, runtime, main
+main  ── read   ──► kernel ── trả ngay hoặc chờ I/O ──► user code được chạy tiếp
+</code></pre>
+<p><strong>Ví dụ</strong>. <code>./orders-api &gt;service.log</code> mở file và gán FD 1 vào file trước khi executable mới chạy theo mô hình shell/child điển hình. Sau đó <code>printf</code> có thể chỉ thêm dữ liệu vào buffer của libc. <code>fflush</code> chuyển dữ liệu buffer tới lớp OS. Khi hợp đồng yêu cầu bền vững qua mất điện, ứng dụng còn cần cơ chế như <code>fsync</code> và kiểm tra lỗi. Đường ghi chi tiết nằm ở <a href="06-file-systems.html">bài 06</a>.</p>
+<h2 id="đi-sâu-vào-đường-vào-kernel">Đi sâu vào đường vào kernel</h2>
+<p>Trên Linux x86-64, wrapper thường dùng instruction <code>syscall</code> với số hiệu và registers theo ABI. CPU đi vào entry point đặc quyền và mã kernel sắp xếp trạng thái để xử lý và trở về. Kernel kiểm tra quyền của process, ví dụ credentials và chính sách áp dụng cho file. User pointer cần được truy cập theo cơ chế an toàn của kernel, vì mapping có thể không hợp lệ hoặc cần fault handling. Chi tiết instruction và entry convention khác trên AArch64.</p>
+<p>Một <strong>mode switch</strong> đổi mức đặc quyền của CPU. Một <strong>context switch</strong> đổi schedulable execution context, lưu trạng thái thread A và khôi phục trạng thái thread B. Trong <code>write</code> nhỏ vào pipe còn chỗ, caller có thể chuyển mode rồi trở lại ngay. <code>read</code> blocking trên pipe rỗng còn writer có thể đưa caller vào wait queue; scheduler có thể chạy thread khác. Khi có dữ liệu, caller được đánh thức thành runnable rồi mới có cơ hội chạy. <a href="02-process-management.html">Bài 02</a> và <a href="03-cpu-scheduling.html">bài 03</a> giải thích hai nửa của bước đó.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Sự kiện</th>
+<th scope="col">Ai kích hoạt?</th>
+<th scope="col">Sau khi xử lý</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>read(fd, ...)</code></td>
+<td>Thread yêu cầu dịch vụ qua ABI</td>
+<td>Trả dữ liệu/lỗi, hoặc đưa thread vào chờ</td>
+</tr>
+<tr>
+<td>Page fault</td>
+<td>Instruction truy cập trang tạo exception</td>
+<td>Khôi phục mapping và thử lại, hoặc báo lỗi tùy địa chỉ và quyền</td>
+</tr>
+<tr>
+<td>Timer interrupt</td>
+<td>Timer hardware</td>
+<td>Cập nhật thời gian/scheduling, có thể tạo cơ hội preempt</td>
+</tr>
+<tr>
+<td>Network IRQ</td>
+<td>Thiết bị báo có công việc</td>
+<td>Driver/kernel xử lý hoặc lên lịch xử lý tiếp, có thể đánh thức người đọc</td>
+</tr>
+<tr>
+<td>Signal <code>SIGTERM</code></td>
+<td>Một tác nhân gửi yêu cầu qua cơ chế signal</td>
+<td>Kernel bố trí thực thi handler hoặc action mặc định theo trạng thái và mask</td>
+</tr>
+</tbody></table></div>
+<h2 id="boot-từ-firmware-đến-dịch-vụ">Boot từ firmware đến dịch vụ</h2>
+<p>Trên Linux host dùng UEFI, firmware chọn boot entry rồi loader hoặc EFI stub khởi chạy kernel. Nếu initramfs có <code>/init</code>, kernel chạy nó làm <strong>PID 1</strong>. Tiến trình này có thể nạp driver, tìm và mount root filesystem thật, sau đó chuyển root và <code>exec</code> init của hệ thống. PID vẫn là 1. Trên đường boot trực tiếp, kernel có thể mount root thật rồi chạy init đầu tiên từ đó. Với systemd, dependencies quyết định service nào được khởi chạy. API còn cần đạt điều kiện readiness riêng. <a href="https://docs.kernel.org/filesystems/ramfs-rootfs-initramfs.html#what-is-initramfs">Linux kernel về initramfs</a></p>
+<p>Khi máy kẹt trước kernel log, kiểm tra firmware, boot option, loader và console. Khi kẹt ở initramfs, xác minh UUID, driver hoặc volume. Khi PID 1 sống nhưng API chưa lên, tìm unit dependencies, log và endpoint readiness. Trong Linux container thông thường, process có thể thấy nó là PID 1 bên trong PID namespace. Điều này đi cùng kernel host đã hoạt động. VM thì có kernel guest và lifecycle boot riêng.</p>
+<p><strong>Mở rộng</strong>. Linux thường được gọi là monolithic kernel có modules. Driver chạy trong kernel giúp gọi trực tiếp và chia sẻ dữ liệu thuận tiện. Microkernel chuyển nhiều services sang user-space, có thể tăng cô lập lỗi nhưng thêm chi phí và độ phức tạp IPC. Kiến trúc cụ thể và workload quyết định mức chênh lệch.</p>
+<h2 id="production-và-lỗi-suy-luận">Production và lỗi suy luận</h2>
+<ul>
+<li>Container chạy được ở local nhưng báo <code>No such file or directory</code> khi start dù binary tồn tại. Kiểm tra ELF interpreter, kiến trúc và đường dẫn bằng <code>file</code> và <code>readelf -l</code>. Dynamic loader bị thiếu là một giả thuyết. Đối chiếu syscall lỗi và image trước khi sửa.</li>
+<li>API chậm khi logging nhiều. Tách số syscall, thời gian block, chi phí format và độ trễ storage. Trace ngắn ở môi trường tái hiện giúp phân biệt. Batching có thể giảm overhead nhưng cần giới hạn queue và tiêu chí flush.</li>
+<li>Thư viện cung cấp API, kernel cung cấp syscall ABI. <code>strlen</code> thường chạy trong user-space, <code>printf</code> có buffering, và vDSO có thể giúp API đọc thời gian dùng đường user-space. Syscall count cao chỉ là dấu hiệu. So thêm thời gian, kích thước mỗi request và throughput.</li>
+<li>UID 0 là khái niệm credentials, còn kernel mode là đặc quyền CPU. Đọc sách phân biệt “trap” theo ngữ cảnh kiến trúc trước khi dùng thuật ngữ trong phỏng vấn.</li>
+</ul>
+<h2 id="interview-qa">Interview Q&amp;A</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col" lang="en">Question</th>
+<th scope="col" lang="en">Sample answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OS01</td>
+<td lang="en">What happens when a program runs?</td>
+<td lang="en">For an external command, the shell typically starts a child and invokes exec. The kernel replaces the child's image, maps the executable, and prepares its initial stack. A dynamic loader may load libraries before the runtime reaches main. The scheduler runs the thread and the kernel handles system calls, faults, and exit.</td>
+</tr>
+<tr>
+<td>OS02</td>
+<td lang="en">What responsibilities does an OS have?</td>
+<td lang="en">It multiplexes resources, isolates workloads, and provides abstractions such as processes, files, and sockets. These abstractions allow applications to request services without directly controlling devices.</td>
+</tr>
+<tr>
+<td>OS03</td>
+<td lang="en">How does the kernel differ from the OS?</td>
+<td lang="en">The kernel is the privileged core that manages resources and exposes system calls. A usable operating system also includes user-space components such as libraries, an init system and tools.</td>
+</tr>
+<tr>
+<td>OS04</td>
+<td lang="en">Why have user mode and kernel mode?</td>
+<td lang="en">The CPU restricts sensitive instructions and memory access in user mode. Untrusted programs request privileged services through controlled kernel entry points, where access is checked.</td>
+</tr>
+<tr>
+<td>OS05</td>
+<td lang="en">What happens during a system call?</td>
+<td lang="en">The caller supplies a syscall number and arguments using the ABI. The CPU enters a controlled kernel entry point. The kernel checks the request, performs the operation, and returns a result or suspends the caller until it can proceed.</td>
+</tr>
+<tr>
+<td>OS06</td>
+<td lang="en">Does a syscall always switch threads?</td>
+<td lang="en">A syscall can enter the kernel and return on the same thread. If the call blocks or scheduling selects a different runnable thread, a context switch can occur.</td>
+</tr>
+<tr>
+<td>OS07</td>
+<td lang="en">Compare an interrupt and a page fault.</td>
+<td lang="en">A device interrupt is asynchronous to the current instruction stream. A page fault is synchronous and caused by the current memory access. The handler may resolve the fault and retry that instruction.</td>
+</tr>
+<tr>
+<td>OS08</td>
+<td lang="en">Do all standard library functions make syscalls?</td>
+<td lang="en">Many are pure user-space functions. Other functions buffer their operations or use a user-space fast path. For example, a buffered printf call may defer its write until a later flush.</td>
+</tr>
+<tr>
+<td>OS09</td>
+<td lang="en">Describe a typical Linux boot.</td>
+<td lang="en">Firmware chooses a boot path, a loader or EFI stub starts the kernel, and an optional initramfs helps locate the root filesystem. Kernel initialization is followed by the initial user-space process, usually an init system that starts services.</td>
+</tr>
+<tr>
+<td>OS10</td>
+<td lang="en">Does exec create a new process?</td>
+<td lang="en">Successful exec replaces the program image and preserves the PID. A separate step, such as fork or spawn, is responsible for creating a child.</td>
+</tr>
+<tr>
+<td>OS11</td>
+<td lang="en">How would you diagnose a binary that exists but fails at startup?</td>
+<td lang="en">I would capture the failing operation and inspect the executable format, architecture, permissions and ELF interpreter path. A missing interpreter can surface as ENOENT even when the executable exists.</td>
+</tr>
+<tr>
+<td>OS12</td>
+<td lang="en">What does libc buffering change about logging latency?</td>
+<td lang="en">Small writes can be coalesced in user space, reducing syscall frequency. This delays visibility and creates a loss window unless the application deliberately flushes at the right boundary.</td>
+</tr>
+</tbody></table></div>
+<h3 id="follow-up">Follow-up</h3>
+<ul>
+<li>OS01 → Which actor maps the executable and which loads its libraries? What changes with a static ELF? <strong>Gợi ý:</strong> kernel ELF loader, user-space interpreter, entry point.</li>
+<li>OS06 → What happens if a worker blocks in <code>read</code>? Is the worker running as soon as data arrives? <strong>Gợi ý:</strong> wait queue → runnable → được chọn bởi scheduler.</li>
+<li>OS09 → How would you distinguish initramfs failure from application readiness failure? <strong>Gợi ý:</strong> xác định checkpoint cuối, thiết bị root và service logs.</li>
+</ul>
+<details>
+<summary>Đối chiếu lời giải follow-up</summary><ul>
+<li><strong>OS01.</strong> Kernel ELF loader map các segments ban đầu và chuyển điều khiển theo executable. Với dynamic ELF thường có interpreter ở <code>PT_INTERP</code>. User-space loader nạp dependencies và xử lý relocations cần thiết. Với static ELF thông thường, không cần interpreter động theo nhánh này và vẫn có runtime startup trước <code>main</code>.</li>
+<li><strong>OS06.</strong> Nếu read blocking chưa có dữ liệu, thread có thể ngủ ở wait queue. Khi socket sẵn sàng, kernel đánh thức, thread trở thành runnable rồi chờ scheduler. Dữ liệu tới không đồng nghĩa mã userspace chạy ngay.</li>
+<li><strong>OS09.</strong> Xác định checkpoint cuối. Initramfs lỗi có thể chưa tìm hoặc mount root filesystem. Lỗi readiness xảy ra sau khi hệ thống đã boot đủ để service được khởi động. So kernel boot log, root mount và log của init hoặc service.</li>
+</ul>
+</details><h2 id="thực-hành-và-tự-kiểm-tra">Thực hành và tự kiểm tra</h2>
+<p>Chạy <a href="12-hands-on-labs.html#lab-01--trace-ch%C6%B0%C6%A1ng-tr%C3%ACnh">lab 01</a> và <a href="12-hands-on-labs.html#lab-02--elf-v%C3%A0-boot">lab 02</a>. Trước lab, dự đoán syscall nào xuất hiện vì loader và syscall nào do chương trình yêu cầu. Khi xem trace, tìm <code>execve</code>, một thao tác với FD và một mapping. So sánh kernel boot log với một lần start service.</p>
+<p>Che bài và vẽ lại năm bước từ shell đến <code>main</code>. Nói rõ PID thay đổi ở đâu. Tự kể hai trường hợp CPU vào kernel mà caller vẫn tiếp tục trên cùng thread. Cuối cùng giải thích vì sao một binary có thể tồn tại mà đường chạy vẫn lỗi <code>ENOENT</code>.</p>
+<h2 id="tóm-tắt-một-trang">Tóm tắt một trang</h2>
+<ul>
+<li>OS chia sẻ tài nguyên, bảo vệ và cung cấp abstractions. Kernel làm lõi đặc quyền.</li>
+<li>Shell có thể tạo child. <code>execve</code> thay image, rồi runtime mới chạy mã ứng dụng.</li>
+<li>CPU vào kernel qua syscall chủ động, exception đồng bộ hoặc interrupt bất đồng bộ.</li>
+<li>Mode switch đổi đặc quyền. Context switch đổi thread đang chạy.</li>
+<li>Boot đưa hệ thống từ firmware đến kernel và user-space đầu tiên.</li>
+<li>Mỗi production symptom cần checkpoint và số đo: syscall nào lỗi, thread nào block, hoặc boot dừng tại đâu.</li>
+</ul>
+<h2 id="đọc-thêm">Đọc thêm</h2>
+<ul>
+<li>Mô hình CPU và cơ chế chạy có kiểm soát. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf">OSTEP · Limited Direct Execution</a></li>
+<li>Kiến trúc, traps và cách đọc kernel nhỏ. <a href="https://pdos.csail.mit.edu/6.1810/2025/schedule.html">MIT 6.1810</a> · <a href="https://github.com/mit-pdos/xv6-riscv">xv6</a></li>
+<li>Hành vi chính xác theo Linux userspace API. <a href="https://man7.org/linux/man-pages/man2/execve.2.html">execve(2)</a> · <a href="https://man7.org/linux/man-pages/man2/syscall.2.html">syscall(2)</a> · <a href="https://man7.org/linux/man-pages/man7/vdso.7.html">vdso(7)</a></li>
+<li>Entry x86, nhận packet và boot user-space. <a href="https://docs.kernel.org/core-api/entry.html">Kernel entry/exit</a> · <a href="https://docs.kernel.org/networking/napi.html">NAPI</a> · <a href="https://www.freedesktop.org/software/systemd/man/latest/bootup.html">systemd bootup</a></li>
+</ul>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="00-roadmap.html">Lộ trình 14 ngày</a></li><li><span>Bài tiếp</span><a href="02-process-management.html">02 · Process Management</a></li></ul></nav>
+</main></div></body></html>

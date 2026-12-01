@@ -1,0 +1,145 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Phương pháp học kỹ thuật · Hiểu, nhớ, rồi vận dụng · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a aria-current="page" href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<h1 id="phương-pháp-học-kỹ-thuật--hiểu-nhớ-rồi-vận-dụng">Phương pháp học kỹ thuật · Hiểu, nhớ, rồi vận dụng</h1>
+<p><strong>Nếu chỉ có 5 phút:</strong> chọn một câu từng quên, tự trả lời 30 giây, mở đáp án và gạch đúng <strong>một ý còn thiếu</strong>. Nói lại bằng lời mình. Buổi sau, đổi một giả định trước khi trả lời.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#chọn-phương-pháp-theo-việc-đang-vướng">Chọn phương pháp theo việc đang vướng</a></li><li><a href="#1--tự-truy-xuất-và-ôn-cách-ngày">1 · Tự truy xuất và ôn cách ngày</a></li><li><a href="#2--ví-dụ-mẫu-tự-giải-thích-và-giảm-gợi-ý">2 · Ví dụ mẫu, tự giải thích và giảm gợi ý</a></li><li><a href="#3--biến-thể-học-xen-kẽ-và-mock-interview">3 · Biến thể, học xen kẽ và mock interview</a></li><li><a href="#4--sơ-đồ-cho-quan-hệ-nhớ-lại-để-tự-kiểm-tra">4 · Sơ đồ cho quan hệ, nhớ lại để tự kiểm tra</a></li><li><a href="#5--một-lối-vào-cho-ngày-khó-tập-trung">5 · Một lối vào cho ngày khó tập trung</a></li><li><a href="#6--mẫu-một-bài-giáo-khoa-và-lượt-ôn-online">6 · Mẫu một bài giáo khoa và lượt ôn online</a></li><li><a href="#7--ghi-tiến-bộ-bằng-bằng-chứng">7 · Ghi tiến bộ bằng bằng chứng</a></li><li><a href="#8--từ-bản-đồ-chương-đến-một-trang-tự-ôn">8 · Từ bản đồ chương đến một trang tự ôn</a></li></ul></details></nav>
+<h2 id="chọn-phương-pháp-theo-việc-đang-vướng">Chọn phương pháp theo việc đang vướng</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Dấu hiệu</th>
+<th scope="col">Làm gì trong buổi tới</th>
+<th scope="col">Kiểm tra tiến bộ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Đọc thấy quen nhưng hôm sau không nói được</td>
+<td>Tự truy xuất rồi xem và sửa đáp án. Đặt một lượt ôn cách ngày</td>
+<td>Trả lời đúng một điều kiện và một hệ quả khi không nhìn bài</td>
+</tr>
+<tr>
+<td>Nhớ tên nhưng không giải thích được cơ chế</td>
+<td>Xem ví dụ giải từng bước, giải thích vì sao, rồi che dần bước cuối</td>
+<td>Vẽ lại đúng thứ tự và dự đoán được bước tiếp theo</td>
+</tr>
+<tr>
+<td>Làm được bài mẫu, đổi dữ kiện là bí</td>
+<td>Luyện một biến thể gần, rồi trộn vài ca dễ nhầm</td>
+<td>Chọn đúng cơ chế và giải thích dấu hiệu phân biệt</td>
+</tr>
+<tr>
+<td>Học từng chương nhưng chưa nối lại được</td>
+<td>Dùng concept map nhỏ, sau đó che và tự vẽ một đoạn</td>
+<td>Nói đúng tác nhân, điều kiện và hướng của một mũi tên</td>
+</tr>
+<tr>
+<td>Hiểu bài ở nhà nhưng nói lan man khi mock</td>
+<td>Nói 30 giây, nhận một follow-up, chấm và thử lại</td>
+<td>Nêu ý chính, cơ chế, và trade-off hoặc phép đo khi được hỏi</td>
+</tr>
+<tr>
+<td>Hay bị gián đoạn hoặc mất đà</td>
+<td>Mở một trang, đặt một đầu ra 5 phút và để lại dòng quay lại</td>
+<td>Buổi sau mở đúng chỗ và làm được một lần thử</td>
+</tr>
+</tbody></table></div>
+<h2 id="1--tự-truy-xuất-và-ôn-cách-ngày">1 · Tự truy xuất và ôn cách ngày</h2>
+<p>Retrieval practice là cố lấy thông tin ra khỏi trí nhớ trước khi nhìn đáp án. Đọc lại giúp định hướng ban đầu. Tự truy xuất cho biết phần nào thực sự nhớ được sau một khoảng thời gian. Trong thử nghiệm dùng văn bản, kiểm tra trước đó cải thiện ghi nhớ ở lượt kiểm tra trì hoãn. Tổng quan của Dunlosky và cộng sự xếp practice testing và distributed practice ở nhóm hữu ích rộng. Meta-analysis về spacing cho thấy khoảng ôn phù hợp thay đổi cùng thời gian muốn giữ kiến thức. <a href="https://pubmed.ncbi.nlm.nih.gov/16507066/">Roediger &amp; Karpicke</a> · <a href="https://journals.sagepub.com/doi/10.1177/1529100612453266">Dunlosky và cộng sự</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/16719566/">Cepeda và cộng sự</a></p>
+<p><strong>Cách áp dụng:</strong> tự trả lời “Sau khi một thread được đánh thức, điều gì còn phải xảy ra trước khi mã của nó chạy?” Nếu trống, mở gợi ý “runnable”. Xem đáp án sau khi thử, rồi nói lại ngay. Có thể thử ôn vào buổi kế, khoảng 3 ngày và 7 ngày. Giảm khoảng cách hoặc chia câu nếu hai lần liên tiếp cần nhìn toàn bộ đáp án. Đây là lịch thử, không có một khoảng đúng cho mọi người.</p>
+<p>Trong thí nghiệm với đoạn văn, nhóm đọc lại nhớ được nhiều hơn ở bài kiểm tra sau 5 phút, còn nhóm đã tự nhớ làm tốt hơn sau 2 ngày hoặc 1 tuần. Khi áp dụng cho phỏng vấn, hãy ghi hai kết quả riêng: “hôm nay nói lại được sau khi xem gợi ý” và “buổi sau tự giải thích được khi đổi điều kiện”. Lượt nói ngay cho biết bạn vừa sửa được gì. Lượt cách buổi giúp quyết định cần ôn lại phần nào. <a href="https://pubmed.ncbi.nlm.nih.gov/16507066/">Roediger &amp; Karpicke, hai thí nghiệm</a></p>
+<h2 id="2--ví-dụ-mẫu-tự-giải-thích-và-giảm-gợi-ý">2 · Ví dụ mẫu, tự giải thích và giảm gợi ý</h2>
+<p>Khi chưa có mô hình, bắt đầu từ bài giải cho thấy các bước trung gian. Sau đó bỏ một bước để người học tự điền. Những nghiên cứu về worked examples và giảm hỗ trợ đã thử phương pháp này trong các bài giải cụ thể, trong đó có toán. Nghiên cứu talk-aloud về cơ học quan sát sự khác nhau trong cách người học tự giải thích các bước và vận dụng về sau. Với engineering, dùng câu “vì sao bước này hợp lệ?” để buộc mình nêu một điều kiện cụ thể. <a href="https://doi.org/10.1207/s1532690xci0201_3">Sweller &amp; Cooper</a> · <a href="https://www.tandfonline.com/doi/abs/10.1080/00220970209599510">Renkl và cộng sự</a> · <a href="https://onlinelibrary.wiley.com/doi/10.1207/s15516709cog1302_1">Chi và cộng sự</a></p>
+<p><strong>Ví dụ:</strong> <code>outer rows=5</code>, <code>inner rows=15</code> mỗi vòng và <code>loops=5</code> → khoảng 75 hàng qua inner. Lần 2 che số 75. Lần 3 thay outer rows bằng 5.000 và giả định mỗi vòng vẫn trả 15 hàng. Tự tính 75.000 rồi hỏi: nếu điều này xảy ra production, tại sao phải xem buffers và độ trễ trước khi đổi join method? <a href="20-postgresql-explain-walkthrough.html">Ví dụ EXPLAIN có số đo</a></p>
+<h2 id="3--biến-thể-học-xen-kẽ-và-mock-interview">3 · Biến thể, học xen kẽ và mock interview</h2>
+<p>Biến thể giúp người học tìm nguyên lý chung khi bề mặt câu hỏi đổi. Thử nghiệm về retrieval trên các ví dụ khác nhau đo được lợi ích chuyển giao trong các nhiệm vụ nghiên cứu. Kết quả tổng hợp về interleaving phụ thuộc kiểu tài liệu và sự giống nhau của các bài. Thử xen kẽ khi đã làm được một ví dụ mẫu cho mỗi cơ chế. <a href="https://pubmed.ncbi.nlm.nih.gov/20804289/">Butler</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/29265856/">Butler, Black-Maier, Raley &amp; Marsh</a> · <a href="https://doi.org/10.1037/bul0000209">Brunmair &amp; Richter</a></p>
+<p><strong>Một lượt ôn:</strong> đặt cạnh nhau tắc CPU, tắc lock và tắc DB. Cả ba đều có thể làm request chậm. Với mỗi ca, nêu tín hiệu để tách chúng. Sau đó nói tiếng Anh theo khung <strong>mechanism → changed condition → how I would check</strong>. Chấm ba phần riêng: đúng cơ chế, làm được biến thể, chọn được phép đo. Mẫu phỏng vấn giúp kiểm tra cả diễn đạt và vận dụng. <a href="19-backend-rehearsal.html">Case backend</a> · <a href="28-ai-interview-drills.html">Mock Applied AI</a></p>
+<h2 id="4--sơ-đồ-cho-quan-hệ-nhớ-lại-để-tự-kiểm-tra">4 · Sơ đồ cho quan hệ, nhớ lại để tự kiểm tra</h2>
+<p>Dùng sơ đồ khi thứ tự, phụ thuộc hoặc nhánh lỗi khó thấy từ đoạn văn. Mỗi mũi tên trả lời một câu: cái gì thay đổi, vì sao, và khi nào. Trong nghiên cứu của Karpicke và Blunt, nhóm tự truy xuất học tốt hơn nhóm học bằng concept mapping trong thiết kế nghiên cứu đó. Ở handbook, sơ đồ giúp nhìn cấu trúc rồi trở thành đề tự vẽ lại. <a href="https://pubmed.ncbi.nlm.nih.gov/21252317/">Karpicke &amp; Blunt</a> · <a href="29-knowledge-map.html">Ba bản đồ kiến thức</a></p>
+<p><strong>Bài thử:</strong> vẽ <em>socket ready → runnable → chạy</em>, ghi thêm “scheduler chọn” trên mũi tên thứ hai. Xóa mũi tên thứ hai rồi tự điền. Đổi giả định sang hết CPU quota và giải thích bước nào bị chậm.</p>
+<h2 id="5--một-lối-vào-cho-ngày-khó-tập-trung">5 · Một lối vào cho ngày khó tập trung</h2>
+<p>Giảm công bắt đầu: mở sẵn bài đang học, tắt một nguồn thông báo nếu hữu ích và để lại chỉ dẫn một dòng. Hướng dẫn NICE về ADHD liệt kê điều chỉnh môi trường như khoảng tập trung ngắn, nghỉ vận động và củng cố hướng dẫn bằng chữ. Buổi 5/15/25 phút là một cách tổ chức để thử, linh hoạt theo điều kiện của bạn. <a href="https://www.nice.org.uk/guidance/ng87/chapter/recommendations#terms-used-in-this-guideline">NICE NG87</a></p>
+<ul>
+<li><strong>5 phút:</strong> một câu, một lần thử, một chỗ cần sửa, một điểm quay lại.</li>
+<li><strong>15 phút:</strong> 3 phút tự nhớ, 5 phút ví dụ mẫu, 5 phút làm biến thể, 2 phút ghi lỗi.</li>
+<li><strong>25 phút:</strong> thêm một lab ngắn hoặc một lượt nói tiếng Anh có follow-up.</li>
+<li><strong>Lỡ vài hôm:</strong> mở lại dòng đánh dấu và thử câu cũ với một gợi ý nhỏ. Nếu quá tải, học lại một cạnh của sơ đồ hoặc một bước của ví dụ.</li>
+</ul>
+<p><strong>Đo theo tuần:</strong> chọn hai câu từng học, trả lời không nhìn bài và thử một ca mới. Nếu chỉ nhớ câu mẫu, thêm biến thể. Nếu hiểu nhưng không nhớ theo thời gian, giảm số ý mỗi lượt và hẹn lần ôn sớm hơn. <a href="13-study-start.html">Lộ trình buổi ngắn</a></p>
+<h2 id="6--mẫu-một-bài-giáo-khoa-và-lượt-ôn-online">6 · Mẫu một bài giáo khoa và lượt ôn online</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Bước</th>
+<th scope="col">Việc học nhìn thấy được</th>
+<th scope="col">Ví dụ từ request timeout</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Định hướng</td>
+<td>Gắn với kiến thức đã có và nêu đích cuối buổi.</td>
+<td>Sau buổi này phân biệt kết nối, timeout của client và commit.</td>
+</tr>
+<tr>
+<td>Là gì và vì sao</td>
+<td>Định nghĩa ngắn, chọn một phản ví dụ.</td>
+<td>Timeout là hết thời gian chờ của caller. Server vẫn có thể đã ghi.</td>
+</tr>
+<tr>
+<td>Hoạt động thế nào</td>
+<td>Minh họa thứ tự, actor và dữ liệu. Tách phần nâng cao khỏi ví dụ đầu.</td>
+<td>Vẽ client gửi → app xử lý → PostgreSQL commit → response bị mất.</td>
+</tr>
+<tr>
+<td>Tự nhớ ngay</td>
+<td>Che ví dụ, tự điền một bước rồi nhận phản hồi.</td>
+<td>Bước nào xác nhận order bền vững? Nêu điều gì client biết ở lúc timeout.</td>
+</tr>
+<tr>
+<td>Chuyển giao</td>
+<td>Thay đúng một điều kiện và nêu phép kiểm.</td>
+<td>Hai tab gửi khác key. Kiểm invariant theo checkout ID và test hai mua hàng độc lập.</td>
+</tr>
+<tr>
+<td>Ôn trễ</td>
+<td>Từ prompt mới, dựng lại cơ chế mà không nhìn.</td>
+<td>Buổi sau thử worker gửi email thành công nhưng mất ack. So cái gì giống và khác.</td>
+</tr>
+</tbody></table></div>
+<p>Khi học online, đặt câu tự nhớ ngay sau cụm vừa giải thích. Một nghiên cứu với 703 sinh viên dùng câu hỏi xen giữa các đoạn video tìm thấy lợi ích đối với phần bài tương ứng trong bối cảnh nghiên cứu. Đây là bằng chứng cho cách bố trí một hoạt động retrieval trong lớp online. Handbook dùng câu hỏi xen giữa các đoạn chữ và đánh giá bằng câu trả lời của bạn ở buổi sau. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11965562/">Nghiên cứu về in-lecture quizzes</a> · <a href="https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/20072004.pdf">IES Practice Guide</a></p>
+<p>Khi đọc code hoặc AI gợi ý code, ghi dự đoán <strong>trước khi chạy</strong>. Theo entrypoint, dữ liệu và side effect. Chạy một ví dụ kiểm dự đoán, rồi đổi một input hoặc failure trong môi trường thử nghiệm. Tắt nguồn hỗ trợ và tự nói lại bằng năm câu. Nếu còn bí, chỉ mở một gợi ý nhỏ. Dùng <a href="14-networking.html">bài Networking</a> để luyện phương pháp, rồi đổi sang <a href="38-backend-go.html">Go</a> hoặc <a href="44-agent-control-plane.html">agent recovery</a>.</p>
+<h2 id="7--ghi-tiến-bộ-bằng-bằng-chứng">7 · Ghi tiến bộ bằng bằng chứng</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Mức</th>
+<th scope="col">Bằng chứng để ghi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0 · Cần gợi ý</td>
+<td>Ghi cụ thể chỗ đang thiếu, ví dụ “chưa phân biệt TTFB và server time”.</td>
+</tr>
+<tr>
+<td>1 · Hiểu ví dụ</td>
+<td>Giải thích được cơ chế mẫu khi không nhìn và nói đúng một điều kiện.</td>
+</tr>
+<tr>
+<td>2 · Vận dụng</td>
+<td>Giải được ca đổi dữ kiện, chỉ một phép đo hoặc test, nói gọn bằng tiếng Anh nếu chuẩn bị interview.</td>
+</tr>
+</tbody></table></div>
+<p>Buổi khó tập trung có thể dừng sau một prompt và một dòng quay lại. Hôm sau mở đúng chỗ, làm lại trước khi học mới. <a href="42-study-program.html">Lịch và lộ trình theo vai trò</a></p>
+<h2 id="8--từ-bản-đồ-chương-đến-một-trang-tự-ôn">8 · Từ bản đồ chương đến một trang tự ôn</h2>
+<p>Đọc bản đồ nhỏ đầu chương và tự nói mũi tên. Chẳng hạn trong CPU Scheduling, arrival xác định task trong ready queue, chính sách chọn task, timeline cho các mốc, rồi mới tính response và waiting. Khi một công thức khó nhớ, quay lại sự kiện mà nó đo. Khi hai thuật toán dễ lẫn, giữ workload như cũ và chỉ đổi quy tắc chọn.</p>
+<p>Trên giấy, chia một trang thành câu hỏi cốt lõi, giải thích bằng lời, hình hoặc timeline, so sánh và ô tự kiểm. Tự vẽ lại trước khi nhìn bản đầy đủ. Có thể đánh dấu theo chức năng, ví dụ định nghĩa, mốc quyết định, lỗi dễ nhầm. Dùng nhãn và hình dạng cùng màu để nội dung vẫn đọc được khi in trắng đen. Các mốc ôn là gợi ý, điều chỉnh theo lần tự trả lời trước. <a href="03-cpu-scheduling.html">Chương mẫu CPU Scheduling</a> · <a href="15-database.html">Chương Database</a></p>
+
+</main></div></body></html>

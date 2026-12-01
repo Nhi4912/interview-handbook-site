@@ -1,0 +1,84 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Operating Systems và Systems/SRE · Interview Handbook</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../index.html">Interview Handbook</a><a href="../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="react-product.html">React và Product</a></li><li><a href="backend.html">Backend và Go</a></li><li><a aria-current="page" href="operating-systems.html">Operating Systems</a></li><li><a href="applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="../42-study-program.html">Chương trình học</a></li><li><a href="../41-international-interview.html">Mock phỏng vấn</a></li><li><a href="../45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="../29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="../30-learning-methods.html">Cách học</a></li><li><a href="../labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<h1 id="operating-systems-và-systemssre">Operating Systems và Systems/SRE</h1>
+<p><strong>5 phút.</strong> Một thread thực thi syscall. Khi nào scheduler cần chọn thread khác? Nói sự khác nhau giữa đổi chế độ CPU và đổi task, rồi <a href="../02-process-management.html">đối chiếu với process management</a>.</p>
+<p><a href="../00-roadmap.html">Bắt đầu lộ trình OS 14 ngày</a> · <a href="../09-interview-question-bank.html#mock-interviews">Mock 30–40 phút</a> · <a href="../10-cheat-sheet.html">Cheat sheet</a></p>
+<p><a href="../42-study-program.html#nh%E1%BB%8Bp-h%C3%A0ng-tu%E1%BA%A7n">Cách chia buổi và ôn lại</a></p>
+<h2 id="cơ-chế-theo-câu-hỏi">Cơ chế theo câu hỏi</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Bài</th>
+<th scope="col">Câu hỏi chính</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../01-os-overview.html">01 · OS overview</a></td>
+<td>What happens when a program runs?</td>
+</tr>
+<tr>
+<td><a href="../02-process-management.html">02 · Process management</a></td>
+<td>What state changes during a context switch?</td>
+</tr>
+<tr>
+<td><a href="../03-cpu-scheduling.html">03 · CPU scheduling</a></td>
+<td>Who gets CPU time next, and what do we give up?</td>
+</tr>
+<tr>
+<td><a href="../04-threads-concurrency.html">04 · Threads &amp; concurrency</a></td>
+<td>How does a race condition break an invariant?</td>
+</tr>
+<tr>
+<td><a href="../05-memory-management.html">05 · Memory management</a></td>
+<td>What happens on a page fault?</td>
+</tr>
+<tr>
+<td><a href="../06-file-systems.html">06 · File systems</a></td>
+<td>When can an application acknowledge a durable write?</td>
+</tr>
+<tr>
+<td><a href="../07-deadlocks-sync.html">07 · Deadlocks &amp; synchronization</a></td>
+<td>How do we guarantee progress across shared resources?</td>
+</tr>
+</tbody></table></div>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Luyện tập</th>
+<th scope="col">Cách dùng</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../08-system-connections.html">08 · System connections</a></td>
+<td>Vẽ đường đi của request và khoanh vùng p99 cao bằng số đo</td>
+</tr>
+<tr>
+<td><a href="../09-interview-question-bank.html">09 · Interview question bank</a></td>
+<td>Ghi âm câu trả lời 60 giây, mở đáp án và thử follow-up</td>
+</tr>
+<tr>
+<td><a href="../10-cheat-sheet.html">10 · Cheat sheet</a></td>
+<td>Nhắc lại cơ chế, công thức và dấu hiệu debugging</td>
+</tr>
+<tr>
+<td><a href="../11-active-recall.csv" download="">11 · Active recall CSV</a></td>
+<td>Nhập Anki dạng UTF-8 và map Front, Back, Tags, hoặc mở bằng bảng tính</td>
+</tr>
+<tr>
+<td><a href="../12-hands-on-labs.html">12 · Hands-on labs</a></td>
+<td>Chạy thí nghiệm trong Linux VM với Bash và Python 3</td>
+</tr>
+</tbody></table></div>
+<p><strong>Điểm dừng.</strong> Chọn một giả thuyết cho API p99 cao, nêu tín hiệu có thể bác bỏ nó và vẽ thread khi đang chạy, runnable hoặc blocked. <a href="../08-system-connections.html#b%C3%A0i-ch%E1%BA%A9n-%C4%91o%C3%A1n-v%E1%BB%9Bi-d%E1%BB%AF-ki%E1%BB%87n">Ca p99</a></p>
+
+</main></div></body></html>

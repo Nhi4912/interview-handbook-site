@@ -1,0 +1,67 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Web Security · Quyền đi qua từng ranh giới · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="web-security--quyền-đi-qua-từng-ranh-giới">Web Security · Quyền đi qua từng ranh giới</h1>
+<p><strong>Buổi ngắn:</strong> Một user đăng nhập hợp lệ muốn xem một order thuộc tenant khác. Route cần kiểm tra điều gì ngoài token? Thử nói trước khi đọc đáp án ở cuối bài. <a href="13-study-start.html">Cách chia buổi</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#identity-quyền-và-dữ-liệu">Identity, quyền và dữ liệu</a></li><li><a href="#nhìn-nơi-dữ-liệu-đổi-vai-trò">Nhìn nơi dữ liệu đổi vai trò</a></li><li><a href="#áp-dụng-vào-api-orders">Áp dụng vào API orders</a></li></ul></details></nav>
+<h2 id="identity-quyền-và-dữ-liệu">Identity, quyền và dữ liệu</h2>
+<ul>
+<li><strong>Authentication</strong> xác minh principal. <strong>Authorization</strong> xác định principal có được làm action với resource cụ thể hay không. API nên kiểm tra quyền server-side ở mỗi request và giới hạn truy vấn theo tenant/resource theo policy. Kiểm tra token và kiểm tra quyền của object là hai bước.</li>
+<li><strong>OAuth</strong> là framework ủy quyền truy cập. <strong>OpenID Connect</strong> xây trên OAuth để cung cấp lớp nhận dạng. <strong>JWT</strong> là một định dạng token. Token dùng cho API phải được xác minh theo profile của issuer: signature, thuật toán được phép, issuer, audience, expiry và các ràng buộc thích hợp. Token hợp lệ vẫn cần authorization.</li>
+<li><strong>Hashing</strong> dùng digest một chiều cho mục đích phù hợp. Mật khẩu cần password hashing với salt và cost theo hướng dẫn. <strong>Encryption</strong> bảo vệ bí mật và có thể giải mã với key. <strong>Signing</strong> xác minh nguồn và tính toàn vẹn theo hệ khóa thích hợp. Nội dung JWT chỉ được mã hóa khi cơ chế bảo mật sử dụng encryption phù hợp.</li>
+</ul>
+<p>Nguồn về giao thức và dữ liệu. <a href="https://www.rfc-editor.org/rfc/rfc6749.html">OAuth 2.0 RFC 6749</a> · <a href="https://www.rfc-editor.org/rfc/rfc9700.html">OAuth Security BCP RFC 9700</a> · <a href="https://openid.net/specs/openid-connect-core-1_0.html">OpenID Connect Core</a> · <a href="https://www.rfc-editor.org/rfc/rfc8725.html">JWT BCP RFC 8725</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage</a></p>
+<h2 id="nhìn-nơi-dữ-liệu-đổi-vai-trò">Nhìn nơi dữ liệu đổi vai trò</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Rủi ro</th>
+<th scope="col">Ranh giới</th>
+<th scope="col">Kiểm soát chính</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>XSS</td>
+<td>Dữ liệu người dùng đi vào HTML, JS hoặc DOM</td>
+<td>Context-aware output encoding, template auto-escaping, safe DOM sinks. Nếu cần rich HTML, dùng sanitizer thích hợp. CSP hỗ trợ phòng vệ nhiều lớp</td>
+</tr>
+<tr>
+<td>CSRF</td>
+<td>Browser tự đưa cookie vào request có side effect</td>
+<td>CSRF token hoặc framework protection, SameSite theo bối cảnh, xác thực Origin khi thích hợp. GET giữ ngữ nghĩa an toàn</td>
+</tr>
+<tr>
+<td>SQL injection</td>
+<td>Giá trị đi vào cấu trúc câu SQL</td>
+<td>Parameterized queries cho data. Allowlist cố định cho identifiers/sort keys cần chọn động</td>
+</tr>
+<tr>
+<td>SSRF</td>
+<td>Backend có thể gọi URL từ dữ liệu không tin cậy</td>
+<td>Giảm URL tùy ý, allowlist đích phù hợp, kiểm soát egress và làm rõ redirect/DNS policy với client code</td>
+</tr>
+<tr>
+<td>Broken access control</td>
+<td>User biết ID của resource thuộc principal khác</td>
+<td>Check theo subject, action và resource. Scope truy vấn, deny mặc định và test cả trường hợp cross-tenant</td>
+</tr>
+</tbody></table></div>
+<p>Nguồn triển khai theo framework. <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP Authorization</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">XSS Prevention</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html">CSRF Prevention</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">SQL Injection Prevention</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html">SSRF Prevention</a></p>
+<h2 id="áp-dụng-vào-api-orders">Áp dụng vào API orders</h2>
+<p>Với <code>GET /orders/{id}</code>, server xác định tenant từ identity hoặc quan hệ membership đáng tin cậy, rồi tìm order trong phạm vi quyền. PostgreSQL index có thể hỗ trợ query có <code>tenant_id</code>. Authorization policy vẫn quyết định ai được phép. Khi cache, key chứa các thành phần phân vùng phù hợp với policy và lifecycle. Với SSE/WebSocket, áp authorization ở thời điểm subscribe và xử lý expiry/revocation theo contract.</p>
+<p><strong>Bài tập phòng vệ.</strong> Vẽ browser → API → DB. Đánh dấu actor, tài sản cần bảo vệ, và chỗ một input đổi từ dữ liệu thành HTML hoặc query condition. Liệt kê ba kiểm tra tự động cho hệ thống của mình: member được đọc order của tenant, nonmember bị từ chối, và lỗi không lộ order/tenant ngoài contract. Với route cập nhật dùng cookie, thêm một test request thiếu CSRF token bị từ chối theo cấu hình framework.</p>
+<details>
+<summary>Đáp án phỏng vấn · Authentication vs authorization?</summary><blockquote lang="en">
+Authentication establishes who the caller is. Authorization checks whether that caller may perform an action on a particular resource. For an order endpoint, I validate the session or token and then enforce order ownership or tenant membership in the server-side policy and query.
+</blockquote><p><strong>Follow-up:</strong> Why might a cookie-authenticated endpoint need CSRF protection even when it validates the user’s session? The browser may attach the valid cookie automatically, so the application must also reason about the request’s origin or intent.</p>
+</details><p>Nối TLS và cookie qua <a href="14-networking.html">Networking</a>, rồi luyện tình huống phân quyền và timeout ở <a href="19-backend-rehearsal.html">case xuyên hệ thống</a>.</p>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="17-concurrency-runtime.html">Concurrency và Runtime · Từ task đến CPU</a></li><li><span>Bài tiếp</span><a href="19-backend-rehearsal.html">Một request xuyên hệ thống</a></li></ul></nav>
+</main></div></body></html>

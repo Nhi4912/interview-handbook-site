@@ -1,0 +1,122 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Networking · Từ URL tới API · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="networking--từ-url-tới-api">Networking · Từ URL tới API</h1>
+<p><strong>Buổi ngắn:</strong> Che bài và kể 4 mốc: tên miền, kết nối, request, response. Học buổi tiếp theo từ mốc bạn bỏ sót. <a href="13-study-start.html">Cách chia buổi</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--network-basics">1 · Network basics</a></li><li><a href="#2--transport">2 · Transport</a></li><li><a href="#3--dns-tls-và-http">3 · DNS, TLS và HTTP</a></li><li><a href="#4--web-communication">4 · Web communication</a></li><li><a href="#5--proxy-load-balancing-cdn-và-cors">5 · Proxy, load balancing, CDN và CORS</a></li><li><a href="#thử-một-biến-thể">Thử một biến thể</a></li></ul></details></nav>
+<p>Sau bài, bạn có thể vẽ đường từ URL đến response, phân biệt <strong>đến đúng máy</strong>, <strong>truyền đúng byte</strong> và <strong>nghiệp vụ đã commit</strong>. Nền tảng tiếp theo là <a href="37-system-design.html">API và hệ thống chịu lỗi</a>.</p>
+<h2 id="1--network-basics">1 · Network basics</h2>
+<p>Network cần gửi dữ liệu qua từng link để đi tới đích có địa chỉ IP. Trong một hệ IPv4/Ethernet điển hình, host so địa chỉ đích với prefix và routing table. Đích cùng link thì tìm MAC của đích bằng ARP nếu chưa có cache. Đích ở mạng khác thì tìm MAC của next hop, thường là gateway. Thiết bị chuyển tiếp tạo frame phù hợp với link kế tiếp. IP đích đi theo tuyến end-to-end trong mô hình đơn giản, với NAT hoặc proxy là các trường hợp cần nêu rõ. IPv6 dùng Neighbor Discovery thay ARP. LAN mô tả mạng local, WAN nối các mạng trên khoảng cách hoặc phạm vi lớn hơn.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Lớp TCP/IP</th>
+<th scope="col">Đơn vị và ví dụ</th>
+<th scope="col">Câu tự hỏi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Link</td>
+<td>Frame, Ethernet/Wi-Fi, MAC</td>
+<td>Next hop trên link này là ai?</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>IP packet, routing</td>
+<td>Prefix nào khớp và đường nào được chọn?</td>
+</tr>
+<tr>
+<td>Transport</td>
+<td>TCP stream hoặc UDP datagram, ports</td>
+<td>App cần reliability và thứ tự ở lớp nào?</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>DNS, HTTP, API</td>
+<td>Request nói gì và được hiểu ra sao?</td>
+</tr>
+</tbody></table></div>
+<p>OSI là mô hình tham chiếu bảy lớp. TCP/IP gom lớp theo stack triển khai thực tế. Ví dụ <code>192.0.2.12/26</code> và <code>192.0.2.60/26</code> cùng prefix <code>192.0.2.0/26</code>; <code>192.0.2.70/26</code> thuộc <code>192.0.2.64/26</code>. Với bài interview, ghi giả định routing đơn giản trước khi kết luận về next hop. <a href="https://www.rfc-editor.org/rfc/rfc4632.html">IETF IPv4 addressing và CIDR</a></p>
+<h2 id="2--transport">2 · Transport</h2>
+<p><strong>TCP</strong> cung cấp stream byte có thứ tự. SYN → SYN-ACK → ACK thiết lập connection và sequence state. ACK và retransmission giúp khôi phục loss. <strong>Flow control</strong> giới hạn lượng gửi theo sức nhận của receiver. <strong>Congestion control</strong> điều chỉnh tốc độ dựa vào tín hiệu về mạng. FIN đóng một chiều của stream. RST kết thúc đột ngột. Protocol ứng dụng tự định nghĩa message boundaries, timeout và business acknowledgement. <strong>UDP</strong> chuyển datagram với ít cơ chế transport. Ứng dụng có thể bổ sung reliability hoặc ưu tiên dữ liệu mới. QUIC triển khai nhiều tính năng của transport an toàn trên UDP và được HTTP/3 sử dụng. <a href="https://www.rfc-editor.org/rfc/rfc9293.html">TCP RFC 9293</a> · <a href="https://www.rfc-editor.org/rfc/rfc9000.html">QUIC RFC 9000</a></p>
+<p>Ví dụ server đọc hai lần từ TCP socket, lần đầu 14 byte, lần sau 380 byte. Chưa thể kết luận có hai HTTP requests. Lớp HTTP phải xác định ranh giới message theo phiên bản. Nếu TCP gửi lại segment bị mất, đó vẫn là một stream. Client retry HTTP sau timeout là một request ở tầng ứng dụng và có thể lặp side effect. Bảo vệ thao tác tạo order bằng idempotency key đã lưu bền vững. <a href="19-backend-rehearsal.html">Case retry</a></p>
+<h2 id="3--dns-tls-và-http">3 · DNS, TLS và HTTP</h2>
+<p>Với URL <code>https://orders.example.com/orders/42</code>, client tách scheme, host và path. Khi chưa có cache, resolver tìm địa chỉ từ DNS. Client chọn route, tạo hoặc tái dùng kết nối. Với HTTP/1.1 hoặc HTTP/2 qua HTTPS, TLS chạy trên TCP. HTTP/3 chạy trên QUIC, tích hợp TLS 1.3 vào handshake. Cả hai đường đều xác thực server theo tên máy chủ. Sau đó gửi request với method, path, headers và body nếu có. Reverse proxy có thể chuyển tiếp tới app. Response có status, headers và body tùy ngữ nghĩa. Cookies là trạng thái mà browser lưu và gửi theo scope, ví dụ host, path, Secure và SameSite. <code>HttpOnly</code> giúp tránh đọc cookie từ JavaScript. <a href="https://www.rfc-editor.org/rfc/rfc9110.html">HTTP Semantics RFC 9110</a> · <a href="https://www.rfc-editor.org/rfc/rfc8446.html">TLS 1.3 RFC 8446</a> · <a href="https://www.rfc-editor.org/rfc/rfc9001.html#section-3">QUIC và TLS RFC 9001</a> · <a href="https://www.rfc-editor.org/rfc/rfc9114.html#section-3.2">HTTP/3 RFC 9114</a></p>
+<p><strong>Ưu tiên phỏng vấn</strong>. Nói đầy đủ về 2xx/4xx/5xx trong tình huống ứng dụng, 401 cho thiếu thông tin xác thực hợp lệ, 403 cho request bị từ chối, và 429 cho rate limiting. GET có ngữ nghĩa đọc an toàn theo HTTP. PUT có ngữ nghĩa idempotent ở mức method. POST tạo order có thể được thiết kế idempotent bằng hợp đồng riêng. Tách thời gian DNS, connect/TLS, thời gian đến byte đầu và tải body. TTFB có thể gồm proxy, mạng và thời gian xử lý app. <a href="https://www.rfc-editor.org/rfc/rfc9110.html">HTTP Semantics RFC 9110</a></p>
+<h2 id="4--web-communication">4 · Web communication</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Cơ chế</th>
+<th scope="col">Chọn khi</th>
+<th scope="col">Điều cần xử lý</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>REST-style HTTP</td>
+<td>Client tương tác tài nguyên qua HTTP</td>
+<td>Method/status, cache, pagination, API contract</td>
+</tr>
+<tr>
+<td>GraphQL</td>
+<td>Client cần chọn trường và quan hệ linh hoạt</td>
+<td>Resolver cost, batching, query limits và quyền theo field/đối tượng</td>
+</tr>
+<tr>
+<td>SSE</td>
+<td>Browser cần stream sự kiện một chiều từ server</td>
+<td>Reconnect, event IDs, heartbeat và proxy buffering</td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>Hai phía cần gửi dữ liệu hai chiều, lâu dài</td>
+<td>Connection lifecycle, backpressure, auth khi subscribe, reconnect</td>
+</tr>
+<tr>
+<td>Long polling</td>
+<td>Hạ tầng tương thích HTTP request–response và event không dày</td>
+<td>Timeout, reconnect, request overhead</td>
+</tr>
+<tr>
+<td>gRPC</td>
+<td>Service-to-service muốn contract typed hoặc streaming</td>
+<td>Deadlines, versioning, load balancer và HTTP/2 standard transport</td>
+</tr>
+</tbody></table></div>
+<p>Dashboard order status có GET để lấy snapshot và SSE để nhận thay đổi. Khi reconnect, lấy lại snapshot hoặc resume từ event ID nếu server có retention. WebSocket hợp hơn khi client phải gửi tương tác thường xuyên qua cùng kết nối. Đặt giới hạn buffer để client chậm không giữ bộ nhớ tăng vô hạn. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events">MDN Server-sent events</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API">MDN WebSocket</a> · <a href="https://grpc.io/docs/what-is-grpc/core-concepts/">gRPC core concepts</a></p>
+<h2 id="5--proxy-load-balancing-cdn-và-cors">5 · Proxy, load balancing, CDN và CORS</h2>
+<p><strong>Là gì.</strong> Reverse proxy nhận request thay origin. Load balancing chọn backend phù hợp. CDN đưa nội dung gần người dùng nếu chính sách cho phép. <strong>Vì sao.</strong> Ba nhiệm vụ phân biệt điểm vào, phân phối tải và giảm đường đi. Một service có thể đảm nhiệm hơn một nhiệm vụ.</p>
+<ol>
+<li>Browser kiểm HTTP cache, tìm địa chỉ và tái dùng hoặc mở kết nối.</li>
+<li>CDN cache hit có thể trả ngay. Cache miss đi tới origin theo policy. Dữ liệu riêng cần kiểm scope và cache directive trước khi dùng shared cache.</li>
+<li>Load balancer chọn instance đã sẵn sàng, còn proxy có thể tái dùng upstream connection. App có DB connection pool riêng. Keep-alive giảm chi phí setup giữa hai nút mạng. Pool giới hạn và chia sẻ nhiều connections tới resource như DB.</li>
+<li>App kiểm quyền, xử lý nghiệp vụ và trả response. Browser áp dụng quy tắc same-origin khi JS cần đọc response.</li>
+</ol>
+<p><strong>CORS.</strong> Origin do scheme, host và port xác định. Với một số cross-origin requests, browser gửi preflight <code>OPTIONS</code> trước để hỏi server có chấp nhận method và headers dự kiến không. Server trả hướng dẫn qua headers. CORS điều khiển việc browser cho JavaScript truy cập response, còn server vẫn phải xác thực và phân quyền. <a href="https://fetch.spec.whatwg.org/#http-cors-protocol">WHATWG Fetch · CORS protocol</a> · <a href="https://www.rfc-editor.org/rfc/rfc9111.html">HTTP caching</a> · <a href="18-web-security.html">Web security</a></p>
+<details>
+<summary>Nhớ lại · Browser báo CORS, server đã nhận POST chưa?</summary><p>Có hai ca. Nếu preflight không thành công, browser có thể dừng trước POST. Nếu request thực đã được gửi nhưng response không đáp ứng CORS, server có thể đã xử lý rồi. Kiểm Network và trace theo request ID, đối chiếu trạng thái order trước khi quyết định retry.</p>
+</details><h2 id="thử-một-biến-thể">Thử một biến thể</h2>
+<p>Dùng <code>curl</code> với endpoint học tập công khai để ghi bốn mốc. Lặp hai lần để xem số đo có thay đổi.</p>
+<pre tabindex="0"><code class="language-bash">curl -fsS -o /dev/null \
+  -w 'DNS=%{time_namelookup}s connect=%{time_connect}s TLS=%{time_appconnect}s TTFB=%{time_starttransfer}s\n' \
+  https://example.com/
+</code></pre>
+<p>Các giá trị là mốc cộng dồn tính từ đầu, nên có thể lấy hiệu để ước tính khoảng giữa hai mốc trong lần kết nối trực tiếp phù hợp. Nếu đi qua proxy, ghi rõ phép đo client đang thấy đường nào. <a href="https://curl.se/docs/manpage.html#-w">curl write-out</a></p>
+<p><strong>Ca tự chẩn đoán.</strong> Trong hai lần HTTPS kết nối trực tiếp, DNS và connect gần như giữ nguyên, mốc TLS đều 80 ms, còn TTFB tăng từ 140 lên 440 ms. Sau khi trừ mốc TLS, bạn kiểm tra khoảng nào và chọn tín hiệu gì?</p>
+<details>
+<summary>Mở lời giải ca TTFB</summary><p>Khoảng sau TLS tới byte đầu tăng từ 60 lên 360 ms. Nó có thể gồm gửi request, xử lý qua proxy/server và đường trả byte đầu. So timing ở proxy hoặc trace server theo request ID để khoanh tiếp. Nếu số đo qua proxy hoặc dùng lại connection, kiểm tra semantics của các mốc trước khi trừ.</p>
+</details><details>
+<summary>Đáp án mẫu · What happens when you enter a URL?</summary><blockquote lang="en">
+The browser parses the URL, resolves the hostname when needed, and opens or reuses a connection. For HTTPS it uses an authenticated encrypted channel. It sends an HTTP request, receives a response, and processes its body. A cache, proxy, redirect, or existing connection can change the actual sequence.
+</blockquote><p><strong>Follow-up:</strong> Server ghi xong trước deadline nhưng client mất response. Client có thể thử lại cùng idempotency key và nhận lại kết quả đã lưu. TCP delivery và business commit là hai mức xác nhận.</p>
+</details><p>Tiếp nối OS qua <a href="02-process-management.html">blocking socket và wakeup</a>, rồi theo <a href="19-backend-rehearsal.html">một request xuyên hệ thống</a>.</p>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="13-study-start.html">Bắt đầu học Backend Fundamentals</a></li><li><span>Bài tiếp</span><a href="15-database.html">Database · Từ SQL đến nhất quán</a></li></ul></nav>
+</main></div></body></html>

@@ -1,0 +1,118 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>PostgreSQL · Indexing và Query Optimization · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="postgresql--indexing-và-query-optimization">PostgreSQL · Indexing và Query Optimization</h1>
+<p><strong>Bắt đầu trong 5 phút:</strong> Một triệu orders, trả về 20 order gần nhất của một tenant. Nêu hai việc database có thể tránh nhờ một index đúng: đọc phần lớn bảng và sort một tập lớn. Đọc một buổi dưới đây rồi dùng câu hỏi cuối buổi để quay lại.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#buổi-1--vì-sao-index-giúp-và-khi-nào-nó-tốn">Buổi 1 · Vì sao index giúp và khi nào nó tốn</a></li><li><a href="#buổi-2--đọc-explain-theo-thứ-tự">Buổi 2 · Đọc EXPLAIN theo thứ tự</a></li><li><a href="#buổi-3--nested-loop-hash-join-và-merge-join">Buổi 3 · Nested loop, hash join và merge join</a></li><li><a href="#buổi-4--chẩn-đoán-truy-vấn-lớn-theo-một-giả-thuyết">Buổi 4 · Chẩn đoán truy vấn lớn theo một giả thuyết</a></li></ul></details></nav>
+<h2 id="buổi-1--vì-sao-index-giúp-và-khi-nào-nó-tốn">Buổi 1 · Vì sao index giúp và khi nào nó tốn</h2>
+<p>Index là cấu trúc tìm hàng theo một trật tự hoặc quy tắc riêng. Trong B-tree của PostgreSQL, tìm một vùng khóa thường đi qua ít tầng rồi đọc dải leaf entries phù hợp. Một index scan có thể phải truy cập heap để lấy cột hoặc xác nhận visibility. Khả năng tìm nhanh rất hữu ích nếu tập cần đọc nhỏ hoặc index cung cấp thứ tự để dừng sớm. Nếu truy vấn chạm phần lớn bảng, scan tuần tự có thể thắng vì đọc heap theo thứ tự page và xử lý nhiều hàng mỗi lần. Mỗi index thêm footprint và công việc khi ghi. <a href="https://www.postgresql.org/docs/18/btree.html">PostgreSQL B-tree</a></p>
+<pre tabindex="0"><code class="language-sql">SELECT id, created_at, total_cents
+FROM orders
+WHERE tenant_id = 42 AND status = 'paid'
+ORDER BY created_at DESC, id DESC
+LIMIT 20;
+</code></pre>
+<p>Một ứng viên là B-tree <code>(tenant_id, status, created_at DESC, id DESC) INCLUDE (total_cents)</code>. Hai khóa equality đặt trước, hai khóa sort tiếp theo. Kết quả có tie-break bằng ID và có thể dừng sau đủ hàng nếu điều kiện và plan phù hợp. Nếu query chủ yếu không lọc status, <code>(tenant_id, created_at DESC, id DESC)</code> có thể phù hợp hơn. Khi cân nhắc <code>INCLUDE</code>, đo footprint và write cost. Query có thể dùng Index Only Scan nếu các cột cần thiết có trong index và index method hỗ trợ. PostgreSQL còn cần xác nhận visibility, nên đọc <code>Heap Fetches</code> và hiểu visibility map. <a href="https://www.postgresql.org/docs/18/indexes-multicolumn.html">Multicolumn Indexes</a> · <a href="https://www.postgresql.org/docs/18/indexes-index-only-scans.html">Index-only scans</a></p>
+<p><strong>Nâng cao.</strong> Leading equality và điều kiện range ở khóa tiếp theo thường thu hẹp phần B-tree cần quét. Predicate ở cột xa hơn vẫn có thể được tận dụng. PostgreSQL 18 có thể chọn B-tree skip scan khi số giá trị khác nhau ở khóa đứng trước đủ ít và cost phù hợp. Kiểm tra phiên bản và plan thực tế. Partial index hữu ích nếu workload lặp đi lặp lại trên một slice nhỏ, ví dụ paid orders, và planner chứng minh predicate của query suy ra predicate của index. Generic prepared plans có thể gặp hạn chế khi predicate phụ thuộc tham số. <a href="https://www.postgresql.org/docs/18/indexes-multicolumn.html">Multicolumn indexes</a> · <a href="https://www.postgresql.org/docs/18/indexes-partial.html">Partial indexes</a></p>
+<details>
+<summary>Tự kiểm tra · Khi nào có index mà Seq Scan vẫn hợp lý?</summary><p>Khi bảng nhỏ, hoặc query cần phần lớn hàng, chi phí đọc heap và duyệt index có thể lớn hơn một lượt đọc bảng. LIMIT, sort order, cache và index-only access có thể đổi lựa chọn. Nêu một trường hợp cụ thể rồi mới xem số đo.</p>
+</details><h2 id="buổi-2--đọc-explain-theo-thứ-tự">Buổi 2 · Đọc EXPLAIN theo thứ tự</h2>
+<p><code>EXPLAIN</code> cho kế hoạch ước tính. <code>EXPLAIN (ANALYZE, BUFFERS)</code> thực thi statement, cung cấp số đo và thêm overhead gắn bộ đo. Lab dùng SELECT và bảng tạm. Tránh chạy ANALYZE cho statement có side effect trên dữ liệu thật khi chỉ muốn xem plan. <a href="https://www.postgresql.org/docs/18/sql-explain.html">PostgreSQL EXPLAIN</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Tìm gì</th>
+<th scope="col">Cách đọc trong 30 giây</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Scan/Join/Sort</td>
+<td>Đọc cây từ các nguồn dữ liệu lên node cha. Xem node nào lọc, node nào đọc bảng, node nào sort hoặc nối</td>
+</tr>
+<tr>
+<td><code>cost=a..b rows=N</code></td>
+<td>Cost khởi động và total theo đơn vị planner. <code>rows</code> ước lượng số hàng node trả nếu hoàn thành, không phải số hàng chạm</td>
+</tr>
+<tr>
+<td><code>actual ... rows=N loops=M</code></td>
+<td>Actual rows và node times là trung bình mỗi lần chạy của node nếu có nhiều loops. Nhân rows với loops để ước lượng tổng hàng trả qua node</td>
+</tr>
+<tr>
+<td><code>Index Cond</code> và <code>Filter</code></td>
+<td>Index Cond được áp khi dùng index access. Filter loại candidate sau khi node lấy chúng. Đọc cả <code>Rows Removed by Filter</code></td>
+</tr>
+<tr>
+<td><code>Buffers: shared hit/read</code></td>
+<td>Hit có sẵn trong PostgreSQL shared buffers. Read vào từ lớp dưới vẫn có thể lấy từ OS cache. Bảng tạm báo <code>local</code>. Tránh cộng lặp số liệu cha và con</td>
+</tr>
+<tr>
+<td><code>Sort Method</code> / hash batches</td>
+<td>Có thể lộ spill khi có sort ra disk hoặc hash cần nhiều batches. Một query có thể chứa nhiều operations dùng ngân sách bộ nhớ riêng</td>
+</tr>
+</tbody></table></div>
+<p>Ví dụ rút gọn minh họa một nested loop. Các con số là giả định để tập đọc.</p>
+<pre tabindex="0"><code class="language-text">Nested Loop  (cost=... rows=8 ...) (actual ... rows=240 loops=1)
+  -&gt; Seq Scan on customers  (cost=... rows=4 ...) (actual ... rows=120 loops=1)
+       Filter: (region = 'south')
+  -&gt; Index Scan on orders_customer_id_idx  (cost=... rows=2 ...)
+       (actual ... rows=2 loops=120)
+       Index Cond: (customer_id = customers.id)
+</code></pre>
+<p>Outer dự kiến 4 customers mà thực tế có 120. Inner chạy 120 lần, trả trung bình 2 hàng, khoảng 240 hàng đi lên. Nếu inner lookup tốn 0,2 ms mỗi lần, phần đó có thể khoảng 24 ms trước khi xét các overhead khác. Dùng ví dụ này để hiểu loop amplification, rồi đo timing end-to-end. Timings node có tính công việc ở con, nên tổng thời gian các node thường đếm lặp. LIMIT có thể dừng node sớm. Chú ý điều đó khi so estimated với actual. <a href="https://www.postgresql.org/docs/18/using-explain.html">Using EXPLAIN</a></p>
+<details>
+<summary>Tự kiểm tra · Nếu inner rows=3 và loops=2.000, cần nhớ số nào?</summary><p>Khoảng 6.000 hàng được inner node trả qua 2.000 lần gọi, trước khi xét những khác biệt giữa các loop và làm tròn khi hiển thị. Xem buffer counters và thời gian thực thi để biết chi phí. Lần sau hãy vẽ outer row → inner lookup.</p>
+</details><h2 id="buổi-3--nested-loop-hash-join-và-merge-join">Buổi 3 · Nested loop, hash join và merge join</h2>
+<p>Optimizer phân tích các access paths, join orders, join methods và sort paths có thể dùng. Nó xếp hạng bằng cost model dựa trên dữ liệu ước lượng và cài đặt. Statistics như giá trị phổ biến, histogram, n_distinct và tương quan quyết định estimate. <code>ANALYZE</code> cập nhật stats. Khi cột cùng bảng tương quan, extended statistics có thể giúp loại estimate phù hợp. Predicate <code>tenant_id=42 AND status='paid'</code> dễ lệch nếu status distribution rất khác giữa các tenant. Nên tìm node đầu tiên estimate lệch đáng kể trước khi chỉnh plan. <a href="https://www.postgresql.org/docs/18/planner-stats.html">PostgreSQL Planner Statistics</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Cách join</th>
+<th scope="col">Khi dễ hợp</th>
+<th scope="col">Chi phí cần nói</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nested loop</td>
+<td>Outer nhỏ, inner có lookup theo join key rẻ, hoặc LIMIT cần kết quả sớm</td>
+<td>Mỗi outer row có thể gọi inner lại. Index, Memoize và locality thay đổi cost</td>
+</tr>
+<tr>
+<td>Hash join</td>
+<td>Equi-join, đọc nhiều hàng và hash một phía có lợi</td>
+<td>Phải build hash. Có thể chia batches/spill và tốn bộ nhớ</td>
+</tr>
+<tr>
+<td>Merge join</td>
+<td>Khóa hai phía có thể đọc theo thứ tự thích hợp</td>
+<td>Thêm sort nếu đầu vào chưa có thứ tự. Tận dụng order có thể giảm cost</td>
+</tr>
+</tbody></table></div>
+<p>Một nested loop là một kế hoạch tốt khi có 5 khách cần tìm vài hàng trên index. Nếu predicate thực tế chọn 30.000 khách, 30.000 lookup có thể ngốn nhiều buffer accesses. Hash join có thể rẻ hơn nếu chấp nhận scan đầu vào. Quyết định còn phụ thuộc kích thước build input, thứ tự đầu ra, LIMIT, hiệu quả cache và độ lệch dữ liệu. Khi test, lấy query với cả tenant nhỏ và tenant rất lớn. <a href="https://www.postgresql.org/docs/18/using-explain.html">PostgreSQL Using EXPLAIN</a></p>
+<h2 id="buổi-4--chẩn-đoán-truy-vấn-lớn-theo-một-giả-thuyết">Buổi 4 · Chẩn đoán truy vấn lớn theo một giả thuyết</h2>
+<ol>
+<li>Ghi SQL shape, tham số chậm, p95/p99, cardinality và context lúc chạy. Hỏi query có chờ lock, pool, hoặc storage không.</li>
+<li>Lấy plan và metrics trên dữ liệu đại diện. Tìm estimate sai sớm nhất, join loops, scan/filter thừa, sort spill hoặc lượng dữ liệu trả quá lớn.</li>
+<li>Đổi một điều kiện. Có thể dùng predicate theo range để B-tree sẵn có hỗ trợ. Ví dụ giao diện cần ngày UTC, dùng mốc <code>created_at &gt;= start</code> và <code>created_at &lt; end</code> với timezone viết rõ, thay vì bọc cột bằng phép chuyển đổi mà index hiện tại không hỗ trợ. Có thể cân nhắc expression index nếu query và expression phù hợp.</li>
+<li>So trước/sau ở cùng dữ liệu và nhiều tham số. Quan sát buffer, execution time, p99 dưới tải, write amplification và storage. Không suy diễn phần cost từ một cache state. Với pagination sâu, cân nhắc keyset bằng <code>(created_at, id)</code> theo ordering đã thống nhất. Phải nghĩ thêm về dữ liệu cập nhật giữa các trang.</li>
+<li>Trình bày thay đổi theo giả thuyết và cách kiểm chứng. Query plan có thể ổn nhưng request p99 vẫn tăng do queue hoặc contention. So trace cùng request. <a href="08-system-connections.html">System connections</a></li>
+</ol>
+<p><strong>Thực hành.</strong> Chạy <a href="16-indexing-lab.sql" download="">lab PostgreSQL</a>. Lượt 1 chỉ đọc hai kế hoạch rare tenant trước/sau index. Lượt 2 so hot tenant trả nhiều hàng và hai dạng join. Ghi một dòng “estimate → actual → loops → điều tôi sẽ thử”. Plan và con số tùy phiên bản, cấu hình và máy. Nếu chưa có PostgreSQL, dùng <a href="20-postgresql-explain-walkthrough.html">hướng dẫn đọc output từ một lần chạy đã kiểm chứng</a>.</p>
+<details>
+<summary>Đáp án phỏng vấn · Why can an index make a query slower?</summary><blockquote lang="en">
+An index adds a navigation path, but that path can lead to many heap visits if the filter matches much of the table. A sequential scan can then be cheaper. I’d compare estimated and actual rows, loop counts, and buffer usage for realistic parameters. I’d also consider index maintenance on writes and whether the index supports the sort or covers the query.
+</blockquote><p><strong>Follow-ups:</strong> If the outer row estimate is 100× too low, where would you investigate first? How do you tell a shared-buffer read from physical disk I/O? What requirement does a keyset cursor need when timestamps tie?</p>
+</details><details>
+<summary>Đáp án ba follow-up · Estimate, buffers và cursor</summary><p><strong>Estimate sai 100×.</strong> Tìm node đầu tiên có sai lệch lớn giữa estimate và actual ở input. Kiểm statistics sau thay đổi dữ liệu, skew theo tenant, điều kiện có tương quan, và tham số của plan. Một số query có thể cần extended statistics hoặc index khác, sau khi đã tái hiện sai lệch.</p>
+<p><strong>Shared read và I/O vật lý.</strong> <code>shared read</code> chỉ nói PostgreSQL đưa block vào shared buffers. Hệ điều hành vẫn có thể phục vụ từ page cache. <code>track_io_timing</code> và số đo thiết bị/OS giúp tách tiếp. Giữ cache state và tải so được khi đánh giá.</p>
+<p><strong>Cursor.</strong> Sắp theo <code>ORDER BY created_at DESC, id DESC</code> và truyền cả hai trường trong cursor. Khi timestamps bằng nhau, ID phân xử. Với các cột không NULL, trang kế tiếp dùng <code>(created_at, id) &lt; ($1, $2)</code> theo thứ tự này. Kiểm đúng tenant, tập điều kiện và semantics nếu có insert hoặc update giữa hai trang.</p>
+</details><p>Trước khi nhập thêm một chủ đề, thử kể lại: <strong>query shape → estimate → access path → loops/buffers → phép đo</strong>. Sau đó nối sang <a href="15-database.html">transaction và scaling</a> hoặc <a href="19-backend-rehearsal.html">case API chậm</a>.</p>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="15-database.html">Database · Từ SQL đến nhất quán</a></li><li><span>Bài tiếp</span><a href="20-postgresql-explain-walkthrough.html">Đọc EXPLAIN qua một lần chạy thật</a></li></ul></nav>
+</main></div></body></html>

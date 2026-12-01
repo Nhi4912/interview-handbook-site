@@ -1,0 +1,64 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Backend Fundamentals · Interview Handbook</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../index.html">Interview Handbook</a><a href="../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="react-product.html">React và Product</a></li><li><a aria-current="page" href="backend.html">Backend và Go</a></li><li><a href="operating-systems.html">Operating Systems</a></li><li><a href="applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="../42-study-program.html">Chương trình học</a></li><li><a href="../41-international-interview.html">Mock phỏng vấn</a></li><li><a href="../45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="../29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="../30-learning-methods.html">Cách học</a></li><li><a href="../labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<h1 id="backend-fundamentals">Backend Fundamentals</h1>
+<p><strong>5 phút.</strong> Client timeout và không nhận response. Kể hai trạng thái database có thể đang ở. Sau đó giải thích cách client kiểm tra kết quả hoặc retry. <a href="../29-knowledge-map.html#2--client-timeout-sau-commit-retry-c%C3%B9ng-key-%C4%91i-%C4%91%C3%A2u">Đối chiếu sơ đồ</a></p>
+<p><a href="../13-study-start.html">Chọn buổi 5–25 phút</a> · <a href="../labs/sql/README.html">Chạy SQL từ dữ liệu mẫu</a> · <a href="../19-backend-rehearsal.html">Mock API tạo đơn</a></p>
+<p><a href="../38-backend-go.html">Go từ ngôn ngữ đến service</a> · <a href="../37-system-design.html">System Design và 10 ca</a> · <a href="../43-delivery-observability.html">Delivery và observability</a></p>
+<h2 id="đọc-như-một-chương-sách">Đọc như một chương sách</h2>
+<p>Bắt đầu từ <a href="../14-networking.html">đường đi của một URL</a>. Browser có thể nhận lỗi mà API vẫn đã chạy. Muốn nói việc gì thật sự xảy ra, theo request tới nơi có dữ liệu đã commit. <a href="../15-database.html">Chương Database</a> dùng cùng một bộ đơn hàng để đi từ khóa và JOIN tới transaction. Tự dự đoán An đã chi bao nhiêu, sau đó thử hai phiên cùng mua món cuối.</p>
+<p>Khi kết quả đúng nhưng truy vấn chậm, chuyển sang <a href="../16-postgresql-indexing.html">Indexing và EXPLAIN</a>. Khi query nhanh mà API vẫn chậm, theo <a href="../17-concurrency-runtime.html">runtime và hàng đợi</a> để tách phần chờ mạng, CPU, lock và pool. Khi cần ship, ghép <a href="../38-backend-go.html">Go service</a>, <a href="../18-web-security.html">authorization</a> và <a href="../43-delivery-observability.html">vận hành</a>.</p>
+<p>Sau khi học, dùng <a href="../45-interview-answers.html">câu trả lời mẫu và câu hỏi nối kiến thức</a> để tập nói bằng tiếng Anh. Chỉ nhớ thuật ngữ thì mở bài gốc và dựng lại ví dụ.</p>
+<h2 id="cơ-chế-theo-câu-hỏi">Cơ chế theo câu hỏi</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Bài</th>
+<th scope="col">Câu hỏi chính</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../14-networking.html">Networking</a></td>
+<td>What happens when you enter a URL?</td>
+</tr>
+<tr>
+<td><a href="../15-database.html">SQL, transactions và scaling</a></td>
+<td>What happens when you execute and commit a SQL query?</td>
+</tr>
+<tr>
+<td><a href="../16-postgresql-indexing.html">Indexing và query plans</a></td>
+<td>Why can a query get slower even with an index?</td>
+</tr>
+<tr>
+<td><a href="../17-concurrency-runtime.html">Concurrency, Go và JavaScript runtime</a></td>
+<td>How do multiple tasks share execution and state?</td>
+</tr>
+<tr>
+<td><a href="../18-web-security.html">Web Security</a></td>
+<td>How does a request get permission to read one order?</td>
+</tr>
+<tr>
+<td><a href="../19-backend-rehearsal.html">Case xuyên hệ thống</a></td>
+<td>Where did the request spend time, and what happened on retry?</td>
+</tr>
+<tr>
+<td><a href="../20-postgresql-explain-walkthrough.html">Đọc EXPLAIN qua output thực tế</a></td>
+<td>How does an index change the work done by the query?</td>
+</tr>
+<tr>
+<td><a href="../21-postgresql-transactions-lab.html">Lab transaction hai phiên</a></td>
+<td>How do two requests compete for the last unit of inventory?</td>
+</tr>
+</tbody></table></div>
+<p><strong>Điểm dừng.</strong> Kể từ request đến commit bằng tiếng Anh trong 90 giây. Khi đổi sang timeout sau commit, nêu phép thử chứng minh client retry không ghi thêm đơn.</p>
+
+</main></div></body></html>

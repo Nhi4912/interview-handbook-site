@@ -1,0 +1,87 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Lời giải phỏng vấn · Từ một câu hỏi đến cơ chế · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a aria-current="page" href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<h1 id="lời-giải-phỏng-vấn--từ-một-câu-hỏi-đến-cơ-chế">Lời giải phỏng vấn · Từ một câu hỏi đến cơ chế</h1>
+<p>Trong 5 phút, chọn một câu và thử nói trước khi mở lời giải. Dùng 30 giây nêu <strong>kết luận và cơ chế</strong>, sau đó dùng 60 giây đi qua một ví dụ. Chọn một follow-up khác hôm sau. Các lời đáp dưới đây là ví dụ giáo khoa. Câu về kinh nghiệm cần dùng trải nghiệm thật của bạn.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#câu-1--what-happens-when-a-program-runs">Câu 1 · What happens when a program runs?</a></li><li><a href="#câu-2--why-can-p99-rise-while-host-cpu-is-low">Câu 2 · Why can p99 rise while host CPU is low?</a></li><li><a href="#câu-3--what-happens-when-you-enter-a-url">Câu 3 · What happens when you enter a URL?</a></li><li><a href="#câu-4--why-did-a-join-change-the-total">Câu 4 · Why did a JOIN change the total?</a></li><li><a href="#câu-5--how-do-you-prevent-overselling-and-duplicate-orders">Câu 5 · How do you prevent overselling and duplicate orders?</a></li><li><a href="#câu-6--why-can-an-index-make-a-query-slower">Câu 6 · Why can an index make a query slower?</a></li><li><a href="#câu-7--how-do-you-handle-stale-react-results">Câu 7 · How do you handle stale React results?</a></li><li><a href="#câu-8--how-do-you-design-a-notification-system-that-tolerates-retries">Câu 8 · How do you design a notification system that tolerates retries?</a></li><li><a href="#câu-9--how-do-you-evaluate-a-rag-or-agent-feature">Câu 9 · How do you evaluate a RAG or agent feature?</a></li><li><a href="#câu-10--tell-me-about-a-decision-you-owned">Câu 10 · Tell me about a decision you owned</a></li></ul></details></nav>
+<h2 id="câu-1--what-happens-when-a-program-runs">Câu 1 · What happens when a program runs?</h2>
+<p>Một shell khởi chạy chương trình ngoài. Bước nào tạo PID? Vì sao syscall có thể kết thúc mà không có context switch sang task khác?</p>
+<details>
+<summary>Mở lời giải · Process, exec và syscall</summary><p>Shell có thể tạo child rồi child gọi <code>execve</code>. Process creation tạo PID mới, còn exec thay image của process hiện tại. Kernel map executable và bộ nhớ khởi tạo. Dynamic loader có thể nạp libraries trước khi runtime gọi <code>main</code>. Khi gọi syscall, cùng thread chuyển sang chạy mã kernel. Scheduler chỉ chọn task khác nếu hoàn cảnh cần, ví dụ thread block hoặc bị preempt.</p>
+<blockquote lang="en">
+Process creation can create a new PID. Exec replaces the process image and preserves the process identity. A system call enters the kernel on the current thread and may return to that same thread without a task switch.
+</blockquote><p><strong>Đổi điều kiện.</strong> Pipe chưa có dữ liệu và read blocking. Thread có thể block, scheduler chạy task khác. Khi dữ liệu tới, thread trở lại runnable và còn phải được cấp CPU. <a href="02-process-management.html">Process management</a> · <a href="29-knowledge-map.html">Sơ đồ wakeup</a></p>
+</details><h2 id="câu-2--why-can-p99-rise-while-host-cpu-is-low">Câu 2 · Why can p99 rise while host CPU is low?</h2>
+<p>API p99 từ 35 lên 210 ms, host CPU 45%, tỷ lệ cgroup bị throttled tăng. Viết một giả thuyết và một số đo có thể bác bỏ.</p>
+<details>
+<summary>Mở lời giải · Tách bão hòa CPU, chờ lock và chờ I/O</summary><p>45% trung bình của host có thể che một core hoặc cgroup đang bão hòa. Hãy đối chiếu thời gian request bị chậm với throttle và thời gian runnable chờ dispatch ở từng replica. Nếu phần lớn critical path đang block ở DB và runnable wait giữ nguyên, giả thuyết CPU yếu đi. So cùng load trước/sau khi thay đúng một điều kiện. Khi tìm bottleneck, dùng span cùng request thay vì cộng p99 của từng thành phần.</p>
+<blockquote lang="en">
+I would separate on-CPU time, runnable wait, and blocked time. Host utilization can hide quota throttling, so I would correlate per-container throttling and scheduler delay with slow request traces.
+</blockquote><p><a href="08-system-connections.html#b%C3%A0i-ch%E1%BA%A9n-%C4%91o%C3%A1n-v%E1%BB%9Bi-d%E1%BB%AF-ki%E1%BB%87n">Ca chẩn đoán OS</a> · <a href="43-delivery-observability.html">Vận hành</a></p>
+</details><h2 id="câu-3--what-happens-when-you-enter-a-url">Câu 3 · What happens when you enter a URL?</h2>
+<p>Kể theo thứ tự, giả sử cache miss và HTTPS. Sau đó đổi giả định thành CDN cache hit hoặc HTTP/3.</p>
+<details>
+<summary>Mở lời giải · Từ browser tới response</summary><p>Browser tách URL. Nếu cần, DNS phân giải hostname. Client mở hoặc tái dùng kết nối, xác thực TLS theo hostname. HTTPS với HTTP/1.1 hoặc HTTP/2 thường đi qua TCP. HTTP/3 chạy trên QUIC. Browser gửi HTTP request. CDN có thể trả bản hợp lệ; nếu đi vào origin, proxy/LB chọn app, app xác thực và xử lý. Browser nhận status, headers, body rồi parse và render tùy nội dung.</p>
+<blockquote lang="en">
+The browser resolves the host when needed, opens or reuses an authenticated connection, and sends the HTTP request. The response may come from a cache or an origin service. The timing and transport depend on the protocol and whether a connection already exists.
+</blockquote><p><strong>Đổi điều kiện.</strong> TLS là 80 ms, TTFB là 440 ms, đều tính từ đầu. Khoảng sau TLS tới byte đầu là 360 ms, gồm request, xử lý và đường response. Trace server hoặc proxy để tách tiếp. <a href="14-networking.html#th%E1%BB%AD-m%E1%BB%99t-bi%E1%BA%BFn-th%E1%BB%83">Networking</a></p>
+</details><h2 id="câu-4--why-did-a-join-change-the-total">Câu 4 · Why did a JOIN change the total?</h2>
+<p>An có một đơn 10.000 và ba dòng item. Có thêm một đơn khác cùng giá 10.000. Giải thích vì sao <code>SUM</code> và <code>SUM(DISTINCT ...)</code> đều có thể sai.</p>
+<details>
+<summary>Mở lời giải · Một kết quả phải có đúng mức chi tiết</summary><p>JOIN từ order sang item tạo một dòng cho mỗi cặp khớp, nên giá toàn đơn có thể lặp. <code>SUM(DISTINCT total_cents)</code> gộp các giá trị bằng nhau và bỏ mất một đơn khác có cùng giá. Giữ một dòng cho mỗi order bằng cách gom item theo <code>order_id</code>, hoặc dùng EXISTS nếu chỉ cần kiểm có item. Nếu cần giữ khách chưa mua, filter bên phải ở ON của LEFT JOIN và đếm ID đơn.</p>
+<blockquote lang="en">
+The join changed the grain from one row per order to one row per item. I would aggregate items by order ID before joining, or use EXISTS when I only need to test membership. Summing distinct prices would collapse different orders with the same price.
+</blockquote><p><a href="15-database.html#sql--b%E1%BA%AFt-%C4%91%E1%BA%A7u-t%E1%BB%AB-m%E1%BB%99t-h%C3%A0ng-%C4%91%E1%BA%A7u-ra">Chương Database và kết quả từng bước</a> · <a href="labs/sql/README.html">Lab SQL</a></p>
+</details><h2 id="câu-5--how-do-you-prevent-overselling-and-duplicate-orders">Câu 5 · How do you prevent overselling and duplicate orders?</h2>
+<p>Hai khách cạnh tranh món cuối. Một request khác được gửi lại sau khi mất response. Cần bảo đảm gì ở từng trường hợp?</p>
+<details>
+<summary>Mở lời giải · Invariant tồn kho và identity của thao tác</summary><p>Cạnh tranh món cuối cần conditional update trong cùng transaction với tạo order. Một lượt thay đổi hàng khi còn tồn, lượt kia chờ rồi kiểm lại điều kiện ở Read Committed. Retry cùng thao tác cần key theo tenant và kiểm payload. Khi order và kết quả của key đã commit, trả lại kết quả đó. Hai key khác nhau có thể vẫn chỉ một checkout nếu policy giới hạn theo checkout ID; cần business constraint riêng.</p>
+<blockquote lang="en">
+I would protect inventory with a conditional update and create the order in the same transaction. For a lost response, I would replay the committed outcome using a scoped idempotency key. A separate business constraint may protect two independently generated keys for the same checkout.
+</blockquote><p><a href="21-postgresql-transactions-lab.html">Transaction hai phiên</a> · <a href="practice/react-product/checkout.html">Case checkout</a></p>
+</details><h2 id="câu-6--why-can-an-index-make-a-query-slower">Câu 6 · Why can an index make a query slower?</h2>
+<p>Planner dùng index, nhưng query lấy 80% bảng và latency tăng. Một index khác có thể giúp gì, và khi nào bạn chọn giữ sequential scan?</p>
+<details>
+<summary>Mở lời giải · Chi phí thật của một access path</summary><p>Index giúp tìm các hàng phù hợp, nhưng index scan thông thường còn ghé heap và có thể gây nhiều lượt truy cập. Khi cần phần lớn bảng, sequential scan thường có lợi thế. So order, lượng hàng, estimate/actual, loops, buffers và cache state. Index-only scan cần index chứa dữ liệu query cần và điều kiện visibility để bỏ qua heap. Bổ sung index còn có chi phí trên ghi.</p>
+<blockquote lang="en">
+An index is useful when it avoids enough work. If most rows qualify, following many heap references can cost more than scanning the table. I would compare execution plans and buffer activity under representative data and traffic before changing the index.
+</blockquote><p><a href="16-postgresql-indexing.html">Follow-up query plan</a> · <a href="20-postgresql-explain-walkthrough.html">Ví dụ EXPLAIN thật</a></p>
+</details><h2 id="câu-7--how-do-you-handle-stale-react-results">Câu 7 · How do you handle stale React results?</h2>
+<p>Request 17 cho “a”, request 18 cho “ab”. Request 18 về trước. Có thể chỉ thêm debounce để sửa lỗi không?</p>
+<details>
+<summary>Mở lời giải · Debounce, request identity và authority</summary><p>Debounce giảm số lần gửi khi người dùng đang gõ. Hai request đã được gửi vẫn có thể về sai thứ tự. Nơi commit state UI cần guard so request ID hoặc query identity với intent đang hiện hành. Scope còn phải gồm tenant hoặc các biến làm đổi kết quả. Cancel giúp giảm công việc. Sau mutation, kiểm trạng thái durably committed qua API nếu UI mất response.</p>
+<blockquote lang="en">
+I would reduce unnecessary requests with debounce, then ensure each response still matches the active query and tenant before accepting it. I would test by deliberately delivering the old response last.
+</blockquote><p><a href="35-frontend-advanced.html">Chương Frontend có timeline</a> · <a href="practice/react-product/checkout.html">Case retry và rollout</a></p>
+</details><h2 id="câu-8--how-do-you-design-a-notification-system-that-tolerates-retries">Câu 8 · How do you design a notification system that tolerates retries?</h2>
+<p>Worker mất kết nối ngay sau khi gọi email provider. Bạn có thể xác định email đã gửi từ queue ACK không?</p>
+<details>
+<summary>Mở lời giải · Outbox, worker và kết quả chưa rõ</summary><p>Queue ACK xác nhận theo hợp đồng của broker. Nó không cung cấp bằng chứng email đã gửi. Ghi thay đổi nghiệp vụ và outbox cùng transaction. Worker xử lý theo event ID, lưu delivery record và dùng operation ID ổn định. Nếu provider timeout, tra trạng thái hoặc replay trong hợp đồng idempotency. Khi kết quả vẫn chưa rõ, chọn chính sách tránh gửi trùng hoặc bỏ sót theo yêu cầu sản phẩm.</p>
+<blockquote lang="en">
+I would record the event with the business change, keep a stable delivery identity, and track the provider outcome separately from the queue acknowledgement. A timeout leaves the result uncertain, so I would reconcile before retrying unless the provider guarantees idempotency.
+</blockquote><p><a href="37-system-design.html#mock-45-ph%C3%BAt--notification-cho-saas">Thiết kế Notification đầy đủ</a></p>
+</details><h2 id="câu-9--how-do-you-evaluate-a-rag-or-agent-feature">Câu 9 · How do you evaluate a RAG or agent feature?</h2>
+<p>Hai cấu hình đều đạt 5/6 câu đúng theo cùng tổng điểm. Có đủ để phát hành hai cấu hình như nhau không?</p>
+<details>
+<summary>Mở lời giải · Cùng điểm tổng, lỗi khác nhau</summary><p>Chia dataset theo answerable, thiếu evidence, sai tenant và tác vụ có side effect. Đo evidence recall, độ hỗ trợ từng claim, abstention sai, authorization, số tác động đã commit, latency và cost/task đúng. Trong lab, một cấu hình giữ recall tốt hơn nhưng abstain sai nhiều hơn trên câu thiếu evidence. Chọn theo rủi ro và dùng ca quyền truy cập làm điều kiện chặn release.</p>
+<blockquote lang="en">
+I would measure retrieval, claim support, appropriate abstention, and the final task outcome separately. Equal aggregate scores can hide different risks. Authorization failures or unauthorized side effects should block the release even if average accuracy improves.
+</blockquote><p><a href="26-ai-production.html">Eval production</a> · <a href="24-rag-retrieval-grounding.html">Lab retrieval</a> · <a href="44-agent-control-plane.html">Agent recovery</a></p>
+</details><h2 id="câu-10--tell-me-about-a-decision-you-owned">Câu 10 · Tell me about a decision you owned</h2>
+<p>Bạn có hai phản hồi về checkout chưa rõ kết quả, và đề xuất redesign toàn bộ form. Bạn làm gì trước? Câu behavioral cần kể dữ kiện thật nếu dùng trong phỏng vấn.</p>
+<details>
+<summary>Mở ví dụ · Chọn scope và đo điều đã thay đổi</summary><p>Trong ca mô phỏng, hai phản hồi xảy ra sau submit. Thu hẹp scope vào pending, timeout, retry và trạng thái xác nhận. Test hai tab và cùng key sau commit. Quan sát completion theo checkout ID cùng duplicate guardrail. Nếu duplicate tăng, tạm dừng rollout dù completion có vẻ tăng. Nêu phần bạn thực hiện và phần đồng đội giữ trách nhiệm.</p>
+<blockquote lang="en">
+I narrowed the first release to the point where users were getting stuck: uncertainty after submitting. I agreed on an idempotency contract with the API owner, tested a lost response after commit, and set a duplicate-order guardrail before rollout.
+</blockquote><p><a href="41-international-interview.html#story-bank--k%E1%BB%83-vi%E1%BB%87c-m%C3%ACnh-%C4%91%C3%A3-l%C3%A0m">Story bank</a> · <a href="practice/react-product/checkout.html">Bài có dữ liệu và cách tự chấm</a></p>
+</details><p>Ở lượt ôn khác, giải một đề coding có test và một thiết kế có ca lỗi. <a href="36-dsa-interview.html">DSA và invariant</a> · <a href="42-study-program.html">Bản đồ chương trình</a></p>
+
+</main></div></body></html>

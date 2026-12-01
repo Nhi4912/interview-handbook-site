@@ -1,0 +1,66 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Delivery và observability · Từ commit đến phục hồi · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="delivery-và-observability--từ-commit-đến-phục-hồi">Delivery và observability · Từ commit đến phục hồi</h1>
+<p><strong>5 phút.</strong> Sau release, error rate tăng nhưng CPU gần như giữ nguyên. Viết một số đo để kiểm ảnh hưởng người dùng và một trace để khám phá nguyên nhân. Nối <a href="19-backend-rehearsal.html">request lifecycle</a> với <a href="38-backend-go.html">Go service</a>.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--môi-trường-và-artifact">1 · Môi trường và artifact</a></li><li><a href="#2--cloud-iac-và-release">2 · Cloud, IaC và release</a></li><li><a href="#3--quan-sát-đúng-tín-hiệu">3 · Quan sát đúng tín hiệu</a></li><li><a href="#4--worked-example--incident-sau-deploy">4 · Worked example · Incident sau deploy</a></li></ul></details></nav>
+<h2 id="1--môi-trường-và-artifact">1 · Môi trường và artifact</h2>
+<p><strong>Là gì.</strong> Một release xác định code revision, build artifact, config, migration và người có quyền promote. <strong>Vì sao.</strong> Nếu rebuild khác nhau ở staging và production, test thành công khó kết luận gì về image thực sự đã deploy. Build artifact bất biến một lần, deploy cùng digest vào môi trường chạy và đặt config riêng.</p>
+<ul>
+<li><strong>Linux và shell:</strong> trước khi sửa, đọc process, exit code, stdout/stderr, đường dẫn và quyền. Pipeline nối stdout của lệnh trước vào stdin của lệnh sau, còn stderr mặc định đi đường riêng. Trong Bash, kiểm <code>pipefail</code> nếu cần phản ánh lỗi giữa pipeline. Dùng <code>git diff</code>, <code>git log</code>, <code>git show</code> để xác định revision trước/sau. <a href="https://git-scm.com/docs">Git documentation</a></li>
+<li><strong>Docker:</strong> image gom filesystem và metadata để chạy, container là runtime instance với tài nguyên và namespace theo runtime. Dùng multistage build để tách compiler khỏi runtime nếu cần. Bỏ secret khỏi image, truyền config ở runtime. <a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/">Docker · What is a container?</a></li>
+<li><strong>Kubernetes:</strong> Deployment quản lý replicas và rollout. Service cung cấp địa chỉ ổn định tới backend phù hợp. Readiness ảnh hưởng việc nhận traffic. Liveness có thể restart container. Startup probe dành thời gian khởi động trước liveness/readiness. <a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes">Kubernetes · Probes</a></li>
+</ul>
+<p><strong>Đổi điều kiện.</strong> DB tạm thời không tới được. Nếu dùng phụ thuộc DB làm liveness, lỗi trên DB có thể gây restart hàng loạt. Chọn readiness/degradation theo contract và kiểm service phục hồi sau DB.</p>
+<h2 id="2--cloud-iac-và-release">2 · Cloud, IaC và release</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Lớp</th>
+<th scope="col">Vai trò và phép kiểm</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network</td>
+<td>DNS → CDN hoặc LB → compute. VPC, subnet, route và security group quyết định kết nối nào đi qua. Vẽ đường từ public edge đến private app và DB.</td>
+</tr>
+<tr>
+<td>Compute và storage</td>
+<td>EC2, ECS hoặc EKS tùy ownership. S3 phù hợp object, RDS cho relational managed DB. Nêu durability, backup, IAM và cách restore.</td>
+</tr>
+<tr>
+<td>Infrastructure as Code</td>
+<td>Terraform mô tả desired state. State liên hệ khai báo với tài nguyên hiện có. Remote backend cần quyền, bảo vệ state và locking nếu backend hỗ trợ. Review plan và phát hiện drift trước apply.</td>
+</tr>
+<tr>
+<td>CI/CD</td>
+<td>Chạy build, test, static checks và scan theo thay đổi. Tạo artifact, thử staging, promote, kiểm dấu hiệu sau release. Dùng quyền tối thiểu cho job, tách credentials theo môi trường.</td>
+</tr>
+<tr>
+<td>Rollout</td>
+<td>Canary giới hạn exposure, so cohort cũ/mới. Chốt guardrail và rollback. Migration cần tương thích với phiên bản cũ trong cửa sổ rollout, có thể dùng expand → migrate → contract.</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://developer.hashicorp.com/terraform/language/state">Terraform state</a> · <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html">AWS Well-Architected</a> · <a href="https://docs.github.com/en/actions">GitHub Actions</a></p>
+<h2 id="3--quan-sát-đúng-tín-hiệu">3 · Quan sát đúng tín hiệu</h2>
+<ul>
+<li><strong>Metric</strong> trả lời mức độ và mức lan rộng. Nhìn traffic, latency, errors, saturation. Chia theo route hoặc release có cardinality hữu hạn. p99 và trung bình kể hai chuyện khác nhau.</li>
+<li><strong>Trace</strong> nối các span của một request để tìm phần chờ pool, downstream hoặc provider. Correlation cần giữ context qua bước async theo mô hình tracing. <strong>Log</strong> cung cấp chi tiết sự kiện, có request ID và dữ kiện đã lọc. <a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry · Signals</a></li>
+<li><strong>SLI</strong> là cách đo hành vi. <strong>SLO</strong> là ngưỡng mục tiêu theo cửa sổ. Với 99,9% success trên một triệu request hợp lệ, budget là 1.000 lỗi trong cửa sổ. Chốt request hợp lệ và lỗi nào được tính trước. <a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE · Monitoring distributed systems</a></li>
+</ul>
+<h2 id="4--worked-example--incident-sau-deploy">4 · Worked example · Incident sau deploy</h2>
+<p>Sau canary v2 cho 10% traffic, tỷ lệ lỗi route đổi plan ở v2 là 9%, v1 là 0,3%. CPU và memory ổn. Trace mẫu có DB query timeout và pool chờ lâu. Hãy nói một hành động giảm tác động và cách loại một giả thuyết sai.</p>
+<details>
+<summary>Đối chiếu cách xử lý sự cố</summary><p>Pause hoặc rollback nếu guardrail đã bị vượt và rollback tương thích schema. So request cùng route/cohort, migration và config pool giữa hai version. Giả thuyết “DB chậm toàn hệ” dự đoán v1 cũng có dấu hiệu chờ pool hoặc query chậm. Kiểm từng mốc, giảm tải rồi ghi timeline, tác động, nguyên nhân và hành động có owner. Nếu rollback image không đủ do migration không tương thích, dùng recovery plan phù hợp và kiểm việc phục hồi dữ liệu.</p>
+</details><p><strong>Buổi sau.</strong> Đổi lỗi thành một worker xử lý notification bị queue backlog. Vẽ điều gì khác ở metric, trace và recovery. <a href="37-system-design.html">System Design</a></p>
+<p><strong>Đọc repository thật.</strong> Bắt đầu từ test hoặc entrypoint, theo dữ liệu đến side effect và tìm nơi xử lý lỗi. Với Rails, theo route → controller → model hoặc service → response, để ý authorization, transaction và lazy query. Với Go, theo handler → service → store. Chạy một test nhỏ để xác nhận. <a href="https://guides.rubyonrails.org/">Rails Guides</a> · <a href="30-learning-methods.html#6--m%E1%BA%ABu-m%E1%BB%99t-b%C3%A0i-gi%C3%A1o-khoa-v%C3%A0-l%C6%B0%E1%BB%A3t-%C3%B4n-online">Quy trình học một cơ chế</a></p>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="37-system-design.html">System Design · Từ yêu cầu đến hệ thống chịu lỗi</a></li><li><span>Bài tiếp</span><a href="labs/sql/README.html">SQL cho màn hình khách hàng</a></li></ul></nav>
+</main></div></body></html>

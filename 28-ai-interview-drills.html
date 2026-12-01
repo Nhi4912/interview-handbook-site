@@ -1,0 +1,58 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Applied AI · Luyện trả lời phỏng vấn · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Operating Systems</a></li><li><a data-section href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/applied-ai.html">Applied AI</a></p><h1 id="applied-ai--luyện-trả-lời-phỏng-vấn">Applied AI · Luyện trả lời phỏng vấn</h1>
+<p><strong>Nếu chỉ có 5 phút:</strong> chọn đúng một câu. Nói 30 giây trước khi mở đáp án. Sau đó thử một câu hỏi “điều gì xảy ra nếu…”. Nếu có thời gian cho cả lượt, <a href="#mock-15-ph%C3%BAt">nhảy tới mock 15 phút</a>.</p>
+<details>
+<summary>1. What happens during an LLM request?</summary><p>The runtime tokenizes the input and performs prefill. The model then generates tokens incrementally during decode. Serving and application layers handle scheduling, limits, streaming, and output validation.</p>
+</details><details>
+<summary>2. How can valid structured output still be wrong?</summary><p>A schema checks shape and types. I separately check whether fields match business rules, refer to available evidence, and respect the caller’s authorization.</p>
+</details><details>
+<summary>3. How do you safely execute a proposed tool call?</summary><p>Validate the full arguments, enforce the caller’s permissions outside the model, and run a bounded adapter. For side effects, use the required approval and a stable operation identity.</p>
+</details><details>
+<summary>4. What does streaming optimize?</summary><p>It can improve time to first visible output. I track both TTFT and total latency, propagate cancellation where possible, and validate complete structured content before acting on it.</p>
+</details><details>
+<summary>5. How would you choose document chunks?</summary><p>Preserve meaningful structure and provenance first. Then vary granularity and overlap with a fixed query set, measuring how often the retrieved chunks contain usable evidence.</p>
+</details><details>
+<summary>6. When would you use hybrid retrieval or reranking?</summary><p>Combine lexical and semantic retrieval if each finds useful evidence the other misses. Rerank a bounded candidate set when recall is good but ranking quality is weak.</p>
+</details><details>
+<summary>7. Can a cited answer still be unsupported?</summary><p>Yes. The citation can be valid while its source does not support the claim. I verify membership in the authorized evidence set and separately assess claim support.</p>
+</details><details>
+<summary>8. When does a workflow need an agent loop?</summary><p>A fixed sequence works when steps are predictable. I add a bounded loop when the next step genuinely depends on intermediate results and the added decisions can be evaluated.</p>
+</details><details>
+<summary>9. How do you resume after a side-effecting tool times out?</summary><p>Read durable state and reconcile with the downstream service using the same operation identity. I retry only under an idempotency contract or after confirming the operation did not happen.</p>
+</details><details>
+<summary>10. How do you evaluate RAG after changing models?</summary><p>Keep a versioned set and compare results across answerable, no-evidence, and permission-denied cases. Measure retrieval, claim support, task correctness, latency, and cost separately.</p>
+</details><details>
+<summary>11. How do you keep untrusted content away from privileged actions?</summary><p>Treat retrieved text as evidence and enforce tool scope in the application. Restrict data scope and side effects, and test the policy independently of the model.</p>
+</details><details>
+<summary>12. Why use cost per successful task?</summary><p>It includes the cost of attempts that fail or need retries. I compare it alongside quality by cohort, latency, and operational limits.</p>
+</details><h2 id="ba-follow-up-cấp-senior">Ba follow-up cấp Senior</h2>
+<details>
+<summary>Thay embedding model thì search chậm và ít nguồn đúng hơn</summary><p>Đo hai vấn đề riêng. So Recall@K trên cùng corpus và split queries exact/paraphrase. Kiểm tra index/version, filters, latency từng span và candidate pool trước rerank. Nếu có thể, xây cả hai index, replay cùng requests đã được phép và đổi một yếu tố mỗi lần.</p>
+</details><details>
+<summary>Eval tăng điểm chung nhưng một tenant nhận nhầm tài liệu</summary><p>Chặn release theo tiêu chí isolation. Kiểm tra authorization trước khi lấy evidence, scope cache, metadata sau reindex và quyền ở bước cite. Tạo regression case cho hai tenants có cùng query và khác tập tài liệu. Tổng điểm không bù được lỗi về quyền.</p>
+</details><details>
+<summary>Model nhẹ giảm TTFT nhưng chi phí mỗi task đúng tăng</summary><p>Tách tỷ lệ thành công theo route, số retries, token của chuỗi calls và tool/human overhead. Thiết kế rule routing dựa trên failure signal đo được, rồi so phương án trên cùng workload. Kiểm tra cả total latency và p95 theo cohort.</p>
+</details><h2 id="mock-15-phút">Mock 15 phút</h2>
+<ol>
+<li><strong>3 phút:</strong> Vẽ một AI request từ HTTP đến kết quả. Nói ở đâu kiểm tra format và quyền.</li>
+<li><strong>5 phút:</strong> Sau reindex, RAG câu có mã sản phẩm chính xác bị sai nhiều. Chọn hai giả thuyết và một phép đo cho mỗi cái.</li>
+<li><strong>5 phút:</strong> Worker timeout sau khi gửi tool cập nhật. Vẽ replay và ba outcomes: done, chưa chạy, chưa biết.</li>
+<li><strong>2 phút:</strong> Chấm riêng cơ chế, biến thể và phép đo. Cho 0 nếu chưa có lời giải, 1 nếu trả lời được với gợi ý, 2 nếu tự làm và giải thích điều kiện. Ghi một câu để lần sau ôn lại.</li>
+</ol>
+<p><strong>Dữ liệu để tự chấm bước 3.</strong> Bản nháp v3 đã được duyệt, worker gửi lệnh publish với operation ID P rồi timeout. Ở ca A, nơi nhận tra P thấy kết quả đã commit. Ở ca B, nơi nhận chưa xác định được kết quả và không cam kết chống lặp theo P. Ghi trạng thái mà worker lưu, hành động tiếp theo và số lần worker gửi thêm lệnh cho mỗi ca.</p>
+<details>
+<summary>Mở sau khi quyết định cho cả hai ca</summary><p>Ca A: ghi kết quả đã xác nhận và chuyển sang Done, gửi thêm 0 lệnh. Ca B: lưu trạng thái chưa rõ, chuyển sang đối soát, gửi thêm 0 lệnh trong lúc chưa xác minh. Hai ca cùng gặp timeout ở worker nhưng chỉ ca A đã chứng minh publish thành công. Nếu đổi giả định ở ca B thành “nơi nhận xử lý lặp cùng P an toàn trong thời hạn còn hiệu lực”, worker có thể gửi lại cùng P và cùng payload, rồi ghi kết quả thực tế. <a href="25-ai-agents-workflows.html#09--durable-workflow">Workflow và checkpoint</a></p>
+</details><p><a href="22-applied-ai-start.html">Quay lại lộ trình Applied AI</a> · <a href="26-ai-production.html">Mở bài production để xem rubric và metric</a></p>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="26-ai-production.html">Applied AI trong production · Đánh giá, độ tin cậy và chi phí</a></li><li><span>Bài tiếp</span><a href="31-llm-kv-cache-context.html">KV cache và context window · Hiểu inference qua một ví dụ</a></li></ul></nav>
+</main></div></body></html>

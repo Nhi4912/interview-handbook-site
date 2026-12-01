@@ -1,0 +1,78 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Agents và Durable Workflows · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Operating Systems</a></li><li><a data-section href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/applied-ai.html">Applied AI</a></p><h1 id="agents-và-durable-workflows">Agents và Durable Workflows</h1>
+<p><strong>Buổi 5 phút.</strong> Worker đã gửi yêu cầu publish và mất kết nối trước khi ghi checkpoint. Khi resume, việc đầu tiên nên làm là gì? Thử trả lời rồi xem <a href="#09--durable-workflow">durable workflow</a>.</p>
+<h2 id="08--agent-loop">08 · Agent loop</h2>
+<p>Một agent loop thường có state, một model để đề xuất bước tiếp theo, các tool adapter và luật điều khiển theo kết quả. Với câu hỏi chính sách, bắt đầu bằng workflow cố định <code>authorize → retrieve → answer → validate</code>. Thêm khả năng chọn bước khi việc tìm bằng chứng thực sự cần nhiều lượt và từng lượt có thể kiểm chứng. Giữ rõ ai quyết định: model đề xuất các bước tra cứu, lớp ứng dụng thực thi policy và giữ quyền quyết định. <a href="https://www.anthropic.com/research/building-effective-agents">Anthropic Building Effective Agents</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Cần giữ</th>
+<th scope="col">Ví dụ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>State tối thiểu</td>
+<td>Task ID, phase, evidence refs, versions, tool attempts và outcome</td>
+</tr>
+<tr>
+<td>Một bước hữu hạn</td>
+<td>Lấy tối đa K kết quả đã cấp quyền, trả kết quả có kiểu để quyết định bước sau</td>
+</tr>
+<tr>
+<td>Điều kiện dừng</td>
+<td>Đủ bằng chứng, hết deadline/token/step budget, lặp trạng thái, tool bị từ chối hoặc cần người duyệt</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>State ngắn hạn của task và tài liệu dài hạn có nguồn, scope, hạn dùng, quyền xóa hoặc sửa</td>
+</tr>
+</tbody></table></div>
+<p>Thêm <code>max_steps</code>, timeout và phát hiện lặp cùng query/candidate set. Khi hết budget và thiếu bằng chứng, trả trạng thái rõ hoặc đề nghị người dùng bổ sung ngữ cảnh. Multi-agent có thể giúp nếu có các subtasks độc lập, ngữ cảnh chuyên biệt hoặc khả năng kiểm tra chéo có lợi. Đổi lại, thêm chi phí phối hợp, traces và vấn đề ownership. So với single-agent hoặc workflow đơn giản bằng cùng tập task. <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic Context Engineering</a></p>
+<h2 id="09--durable-workflow">09 · Durable workflow</h2>
+<p>Ví dụ bản nháp nội bộ đi qua các trạng thái sau:</p>
+<pre tabindex="0"><code class="language-text">Draft → Validate evidence → Await review(v3) → Approved(v3) → Publish → Done
+          └→ Need evidence                 └→ Rejected
+</code></pre>
+<p>Lưu task và state đủ để worker khác resume. Approval gắn với <strong>đúng version của draft, actor, action và scope</strong>. Nếu sửa draft sau approval, đánh giá lại policy và áp luồng duyệt lại khi yêu cầu. Provider retry, worker retry và business operation là các lớp khác nhau. Dùng operation ID ổn định theo tác vụ và ràng buộc bên lưu trạng thái hay ở API nhận. <a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS Builders’ Library về idempotent APIs</a> · <a href="21-postgresql-transactions-lab.html">PostgreSQL transaction lab</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Crash ở đâu?</th>
+<th scope="col">Resume theo điều gì?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Trước khi tool được gửi</td>
+<td>Checkpoint và operation ID. Có thể gửi khi policy hiện tại cho phép</td>
+</tr>
+<tr>
+<td>Sau khi gửi, trước khi biết outcome</td>
+<td>Kiểm tra trạng thái bằng operation ID hoặc gọi lại cùng key nếu downstream có hợp đồng idempotent. Trạng thái chưa rõ cần reconciliation</td>
+</tr>
+<tr>
+<td>Sau khi outcome đã ghi</td>
+<td>Đọc outcome đã commit, chuyển state tiếp theo hoặc kết thúc. Lặp request giữ semantics của operation cũ</td>
+</tr>
+<tr>
+<td>Đã gửi điều không thể đảo ngược</td>
+<td>Đặt bước phê duyệt trước action. Khi cần sửa, có thể dùng compensation do nghiệp vụ định nghĩa</td>
+</tr>
+</tbody></table></div>
+<p>Nếu cập nhật bản ghi và enqueue sự kiện cần cùng tính toàn vẹn, ghi bản ghi và outbox row trong một DB transaction. Publisher vẫn có thể gửi trùng nếu crash sau publish nhưng trước khi cập nhật trạng thái. Dedupe theo event ID ở consumer và ghi nhận cùng side effect tại nơi có thể giao dịch chung. Với downstream ngoài DB, làm rõ họ hỗ trợ idempotency hay reconciliation gì. <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">AWS Transactional Outbox</a></p>
+<details>
+<summary>Đáp án phỏng vấn · How would you recover a workflow after a crash?</summary><blockquote lang="en">
+I checkpoint the business state and keep a stable ID for each external operation. On resume, I inspect the persisted outcome and reconcile unknown results. I retry with the same key only when the downstream contract makes that safe. Sensitive actions use approval tied to the exact artifact and scope.
+</blockquote></details><p><strong>Điểm dừng:</strong> vẽ đường <code>Approved(v3) → Publish → Done</code>, đặt chữ crash giữa Publish và Done rồi nói bước resume. Buổi sau mở <a href="26-ai-production.html">evaluation và production</a>.</p>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="24-rag-retrieval-grounding.html">RAG · Tìm đúng bằng chứng rồi mới trả lời</a></li><li><span>Bài tiếp</span><a href="26-ai-production.html">Applied AI trong production · Đánh giá, độ tin cậy và chi phí</a></li></ul></nav>
+</main></div></body></html>

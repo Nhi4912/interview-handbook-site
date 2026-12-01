@@ -1,0 +1,108 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Cheat sheet · 20 phút trước phỏng vấn · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a data-section href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/operating-systems.html">Operating Systems</a></p><h1 id="cheat-sheet--20-phút-trước-phỏng-vấn">Cheat sheet · 20 phút trước phỏng vấn</h1>
+<h2 id="câu-trả-lời-60-giây">Câu trả lời 60 giây</h2>
+<ol>
+<li>Định nghĩa bằng một câu và nêu giả định.</li>
+<li>Kể cơ chế theo thứ tự. Gọi tên thread, tài nguyên và điều kiện chuyển bước.</li>
+<li>Nói một trade-off, ví dụ production và một tín hiệu có thể kiểm tra.</li>
+</ol>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Chủ đề</th>
+<th scope="col">Nhớ từ đầu</th>
+<th scope="col">Nhầm lẫn hay gặp</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OS</td>
+<td>shell → spawn/fork → exec → ELF loader → runtime → main</td>
+<td>Syscall có thể quay lại cùng thread. IRQ bất đồng bộ, page fault đồng bộ</td>
+</tr>
+<tr>
+<td>Process</td>
+<td>runnable → running → blocked → wake → runnable</td>
+<td>Được wake chưa có nghĩa là đã chạy. <code>exec</code> giữ PID</td>
+</tr>
+<tr>
+<td>Scheduling</td>
+<td>Response = first run − arrival. Turnaround = completion − arrival. Waiting = tổng thời gian runnable chờ CPU</td>
+<td>Host CPU thấp vẫn có thể nghẽn quota hoặc một core</td>
+</tr>
+<tr>
+<td>Concurrency</td>
+<td>Invariant → critical section → synchronization → đo contention</td>
+<td>Atomic từng thao tác chưa bảo vệ check-then-act</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>VPN + offset → TLB hoặc page walk → dịch địa chỉ hoặc fault</td>
+<td>TLB miss có thể đi qua page table hợp lệ. RSS và VmSize đo hai thứ khác nhau</td>
+</tr>
+<tr>
+<td>File system</td>
+<td>path → inode → FD. flush → writeback/sync → ACK theo contract</td>
+<td><code>write</code> thành công có thể chỉ ghi page cache. Unlink có thể giữ space vì open FD</td>
+</tr>
+<tr>
+<td>Deadlock</td>
+<td>mutual exclusion, hold and wait, no preemption, circular wait</td>
+<td>Timeout cho đường thoát. Kiểm tra cycle, cleanup và progress</td>
+</tr>
+</tbody></table></div>
+<h2 id="so-nhanh-theo-tình-huống">So nhanh theo tình huống</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Dấu hiệu</th>
+<th scope="col">Phân biệt bằng</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Latency cao, CPU thấp</td>
+<td>Queue depth, run latency, CPU throttling, off-CPU stacks</td>
+</tr>
+<tr>
+<td>RSS tăng</td>
+<td>Anonymous vs file-backed, heap retention, traffic steady state</td>
+</tr>
+<tr>
+<td>Faults tăng</td>
+<td>Minor vs major, PSI, cold start, cgroup reclaim</td>
+</tr>
+<tr>
+<td>Throughput về 0</td>
+<td>Wait-for graph, owner, worker/permit pool, progress counter</td>
+</tr>
+<tr>
+<td><code>df</code> cao và <code>du</code> thấp</td>
+<td>Cùng mount, open deleted files, allocation/snapshots</td>
+</tr>
+<tr>
+<td>ACK chậm</td>
+<td>Span enqueue → write → fsync → response, đối chiếu storage latency</td>
+</tr>
+</tbody></table></div>
+<h2 id="tự-kiểm-tra-nhanh">Tự kiểm tra nhanh</h2>
+<ul>
+<li>Nêu bước nào tạo PID con và vì sao <code>execve</code> giữ PID của tiến trình hiện tại.</li>
+<li>Giải thích tại sao worker vừa wake vẫn chờ CPU.</li>
+<li>Vẽ lost update, sau đó chỉ phạm vi lock.</li>
+<li>Tách TLB miss, minor fault và major fault.</li>
+<li>Giải thích <code>fsync(file)</code> và <code>fsync(parent directory)</code>.</li>
+<li>Vẽ cycle hai locks và chỉ điều kiện Coffman đã loại.</li>
+</ul>
+<p>Luyện tiếp với <a href="09-interview-question-bank.html">question bank</a> và <a href="08-system-connections.html">case production</a>.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#câu-trả-lời-60-giây">Câu trả lời 60 giây</a></li><li><a href="#so-nhanh-theo-tình-huống">So nhanh theo tình huống</a></li><li><a href="#tự-kiểm-tra-nhanh">Tự kiểm tra nhanh</a></li></ul></details></nav>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="09-interview-question-bank.html">Interview question bank</a></li><li><span>Bài tiếp</span><a href="12-hands-on-labs.html">Hands-on labs</a></li></ul></nav>
+</main></div></body></html>

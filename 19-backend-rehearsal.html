@@ -1,0 +1,80 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Một request xuyên hệ thống · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="một-request-xuyên-hệ-thống">Một request xuyên hệ thống</h1>
+<p><strong>Bài kiểm tra 5 phút:</strong> Dùng một tờ giấy vẽ browser, API và DB. Đặt năm nhãn vào đúng vị trí: TLS, quyền tenant, worker queue, PostgreSQL plan, commit. Sau đó chỉ chỗ gây duplicate nếu response bị mất.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#từ-nền-tảng-đến-production">Từ nền tảng đến production</a></li><li><a href="#ca-1--chỉ-tenant-lớn-bị-chậm">Ca 1 · Chỉ tenant lớn bị chậm</a></li><li><a href="#ca-2--client-timeout-order-vẫn-có">Ca 2 · Client timeout, order vẫn có</a></li><li><a href="#ca-3--có-session-đọc-nhầm-tenant">Ca 3 · Có session, đọc nhầm tenant</a></li><li><a href="#mock-12-phút">Mock 12 phút</a></li></ul></details></nav>
+<h2 id="từ-nền-tảng-đến-production">Từ nền tảng đến production</h2>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    A[Browser] --&gt;|DNS, kết nối, TLS, HTTP| B[API]
+    B --&gt;|AuthN, AuthZ, bounded work| C[Runtime worker]
+    C --&gt;|Socket và OS scheduler| D[PostgreSQL]
+    D --&gt;|Estimate, index, join| E[Đọc hoặc ghi dữ liệu]
+    E --&gt;|Commit và lưu bền vững theo cấu hình| F[Response]
+    F --&gt;|Timeout có thể dẫn đến retry| A
+</code></pre>
+<p><strong>Bằng chữ.</strong> Browser kết nối API. API kiểm tra quyền rồi cấp worker. Worker gửi query cho PostgreSQL. Database đọc hoặc commit theo yêu cầu. Response về muộn có thể khiến client retry. Với checkout, dùng <a href="practice/react-product/checkout.html">bộ test và dữ liệu rollout</a> để luyện bước cuối.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Mắt xích</th>
+<th scope="col">Cơ chế đủ để kể</th>
+<th scope="col">Vấn đề nâng cao</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kết nối</td>
+<td>DNS, transport, TLS, HTTP</td>
+<td>Phân biệt connect time, TTFB và application timeout. <a href="14-networking.html">Networking</a></td>
+</tr>
+<tr>
+<td>Ranh giới quyền</td>
+<td>AuthN → AuthZ → scoped DB query</td>
+<td>Tenant isolation trong cache và stream. <a href="18-web-security.html">Security</a></td>
+</tr>
+<tr>
+<td>Chạy code</td>
+<td>Goroutine hoặc JS task dùng runtime/OS scheduling</td>
+<td>Tìm queue wait, lock contention, GC và quota. <a href="17-concurrency-runtime.html">Runtime</a> · <a href="03-cpu-scheduling.html">OS scheduler</a></td>
+</tr>
+<tr>
+<td>Đọc</td>
+<td>Planner chọn scan, join, sort dựa trên estimates</td>
+<td>So selective vs broad query theo dữ liệu thật. <a href="16-postgresql-indexing.html">Indexing</a></td>
+</tr>
+<tr>
+<td>Ghi</td>
+<td>Transaction bảo vệ invariant, WAL/durability theo cấu hình</td>
+<td>Retry sau commit chưa nhận ACK, idempotency và replica lag. <a href="15-database.html">Transactions</a> · <a href="06-file-systems.html">File systems</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="ca-1--chỉ-tenant-lớn-bị-chậm">Ca 1 · Chỉ tenant lớn bị chậm</h2>
+<p>Dữ liệu giả lập. Cùng API và cùng query shape, tenant S có p99 30 ms, tenant L 410 ms. DNS và TLS ổn định. App queue p99 ổn định. DB plan cho L có outer rows thực tế 15.000, ước tính 100, inner index lookups 15.000 lần. Có index đã tạo. Nêu một giả thuyết và một cách bác bỏ.</p>
+<details>
+<summary>Mở lời giải ca 1</summary><p>Cardinality của tenant lớn bị ước tính thiếu có thể khuếch đại nested loop. So estimated/actual tại node đầu tiên lệch, <code>BUFFERS</code>, query plan theo nhiều tham số và waits trong DB. Kiểm tra stats, độ lệch và correlation. Nếu hai plan cùng làm ít công việc nhưng vẫn chậm, mở hướng lock wait, pool hoặc storage. Nếu điều chỉnh query/index, so cùng dữ liệu và nhiều workload shapes. <a href="16-postgresql-indexing.html#bu%E1%BB%95i-2--%C4%91%E1%BB%8Dc-explain-theo-th%E1%BB%A9-t%E1%BB%B1">Bài EXPLAIN</a></p>
+</details><h2 id="ca-2--client-timeout-order-vẫn-có">Ca 2 · Client timeout, order vẫn có</h2>
+<p>Request <code>POST /orders</code> đã commit sau 480 ms. Client timeout ở 500 ms rồi gửi lại. Client nói “TCP đáng tin thì sao tạo hai đơn được?”. Vẽ thứ tự commit, response và retry. Đề xuất invariant ở DB.</p>
+<details>
+<summary>Mở lời giải ca 2</summary><p>TCP xác nhận vận chuyển bytes theo semantics transport. App cần quyết định kết quả nghiệp vụ khi response không tới client. Gắn idempotency key với tenant và request semantics, lưu order ID hoặc kết quả trong cùng transaction được commit, dùng unique constraint để xử lý requests trùng đồng thời. Retry lấy kết quả đã lưu, với payload không khớp thì xử lý theo policy. Nếu cần tác động ra ngoài, lưu outbox trong transaction và thiết kế consumer idempotent.</p>
+</details><h2 id="ca-3--có-session-đọc-nhầm-tenant">Ca 3 · Có session, đọc nhầm tenant</h2>
+<p>Hai tenants đều có local order ID 42. Cache dùng key <code>order:42</code>. Authorization được thực hiện trong DB query nhưng cache hit bỏ qua đường DB. Hãy vẽ nơi scope bị mất và nêu test cần bổ sung.</p>
+<details>
+<summary>Mở lời giải ca 3</summary><p>Đi qua authorization ở server trên mọi đường xử lý. Dùng key phản ánh tenant và scope cần thiết, đồng thời xác minh quyền trước khi đưa dữ liệu ra. Test cùng ID giữa hai tenants với cache warm, một principal không có quyền và quy tắc cập nhật/revocation. <a href="18-web-security.html">Web Security</a></p>
+</details><h2 id="mock-12-phút">Mock 12 phút</h2>
+<ol>
+<li><strong>0–3 phút.</strong> Trả lời “What happens when you enter a URL?” rồi nối request vào API.</li>
+<li><strong>3–7 phút.</strong> Làm ca 1. Nói rõ một giả thuyết, một bằng chứng và điều sẽ thử tiếp.</li>
+<li><strong>7–10 phút.</strong> Làm ca 2 hoặc ca 3. Nói invariant bằng một câu tiếng Anh.</li>
+<li><strong>10–12 phút.</strong> Ghi hai chỗ đã làm được và một câu hẹn lần sau. Chấm cơ chế, biến thể và phép đo theo <a href="13-study-start.html#bi%E1%BA%BFt-khi-n%C3%A0o-%C4%91%C3%A3-%C4%91%E1%BB%A7-cho-ph%E1%BB%8Fng-v%E1%BA%A5n">thang 0–2</a>.</li>
+</ol>
+<p>Mẫu mở đầu tiếng Anh cho ca 1: “I would first locate the latency in a single request trace. If it is in the database, I would compare plans for the small and large tenants, especially actual versus estimated rows, loops, and buffers. Then I would test one change under the same data and load.”</p>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="18-web-security.html">Web Security · Quyền đi qua từng ranh giới</a></li><li><span>Bài tiếp</span><a href="38-backend-go.html">Backend Go · Từ ngôn ngữ đến service vận hành được</a></li></ul></nav>
+</main></div></body></html>

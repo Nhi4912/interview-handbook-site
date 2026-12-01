@@ -1,0 +1,132 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Applied AI Engineering · Bắt đầu trong 5 phút · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Operating Systems</a></li><li><a data-section href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/applied-ai.html">Applied AI</a></p><h1 id="applied-ai-engineering--bắt-đầu-trong-5-phút">Applied AI Engineering · Bắt đầu trong 5 phút</h1>
+<p><strong>Câu đầu hôm nay.</strong> Một trợ lý trả lời rất trôi chảy nhưng tài liệu tìm được không có câu trả lời. Bạn sẽ kiểm tra phần tìm tài liệu hay đổi model trước? Nói một dự đoán rồi mở đáp án.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#học-qua-một-hệ-thống">Học qua một hệ thống</a></li><li><a href="#12-kỹ-năng-qua-các-buổi-ngắn">12 kỹ năng qua các buổi ngắn</a></li><li><a href="#bằng-chứng-từ-mô-tả-công-việc">Bằng chứng từ mô tả công việc</a></li><li><a href="#dự-án-nối-kiến-thức">Dự án nối kiến thức</a></li></ul></details></nav>
+<details>
+<summary>Mở sau khi thử</summary><p>Kiểm tra liệu bằng chứng đã vào được context chưa. Nếu tài liệu cần thiết chưa được ingest, bị filter hoặc bị xếp quá thấp, sửa bước đó và đánh giá lại retrieval. Nếu evidence đã có mà câu trả lời vẫn sai, kiểm tra context assembly, cách model sử dụng bằng chứng và tiêu chí từ chối. Một model lớn hơn có thể thay đổi chất lượng tổng thể, nhưng cần đo lỗi ở từng bước để biết thay đổi nào có ích.</p>
+</details><h2 id="học-qua-một-hệ-thống">Học qua một hệ thống</h2>
+<p>Xuyên suốt là <strong>trợ lý kho kiến thức nội bộ</strong>. Người dùng hỏi chính sách, hệ thống tìm các tài liệu họ được phép xem, rồi trả lời kèm nguồn. Một nhánh nâng cao cho phép soạn bản nháp. Việc xuất bản cần quy trình có người duyệt.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart LR
+    Q[HTTP request] --&gt; P[Identity và quyền]
+    P --&gt; R[Tìm tài liệu được phép đọc]
+    R --&gt; C[Context và model]
+    C --&gt; V[Kiểm tra kết quả và nguồn]
+    V --&gt; A[Trả lời hoặc báo thiếu bằng chứng]
+    V --&gt; D[Bản nháp cần duyệt]
+</code></pre>
+<p><strong>Bằng chữ.</strong> Server xác thực trước khi lấy tài liệu được phép đọc. Model nhận context. Tầng kiểm tra đối chiếu kết quả với nguồn rồi trả lời, báo thiếu bằng chứng hoặc tạo bản nháp cần duyệt.</p>
+<p>HTTP deadlines và stream nối với <a href="14-networking.html">Networking</a>. Retrieval dùng tính chất của index và workload như trong <a href="16-postgresql-indexing.html">PostgreSQL</a>. Checkpoint và retry nối với <a href="21-postgresql-transactions-lab.html">transactions</a>. Quyền xem tài liệu và quyền dùng tool đi qua <a href="18-web-security.html">kiểm tra authorization</a>.</p>
+<h2 id="12-kỹ-năng-qua-các-buổi-ngắn">12 kỹ năng qua các buổi ngắn</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Buổi</th>
+<th scope="col">Nền phải nói được</th>
+<th scope="col">Biến thể hoặc việc thực hành</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01 · LLM inference</td>
+<td>Tokens, context, attention, prefill/decode</td>
+<td>Prompt lớn hay output dài làm chậm phần nào? <a href="23-llm-application.html#01--llm-inference">Bài 23</a></td>
+</tr>
+<tr>
+<td>02 · Structured output</td>
+<td>JSON hợp schema và hợp nghiệp vụ</td>
+<td>Citation trông hợp lệ nhưng không có trong evidence. <a href="23-llm-application.html#02--structured-outputs">Bài 23</a></td>
+</tr>
+<tr>
+<td>03 · Tool calling</td>
+<td>Model đề xuất, server xác thực và quyết định</td>
+<td>Tool arguments đúng schema nhưng vượt quyền. <a href="23-llm-application.html#03--tool-calling-v%C3%A0-mcp">Bài 23</a></td>
+</tr>
+<tr>
+<td>04 · Streaming</td>
+<td>Time-to-first-token, total latency, cancellation</td>
+<td>Client rời trước khi structured output hoàn tất. <a href="23-llm-application.html#04--streaming-v%C3%A0-cancellation">Bài 23</a></td>
+</tr>
+<tr>
+<td>05 · Ingestion</td>
+<td>Parse → chunk → metadata → index</td>
+<td>Cắt rời header khỏi bảng thì điều gì đổi? <a href="24-rag-retrieval-grounding.html#05--ingestion">Bài 24</a></td>
+</tr>
+<tr>
+<td>06 · Retrieval</td>
+<td>Search từ khóa, semantic search, rerank</td>
+<td>Tính Recall@K rồi chạy lab. <a href="24-rag-retrieval-grounding.html#06--retrieval">Bài 24</a></td>
+</tr>
+<tr>
+<td>07 · Grounding</td>
+<td>Evidence, citation, abstain</td>
+<td>Nguồn hợp lệ nhưng không hỗ trợ claim. <a href="24-rag-retrieval-grounding.html#07--grounded-generation">Bài 24</a></td>
+</tr>
+<tr>
+<td>08 · Agent loop</td>
+<td>State, một bước tool, điều kiện dừng</td>
+<td>Agent không tìm thêm được thông tin. <a href="25-ai-agents-workflows.html#08--agent-loop">Bài 25</a></td>
+</tr>
+<tr>
+<td>09 · Durable workflow</td>
+<td>Checkpoint, approval, idempotency</td>
+<td>Worker hỏng sau side effect, trước checkpoint. <a href="25-ai-agents-workflows.html#09--durable-workflow">Bài 25</a></td>
+</tr>
+<tr>
+<td>10 · Evaluation</td>
+<td>Golden cases và tách từng lớp lỗi</td>
+<td>Tổng điểm tăng nhưng tenant isolation fail. <a href="26-ai-production.html#10--evaluation">Bài 26</a></td>
+</tr>
+<tr>
+<td>11 · Reliability &amp; safety</td>
+<td>Trust boundary, retry, fallback</td>
+<td>Tài liệu yêu cầu tool làm việc ngoài quyền. <a href="26-ai-production.html#11--reliability-v%C3%A0-safety">Bài 26</a></td>
+</tr>
+<tr>
+<td>12 · Observability &amp; cost</td>
+<td>Trace, tokens, cost per successful task</td>
+<td>Model nhanh hơn nhưng số task đúng giảm. <a href="26-ai-production.html#12--observability-v%C3%A0-cost">Bài 26</a></td>
+</tr>
+</tbody></table></div>
+<p><strong>Nếu chỉ có ba buổi trước phỏng vấn:</strong> làm 01, rồi nhóm 06–07, rồi 10. Thêm 03 và 09 nếu vị trí thiên về agent workflow. Mỗi buổi chọn một câu, nói thử 30 giây, mở ví dụ, rồi thay một giả định. Dùng <a href="13-study-start.html">cách học 5/15/25 phút</a> nếu lỡ nhịp. Tỷ trọng gợi ý theo chat nguồn: 30% production, 25% RAG, 20% agents, 15% application và 10% LLM basics. Dùng tỷ trọng như lịch phân bổ, điều chỉnh theo vị trí.</p>
+<p><strong>Đào sâu inference:</strong> <a href="31-llm-kv-cache-context.html">KV cache, context window và bài tính bộ nhớ</a>.</p>
+<h2 id="bằng-chứng-từ-mô-tả-công-việc">Bằng chứng từ mô tả công việc</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nguồn chính chủ</th>
+<th scope="col">Tín hiệu về năng lực</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://openai.com/careers/applied-ai-engineer-singapore/">OpenAI Applied AI Engineer, Singapore</a></td>
+<td>Xây và triển khai ứng dụng AI, làm prototype, tích hợp hệ thống và xây evals</td>
+</tr>
+<tr>
+<td><a href="https://www.amazon.jobs/en/jobs/10538774/sr-sde-aws-agentic-workspaces-forefront-agentic-harness">AWS Senior SDE, WorkSpaces Forefront</a></td>
+<td>Xây agent loop và orchestration, xếp hạng context, dùng eval offline/online để quyết định phát hành</td>
+</tr>
+<tr>
+<td><a href="https://job-boards.greenhouse.io/worldquant/jobs/4668859006">WorldQuant AI Software Developer</a></td>
+<td>Đưa năng lực LLM và hệ thống sử dụng công cụ vào sản phẩm kỹ thuật cho quantitative finance</td>
+</tr>
+</tbody></table></div>
+<p>Đối chiếu các JD trên ngày 1 tháng 12 năm 2026. Đây là tín hiệu để chọn bài ôn. Câu hỏi trong handbook do mình soạn để luyện cơ chế, tình huống và trade-off.</p>
+<p>Luyện nói bằng <a href="28-ai-interview-drills.html">12 câu hỏi tiếng Anh, follow-ups và mock 15 phút</a>.</p>
+<h2 id="dự-án-nối-kiến-thức">Dự án nối kiến thức</h2>
+<ol>
+<li>Chạy <a href="27-ai-retrieval-lab.py" download="">lab retrieval cục bộ</a>. Thay query và nhìn false positives trước khi đổi thuật toán.</li>
+<li>Nếu tiếp tục xây project, giữ baseline và tập câu hỏi đã có đáp án trước khi thêm embeddings hay model. Dùng tài liệu giả lập và kiểm tra quyền trước retrieval.</li>
+<li>Chỉ thêm workflow bản nháp khi có câu hỏi vận hành rõ: lỗi ở đâu, ai có quyền duyệt, retry có thể lặp tác động nào, và phép đo cho thấy thay đổi cải thiện gì.</li>
+</ol>
+<p><strong>Điểm dừng:</strong> lưu một dòng “Lần tới thử một câu chưa trả lời được”, rồi đóng bài.</p>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài tiếp</span><a href="23-llm-application.html">LLM và Application Engineering</a></li></ul></nav>
+</main></div></body></html>

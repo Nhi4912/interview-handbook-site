@@ -1,0 +1,62 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Đọc EXPLAIN qua một lần chạy thật · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Chương trình học</a></li><li><a href="41-international-interview.html">Mock phỏng vấn</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li><li><a href="29-knowledge-map.html">Bản đồ kiến thức</a></li><li><a href="30-learning-methods.html">Cách học</a></li><li><a href="labs/README.html">Lab và bài tập</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="đọc-explain-qua-một-lần-chạy-thật">Đọc EXPLAIN qua một lần chạy thật</h1>
+<p><strong>Nếu có 5 phút:</strong> Đọc dòng này rồi che tài liệu: <strong>5 khách × 15 orders mỗi khách = 75 hàng qua nested loop</strong>. Giải thích số 5 đến từ đâu và vì sao nó ảnh hưởng chi phí. Sau đó thử với 5.000 khách.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#buổi-1--vì-sao-cùng-20-hàng-mà-làm-ít-việc-hơn">Buổi 1 · Vì sao cùng 20 hàng mà làm ít việc hơn</a></li><li><a href="#buổi-2--đọc-nested-loop-từ-phía-outer">Buổi 2 · Đọc nested loop từ phía outer</a></li><li><a href="#một-câu-phỏng-vấn-trong-30-giây">Một câu phỏng vấn trong 30 giây</a></li></ul></details></nav>
+<p>Các kết quả dưới đây lấy từ một lần chạy <a href="16-indexing-lab.sql" download="">lab 150.000 đơn hàng</a> trên PostgreSQL 18.3 qua PGlite 0.5.6. Mình rút gọn output để giữ các dòng cần đọc. Số liệu là ví dụ của môi trường thử nghiệm. Khi tự chạy trên PostgreSQL, plan còn tùy phiên bản, statistics, cài đặt và dữ liệu. <a href="https://www.postgresql.org/docs/18/using-explain.html">Cách PostgreSQL hiển thị EXPLAIN</a></p>
+<h2 id="buổi-1--vì-sao-cùng-20-hàng-mà-làm-ít-việc-hơn">Buổi 1 · Vì sao cùng 20 hàng mà làm ít việc hơn</h2>
+<p>Query lấy tối đa 20 paid orders mới nhất cho tenant 42. Có 25 hàng khớp trên tổng 150.000 hàng. Trước khi xem plan, đoán sau khi thêm index PostgreSQL có còn sort 25 hàng không.</p>
+<p><strong>Trước khi có index ghép</strong></p>
+<pre tabindex="0"><code class="language-text">Limit (actual ... rows=20.00 loops=1)
+  -&gt; Sort (actual ... rows=20.00 loops=1)
+       Sort Key: created_at DESC, id DESC
+       -&gt; Seq Scan on interview_orders (actual ... rows=25.00 loops=1)
+            Filter: ((tenant_id = 42) AND (status = 'paid'::text))
+            Rows Removed by Filter: 149975
+            Buffers: local hit=120 read=1130 written=729
+</code></pre>
+<p><strong>Sau khi có index ghép</strong></p>
+<pre tabindex="0"><code class="language-text">Limit (actual ... rows=20.00 loops=1)
+  -&gt; Index Only Scan using interview_orders_recent_idx
+       (actual ... rows=20.00 loops=1)
+       Index Cond: ((tenant_id = 42) AND (status = 'paid'::text))
+       Heap Fetches: 20
+       Buffers: local hit=20 read=4
+</code></pre>
+<ul>
+<li>Trước khi thêm index, scan tạo 25 hàng cho sort và loại 149.975 hàng. Sort chỉ chuyển 20 hàng lên <code>Limit</code>, nên đọc cả input lẫn output của sort.</li>
+<li>Sau khi thêm index, <code>Index Cond</code> giúp tìm đúng tenant/status. Index cung cấp đúng thứ tự nên bỏ node sort và dừng sau 20 hàng. Trong lần này, số block access quan sát ở node scan giảm từ 1.250 xuống 24 nếu cộng riêng <code>hit + read</code> ở mỗi scan.</li>
+<li>Tên <strong>Index Only Scan</strong> mô tả access path. <code>Heap Fetches: 20</code> cho biết executor vẫn phải tham chiếu heap để kiểm tra visibility. <code>local</code> là buffer của bảng tạm. Một buffer read ở đây chưa cho biết mức truy cập thiết bị vật lý.</li>
+</ul>
+<details>
+<summary>Tự kiểm tra · Nếu đổi sang tenant chiếm 80% số hàng thì sao?</summary><p>Nếu bỏ LIMIT và cần 120.000 hàng của tenant 1, một lượt đọc tuần tự có thể rẻ hơn nhiều lượt truy cập index và heap. Lần chạy này PostgreSQL dùng <code>Seq Scan</code>, trả 120.000 hàng và loại 30.000. So sánh này đổi cả tenant, điều kiện status, thứ tự và LIMIT. Để tách ảnh hưởng của selectivity, dùng cùng một query rồi chỉ đổi tenant ID. Sau đó cố định tenant và thử thêm LIMIT với cùng ORDER BY.</p>
+</details><p><strong>Điểm dừng:</strong> Che hai plans rồi vẽ lại <strong>scan → filter/sort → LIMIT</strong> trước index và <strong>index → LIMIT</strong> sau index.</p>
+<h2 id="buổi-2--đọc-nested-loop-từ-phía-outer">Buổi 2 · Đọc nested loop từ phía outer</h2>
+<p>Với 5 khách ở vùng south, plan dùng nested loop và một bitmap scan phía orders. Output rút gọn:</p>
+<pre tabindex="0"><code class="language-text">Nested Loop (actual ... rows=75.00 loops=1)
+  -&gt; Seq Scan on interview_customers c (actual ... rows=5.00 loops=1)
+  -&gt; Bitmap Heap Scan on interview_orders o (actual ... rows=15.00 loops=5)
+       Recheck Cond: (c.id = customer_id)
+       -&gt; Bitmap Index Scan on interview_orders_customer_idx
+            (actual ... rows=15.00 loops=5)
+            Index Cond: (customer_id = c.id)
+</code></pre>
+<p>Với từng khách outer, executor dùng customer ID để tra orders. Inner trả trung bình 15 hàng mỗi vòng, chạy 5 vòng, tổng bằng 75. Bitmap index scan xác định vị trí các hàng phù hợp, rồi bitmap heap scan đọc heap blocks. Với 9.995 khách ở vùng north, lần chạy dùng <code>Hash Join</code>, trả 149.925 hàng. Nó build hash table từ 9.995 khách và quét orders để tìm khớp. Hai query trả khối lượng khác nhau, nên dùng plan để giải thích cơ chế và số lần làm việc.</p>
+<details>
+<summary>Tự kiểm tra · Ước tính outer 5 nhưng thực tế 5.000, đọc dòng nào trước?</summary><p>Tìm node đầu tiên có ước tính lệch đáng kể, thường là filter hoặc join ở phía outer. Xem thống kê còn mới, phân bố lệch, correlation và tham số app đã dùng. Kiểm tra <code>loops</code> và buffers của inner để xem lệch ước tính có thực sự khuếch đại công việc. Thử một thay đổi trên dữ liệu tương đương và so cả trường hợp nhỏ lẫn lớn.</p>
+</details><h2 id="một-câu-phỏng-vấn-trong-30-giây">Một câu phỏng vấn trong 30 giây</h2>
+<blockquote>
+<p>“I read the plan from the input nodes upward. For a nested loop, I look at the outer row count, the inner cost and how many times it ran. For an index, I check whether it reduces rows visited, removes a sort, or stops early. I verify the change with actual rows and buffers on representative parameters.”</p>
+</blockquote>
+<p><strong>Lần sau mở:</strong> <a href="21-postgresql-transactions-lab.html">Lab hai request tranh món cuối</a>. Bài này chuyển từ câu hỏi “DB đọc bao nhiêu?” sang “Hai request cùng ghi thì ai được bán?”.</p>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="16-postgresql-indexing.html">PostgreSQL · Indexing và Query Optimization</a></li><li><span>Bài tiếp</span><a href="21-postgresql-transactions-lab.html">PostgreSQL lab · Hai request tranh món hàng cuối</a></li></ul></nav>
+</main></div></body></html>

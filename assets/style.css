@@ -271,3 +271,19 @@ main .search-results { padding: 0; list-style: none; }
   .site-menu ul { display: flex; flex-wrap: wrap; column-gap: .25rem; }
   .site-menu li { margin: 0; }
 }
+
+
+.study-nav .start-nav a {
+  color: var(--accent-deep);
+  background: var(--accent-soft);
+  font-weight: 720;
+  border: 1px solid var(--line);
+}
+
+.study-nav .start-nav a:hover {
+  background: #dcece1;
+}
+
+.chapter > p {
+  max-width: min(100%, 62ch);
+}

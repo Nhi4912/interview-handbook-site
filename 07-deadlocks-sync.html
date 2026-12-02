@@ -2,17 +2,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>07 · Deadlocks &amp; Synchronization · Interview Handbook</title>
+<title>07 · Đồng bộ và deadlock (Deadlocks &amp; Synchronization) · Interview Handbook</title>
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/study.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
-<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a data-section href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a data-section href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
-<p class="chapter-context"><a href="tracks/operating-systems.html">Operating Systems</a></p><h1 id="07--deadlocks--synchronization">07 · Deadlocks &amp; Synchronization</h1>
-<p><strong>Câu hỏi trục</strong> — How do we guarantee progress across shared resources?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#vấn-đề-và-mô-hình">Vấn đề và mô hình</a></li><li><a href="#coffman-và-wait-for-graph">Coffman và wait-for graph</a></li><li><a href="#producer-consumer-có-giới-hạn">Producer-consumer có giới hạn</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#bài-tập-dựng-graph-và-chọn-recovery">Bài tập dựng graph và chọn recovery</a></li><li><a href="#interview-qa">Interview Q&amp;A</a></li><li><a href="#thực-hành-và-tóm-tắt">Thực hành và tóm tắt</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
+<p class="chapter-context"><a href="tracks/operating-systems.html">Hệ điều hành</a></p><p><a id="07--deadlocks--synchronization"></a></p>
+<h1 id="07--đồng-bộ-và-deadlock-deadlocks--synchronization">07 · Đồng bộ và deadlock (Deadlocks &amp; Synchronization)</h1>
+<p><strong>Câu hỏi trục</strong> — How do we guarantee progress across shared resources?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#trong-chương-này">Trong chương này</a></li><li><a href="#vấn-đề-và-mô-hình">Vấn đề và mô hình</a></li><li><a href="#coffman-và-wait-for-graph">Coffman và wait-for graph</a></li><li><a href="#producer-consumer-có-giới-hạn">Producer-consumer có giới hạn</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#bài-tập-dựng-graph-và-chọn-recovery">Bài tập dựng graph và chọn recovery</a></li><li><a href="#interview-qa">Interview Q&amp;A</a></li><li><a href="#thực-hành-và-tóm-tắt">Thực hành và tóm tắt</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
 <p><strong>Vẽ hai mũi tên.</strong> A giữ khóa X, chờ khóa Y. B giữ Y, chờ X. Nếu không ai có thể nhả khóa trước khi lấy được khóa còn lại, hai tác vụ không tiến lên. Vẽ A → B và B → A, mỗi mũi tên có nghĩa “chờ tài nguyên bên kia đang giữ”.</p>
+<h2 id="trong-chương-này">Trong chương này</h2>
+<ol>
+<li><a href="#coffman-v%C3%A0-wait-for-graph">Khi nào hai luồng chờ nhau mãi?</a> Vẽ ai giữ khóa gì, ai đợi ai và vòng chờ xuất hiện ở đâu.</li>
+<li><a href="#b%C3%A0i-t%E1%BA%ADp-d%E1%BB%B1ng-graph-v%C3%A0-ch%E1%BB%8Dn-recovery">Sửa bằng cách đổi điều kiện nào?</a> Thử một thứ tự lấy khóa chung và giải thích vì sao nó cắt vòng.</li>
+<li><a href="#producer-consumer-c%C3%B3-gi%E1%BB%9Bi-h%E1%BA%A1n">Khi hàng đợi đầy hoặc rỗng thì ai chờ?</a> Dùng biến điều kiện để chờ trạng thái thay đổi, rồi kiểm lại khi tỉnh.</li>
+</ol>
+<p>Nếu chưa rõ lý do phải khóa dữ liệu, xem lại <a href="04-threads-concurrency.html#v%E1%BA%A5n-%C4%91%E1%BB%81-v%C3%A0-m%C3%B4-h%C3%ACnh">hai lần đọc và ghi xen nhau ở Chương 4</a>.</p>
 <details>
 <summary>Đổi điều kiện · Cả hai cùng lấy X trước rồi Y</summary><p>A có thể giữ X. B chờ X mà chưa giữ Y. Do đó A vẫn có thể lấy Y trong ca chỉ có hai khóa và hai tác vụ này. Quy tắc chỉ có tác dụng nếu mọi đường lấy cả hai khóa dùng cùng thứ tự. Nếu tài nguyên có nhiều instance, phải xét khả năng còn slot trước khi kết luận từ một cycle.</p>
 </details><h2 id="vấn-đề-và-mô-hình">Vấn đề và mô hình</h2>
@@ -201,5 +209,5 @@ close():
 <li>Condition variables, semaphore và common concurrency bugs. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
 <li>Tham khảo API và ví dụ transaction lock. <a href="https://man7.org/linux/man-pages/man3/pthread_cond_wait.3p.html">POSIX pthread_cond_wait</a> · <a href="https://www.postgresql.org/docs/current/explicit-locking.html">PostgreSQL explicit locking</a></li>
 </ul>
-<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="06-file-systems.html">06 · File Systems</a></li><li><span>Bài tiếp</span><a href="08-system-connections.html">System connections</a></li></ul></nav>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="06-file-systems.html">06 · Hệ thống tệp (File Systems)</a></li><li><span>Bài tiếp</span><a href="08-system-connections.html">System connections</a></li></ul></nav>
 </main></div></body></html>

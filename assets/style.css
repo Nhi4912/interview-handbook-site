@@ -164,6 +164,28 @@ p { margin: .7rem 0 1rem; }
 li + li { margin-top: .28rem; }
 main ul, main ol { padding-inline-start: 1.55rem; }
 
+.parallel-reading {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(.85rem, 2vw, 1.5rem);
+  margin-block: 1.1rem 1.4rem;
+}
+
+.parallel-reading > [lang] {
+  min-width: 0;
+  padding: .65rem clamp(.65rem, 1.6vw, 1rem) .85rem;
+  border-top: 2px solid #8eb7aa;
+  background: var(--accent-soft);
+  border-radius: 0 0 8px 8px;
+}
+
+.parallel-reading > [lang] > :first-child {
+  margin-top: 0;
+  color: var(--accent-deep);
+}
+
+.parallel-reading > [lang] > :last-child { margin-bottom: 0; }
+
 .table-scroll {
   max-width: 100%;
   overflow-x: auto;

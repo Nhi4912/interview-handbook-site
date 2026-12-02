@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>Frontend nâng cao · Từ JavaScript đến release · Interview Handbook</title>
+<title>Frontend · Từ JavaScript đến React · Interview Handbook</title>
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
@@ -10,30 +10,16 @@
 <div class="shell">
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a data-section href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
-<p class="chapter-context"><a href="tracks/react-product.html">React và Product</a></p><h1 id="frontend-nâng-cao--từ-javascript-đến-release">Frontend nâng cao · Từ JavaScript đến release</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p>JavaScript chạy hành vi trên trang. Sau phần này, học TypeScript để kiểm tra kiểu, rồi học browser và React để hiểu một thay đổi trên màn hình diễn ra thế nào.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#01--javascript-trên-trang-web">01 · JavaScript trên trang web</a></li><li><a href="#javascript--từ-scope-đến-event-loop">JavaScript · Từ scope đến event loop</a></li><li><a href="#typescript--biểu-diễn-trạng-thái-và-kiểm-dữ-liệu">TypeScript · Biểu diễn trạng thái và kiểm dữ liệu</a></li><li><a href="#trình-duyệt-và-react--render-khác-với-commit">Trình duyệt và React · Render khác với commit</a></li><li><a href="#react-identity--vì-sao-state-được-giữ-hoặc-đặt-lại">React identity · Vì sao state được giữ hoặc đặt lại?</a></li><li><a href="#kiến-trúc-hiệu-năng-và-accessibility">Kiến trúc, hiệu năng và accessibility</a></li></ul></details></nav>
+<p class="chapter-context"><a href="tracks/react-product.html">React và Product</a></p><p><a id="frontend-nâng-cao--từ-javascript-đến-release"></a></p>
+<h1 id="frontend--từ-javascript-đến-react">Frontend · Từ JavaScript đến React</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
+<p>Phần đầu học cách JavaScript chạy và TypeScript kiểm tra kiểu. Sau đó học cách trình duyệt vẽ trang, cách React cập nhật giao diện và cách giao diện nhận dữ liệu từ server. <a href="tracks/react-product.html#m%E1%BB%A5c-l%E1%BB%A5c-m%C3%B4n">Mục lục Frontend</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#01--javascript-trên-trang-web">01 · JavaScript trên trang web</a></li><li><a href="#02--typescript--kiểu-dữ-liệu">02 · TypeScript · Kiểu dữ liệu</a></li><li><a href="#03--browser--từ-mã-trang-đến-màn-hình">03 · Browser · Từ mã trang đến màn hình</a></li><li><a href="#04--react--từ-dữ-liệu-đến-giao-diện">04 · React · Từ dữ liệu đến giao diện</a></li><li><a href="#05--state-và-dữ-liệu-từ-server">05 · State và dữ liệu từ server</a></li><li><a href="#06--chất-lượng-và-vận-hành-frontend">06 · Chất lượng và vận hành frontend</a></li></ul></details></nav>
 <h2 id="01--javascript-trên-trang-web">01 · JavaScript trên trang web</h2>
 <p><strong>HTML</strong> đặt nội dung và cấu trúc. <strong>CSS</strong> quy định cách hiển thị. <strong>JavaScript</strong> chạy mã để phản hồi thao tác và thay đổi trang khi cần.</p>
 <p>Một <strong>biến</strong> giữ giá trị mà chương trình cần dùng. Một <strong>hàm</strong> gom những bước cần thực hiện. Trình duyệt có thể gọi hàm khi nhận một <strong>sự kiện</strong> (event) như click. Hàm nhận sự kiện thường được gọi là <strong>event handler</strong>.</p>
 <p>Trình duyệt biểu diễn trang thành các node gọi chung là <strong>DOM</strong>. JavaScript có thể đọc hoặc đổi DOM. Với React, bạn mô tả giao diện cần có từ dữ liệu, rồi React cập nhật DOM khi cần. <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting">MDN · JavaScript first steps</a> · <a href="https://react.dev/learn/render-and-commit">React · Render and Commit</a></p>
-<h2 id="javascript--từ-scope-đến-event-loop">JavaScript · Từ scope đến event loop</h2>
-<ul>
-<li><strong>Scope và closure.</strong> Function dùng lexical environment nơi nó được tạo. Một callback giữ binding nó tham chiếu, nên mỗi lần render React có thể tạo callback nhìn snapshot riêng. <code>let</code> trong mỗi vòng lặp tạo binding theo iteration. <code>var</code> trong function có một binding chung.</li>
-<li><strong>Prototype và <code>this</code>.</strong> Khi đọc property, JS tìm trên object rồi qua prototype chain. Với regular function, cách gọi quyết định <code>this</code>. Arrow function lấy <code>this</code> từ scope bao quanh. Tách <code>obj.method</code> thành callback làm mất receiver trừ khi bind hoặc bọc call.</li>
-<li><strong>Task và microtask.</strong> Đoạn script chạy đến khi xong. Khi browser thực hiện microtask checkpoint, nó xử lý các microtask đã xếp trước khi chọn task tiếp theo. <code>Promise.then</code> và <code>queueMicrotask</code> đưa callback vào microtask. Timer tạo task khi đủ điều kiện, nên <code>0</code> chỉ là độ trễ yêu cầu tối thiểu trong ví dụ. Rendering có thể diễn ra tại cơ hội phù hợp.</li>
-<li><strong>Debounce và throttle.</strong> Debounce trailing đợi một khoảng im lặng để gửi giá trị cuối. Throttle giới hạn tần suất theo khoảng thời gian. Debounce giảm số request, còn guard theo ID giữ tính đúng khi request đang chạy trả sai thứ tự.</li>
-</ul>
-<pre tabindex="0"><code class="language-js">console.log("start");
-setTimeout(() =&gt; console.log("timer"), 0);
-Promise.resolve().then(() =&gt; console.log("promise"));
-queueMicrotask(() =&gt; console.log("microtask"));
-console.log("finish");
-</code></pre>
-<details>
-<summary>Tự kiểm tra thứ tự chạy và đổi điều kiện</summary><p>Thứ tự là <code>start, finish, promise, microtask, timer</code>. Hai microtask vào hàng đợi theo thứ tự đăng ký. Nếu callback Promise xếp thêm một microtask, callback mới đứng sau <code>microtask</code> đã có, nhưng vẫn chạy trước timer trong ví dụ này. <a href="https://html.spec.whatwg.org/multipage/webappapis.html#event-loops">HTML Standard · event loops</a></p>
-</details><h3 id="theo-một-lần-gõ-trong-ô-tìm-kiếm">Theo một lần gõ trong ô tìm kiếm</h3>
-<p>Mỗi lần người dùng gõ, browser chạy callback <code>input</code> trong một task. Callback đọc giá trị, cập nhật state và có thể lên lịch công việc. Nếu chạy lọc 30.000 item đồng bộ trong callback, JavaScript giữ main thread trong lúc lọc. Promise của network có thể chưa phải nguyên nhân. Kiểm riêng thời gian người dùng đợi trước khi callback bắt đầu, thời gian callback giữ main thread và thời gian tới paint.</p>
-<p>Nếu callback cần truy cập một biến bao quanh, đó là <strong>closure</strong>. Hãy phân biệt <strong>binding với giá trị của nó</strong>. Hai callback tạo từ hai lần gọi function có thể giữ hai binding <code>query</code> khác nhau. Callback được giữ từ render cũ của React đọc snapshot của render đó. Đây là lý do log trong callback có thể nói <code>"a"</code> trong khi màn hình đã hiện <code>"ab"</code>.</p>
+<h3 id="javascript--từ-scope-đến-event-loop">JavaScript · Từ scope đến event loop</h3>
+<p><strong>Scope</strong> xác định đoạn mã nào có thể dùng một tên biến. JavaScript tìm tên ở phạm vi hiện tại rồi tìm ra các phạm vi bao quanh nơi đoạn mã được viết. Cách tìm theo vị trí trong mã gọi là <strong>lexical scope</strong>.</p>
+<p><strong>Closure</strong> là hàm cùng khả năng truy cập các biến bao quanh lúc nó được tạo. Khi hàm ngoài chạy xong, hàm bên trong vẫn có thể dùng biến mà nó đã tham chiếu.</p>
 <pre tabindex="0"><code class="language-js">function makeLabel(query) {
   return () =&gt; query;
 }
@@ -41,8 +27,31 @@ const first = makeLabel("a");
 const second = makeLabel("ab");
 console.log(first(), second()); // a ab
 </code></pre>
-<p>Mỗi lần gọi <code>makeLabel</code> tạo môi trường riêng. Nếu hai callbacks đóng trên cùng một biến <code>let query</code> được gán lại bên ngoài, chúng đọc cùng binding. Lần sau thử viết biến thể đó rồi so output.</p>
-<h2 id="typescript--biểu-diễn-trạng-thái-và-kiểm-dữ-liệu">TypeScript · Biểu diễn trạng thái và kiểm dữ liệu</h2>
+<p>Mỗi lần gọi <code>makeLabel</code> có một biến <code>query</code> riêng. Vì vậy <code>first()</code> đọc <code>"a"</code> và <code>second()</code> đọc <code>"ab"</code>. Nếu hai hàm cùng đọc một biến chung, khi biến đó đổi thì cả hai lần gọi sau đều thấy giá trị mới. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures">MDN · Closures</a></p>
+<h3 id="javascript-tìm-thuộc-tính-và-xác-định-this-thế-nào">JavaScript tìm thuộc tính và xác định this thế nào?</h3>
+<p>Một <strong>object</strong> giữ các thuộc tính. Khi đọc <code>item.title</code>, JavaScript tìm <code>title</code> ngay trên <code>item</code>. Nếu thiếu, nó đi tiếp qua chuỗi <strong>prototype</strong> cho tới khi tìm thấy hoặc hết chuỗi. Cơ chế này cho phép nhiều object dùng chung phương thức.</p>
+<p>Với một phương thức thông thường gọi bằng <code>item.show()</code>, <code>this</code> trong hàm là <code>item</code>. Nếu lấy riêng <code>const show = item.show</code> rồi gọi <code>show()</code>, lời gọi ấy không còn chỉ ra <code>item</code>. Với arrow function, <code>this</code> lấy từ phạm vi bao quanh lúc hàm được tạo. <a href="https://tc39.es/ecma262/#sec-ordinaryget">ECMAScript · OrdinaryGet</a> · <a href="https://tc39.es/ecma262/#sec-evaluatecall">ECMAScript · EvaluateCall</a></p>
+<h3 id="task-và-microtask-chạy-theo-thứ-tự-nào">Task và microtask chạy theo thứ tự nào?</h3>
+<p><strong>Event loop</strong> điều phối việc trình duyệt cần chạy. Một callback của sự kiện hoặc bộ hẹn giờ được xử lý trong một <strong>task</strong>. Khi task này xong, trình duyệt xử lý các <strong>microtask</strong> đang chờ trước khi lấy task tiếp theo. Hai nguồn thường gặp là <code>queueMicrotask</code> và callback <code>.then()</code> sau khi promise đã hoàn tất.</p>
+<pre tabindex="0"><code class="language-js">console.log("start");
+setTimeout(() =&gt; console.log("timer"), 0);
+Promise.resolve().then(() =&gt; console.log("promise"));
+queueMicrotask(() =&gt; console.log("microtask"));
+console.log("finish");
+</code></pre>
+<details>
+<summary>Tự kiểm tra thứ tự chạy và đổi điều kiện</summary><p>Thứ tự là <code>start, finish, promise, microtask, timer</code>. Hai lệnh <code>console.log</code> trực tiếp chạy trong task hiện tại. Hai microtask được xử lý theo thứ tự đưa vào hàng chờ. Callback timer thuộc một task sau đó, dù đối số delay là 0. <a href="https://html.spec.whatwg.org/multipage/webappapis.html#event-loops">HTML Standard · Event loops</a></p>
+</details><h3 id="theo-một-lần-gõ-trong-ô-tìm-kiếm">Theo một lần gõ trong ô tìm kiếm</h3>
+<p>Hàm xử lý sự kiện chạy trên <strong>main thread</strong> của trang. Nếu hàm lọc một danh sách lớn ngay trong lúc gõ, công việc đó có thể làm chậm lần cập nhật màn hình. Khi cần phân biệt chậm vì xử lý JavaScript hay chờ server, đo thời gian chạy hàm và thời gian request riêng.</p>
+<details>
+<summary>English recap · Scope, closure and event loop</summary><p lang="en">Scope determines where a name is accessible. A closure can still read variables from where it was created. The browser finishes the current task and drains pending microtasks before it takes the next task.</p></details><p><a id="typescript--biểu-diễn-trạng-thái-và-kiểm-dữ-liệu"></a></p>
+<h2 id="02--typescript--kiểu-dữ-liệu">02 · TypeScript · Kiểu dữ liệu</h2>
+<h3 id="kiểu-dữ-liệu-giúp-kiểm-tra-điều-gì">Kiểu dữ liệu giúp kiểm tra điều gì?</h3>
+<p>TypeScript mô tả giá trị nào được phép truyền vào một hàm, đọc từ một object hoặc gán vào một biến. Nếu tham số cần <code>number</code> mà mã truyền <code>string</code>, TypeScript báo lỗi khi kiểm kiểu. Khi đủ thông tin, TypeScript có thể tự suy ra kiểu từ mã. Đây là <strong>type inference</strong>. <a href="https://www.typescriptlang.org/docs/handbook/2/basic-types.html">TypeScript · The Basics</a></p>
+<p>TypeScript kiểm dựa trên mã và khai báo kiểu. Dữ liệu từ HTTP xuất hiện khi chương trình đã chạy. Ta có thể coi dữ liệu đó là <code>unknown</code> cho đến khi kiểm xong. Chẳng hạn nếu cần số, ứng dụng kiểm kiểu của giá trị thật sau khi đọc JSON.</p>
+<h3 id="khi-dữ-liệu-có-nhiều-trạng-thái">Khi dữ liệu có nhiều trạng thái</h3>
+<p>Một lần tải dữ liệu có thể đang chờ, thành công hoặc thất bại. <strong>Union type</strong> liệt kê các dạng hợp lệ. Trong ví dụ dưới, trường <code>kind</code> cho biết đang ở dạng nào. Sau khi kiểm <code>kind</code>, TypeScript biết nhánh nào có <code>data</code> và nhánh nào có <code>message</code>. Đó là <strong>narrowing</strong>.</p>
+<p><strong>Generic</strong> biểu diễn phần kiểu có thể thay đổi. Với <code>Remote&lt;T&gt;</code>, các trạng thái tải giữ cùng cấu trúc, còn <code>T</code> là kiểu dữ liệu ở nhánh thành công.</p>
 <pre tabindex="0"><code class="language-ts">type Remote&lt;T&gt; =
   | { kind: "idle" }
   | { kind: "loading"; requestId: number }
@@ -58,67 +67,39 @@ function describe&lt;T&gt;(state: Remote&lt;T&gt;): string {
   }
 }
 </code></pre>
-<p><code>kind</code> là discriminant để TypeScript thu hẹp union. Generic giữ quan hệ giữa kiểu input và output. <code>Pick</code> chọn trường, <code>Partial</code> làm trường optional, mapped type biến đổi mỗi key, conditional type rẽ nhánh theo quan hệ kiểu. Để thử inference, truyền object có <code>kind: "success"</code> vào hàm generic và quan sát kiểu nào được suy ra. TypeScript kiểm lúc build. Dữ liệu JSON đến từ network cần được parse và validate ở runtime trước khi coi là <code>T</code>.</p>
-<p><strong>Biến thể.</strong> Với PATCH chỉ cho phép đổi tên, định nghĩa payload riêng theo contract. <code>Partial&lt;User&gt;</code> còn mở cả các trường như role ở type level. Server vẫn phải kiểm quyền và các trường chấp nhận. <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript Handbook</a></p>
-<h2 id="trình-duyệt-và-react--render-khác-với-commit">Trình duyệt và React · Render khác với commit</h2>
+<p>Trong nhánh <code>"error"</code>, <code>state.message</code> hợp lệ vì dạng lỗi có trường này. Ở nhánh <code>"success"</code>, trường dành cho kết quả là <code>state.data</code>. <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript · Narrowing</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/generics.html">Generics</a></p>
+<details>
+<summary>Đọc sâu · Tạo kiểu từ một kiểu đã có</summary><p><code>Pick&lt;User, "name"&gt;</code> chọn một trường. <code>Partial&lt;User&gt;</code> làm các trường hiện có thành tùy chọn. Khi API chỉ nhận tên, kiểu dành riêng cho request giúp mô tả đúng những trường được gửi. Server vẫn kiểm dữ liệu và quyền lúc nhận request.</p>
+<p><strong>Mapped type</strong> áp cùng một quy tắc cho các thuộc tính của một kiểu. <strong>Conditional type</strong> chọn một kiểu kết quả tùy quan hệ giữa hai kiểu, theo dạng <code>T extends U ? X : Y</code>. <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html">TypeScript · Utility Types</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/mapped-types.html">Mapped Types</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/conditional-types.html">Conditional Types</a></p>
+</details><details>
+<summary>English recap · Static checking and runtime validation</summary><p lang="en">TypeScript checks how a value is used in the code. Incoming data still needs runtime validation. A discriminated union describes several valid shapes, and checking its discriminator narrows the type.</p></details><p><a id="trình-duyệt-và-react--render-khác-với-commit"></a></p>
+<h2 id="03--browser--từ-mã-trang-đến-màn-hình">03 · Browser · Từ mã trang đến màn hình</h2>
 <h3 id="trình-duyệt-vẽ-trang-như-thế-nào">Trình duyệt vẽ trang như thế nào?</h3>
-<p>Trình duyệt đọc HTML để tạo DOM rồi áp dụng quy tắc CSS. Bước <strong>layout</strong> tính vị trí và kích thước. Bước <strong>paint</strong> chuẩn bị nội dung cần vẽ. Tùy thay đổi trên trang, trình duyệt có thể thực hiện lại một số bước.</p>
+<p>Trình duyệt đọc HTML thành cây <strong>DOM</strong>, còn <strong>CSSOM</strong> biểu diễn các quy tắc CSS. Nó dùng cấu trúc trang và quy tắc CSS để tính kiểu hiển thị cho phần tử.</p>
+<ol>
+<li><strong>Layout</strong> tính kích thước và vị trí của nội dung cần hiển thị.</li>
+<li><strong>Paint</strong> xác định nội dung cần vẽ và thứ tự vẽ.</li>
+<li><strong>Compositing</strong> ghép các lớp hình ảnh thành khung hình.</li>
+</ol>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    H["HTML"] --&gt; D["DOM"]
+    C["CSS"] --&gt; S["CSSOM"]
+    D --&gt; T["Tính style"]
+    S --&gt; T
+    T --&gt; L["Layout"]
+    L --&gt; P["Paint"]
+    P --&gt; M["Compositing"]
+</code></pre>
+<p>Khi đổi kích thước một phần tử, vị trí các phần tử xung quanh có thể phải tính lại. Khi trình duyệt còn dùng được kết quả của một bước, nó có thể bỏ qua việc tính lại bước đó. <a href="https://developer.chrome.com/docs/chromium/renderingng-architecture">Chromium · RenderingNG architecture</a></p>
+<details>
+<summary>English recap · Layout, paint and compositing</summary><p lang="en">Layout determines size and position. Paint determines what should be drawn and in what order. Compositing combines layers into a frame.</p></details><h2 id="04--react--từ-dữ-liệu-đến-giao-diện">04 · React · Từ dữ liệu đến giao diện</h2>
 <h3 id="react-làm-gì-khi-dữ-liệu-đổi">React làm gì khi dữ liệu đổi?</h3>
 <p><strong>Component</strong> là một phần giao diện do React quản lý. Component nhận <strong>props</strong> từ bên ngoài và có thể giữ <strong>state</strong>, tức dữ liệu nó cần nhớ giữa các lần render.</p>
-<p>Trong <strong>render</strong>, React gọi component để tính giao diện cần có. Trong <strong>commit</strong>, React áp dụng thay đổi cần thiết vào DOM. Trình duyệt mới là bên vẽ các thay đổi đó lên màn hình. <a href="https://react.dev/learn/render-and-commit">React · Render and Commit</a></p>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Cơ chế</th>
-<th scope="col">Điều cần giải thích</th>
-<th scope="col">Phép thử</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>DOM, CSSOM, layout</td>
-<td>DOM biểu diễn cây tài liệu, CSSOM chứa quy tắc. Browser tính style và geometry khi cần. Paint mô tả nội dung vẽ. Compositing ghép các layer. Tùy thay đổi, browser có thể bỏ qua vài bước.</td>
-<td>So Performance trace khi đổi kích thước với khi thay transform.</td>
-</tr>
-<tr>
-<td>React render và commit</td>
-<td>Render gọi component để tính kết quả UI. Commit áp dụng thay đổi vào DOM. Fiber là chi tiết triển khai để React quản lý units of work. Khi phỏng vấn, bắt đầu bằng hợp đồng render/commit thay vì phụ thuộc Fiber internals.</td>
-<td>So React Profiler với browser trace. Một render có thể không đổi DOM.</td>
-</tr>
-<tr>
-<td>State và identity</td>
-<td>Mỗi render nhận snapshot state. Dùng updater <code>setCount(n =&gt; n + 1)</code> nếu giá trị mới phụ thuộc state trước. Vị trí, type và key tham gia xác định identity.</td>
-<td>Đổi thứ tự list bằng index keys với item editor, rồi thử stable IDs.</td>
-</tr>
-<tr>
-<td>Effects và Suspense</td>
-<td>Effect đồng bộ với hệ thống bên ngoài, có cleanup cho subscription hay lần fetch cũ. Suspense hiển thị fallback với nguồn dữ liệu/component tích hợp hỗ trợ nó. Promise tạo trong Effect tự nó không kích hoạt Suspense.</td>
-<td>Cố tình cho response cũ về sau và xác minh UI giữ kết quả mới.</td>
-</tr>
-</tbody></table></div>
-<p><strong>Ví dụ đã giải.</strong> Search lưu từ khóa người dùng nhập trong component. API cung cấp danh sách theo từ khóa và scope. Mỗi lượt lấy dữ liệu có request ID.</p>
-<p>Nếu <code>"ab"</code> về trước, lưu kết quả <code>"ab"</code>. Khi <code>"a"</code> về sau, guard loại nó vì ID không còn là hiện tại.</p>
-<p>Cancel có ích để giảm việc thừa. Cache key cần chứa query cùng các biến đã làm thay đổi kết quả. Khi optimistic update thất bại, áp dụng rollback hoặc refetch theo hợp đồng. <a href="https://react.dev/learn/render-and-commit">React · Render and Commit</a> · <a href="https://react.dev/learn/state-as-a-snapshot">React · State as a Snapshot</a> · <a href="https://react.dev/learn/synchronizing-with-effects">React · Effects</a> · <a href="https://react.dev/reference/react/Suspense">React · Suspense</a></p>
-<details>
-<summary>Biến thể · Người dùng đổi tenant khi request đang chạy</summary><p>Đổi scope của cache và của query. Bỏ kết quả thuộc lần lấy trước nếu UI đã sang tenant khác. Server luôn xác thực scope độc lập với cache UI. Test chuyển tenant A → B rồi chủ động trả A sau B. <a href="18-web-security.html">Phân quyền ứng dụng</a></p>
-</details><h3 id="thiết-kế-search-nhỏ-trước-khi-tối-ưu">Thiết kế search nhỏ trước khi tối ưu</h3>
-<p>Màn hình phải hiển thị kết quả theo đúng query và tenant. Khi gõ <code>a</code>, UI tạo <code>requestId 17</code>. Khi gõ <code>ab</code>, UI tạo <code>requestId 18</code>. Nếu 18 về trước, ta nhận kết quả. Nếu 17 về sau, ta chỉ nhận kết quả khi ID và scope còn khớp. Giữ input và pending state riêng với cache theo query. Dùng một event handler cho hành động submit, một adapter cho fetch và một kiểm tra ở chỗ dữ liệu chảy vào state.</p>
-<pre tabindex="0" class="diagram-source"><code class="language-mermaid">sequenceDiagram
-    participant U as Người dùng
-    participant R as React UI
-    participant A as API
-    U-&gt;&gt;R: Gõ a
-    R-&gt;&gt;A: Request 17
-    U-&gt;&gt;R: Gõ ab
-    R-&gt;&gt;A: Request 18
-    A--&gt;&gt;R: Kết quả 18
-    R-&gt;&gt;R: Nhận vì ID hiện tại là 18
-    A--&gt;&gt;R: Kết quả 17
-    R-&gt;&gt;R: Bỏ vì thuộc lần tìm cũ
-</code></pre>
-<p><strong>Bằng chữ.</strong> API trả request mới trước. UI nhận 18. Sau đó API trả request cũ 17, UI giữ kết quả đã có. Khi người dùng đổi tenant, identity còn phải thay đổi theo scope.</p>
-<p><strong>Nếu đây là nút Đặt hàng.</strong> Việc bỏ qua phản hồi thuộc checkout cũ giúp màn hình hiện tại hiển thị đúng dữ liệu. Đơn của checkout cũ vẫn có thể đã được lưu. Nếu khách mở lại checkout đó, dùng mã của thao tác để xác nhận kết quả. Khi test, kiểm riêng trạng thái trên màn hình và số đơn đã ghi. <a href="49-checkout-evidence.html#1--v%C3%AC-sao-giao-di%E1%BB%87n-ch%E1%BB%9D-h%E1%BA%BFt-gi%E1%BB%9D-d%C3%B9-%C4%91%C6%A1n-%C4%91%C3%A3-c%C3%B3">Theo từ màn hình xuống cơ sở dữ liệu</a></p>
-<p><strong>Đo một ca cụ thể.</strong> Giả sử trace tại 100 ms có input, handler bắt đầu ở 120 ms, xong ở 180 ms, frame tiếp theo hiển thị ở 200 ms. Ba khoảng tương ứng là 20, 60 và 20 ms. Handler đang chiếm phần lớn trong trace này. Giảm công việc đồng bộ hoặc số hàng render, rồi đo lại trên cùng thiết bị và dữ liệu. API p95 là một phép đo riêng. Một trace cũng chưa đủ để kết luận INP thực tế của toàn bộ người dùng. <a href="https://web.dev/articles/optimize-inp">Optimize INP</a></p>
-<h2 id="react-identity--vì-sao-state-được-giữ-hoặc-đặt-lại">React identity · Vì sao state được giữ hoặc đặt lại?</h2>
+<p>Khi state được cập nhật, React lên lịch <strong>render</strong>, tức gọi component để tính giao diện cần có. Trong lần <strong>commit</strong>, React áp dụng các thay đổi cần thiết vào DOM. Trình duyệt dùng DOM đã cập nhật để vẽ màn hình. Nếu kết quả giống lần trước, React có thể giữ nguyên DOM. <a href="https://react.dev/learn/render-and-commit">React · Render and Commit</a></p>
+<h3 id="state-là-ảnh-chụp-của-một-lần-render">State là ảnh chụp của một lần render</h3>
+<p><code>useState</code> là một <strong>Hook</strong> để component giữ state và yêu cầu cập nhật. Gọi <code>useState</code> ở cấp trên cùng của component để các lần gọi giữ thứ tự ổn định. Mỗi lần render nhận giá trị state tại lần đó. Hàm xử lý đang chạy vẫn đọc state của lần render đã tạo ra nó.</p>
+<p>Khi giá trị mới phụ thuộc vào giá trị trước đó, truyền hàm cập nhật, chẳng hạn <code>setCount(n =&gt; n + 1)</code>. React tính các hàm cập nhật lần lượt trên kết quả đang chờ. <a href="https://react.dev/learn/state-as-a-snapshot">React · State as a Snapshot</a> · <a href="https://react.dev/learn/queueing-a-series-of-state-updates">Queueing a Series of State Updates</a></p>
+<h3 id="react-identity--vì-sao-state-được-giữ-hoặc-đặt-lại">React identity · Vì sao state được giữ hoặc đặt lại?</h3>
 <p>React cần xác định component ở lần render mới có phải là component đã xuất hiện ở lần trước. Kết quả quyết định state nào được giữ lại. Điều này quan trọng ở form và danh sách vì một ô nhập có thể giữ nội dung người dùng đang sửa ngay cả khi props thay đổi.</p>
 <div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
 <p>React associates state with a component's position in the rendered tree. At a given level, the element type and its <code>key</code> help React match children between renders. A prop can change while the component keeps its identity and state.</p>
@@ -126,7 +107,7 @@ function describe&lt;T&gt;(state: Remote&lt;T&gt;): string {
 </div><div lang="vi"><p><strong>Tiếng Việt</strong></p>
 <p>React gắn state với vị trí của component trong cây đã render. Giữa các node con cùng cấp, React dùng loại phần tử và <code>key</code> để ghép component ở hai lần render. Props có thể đổi trong khi component vẫn giữ identity và state cũ.</p>
 <p>Khi hai phần tử đổi chỗ, key ổn định giúp state đi theo đúng phần tử. Đổi key của component tạo một identity mới ở vị trí đó và đặt lại state. Hãy chọn key theo đối tượng cần sở hữu state.</p>
-</div></div><h3 id="ví-dụ--đổi-người-nhận-mà-nội-dung-email-vẫn-còn">Ví dụ · Đổi người nhận mà nội dung email vẫn còn</h3>
+</div></div><h4 id="ví-dụ--đổi-người-nhận-mà-nội-dung-email-vẫn-còn">Ví dụ · Đổi người nhận mà nội dung email vẫn còn</h4>
 <p>Cột bên phải luôn render <code>&lt;DraftEditor recipient={recipient} /&gt;</code>. Bạn gõ nháp cho An rồi bấm sang Bình. Vị trí và component type vẫn như trước, nên local state của bản nháp còn đó dù prop <code>recipient</code> đổi.</p>
 <p>Nếu mỗi lần chọn người nhận đều cần một form mới, dùng <code>&lt;DraftEditor key={recipient.id} recipient={recipient} /&gt;</code>. Nếu cần giữ nháp riêng cho từng người để quay lại sửa, lưu bản nháp theo <code>recipient.id</code> ở cấp cao hơn. Khi đó lần đổi người nhận chỉ chọn bản nháp cần hiển thị. <a href="https://react.dev/learn/preserving-and-resetting-state">React · Preserving and Resetting State</a></p>
 <h3 id="hydration--từ-html-có-sẵn-đến-giao-diện-có-react">Hydration · Từ HTML có sẵn đến giao diện có React</h3>
@@ -134,14 +115,46 @@ function describe&lt;T&gt;(state: Remote&lt;T&gt;): string {
 <p>Giả sử server in <code>Theme: light</code>. Browser có <code>dark</code> trong <code>localStorage</code>. Nếu đọc storage trong render đầu rồi in <code>Theme: dark</code>, hai bên tạo nội dung khác nhau. Chọn cùng initial theme cho server và client. Sau hydration, đọc tùy chọn trong Effect rồi cập nhật. Nếu yêu cầu phải hiện đúng theme ngay từ HTML đầu, dùng một tùy chọn mà server có thể đọc và truyền xuống client qua cùng initial props. <a href="https://react.dev/reference/react-dom/client/hydrateRoot">React · hydrateRoot</a> · <a href="https://react.dev/reference/react/useEffect#displaying-different-content-on-the-server-and-the-client">React · Effects only run on the client</a></p>
 <details>
 <summary>Tự kiểm · Đổi tên người nhận nhưng ID giữ nguyên</summary><p>Nếu <code>key={recipient.id}</code>, việc sửa display name giữ nguyên identity và nháp. Nếu <code>key={recipient.name}</code>, đổi tên làm React tạo editor mới. Với hydration, hỏi thêm một câu riêng. Server và lần render đầu của browser có nhận cùng tên hay không?</p>
-</details><h2 id="kiến-trúc-hiệu-năng-và-accessibility">Kiến trúc, hiệu năng và accessibility</h2>
+</details><h3 id="khi-nào-cần-effect-và-suspense">Khi nào cần Effect và Suspense?</h3>
+<p><strong>Effect</strong> đồng bộ component với một hệ thống bên ngoài, chẳng hạn một lần đăng ký nhận thông báo. Khi đăng ký lại với dữ liệu mới hoặc component rời màn hình, React gọi hàm <strong>cleanup</strong> đã đăng ký để hủy công việc cũ. Dữ liệu tính được trực tiếp từ props hoặc state có thể tính trong render. <a href="https://react.dev/learn/synchronizing-with-effects">React · Synchronizing with Effects</a> · <a href="https://react.dev/learn/you-might-not-need-an-effect">You Might Not Need an Effect</a></p>
+<p><strong>Suspense</strong> hiển thị phần thay thế (<strong>fallback</strong>) trong lúc component hoặc nguồn dữ liệu tích hợp với Suspense chưa sẵn sàng. Tạo một promise trong Effect thường vẫn cần tự quản lý trạng thái tải. <a href="https://react.dev/reference/react/Suspense">React · Suspense</a></p>
+<h3 id="đọc-sâu--reconciliation-và-fiber">Đọc sâu · Reconciliation và Fiber</h3>
+<p>Khi tính cây giao diện mới, React xác định phần nào còn tương ứng với cây cũ. Quá trình xác định phần cần giữ và phần cần cập nhật gọi là <strong>reconciliation</strong>. Type, vị trí và key giúp React nhận ra identity của component. <strong>Fiber</strong> là chi tiết triển khai để React biểu diễn và điều phối công việc này. <a href="https://react.dev/learn/preserving-and-resetting-state">React · Preserving and Resetting State</a></p>
+<h2 id="05--state-và-dữ-liệu-từ-server">05 · State và dữ liệu từ server</h2>
+<p><strong>UI state</strong> giữ thông tin phục vụ tương tác, chẳng hạn từ khóa đang gõ. <strong>Server data</strong> đến từ API và có thể đổi bên ngoài trang. Ứng dụng có thể lưu bản vừa lấy vào <strong>cache</strong> để dùng lại. Cache key cần gồm các yếu tố làm đổi kết quả, chẳng hạn từ khóa, bộ lọc và phạm vi tài khoản.</p>
+<p>Sau khi ghi dữ liệu mới, đánh dấu cache cũ để lấy lại khi cần. Cách này gọi là <strong>invalidation</strong>. <strong>Optimistic update</strong> cho giao diện hiện kết quả dự kiến ngay trong lúc chờ. Nếu server báo lỗi, giao diện cần khôi phục giá trị cũ hoặc tải lại kết quả chính xác.</p>
+<h3 id="thiết-kế-search-nhỏ-trước-khi-tối-ưu">Thiết kế search nhỏ trước khi tối ưu</h3>
+<p>Màn hình gửi yêu cầu <strong>17</strong> cho từ khóa <code>a</code>, rồi yêu cầu <strong>18</strong> cho <code>ab</code>. Nếu 18 trả trước, hiển thị kết quả của 18. Nếu 17 trả sau, chỉ nhận kết quả khi nó còn thuộc lần tìm hiện tại.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">sequenceDiagram
+    participant R as Giao diện
+    participant A as API
+    R-&gt;&gt;A: 17 · a
+    R-&gt;&gt;A: 18 · ab
+    A--&gt;&gt;R: 18 · Nhận
+    A--&gt;&gt;R: 17 · Bỏ vì đã có lần tìm mới
+</code></pre>
+<p><strong>Debounce</strong> đợi người dùng ngừng gõ một lúc rồi tìm. <strong>Throttle</strong> giới hạn tần suất gọi dù người dùng vẫn thao tác. Cả hai giúp giảm số lần gọi. Kiểm tra request nào còn hiện hành giúp giữ đúng kết quả khi phản hồi về sai thứ tự.</p>
+<details>
+<summary>Biến thể · Người dùng đổi tenant khi request đang chạy</summary><p><strong>Tenant</strong> là phạm vi tổ chức hoặc tài khoản đang làm việc. Khi đổi tenant, dùng cache key theo phạm vi mới và bỏ phản hồi thuộc phạm vi cũ. Server vẫn xác thực phạm vi của từng yêu cầu. <a href="18-web-security.html">Phân quyền ứng dụng</a></p>
+</details><p><a id="kiến-trúc-hiệu-năng-và-accessibility"></a></p>
+<h2 id="06--chất-lượng-và-vận-hành-frontend">06 · Chất lượng và vận hành frontend</h2>
+<h3 id="kiến-trúc">Kiến trúc</h3>
+<p><strong>Feature module</strong> gom giao diện, cách lấy dữ liệu và test của một tính năng. <strong>Design system</strong> cung cấp các thành phần dùng chung như nút và trường nhập. Khi đổi một tính năng, sửa phần riêng của nó. Khi cần đổi hành vi của nút ở nhiều nơi, xem thành phần dùng chung.</p>
+<p><strong>Monorepo</strong> đặt nhiều package hoặc ứng dụng trong một repo. <strong>Micro-frontends</strong> chia giao diện thành các phần có thể triển khai theo nhóm. Chọn theo ranh giới sở hữu và cách phát hành. Việc tách triển khai làm tăng phần tích hợp mà các nhóm phải duy trì.</p>
+<h3 id="hiệu-năng">Hiệu năng</h3>
 <ul>
-<li><strong>Ranh giới.</strong> Một feature module có route, UI, data adapter và test của nó. Design system quản lý primitive dùng chung như button và form field. Monorepo giúp chia package, tool và thay đổi đồng bộ. Micro-frontends hợp khi cần độc lập triển khai theo team và chấp nhận chi phí tích hợp, trùng dependency và quản lý design consistency.</li>
-<li><strong>Đo trước khi tối ưu.</strong> LCP là thời gian đến lần hiển thị phần tử nội dung lớn đủ điều kiện. INP đo độ trễ phản hồi tương tác trong lượt truy cập. CLS đo layout shifts ngoài dự kiến theo cơ chế tính của metric. Nếu search gõ lag, ghi trace input delay, phần xử lý và thời gian đến paint. Lazy loading giảm phần tải ban đầu nhưng cần kiểm waterfall. Virtualization giảm số node, cần kiểm cuộn và keyboard. <a href="https://web.dev/articles/vitals">Core Web Vitals</a> · <a href="https://web.dev/articles/optimize-inp">Optimize INP</a></li>
-<li><strong>Accessibility.</strong> Ưu tiên <code>button</code>, <code>label</code>, headings và danh sách native. Test Tab/Shift+Tab, Enter/Space, tên truy cập, thông báo lỗi và focus sau cập nhật. Với widget có ARIA, kiểm cả hành vi bàn phím mà pattern yêu cầu. <a href="https://developer.mozilla.org/en-US/curriculum/core/accessibility/">MDN Curriculum · Accessibility</a> · <a href="https://www.w3.org/WAI/ARIA/apg/">W3C ARIA Authoring Practices</a></li>
-<li><strong>An toàn phát hành.</strong> Giữ authorization trên server. Khi đọc qua origin khác, xét CORS theo phương thức/headers, cookie và credentials. CSP là một lớp phòng vệ XSS. Chọn metric, feature flag, cohort, thời điểm dừng và cách rollback. <a href="14-networking.html">Networking</a> · <a href="18-web-security.html">Web security</a></li>
-<li><strong>Chọn test theo rủi ro.</strong> Unit cho hàm thuần như dedupe, integration cho nhập liệu → request → trạng thái, E2E cho luồng checkout và tenant switching, snapshot ảnh cho layout đã định, axe cộng bàn phím và screen reader cho accessibility. Chạy ca lỗi trước khi mở rộng rollout.</li>
+<li><strong>LCP</strong> đo thời điểm phần tử nội dung lớn nhất đủ điều kiện trong vùng nhìn thấy được hiển thị.</li>
+<li><strong>INP</strong> phản ánh độ trễ khi người dùng tương tác và chờ khung hình tiếp theo.</li>
+<li><strong>CLS</strong> đo mức xê dịch bố cục ngoài dự kiến.</li>
 </ul>
+<p>Nếu gõ bị chậm, xem riêng thời gian đợi callback, thời gian xử lý và thời gian đến khung hình. <strong>Lazy loading</strong> trì hoãn tải phần chưa cần. <strong>Virtualization</strong> giới hạn số hàng đang dựng trong danh sách dài. Chọn cách sửa theo phần tốn thời gian đã đo được. <a href="https://web.dev/articles/vitals">Core Web Vitals</a> · <a href="https://web.dev/articles/optimize-inp">Optimize INP</a></p>
+<h3 id="bảo-mật-ở-ranh-giới-browser-và-server">Bảo mật ở ranh giới browser và server</h3>
+<p><strong>Origin</strong> gồm giao thức, tên máy và cổng. <strong>CORS</strong> quy định khi nào trình duyệt cho JavaScript đọc phản hồi từ origin khác. Server vẫn phải kiểm quyền cho yêu cầu. <strong>CSP</strong> giới hạn tài nguyên trang được phép tải hoặc chạy, giúp giảm rủi ro XSS. Mỗi vấn đề có một ranh giới riêng. <a href="14-networking.html#5--proxy-load-balancing-cdn-v%C3%A0-cors">HTTP, cache và CORS</a> · <a href="18-web-security.html">Session, XSS và CSRF</a></p>
+<h3 id="accessibility">Accessibility</h3>
+<p>Dùng các phần tử HTML đúng chức năng, như <code>button</code> cho thao tác và <code>label</code> cho trường nhập. Kiểm tra người dùng có thể di chuyển bằng Tab, kích hoạt nút từ bàn phím và biết mình đang ở đâu sau khi trang thay đổi. Với widget tùy chỉnh, kiểm thêm vai trò và cách điều khiển theo mẫu ARIA. <a href="https://www.w3.org/WAI/ARIA/apg/">W3C · ARIA Authoring Practices</a></p>
+<h3 id="kiểm-thử-và-phát-hành">Kiểm thử và phát hành</h3>
+<p><strong>Unit test</strong> kiểm một đơn vị nhỏ. <strong>Integration test</strong> kiểm các phần phối hợp, như nhập liệu rồi hiển thị kết quả API. <strong>End-to-end test</strong> đi qua một luồng người dùng trong ứng dụng. Visual regression kiểm bố cục. Kiểm accessibility thêm bằng bàn phím và công cụ đọc màn hình.</p>
+<p>Khi phát hành, dùng <strong>feature flag</strong> nếu cần mở tính năng theo từng nhóm. Theo dõi lỗi và chỉ số đã chọn để quyết định mở rộng hay quay lui. <a href="33-react-product-engineer-roadmap.html">Từ tính năng đến phát hành</a></p>
 
 </section><section class="lesson-panel" id="phong-van"><details>
 <summary><span lang="en">Why can a draft move to the wrong row after reordering?</span> · <span lang="vi">Vì sao sắp xếp lại danh sách có thể khiến bản nháp nhảy sang hàng khác?</span></summary><div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>

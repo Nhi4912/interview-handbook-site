@@ -11,8 +11,8 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a data-section href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/operating-systems.html">Hệ điều hành</a></p><p><a id="02--process-management"></a></p>
-<h1 id="02--tiến-trình-và-luồng-process-management">02 · Tiến trình và luồng (Process Management)</h1>
-<p><strong>Câu hỏi của bài.</strong> Ở Chương 1, chương trình đang chờ nhập chữ có thể nhường CPU. Nếu đã có chữ mà chương trình vẫn chưa tiếp tục, nó còn đợi gì?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#trong-chương-này">Trong chương này</a></li><li><a href="#vấn-đề-và-mô-hình">Vấn đề và mô hình</a></li><li><a href="#cơ-chế-context-switch-và-vòng-đời">Cơ chế context switch và vòng đời</a></li><li><a href="#chọn-ipc-theo-bài-toán">Chọn IPC theo bài toán</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#bài-tập-vòng-đời-của-worker">Bài tập vòng đời của worker</a></li><li><a href="#interview-qa">Interview Q&amp;A</a></li><li><a href="#thực-hành-và-tóm-tắt">Thực hành và tóm tắt</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
+<h1 id="02--tiến-trình-và-luồng-process-management">02 · Tiến trình và luồng (Process Management)</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
+<p><strong>Câu hỏi của bài.</strong> Ở Chương 1, chương trình đang chờ nhập chữ có thể nhường CPU. Nếu đã có chữ mà chương trình vẫn chưa tiếp tục, nó còn đợi gì?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#trong-chương-này">Trong chương này</a></li><li><a href="#vấn-đề-và-mô-hình">Vấn đề và mô hình</a></li><li><a href="#cơ-chế-context-switch-và-vòng-đời">Cơ chế context switch và vòng đời</a></li><li><a href="#chọn-ipc-theo-bài-toán">Chọn IPC theo bài toán</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#bài-tập-vòng-đời-của-worker">Bài tập vòng đời của worker</a></li><li><a href="#thực-hành-và-tóm-tắt">Thực hành và tóm tắt</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
 <h2 id="trong-chương-này">Trong chương này</h2>
 <ol>
 <li><a href="#v%E1%BA%A5n-%C4%91%E1%BB%81-v%C3%A0-m%C3%B4-h%C3%ACnh">Phân biệt tiến trình, luồng và ba trạng thái</a>. Nhìn một chương trình được mở hai lần rồi xem một luồng đi từ đợi dữ liệu đến chạy.</li>
@@ -135,66 +135,16 @@
 <p>Trong lúc không có dữ liệu nhưng writer còn mở, consumer đọc blocking và ngủ. Khi producer exit, các FD của nó đóng. Consumer đọc hết dữ liệu đã buffer rồi nhận EOF và có thể exit, sau đó shell thu status của hai child.</p>
 <p>Nếu shell còn giữ một bản sao của đầu ghi, điều kiện EOF chưa đạt dù producer đã chết.</p>
 <p><strong>Tự kiểm tra.</strong> Nếu consumer chậm, burst ghi lớn có thể làm pipe đầy và khiến producer block. Backpressure xuất hiện ở ranh giới pipe. Lúc ấy, cả việc người đọc chậm và phụ thuộc I/O của người đọc đáng đo trước khi tăng buffer. Một buffer lớn chỉ hấp thụ burst tạm thời nếu tốc độ trung bình của producer vượt consumer.</p>
-<h2 id="interview-qa">Interview Q&amp;A</h2>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">ID</th>
-<th scope="col" lang="en">Question</th>
-<th scope="col" lang="en">Sample answer</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>PR01</td>
-<td lang="en">What is a process?</td>
-<td lang="en">A process is a running program instance and a resource container. It has an address space, OS-managed resources, and at least one execution thread while running.</td>
-</tr>
-<tr>
-<td>PR02</td>
-<td lang="en">Compare process and thread.</td>
-<td lang="en">A process provides a resource and isolation boundary. Threads are schedulable execution flows with separate registers and stacks, usually sharing the process address space and descriptors.</td>
-</tr>
-<tr>
-<td>PR03</td>
-<td lang="en">What is stored in a PCB?</td>
-<td lang="en">It holds or points to execution and management information such as identity, scheduling state and memory metadata. The exact split between per-thread and shared process structures varies by operating system.</td>
-</tr>
-<tr>
-<td>PR04</td>
-<td lang="en">What happens in a context switch?</td>
-<td lang="en">The kernel preserves the outgoing task's execution state and restores another task. Address space context may also change, and working-set disruption can add overhead.</td>
-</tr>
-<tr>
-<td>PR05</td>
-<td lang="en">What happens on blocking I/O?</td>
-<td lang="en">The thread waits for the needed event and another task can run. A wakeup makes the waiting thread eligible to run. Dispatch is a separate scheduling decision.</td>
-</tr>
-<tr>
-<td>PR06</td>
-<td lang="en">How do fork and exec differ?</td>
-<td lang="en">Fork creates a child. Exec replaces the program image of the caller and keeps its PID. A typical shell combines them for an external command.</td>
-</tr>
-<tr>
-<td>PR07</td>
-<td lang="en">How does copy-on-write help fork?</td>
-<td lang="en">Parent and child can share physical pages until a private write needs a copy. This is useful when a child soon calls exec and never modifies most inherited pages.</td>
-</tr>
-<tr>
-<td>PR08</td>
-<td lang="en">Compare a zombie and an orphan.</td>
-<td lang="en">A zombie has exited and keeps status for its parent to collect. An orphan loses its original parent and can continue running under a new parent.</td>
-</tr>
-<tr>
-<td>PR09</td>
-<td lang="en">When would you choose shared memory over sockets?</td>
-<td lang="en">I would consider it for a local, measured data-copy bottleneck if I can manage the layout, synchronization and crash recovery. A socket keeps ownership and process failure boundaries simpler.</td>
-</tr>
-<tr>
-<td>PR10</td>
-<td lang="en">Why does a pipe reader fail to see EOF?</td>
-<td lang="en">EOF requires every write end to close after buffered data is consumed. A duplicate or inherited write descriptor can keep the pipe open.</td>
-</tr>
-</tbody></table></div>
+<h2 id="thực-hành-và-tóm-tắt">Thực hành và tóm tắt</h2>
+<p>Dự đoán process state trong <a href="12-hands-on-labs.html#lab-03--process-state">lab 03</a> và điều kiện EOF trong <a href="12-hands-on-labs.html#lab-04--ipc-v%C3%A0-eof">lab 04</a>. Tự vẽ lần lượt kernel entry, wait, wakeup, scheduling và return-to-user của chính worker. Với mỗi bước, nói thread nào đang chạy và dữ liệu nào chuyển chủ.</p>
+<p>Nhớ mô hình <strong>process giữ tài nguyên, thread giữ execution state</strong>. Runnable đủ điều kiện dùng CPU. Sleeping chờ một sự kiện hoặc điều kiện. Syscall và context switch là hai lớp khác nhau. <code>fork</code> sinh child, <code>exec</code> thay image và <code>wait</code> lấy exit state.</p>
+<h2 id="đọc-thêm">Đọc thêm</h2>
+<ul>
+<li>Process abstraction, API và direct execution. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
+<li>Hành vi Linux của tiến trình và IPC. <a href="https://man7.org/linux/man-pages/man2/fork.2.html">fork(2)</a> · <a href="https://man7.org/linux/man-pages/man2/wait.2.html">wait(2)</a> · <a href="https://man7.org/linux/man-pages/man7/pipe.7.html">pipe(7)</a></li>
+</ul>
+</section><section class="lesson-panel" id="phong-van"><h2 id="interview-qa">Interview Q&amp;A</h2>
+<ul class="interview-questions" role="list"><li><span class="question-meta">PR01</span><p class="interview-question" lang="en">What is a process?</p><details><summary>Xem đáp án PR01</summary><div lang="en">A process is a running program instance and a resource container. It has an address space, OS-managed resources, and at least one execution thread while running.</div></details></li><li><span class="question-meta">PR02</span><p class="interview-question" lang="en">Compare process and thread.</p><details><summary>Xem đáp án PR02</summary><div lang="en">A process provides a resource and isolation boundary. Threads are schedulable execution flows with separate registers and stacks, usually sharing the process address space and descriptors.</div></details></li><li><span class="question-meta">PR03</span><p class="interview-question" lang="en">What is stored in a PCB?</p><details><summary>Xem đáp án PR03</summary><div lang="en">It holds or points to execution and management information such as identity, scheduling state and memory metadata. The exact split between per-thread and shared process structures varies by operating system.</div></details></li><li><span class="question-meta">PR04</span><p class="interview-question" lang="en">What happens in a context switch?</p><details><summary>Xem đáp án PR04</summary><div lang="en">The kernel preserves the outgoing task's execution state and restores another task. Address space context may also change, and working-set disruption can add overhead.</div></details></li><li><span class="question-meta">PR05</span><p class="interview-question" lang="en">What happens on blocking I/O?</p><details><summary>Xem đáp án PR05</summary><div lang="en">The thread waits for the needed event and another task can run. A wakeup makes the waiting thread eligible to run. Dispatch is a separate scheduling decision.</div></details></li><li><span class="question-meta">PR06</span><p class="interview-question" lang="en">How do fork and exec differ?</p><details><summary>Xem đáp án PR06</summary><div lang="en">Fork creates a child. Exec replaces the program image of the caller and keeps its PID. A typical shell combines them for an external command.</div></details></li><li><span class="question-meta">PR07</span><p class="interview-question" lang="en">How does copy-on-write help fork?</p><details><summary>Xem đáp án PR07</summary><div lang="en">Parent and child can share physical pages until a private write needs a copy. This is useful when a child soon calls exec and never modifies most inherited pages.</div></details></li><li><span class="question-meta">PR08</span><p class="interview-question" lang="en">Compare a zombie and an orphan.</p><details><summary>Xem đáp án PR08</summary><div lang="en">A zombie has exited and keeps status for its parent to collect. An orphan loses its original parent and can continue running under a new parent.</div></details></li><li><span class="question-meta">PR09</span><p class="interview-question" lang="en">When would you choose shared memory over sockets?</p><details><summary>Xem đáp án PR09</summary><div lang="en">I would consider it for a local, measured data-copy bottleneck if I can manage the layout, synchronization and crash recovery. A socket keeps ownership and process failure boundaries simpler.</div></details></li><li><span class="question-meta">PR10</span><p class="interview-question" lang="en">Why does a pipe reader fail to see EOF?</p><details><summary>Xem đáp án PR10</summary><div lang="en">EOF requires every write end to close after buffered data is consumed. A duplicate or inherited write descriptor can keep the pipe open.</div></details></li></ul>
 <h3 id="follow-up">Follow-up</h3>
 <ul>
 <li>PR04 → Do two threads in one process preserve TLB locality? <strong>Gợi ý:</strong> address space có thể giữ, nhưng thread working set, migration và tagging ảnh hưởng kết quả.</li>
@@ -207,13 +157,5 @@
 <li><strong>PR07.</strong> Private writable mappings có thể dùng copy-on-write sau fork. Shared mappings vẫn chia sẻ theo hợp đồng. Một read-only mapping có thể dùng chung mà không cần tạo bản copy ghi.</li>
 <li><strong>PR10.</strong> Close-on-exec tự đóng FD khi exec thành công. Nếu child không exec, FD vẫn mở. Đóng ngay đầu pipe thừa sau fork để reader có thể thấy EOF khi writers kết thúc.</li>
 </ul>
-</details><h2 id="thực-hành-và-tóm-tắt">Thực hành và tóm tắt</h2>
-<p>Dự đoán process state trong <a href="12-hands-on-labs.html#lab-03--process-state">lab 03</a> và điều kiện EOF trong <a href="12-hands-on-labs.html#lab-04--ipc-v%C3%A0-eof">lab 04</a>. Tự vẽ lần lượt kernel entry, wait, wakeup, scheduling và return-to-user của chính worker. Với mỗi bước, nói thread nào đang chạy và dữ liệu nào chuyển chủ.</p>
-<p>Nhớ mô hình <strong>process giữ tài nguyên, thread giữ execution state</strong>. Runnable đủ điều kiện dùng CPU. Sleeping chờ một sự kiện hoặc điều kiện. Syscall và context switch là hai lớp khác nhau. <code>fork</code> sinh child, <code>exec</code> thay image và <code>wait</code> lấy exit state.</p>
-<h2 id="đọc-thêm">Đọc thêm</h2>
-<ul>
-<li>Process abstraction, API và direct execution. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
-<li>Hành vi Linux của tiến trình và IPC. <a href="https://man7.org/linux/man-pages/man2/fork.2.html">fork(2)</a> · <a href="https://man7.org/linux/man-pages/man2/wait.2.html">wait(2)</a> · <a href="https://man7.org/linux/man-pages/man7/pipe.7.html">pipe(7)</a></li>
-</ul>
-<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="01-os-overview.html">01 · Hệ điều hành làm gì khi bạn chạy một chương trình?</a></li><li><span>Bài tiếp</span><a href="03-cpu-scheduling.html">03 · Chia thời gian CPU (CPU Scheduling)</a></li></ul></nav>
+</details></section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="01-os-overview.html">01 · Hệ điều hành làm gì khi bạn chạy một chương trình?</a></li><li><span>Bài tiếp</span><a href="03-cpu-scheduling.html">03 · Chia thời gian CPU (CPU Scheduling)</a></li></ul></nav>
 </main></div></body></html>

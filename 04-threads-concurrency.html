@@ -11,8 +11,8 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a data-section href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/operating-systems.html">Hệ điều hành</a></p><p><a id="04--threads--concurrency"></a></p>
-<h1 id="04--luồng-và-đồng-thời-threads--concurrency">04 · Luồng và đồng thời (Threads &amp; Concurrency)</h1>
-<p><strong>Câu hỏi trục</strong> — How can multiple execution flows share resources and preserve an invariant?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#trong-chương-này">Trong chương này</a></li><li><a href="#vấn-đề-và-mô-hình">Vấn đề và mô hình</a></li><li><a href="#đi-sâu-vào-race-visibility-và-contention">Đi sâu vào race, visibility và contention</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#bài-tập-thiết-kế-cho-throughput-và-correctness">Bài tập thiết kế cho throughput và correctness</a></li><li><a href="#interview-qa">Interview Q&amp;A</a></li><li><a href="#thực-hành-và-tóm-tắt">Thực hành và tóm tắt</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
+<h1 id="04--luồng-và-đồng-thời-threads--concurrency">04 · Luồng và đồng thời (Threads &amp; Concurrency)</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
+<p><strong>Câu hỏi trục</strong> — How can multiple execution flows share resources and preserve an invariant?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#trong-chương-này">Trong chương này</a></li><li><a href="#vấn-đề-và-mô-hình">Vấn đề và mô hình</a></li><li><a href="#đi-sâu-vào-race-visibility-và-contention">Đi sâu vào race, visibility và contention</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#bài-tập-thiết-kế-cho-throughput-và-correctness">Bài tập thiết kế cho throughput và correctness</a></li><li><a href="#thực-hành-và-tóm-tắt">Thực hành và tóm tắt</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
 <p><strong>Thử bằng hai dòng.</strong> Counter có giá trị 10. A đọc 10 để chuẩn bị ghi 11. B cũng đọc 10 trước khi A ghi. Cả hai ghi 11. Sau hai lần tăng chỉ còn 11. Lỗi nằm ở cả chuỗi <strong>đọc → tính → ghi</strong>, nên sửa bằng cách bảo vệ chuỗi hoặc dùng phép tăng nguyên tử đúng hợp đồng.</p>
 <h2 id="trong-chương-này">Trong chương này</h2>
 <ol>
@@ -91,66 +91,16 @@ T2:        read stock=1 ── check &gt;=1 ───────── write st
 <p><strong>Chọn cách triển khai theo workload.</strong> CPU-bound parser nặng có thể dùng worker pool với queue hữu hạn. Một thread event loop phục vụ socket readiness và giao phần parse nặng cho pool. Worker completion cần cách chuyển kết quả về đúng connection, xử lý connection đã đóng và giới hạn outstanding bytes. Dùng timeouts theo từng pha giúp phân biệt chờ socket với chờ CPU. Tách hàng đợi vô hạn thành hàng đợi hữu hạn tạo câu hỏi thiết kế overload: block producer, reject sớm hay ưu tiên request nào, và client sẽ retry ra sao.</p>
 <p><strong>Tự kiểm tra.</strong> Phân biệt thời gian chờ mutex và thời gian giữ mutex. Nếu 100 workers phải acquire quanh một đoạn 2 ms, trần lý tưởng của đoạn độc quyền là khoảng 500 lượt mỗi giây khi luôn có việc. Thêm worker có thể tăng hàng đợi dù mỗi đoạn vẫn mất 2 ms.</p>
 <p>Giảm hold time còn 0,5 ms nâng trần của riêng đoạn đó lên khoảng 2.000, nhưng throughput toàn hệ còn phụ thuộc bottleneck khác. Hãy nêu cách kiểm tra lock histogram và throughput dưới offered load cố định trước khi giới thiệu sharding.</p>
-<h2 id="interview-qa">Interview Q&amp;A</h2>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">ID</th>
-<th scope="col" lang="en">Question</th>
-<th scope="col" lang="en">Sample answer</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>TH01</td>
-<td lang="en">What resources are shared by threads?</td>
-<td lang="en">Threads normally share an address space and descriptors within a process. Each thread has its own execution state, stack and thread-local storage.</td>
-</tr>
-<tr>
-<td>TH02</td>
-<td lang="en">Can concurrency exist on one core?</td>
-<td lang="en">Yes. A single core can interleave work across tasks. Parallelism means execution actually overlaps across execution resources.</td>
-</tr>
-<tr>
-<td>TH03</td>
-<td lang="en">How can a race condition occur on one core?</td>
-<td lang="en">A context switch can interleave two read-modify-write sequences so that both read the same old value and one update is lost.</td>
-</tr>
-<tr>
-<td>TH04</td>
-<td lang="en">What belongs in a critical section?</td>
-<td lang="en">All actions that must appear indivisible to preserve a shared invariant. I make that scope as short as correctness allows.</td>
-</tr>
-<tr>
-<td>TH05</td>
-<td lang="en">Compare a mutex and a semaphore.</td>
-<td lang="en">A mutex protects exclusive ownership of a critical section. A semaphore counts permits, which can represent a pool of slots or coordination events.</td>
-</tr>
-<tr>
-<td>TH06</td>
-<td lang="en">Would making the stock variable atomic fix overselling?</td>
-<td lang="en">Atomic loads and stores preserve each operation. Preventing overselling requires an atomic check-and-decrement, which can be implemented under a lock or with an appropriate CAS loop.</td>
-</tr>
-<tr>
-<td>TH07</td>
-<td lang="en">How would you make an LRU cache thread-safe?</td>
-<td lang="en">I would first protect both the map and recency list with one lock. If measurements show contention, I would consider sharding and define the resulting eviction behavior.</td>
-</tr>
-<tr>
-<td>TH08</td>
-<td lang="en">When would you choose async I/O?</td>
-<td lang="en">It suits many concurrent I/O waits and enables a bounded number of execution threads. CPU work and blocking libraries still need a deliberate execution strategy.</td>
-</tr>
-<tr>
-<td>TH09</td>
-<td lang="en">What does atomicity say about memory visibility?</td>
-<td lang="en">An atomic operation has the guarantees of its specified memory order. Publishing other data needs suitable synchronization, such as release/acquire or a mutex.</td>
-</tr>
-<tr>
-<td>TH10</td>
-<td lang="en">Why can lock-free code be slower?</td>
-<td lang="en">Failed retries and cache-line bouncing can dominate under contention. Correct memory ordering and safe reclamation also make implementation and verification harder.</td>
-</tr>
-</tbody></table></div>
+<h2 id="thực-hành-và-tóm-tắt">Thực hành và tóm tắt</h2>
+<p><a href="12-hands-on-labs.html#lab-06--lost-update">Lab 06</a> ép interleaving xác định rồi thêm mutex. Trước khi chạy, vẽ hai timeline và đánh dấu thao tác cần atomic. Từ trí nhớ, chọn primitive cho ba bài: một key-value map, 10 kết nối tối đa, và một queue cần chờ có dữ liệu.</p>
+<p>Mang theo ba ý: xác định invariant, chọn synchronization bảo vệ toàn bộ transition, và đo contention trước khi đổi sang thuật toán phức tạp hơn.</p>
+<h2 id="đọc-thêm">Đọc thêm</h2>
+<ul>
+<li>Threads, locks, condition variables, semaphore và bugs. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
+<li>POSIX primitive trên Linux và tài liệu cơ chế kernel. <a href="https://man7.org/linux/man-pages/man7/pthreads.7.html">pthreads(7)</a> · <a href="https://man7.org/linux/man-pages/man7/sem_overview.7.html">sem_overview(7)</a> · <a href="https://docs.kernel.org/kernel-hacking/false-sharing.html">False sharing</a></li>
+</ul>
+</section><section class="lesson-panel" id="phong-van"><h2 id="interview-qa">Interview Q&amp;A</h2>
+<ul class="interview-questions" role="list"><li><span class="question-meta">TH01</span><p class="interview-question" lang="en">What resources are shared by threads?</p><details><summary>Xem đáp án TH01</summary><div lang="en">Threads normally share an address space and descriptors within a process. Each thread has its own execution state, stack and thread-local storage.</div></details></li><li><span class="question-meta">TH02</span><p class="interview-question" lang="en">Can concurrency exist on one core?</p><details><summary>Xem đáp án TH02</summary><div lang="en">Yes. A single core can interleave work across tasks. Parallelism means execution actually overlaps across execution resources.</div></details></li><li><span class="question-meta">TH03</span><p class="interview-question" lang="en">How can a race condition occur on one core?</p><details><summary>Xem đáp án TH03</summary><div lang="en">A context switch can interleave two read-modify-write sequences so that both read the same old value and one update is lost.</div></details></li><li><span class="question-meta">TH04</span><p class="interview-question" lang="en">What belongs in a critical section?</p><details><summary>Xem đáp án TH04</summary><div lang="en">All actions that must appear indivisible to preserve a shared invariant. I make that scope as short as correctness allows.</div></details></li><li><span class="question-meta">TH05</span><p class="interview-question" lang="en">Compare a mutex and a semaphore.</p><details><summary>Xem đáp án TH05</summary><div lang="en">A mutex protects exclusive ownership of a critical section. A semaphore counts permits, which can represent a pool of slots or coordination events.</div></details></li><li><span class="question-meta">TH06</span><p class="interview-question" lang="en">Would making the stock variable atomic fix overselling?</p><details><summary>Xem đáp án TH06</summary><div lang="en">Atomic loads and stores preserve each operation. Preventing overselling requires an atomic check-and-decrement, which can be implemented under a lock or with an appropriate CAS loop.</div></details></li><li><span class="question-meta">TH07</span><p class="interview-question" lang="en">How would you make an LRU cache thread-safe?</p><details><summary>Xem đáp án TH07</summary><div lang="en">I would first protect both the map and recency list with one lock. If measurements show contention, I would consider sharding and define the resulting eviction behavior.</div></details></li><li><span class="question-meta">TH08</span><p class="interview-question" lang="en">When would you choose async I/O?</p><details><summary>Xem đáp án TH08</summary><div lang="en">It suits many concurrent I/O waits and enables a bounded number of execution threads. CPU work and blocking libraries still need a deliberate execution strategy.</div></details></li><li><span class="question-meta">TH09</span><p class="interview-question" lang="en">What does atomicity say about memory visibility?</p><details><summary>Xem đáp án TH09</summary><div lang="en">An atomic operation has the guarantees of its specified memory order. Publishing other data needs suitable synchronization, such as release/acquire or a mutex.</div></details></li><li><span class="question-meta">TH10</span><p class="interview-question" lang="en">Why can lock-free code be slower?</p><details><summary>Xem đáp án TH10</summary><div lang="en">Failed retries and cache-line bouncing can dominate under contention. Correct memory ordering and safe reclamation also make implementation and verification harder.</div></details></li></ul>
 <h3 id="follow-up">Follow-up</h3>
 <ul>
 <li>TH05 → Would a binary semaphore be a drop-in mutex for a POSIX application? <strong>Gợi ý:</strong> ownership, API, priority inheritance và semantics khi release từ thread khác.</li>
@@ -163,13 +113,5 @@ T2:        read stock=1 ── check &gt;=1 ───────── write st
 <li><strong>TH07.</strong> Giữ lock để lookup, thả trước I/O, sau đó khóa lại để publish nếu dữ liệu còn hợp lệ. Dùng một in-flight entry nếu muốn gom các request cùng key. Xử lý timeout, lỗi và lúc refresh chồng nhau.</li>
 <li><strong>TH10.</strong> So hai counter gần nhau và hai counter được đặt tách cache line. Giữ thread placement, số lượt và thao tác cập nhật như cũ. Lặp đo throughput, kiểm thêm cache-coherence events nếu công cụ hỗ trợ.</li>
 </ul>
-</details><h2 id="thực-hành-và-tóm-tắt">Thực hành và tóm tắt</h2>
-<p><a href="12-hands-on-labs.html#lab-06--lost-update">Lab 06</a> ép interleaving xác định rồi thêm mutex. Trước khi chạy, vẽ hai timeline và đánh dấu thao tác cần atomic. Từ trí nhớ, chọn primitive cho ba bài: một key-value map, 10 kết nối tối đa, và một queue cần chờ có dữ liệu.</p>
-<p>Mang theo ba ý: xác định invariant, chọn synchronization bảo vệ toàn bộ transition, và đo contention trước khi đổi sang thuật toán phức tạp hơn.</p>
-<h2 id="đọc-thêm">Đọc thêm</h2>
-<ul>
-<li>Threads, locks, condition variables, semaphore và bugs. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
-<li>POSIX primitive trên Linux và tài liệu cơ chế kernel. <a href="https://man7.org/linux/man-pages/man7/pthreads.7.html">pthreads(7)</a> · <a href="https://man7.org/linux/man-pages/man7/sem_overview.7.html">sem_overview(7)</a> · <a href="https://docs.kernel.org/kernel-hacking/false-sharing.html">False sharing</a></li>
-</ul>
-<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="03-cpu-scheduling.html">03 · Chia thời gian CPU (CPU Scheduling)</a></li><li><span>Bài tiếp</span><a href="05-memory-management.html">05 · Quản lý bộ nhớ (Memory Management)</a></li></ul></nav>
+</details></section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="03-cpu-scheduling.html">03 · Chia thời gian CPU (CPU Scheduling)</a></li><li><span>Bài tiếp</span><a href="05-memory-management.html">05 · Quản lý bộ nhớ (Memory Management)</a></li></ul></nav>
 </main></div></body></html>

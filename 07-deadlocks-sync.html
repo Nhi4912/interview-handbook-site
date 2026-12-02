@@ -11,8 +11,8 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a data-section href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/operating-systems.html">Hệ điều hành</a></p><p><a id="07--deadlocks--synchronization"></a></p>
-<h1 id="07--đồng-bộ-và-deadlock-deadlocks--synchronization">07 · Đồng bộ và deadlock (Deadlocks &amp; Synchronization)</h1>
-<p><strong>Câu hỏi trục</strong> — How do we guarantee progress across shared resources?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#trong-chương-này">Trong chương này</a></li><li><a href="#vấn-đề-và-mô-hình">Vấn đề và mô hình</a></li><li><a href="#coffman-và-wait-for-graph">Coffman và wait-for graph</a></li><li><a href="#producer-consumer-có-giới-hạn">Producer-consumer có giới hạn</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#bài-tập-dựng-graph-và-chọn-recovery">Bài tập dựng graph và chọn recovery</a></li><li><a href="#interview-qa">Interview Q&amp;A</a></li><li><a href="#thực-hành-và-tóm-tắt">Thực hành và tóm tắt</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
+<h1 id="07--đồng-bộ-và-deadlock-deadlocks--synchronization">07 · Đồng bộ và deadlock (Deadlocks &amp; Synchronization)</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
+<p><strong>Câu hỏi trục</strong> — How do we guarantee progress across shared resources?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#trong-chương-này">Trong chương này</a></li><li><a href="#vấn-đề-và-mô-hình">Vấn đề và mô hình</a></li><li><a href="#coffman-và-wait-for-graph">Coffman và wait-for graph</a></li><li><a href="#producer-consumer-có-giới-hạn">Producer-consumer có giới hạn</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#bài-tập-dựng-graph-và-chọn-recovery">Bài tập dựng graph và chọn recovery</a></li><li><a href="#thực-hành-và-tóm-tắt">Thực hành và tóm tắt</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
 <p><strong>Vẽ hai mũi tên.</strong> A giữ khóa X, chờ khóa Y. B giữ Y, chờ X. Nếu không ai có thể nhả khóa trước khi lấy được khóa còn lại, hai tác vụ không tiến lên. Vẽ A → B và B → A, mỗi mũi tên có nghĩa “chờ tài nguyên bên kia đang giữ”.</p>
 <h2 id="trong-chương-này">Trong chương này</h2>
 <ol>
@@ -130,66 +130,15 @@ close():
 <p><strong>Phân biệt với pool starvation.</strong> Pool 4 worker. Bốn task A đều schedule task B riêng vào chính queue rồi block đợi Future. Mỗi B cần một worker để chạy và mọi worker đang bị A giữ. Đó là phụ thuộc vòng lên execution capacity.</p>
 <p>Tăng 4 lên 8 có thể cho workload nhỏ qua, và 8 A đồng thời lại tái tạo lỗi. Chuyển sang continuation khi B xong, thực thi B trong cùng worker nếu phù hợp, hoặc dùng pool riêng có giới hạn với dependency graph rõ. Đo queue age và số worker đang đợi futures để xác minh.</p>
 <p><strong>Condition variable dưới cạnh tranh.</strong> Hai consumers C1, C2 cùng đợi queue rỗng. Producer push một item. C1 được báo nhưng trước khi nó acquire lại mutex, C2 có thể lấy item nếu đã runnable theo một đường khác hoặc có consumer thứ ba vừa tới. C1 cần đọc predicate dưới mutex và tiếp tục chờ. Với flag đóng, predicate <code>queue has work or closed</code> giúp cùng một wait loop xử lý cả shutdown. Đề xuất test invariant và exit của mọi waiter khi close gọi giữa lúc queue đầy, rỗng và vừa chuyển trạng thái.</p>
-<h2 id="interview-qa">Interview Q&amp;A</h2>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">ID</th>
-<th scope="col" lang="en">Question</th>
-<th scope="col" lang="en">Sample answer</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>DL01</td>
-<td lang="en">What are the four Coffman conditions?</td>
-<td lang="en">Mutual exclusion, hold and wait, no preemption, and circular wait. Removing one prevents deadlock in the classic resource model.</td>
-</tr>
-<tr>
-<td>DL02</td>
-<td lang="en">How does lock ordering prevent deadlocks?</td>
-<td lang="en">A global order makes each path acquire resources in the same increasing order. A circular dependency would require an acquisition that goes back down that order.</td>
-</tr>
-<tr>
-<td>DL03</td>
-<td lang="en">Compare deadlock, livelock and starvation.</td>
-<td lang="en">Deadlocked participants wait indefinitely. Livelocked participants keep reacting without useful progress. A starved participant lacks opportunities while others proceed.</td>
-</tr>
-<tr>
-<td>DL04</td>
-<td lang="en">How do you implement a bounded blocking queue?</td>
-<td lang="en">I protect the queue with a mutex and wait on not-empty or not-full predicates. I recheck each predicate in a loop and define how all waiters wake during shutdown.</td>
-</tr>
-<tr>
-<td>DL05</td>
-<td lang="en">Why use while around a condition wait?</td>
-<td lang="en">Wakeups may be spurious or another thread may change the state before the waiter regains the mutex. The predicate is authoritative once the lock is reacquired.</td>
-</tr>
-<tr>
-<td>DL06</td>
-<td lang="en">How would you detect a deadlock in production?</td>
-<td lang="en">I would collect wait stacks and lock ownership, build a wait-for graph, and look for a stable cycle. For database transactions, I would use the engine's deadlock diagnostics.</td>
-</tr>
-<tr>
-<td>DL07</td>
-<td lang="en">What is a safe state in Banker’s algorithm?</td>
-<td lang="en">A state is safe if at least one completion sequence exists in which every process can obtain its remaining maximum claim and then release its resources.</td>
-</tr>
-<tr>
-<td>DL08</td>
-<td lang="en">How can database transactions deadlock?</td>
-<td lang="en">Two transactions can hold locks on different rows while each waits for the other's row. A database may detect the cycle and abort one transaction.</td>
-</tr>
-<tr>
-<td>DL09</td>
-<td lang="en">Does using timeouts prove you fixed a deadlock?</td>
-<td lang="en">A timeout bounds a wait if cleanup releases resources correctly. I still examine the dependency cycle and verify forward progress under retries.</td>
-</tr>
-<tr>
-<td>DL10</td>
-<td lang="en">What is pool starvation?</td>
-<td lang="en">Work waits for a free worker while all workers are blocked on dependent work in the same pool. It can create a cyclic dependency on execution capacity.</td>
-</tr>
-</tbody></table></div>
+<h2 id="thực-hành-và-tóm-tắt">Thực hành và tóm tắt</h2>
+<p>Dùng <a href="12-hands-on-labs.html#lab-11--deadlock-v%C3%A0-lock-order">lab 11</a> để quan sát tình trạng kẹt có kiểm soát rồi sửa ordering. Che phần đáp án và vẽ vòng chờ. Tiếp theo, nghĩ một dependency cycle có queue hoặc worker pool. Ghi nhớ: theo dõi owner và predicate, chứng minh tiến triển bằng thứ tự hoặc protocol rõ, và luôn xác định exit path cho waiter.</p>
+<h2 id="đọc-thêm">Đọc thêm</h2>
+<ul>
+<li>Condition variables, semaphore và common concurrency bugs. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
+<li>Tham khảo API và ví dụ transaction lock. <a href="https://man7.org/linux/man-pages/man3/pthread_cond_wait.3p.html">POSIX pthread_cond_wait</a> · <a href="https://www.postgresql.org/docs/current/explicit-locking.html">PostgreSQL explicit locking</a></li>
+</ul>
+</section><section class="lesson-panel" id="phong-van"><h2 id="interview-qa">Interview Q&amp;A</h2>
+<ul class="interview-questions" role="list"><li><span class="question-meta">DL01</span><p class="interview-question" lang="en">What are the four Coffman conditions?</p><details><summary>Xem đáp án DL01</summary><div lang="en">Mutual exclusion, hold and wait, no preemption, and circular wait. Removing one prevents deadlock in the classic resource model.</div></details></li><li><span class="question-meta">DL02</span><p class="interview-question" lang="en">How does lock ordering prevent deadlocks?</p><details><summary>Xem đáp án DL02</summary><div lang="en">A global order makes each path acquire resources in the same increasing order. A circular dependency would require an acquisition that goes back down that order.</div></details></li><li><span class="question-meta">DL03</span><p class="interview-question" lang="en">Compare deadlock, livelock and starvation.</p><details><summary>Xem đáp án DL03</summary><div lang="en">Deadlocked participants wait indefinitely. Livelocked participants keep reacting without useful progress. A starved participant lacks opportunities while others proceed.</div></details></li><li><span class="question-meta">DL04</span><p class="interview-question" lang="en">How do you implement a bounded blocking queue?</p><details><summary>Xem đáp án DL04</summary><div lang="en">I protect the queue with a mutex and wait on not-empty or not-full predicates. I recheck each predicate in a loop and define how all waiters wake during shutdown.</div></details></li><li><span class="question-meta">DL05</span><p class="interview-question" lang="en">Why use while around a condition wait?</p><details><summary>Xem đáp án DL05</summary><div lang="en">Wakeups may be spurious or another thread may change the state before the waiter regains the mutex. The predicate is authoritative once the lock is reacquired.</div></details></li><li><span class="question-meta">DL06</span><p class="interview-question" lang="en">How would you detect a deadlock in production?</p><details><summary>Xem đáp án DL06</summary><div lang="en">I would collect wait stacks and lock ownership, build a wait-for graph, and look for a stable cycle. For database transactions, I would use the engine's deadlock diagnostics.</div></details></li><li><span class="question-meta">DL07</span><p class="interview-question" lang="en">What is a safe state in Banker’s algorithm?</p><details><summary>Xem đáp án DL07</summary><div lang="en">A state is safe if at least one completion sequence exists in which every process can obtain its remaining maximum claim and then release its resources.</div></details></li><li><span class="question-meta">DL08</span><p class="interview-question" lang="en">How can database transactions deadlock?</p><details><summary>Xem đáp án DL08</summary><div lang="en">Two transactions can hold locks on different rows while each waits for the other's row. A database may detect the cycle and abort one transaction.</div></details></li><li><span class="question-meta">DL09</span><p class="interview-question" lang="en">Does using timeouts prove you fixed a deadlock?</p><details><summary>Xem đáp án DL09</summary><div lang="en">A timeout bounds a wait if cleanup releases resources correctly. I still examine the dependency cycle and verify forward progress under retries.</div></details></li><li><span class="question-meta">DL10</span><p class="interview-question" lang="en">What is pool starvation?</p><details><summary>Xem đáp án DL10</summary><div lang="en">Work waits for a free worker while all workers are blocked on dependent work in the same pool. It can create a cyclic dependency on execution capacity.</div></details></li></ul>
 <h3 id="follow-up">Follow-up</h3>
 <ul>
 <li>DL02 → How do you order locks for dynamically chosen account IDs? <strong>Gợi ý:</strong> stable sort, distinct IDs, policy same account.</li>
@@ -202,12 +151,5 @@ close():
 <li><strong>DL04.</strong> Đổi cờ <code>closed</code> dưới mutex và đánh thức cả producer đợi chỗ lẫn consumer đợi việc. Mỗi waiter kiểm lại predicate sau khi lấy lại lock. Nêu policy drain hay hủy việc còn tồn.</li>
 <li><strong>DL08.</strong> Nếu bên ngoài đã gửi nhưng response mất, retry có thể gửi thêm. Ghi outbox cùng transaction nghiệp vụ, dùng identity cố định và tra hoặc dedupe theo hợp đồng của provider. Đếm side effects thực khi test.</li>
 </ul>
-</details><h2 id="thực-hành-và-tóm-tắt">Thực hành và tóm tắt</h2>
-<p>Dùng <a href="12-hands-on-labs.html#lab-11--deadlock-v%C3%A0-lock-order">lab 11</a> để quan sát tình trạng kẹt có kiểm soát rồi sửa ordering. Che phần đáp án và vẽ vòng chờ. Tiếp theo, nghĩ một dependency cycle có queue hoặc worker pool. Ghi nhớ: theo dõi owner và predicate, chứng minh tiến triển bằng thứ tự hoặc protocol rõ, và luôn xác định exit path cho waiter.</p>
-<h2 id="đọc-thêm">Đọc thêm</h2>
-<ul>
-<li>Condition variables, semaphore và common concurrency bugs. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
-<li>Tham khảo API và ví dụ transaction lock. <a href="https://man7.org/linux/man-pages/man3/pthread_cond_wait.3p.html">POSIX pthread_cond_wait</a> · <a href="https://www.postgresql.org/docs/current/explicit-locking.html">PostgreSQL explicit locking</a></li>
-</ul>
-<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="06-file-systems.html">06 · Hệ thống tệp (File Systems)</a></li><li><span>Bài tiếp</span><a href="08-system-connections.html">System connections</a></li></ul></nav>
+</details></section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="06-file-systems.html">06 · Hệ thống tệp (File Systems)</a></li><li><span>Bài tiếp</span><a href="08-system-connections.html">System connections</a></li></ul></nav>
 </main></div></body></html>

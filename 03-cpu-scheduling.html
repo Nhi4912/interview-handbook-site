@@ -11,8 +11,8 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a data-section href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/operating-systems.html">Hệ điều hành</a></p><p><a id="03--cpu-scheduling"></a></p>
-<h1 id="03--chia-thời-gian-cpu-cpu-scheduling">03 · Chia thời gian CPU (CPU Scheduling)</h1>
-<p>Hãy hình dung một quầy ăn chỉ có một người nấu. Món A đang làm. Món B vừa đến và làm nhanh hơn phần việc còn lại của A. <strong>Nên làm tiếp A hay tạm dừng để làm B trước?</strong> Với một CPU trong bài tập, ta cũng phải chọn công việc được chạy tiếp.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#trong-chương-này">Trong chương này</a></li><li><a href="#vấn-đề-và-mô-hình">Vấn đề và mô hình</a></li><li><a href="#tính-tay">Tính tay</a></li><li><a href="#cơ-chế-và-trade-off-trong-thực-tế">Cơ chế và trade-off trong thực tế</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#bài-tập-suy-luận-về-hai-hàng-đợi">Bài tập suy luận về hai hàng đợi</a></li><li><a href="#interview-qa">Interview Q&amp;A</a></li><li><a href="#thực-hành-và-tóm-tắt">Thực hành và tóm tắt</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
+<h1 id="03--chia-thời-gian-cpu-cpu-scheduling">03 · Chia thời gian CPU (CPU Scheduling)</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
+<p>Hãy hình dung một quầy ăn chỉ có một người nấu. Món A đang làm. Món B vừa đến và làm nhanh hơn phần việc còn lại của A. <strong>Nên làm tiếp A hay tạm dừng để làm B trước?</strong> Với một CPU trong bài tập, ta cũng phải chọn công việc được chạy tiếp.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#trong-chương-này">Trong chương này</a></li><li><a href="#vấn-đề-và-mô-hình">Vấn đề và mô hình</a></li><li><a href="#tính-tay">Tính tay</a></li><li><a href="#cơ-chế-và-trade-off-trong-thực-tế">Cơ chế và trade-off trong thực tế</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#bài-tập-suy-luận-về-hai-hàng-đợi">Bài tập suy luận về hai hàng đợi</a></li><li><a href="#thực-hành-và-tóm-tắt">Thực hành và tóm tắt</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
 <p>Lượt đầu, đọc quy tắc rồi đi theo một dòng thời gian. Sau đó dùng hai mốc trên hình để tự tính B phải đợi bao lâu. <a href="#m%E1%BB%99t-t%C3%ACnh-hu%E1%BB%91ng-%C4%91%E1%BB%83-ph%C3%A2n-bi%E1%BB%87t-b%E1%BB%91n-ch%C3%ADnh-s%C3%A1ch">Đi tới ví dụ cùng ba công việc</a></p>
 <h2 id="trong-chương-này">Trong chương này</h2>
 <ol>
@@ -276,66 +276,15 @@ SRTF: 0 [ A ] 2 [ B    ] 6 [ A       ] 11
 <p>Cả hai vào high. M dùng hết 2 ms và bị demote. I dùng 1 ms rồi block. M tiếp tục ở low trong khi I chờ.</p>
 <p>Khi I wake, policy ưu tiên high có thể preempt M, cải thiện responsiveness của I. Nếu có luồng high liên tục, M cần aging hoặc periodic boost để có progress theo policy. Chỉ rõ xem scheduler tính quantum theo mỗi lần dispatch hay cộng cả allotment để trả lời câu hỏi “I/O sớm có giúp giữ priority mãi không?”.</p>
 <p><strong>Tự kiểm tra.</strong> Một job đến 0, chạy lần đầu 3, cần 4 ms CPU chia làm hai burst, chờ I/O 5 ms và kết thúc lúc 15. Response là 3, turnaround 15, ready waiting 6. Trong 6 ms đó có 3 ms trước dispatch đầu và 3 ms ở những lần chờ sau. Khi so với app metric, nhớ request có thể chưa được gán cho thread trong một phần interval.</p>
-<h2 id="interview-qa">Interview Q&amp;A</h2>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">ID</th>
-<th scope="col" lang="en">Question</th>
-<th scope="col" lang="en">Sample answer</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>SC01</td>
-<td lang="en">How does the OS choose the next thread?</td>
-<td lang="en">It selects an eligible runnable thread under the active scheduling policy, considering factors such as class, priority, fairness, and CPU affinity.</td>
-</tr>
-<tr>
-<td>SC02</td>
-<td lang="en">Compare preemptive and non-preemptive scheduling.</td>
-<td lang="en">Preemptive scheduling can interrupt a running task to dispatch another. Non-preemptive scheduling waits for a task to finish its burst, block, or yield.</td>
-</tr>
-<tr>
-<td>SC03</td>
-<td lang="en">Why can FCFS perform poorly?</td>
-<td lang="en">A long job at the head delays many short jobs. That convoy can hurt response time even if aggregate CPU utilization remains high.</td>
-</tr>
-<tr>
-<td>SC04</td>
-<td lang="en">Why is SJF difficult to implement exactly?</td>
-<td lang="en">Future CPU bursts are usually unknown. A scheduler can estimate them from past behavior, but estimates may fail as workloads change.</td>
-</tr>
-<tr>
-<td>SC05</td>
-<td lang="en">When does SRTF preempt a task?</td>
-<td lang="en">It may preempt when the new runnable task has a shorter remaining burst than the current task, under the assumed burst-length model.</td>
-</tr>
-<tr>
-<td>SC06</td>
-<td lang="en">What if a Round Robin quantum is too small?</td>
-<td lang="en">Switch overhead and lost locality can consume a larger fraction of CPU time. A long quantum reduces switching but can lengthen first response for other tasks.</td>
-</tr>
-<tr>
-<td>SC07</td>
-<td lang="en">How do response and turnaround time differ?</td>
-<td lang="en">Response measures arrival to first dispatch. Turnaround measures arrival to completion. Ready-queue waiting sums only time eligible but off CPU.</td>
-</tr>
-<tr>
-<td>SC08</td>
-<td lang="en">What is starvation in scheduling?</td>
-<td lang="en">A runnable task gets repeatedly bypassed and may wait indefinitely. Aging, fair sharing, or reservations can improve progress, depending on the policy.</td>
-</tr>
-<tr>
-<td>SC09</td>
-<td lang="en">What is priority inversion?</td>
-<td lang="en">A high-priority task waits for a lock held by a lower-priority task, whose progress can be delayed by medium-priority work. Priority inheritance can help the holder finish.</td>
-</tr>
-<tr>
-<td>SC10</td>
-<td lang="en">Why can latency rise with spare host CPU?</td>
-<td lang="en">A single core, affinity mask, or container quota can be saturated. Requests can also spend most of their time waiting for storage, locks or an application queue.</td>
-</tr>
-</tbody></table></div>
+<h2 id="thực-hành-và-tóm-tắt">Thực hành và tóm tắt</h2>
+<p>Tính lại RR với quantum 4 trước khi mở <a href="12-hands-on-labs.html#lab-05--scheduling">lab 05</a>. Đổi arrival của C và chỉ rõ tie-break, mốc preempt và completion. Nói response, turnaround và ready wait theo định nghĩa. Giữ ba câu: scheduler chỉ chọn task eligible, queue làm tăng tail latency, và chính sách chỉ có nghĩa khi đã nêu mục tiêu cùng giả định.</p>
+<h2 id="đọc-thêm">Đọc thêm</h2>
+<ul>
+<li>Algorithm, metric, MLFQ và multiprocessor scheduling. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
+<li>Scheduler API và CPU control. <a href="https://man7.org/linux/man-pages/man7/sched.7.html">sched(7)</a> · <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">cgroup v2</a></li>
+</ul>
+</section><section class="lesson-panel" id="phong-van"><h2 id="interview-qa">Interview Q&amp;A</h2>
+<ul class="interview-questions" role="list"><li><span class="question-meta">SC01</span><p class="interview-question" lang="en">How does the OS choose the next thread?</p><details><summary>Xem đáp án SC01</summary><div lang="en">It selects an eligible runnable thread under the active scheduling policy, considering factors such as class, priority, fairness, and CPU affinity.</div></details></li><li><span class="question-meta">SC02</span><p class="interview-question" lang="en">Compare preemptive and non-preemptive scheduling.</p><details><summary>Xem đáp án SC02</summary><div lang="en">Preemptive scheduling can interrupt a running task to dispatch another. Non-preemptive scheduling waits for a task to finish its burst, block, or yield.</div></details></li><li><span class="question-meta">SC03</span><p class="interview-question" lang="en">Why can FCFS perform poorly?</p><details><summary>Xem đáp án SC03</summary><div lang="en">A long job at the head delays many short jobs. That convoy can hurt response time even if aggregate CPU utilization remains high.</div></details></li><li><span class="question-meta">SC04</span><p class="interview-question" lang="en">Why is SJF difficult to implement exactly?</p><details><summary>Xem đáp án SC04</summary><div lang="en">Future CPU bursts are usually unknown. A scheduler can estimate them from past behavior, but estimates may fail as workloads change.</div></details></li><li><span class="question-meta">SC05</span><p class="interview-question" lang="en">When does SRTF preempt a task?</p><details><summary>Xem đáp án SC05</summary><div lang="en">It may preempt when the new runnable task has a shorter remaining burst than the current task, under the assumed burst-length model.</div></details></li><li><span class="question-meta">SC06</span><p class="interview-question" lang="en">What if a Round Robin quantum is too small?</p><details><summary>Xem đáp án SC06</summary><div lang="en">Switch overhead and lost locality can consume a larger fraction of CPU time. A long quantum reduces switching but can lengthen first response for other tasks.</div></details></li><li><span class="question-meta">SC07</span><p class="interview-question" lang="en">How do response and turnaround time differ?</p><details><summary>Xem đáp án SC07</summary><div lang="en">Response measures arrival to first dispatch. Turnaround measures arrival to completion. Ready-queue waiting sums only time eligible but off CPU.</div></details></li><li><span class="question-meta">SC08</span><p class="interview-question" lang="en">What is starvation in scheduling?</p><details><summary>Xem đáp án SC08</summary><div lang="en">A runnable task gets repeatedly bypassed and may wait indefinitely. Aging, fair sharing, or reservations can improve progress, depending on the policy.</div></details></li><li><span class="question-meta">SC09</span><p class="interview-question" lang="en">What is priority inversion?</p><details><summary>Xem đáp án SC09</summary><div lang="en">A high-priority task waits for a lock held by a lower-priority task, whose progress can be delayed by medium-priority work. Priority inheritance can help the holder finish.</div></details></li><li><span class="question-meta">SC10</span><p class="interview-question" lang="en">Why can latency rise with spare host CPU?</p><details><summary>Xem đáp án SC10</summary><div lang="en">A single core, affinity mask, or container quota can be saturated. Requests can also spend most of their time waiting for storage, locks or an application queue.</div></details></li></ul>
 <h3 id="follow-up">Follow-up</h3>
 <ul>
 <li>SC06 → At a 1 ms quantum and 0.1 ms per handoff, what share goes to switching if every slice leads to a handoff? <strong>Gợi ý:</strong> 0,1/1,1 ≈ 9,1%, chưa tính cache.</li>
@@ -349,12 +298,5 @@ SRTF: 0 [ A ] 2 [ B    ] 6 [ A       ] 11
 <summary>Đáp án · Vì sao MLFQ có ích khi chưa biết burst?</summary><p>MLQ đặt công việc vào các hàng thường cố định theo loại. MLFQ thay đổi hàng từ hành vi đã quan sát. Task hay block sau đoạn chạy ngắn có thể được đáp ứng sớm. Task dùng hết allotment liên tục có thể xuống hàng dài hơn. Boost định kỳ hoặc policy progress giảm starvation. Nếu muốn thấy đánh đổi, thử một task cố yield ngay trước khi hết quantum và kiểm scheduler cộng tổng allotment ra sao.</p>
 </details><details>
 <summary>Đáp án · Với 8 runnable threads trên 4 core, cân tải thế nào?</summary><p>Per-core queues giảm contention ở một queue chung và giữ locality. Cần cân bằng khi một core rảnh còn core khác có backlog. Chuyển task có thể làm mất cache ấm hoặc vi phạm affinity, nên kiểm run-queue wait, utilization theo core, migrations và latency dưới cùng workload. Khi tail latency cao, xem quota và blocked I/O trước khi kết luận thiếu core. <a href="08-system-connections.html#b%C3%A0i-ch%E1%BA%A9n-%C4%91o%C3%A1n-v%E1%BB%9Bi-d%E1%BB%AF-ki%E1%BB%87n">Ca OS có số liệu</a></p>
-</details><h2 id="thực-hành-và-tóm-tắt">Thực hành và tóm tắt</h2>
-<p>Tính lại RR với quantum 4 trước khi mở <a href="12-hands-on-labs.html#lab-05--scheduling">lab 05</a>. Đổi arrival của C và chỉ rõ tie-break, mốc preempt và completion. Nói response, turnaround và ready wait theo định nghĩa. Giữ ba câu: scheduler chỉ chọn task eligible, queue làm tăng tail latency, và chính sách chỉ có nghĩa khi đã nêu mục tiêu cùng giả định.</p>
-<h2 id="đọc-thêm">Đọc thêm</h2>
-<ul>
-<li>Algorithm, metric, MLFQ và multiprocessor scheduling. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
-<li>Scheduler API và CPU control. <a href="https://man7.org/linux/man-pages/man7/sched.7.html">sched(7)</a> · <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">cgroup v2</a></li>
-</ul>
-<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="02-process-management.html">02 · Tiến trình và luồng (Process Management)</a></li><li><span>Bài tiếp</span><a href="04-threads-concurrency.html">04 · Luồng và đồng thời (Threads &amp; Concurrency)</a></li></ul></nav>
+</details></section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="02-process-management.html">02 · Tiến trình và luồng (Process Management)</a></li><li><span>Bài tiếp</span><a href="04-threads-concurrency.html">04 · Luồng và đồng thời (Threads &amp; Concurrency)</a></li></ul></nav>
 </main></div></body></html>

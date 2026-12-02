@@ -10,7 +10,7 @@
 <div class="shell">
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
-<p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="concurrency-và-runtime--từ-task-đến-cpu">Concurrency và Runtime · Từ task đến CPU</h1>
+<p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="concurrency-và-runtime--từ-task-đến-cpu">Concurrency và Runtime · Từ task đến CPU</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
 <p><strong>Câu hỏi của bài.</strong> API có 500 request đang đợi mạng. Chúng còn việc phải làm, nhưng hiện tại CPU có cần thực thi mã của cả 500 request không?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--execution-models">1 · Execution models</a></li><li><a href="#2--synchronization-và-bounded-concurrency">2 · Synchronization và bounded concurrency</a></li><li><a href="#3--runtime-và-memory">3 · Runtime và memory</a></li><li><a href="#4--language-concepts-qua-một-api">4 · Language concepts qua một API</a></li></ul></details></nav>
 <h2 id="1--execution-models">1 · Execution models</h2>
 <h3 id="theo-một-request-từ-chạy-đến-chờ-rồi-chạy-lại">Theo một request từ chạy đến chờ rồi chạy lại</h3>
@@ -108,10 +108,10 @@ console.log("B");
 </tr>
 </tbody></table></div>
 <p>Nguồn ngôn ngữ và runtime. <a href="https://go.dev/ref/spec">Go specification</a> · <a href="https://go.dev/blog/go1.13-errors">Go errors</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures">MDN Closures</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain">MDN Prototype chain</a></p>
-<details>
+
+</section><section class="lesson-panel" id="phong-van"><h2>Câu hỏi phỏng vấn</h2><details>
 <summary>Đáp án phỏng vấn · Can a garbage-collected application leak memory?</summary><blockquote lang="en">
 Yes. The collector follows reachability, while the application cares about usefulness. A growing cache, registered handler, or unfinished goroutine can keep objects reachable after the business operation ends. I would compare retained heap profiles at similar load and inspect the references that keep those objects alive.
 </blockquote><p><strong>Follow-up:</strong> Nếu heap live ổn nhưng RSS tăng, xem native allocations, thread stacks, allocator behavior và file mappings.</p>
-</details>
-<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="21-postgresql-transactions-lab.html">PostgreSQL lab · Hai request tranh món hàng cuối</a></li><li><span>Bài tiếp</span><a href="18-web-security.html">Web Security · Quyền đi qua từng ranh giới</a></li></ul></nav>
+</details></section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="21-postgresql-transactions-lab.html">PostgreSQL lab · Hai request tranh món hàng cuối</a></li><li><span>Bài tiếp</span><a href="18-web-security.html">Web Security · Quyền đi qua từng ranh giới</a></li></ul></nav>
 </main></div></body></html>

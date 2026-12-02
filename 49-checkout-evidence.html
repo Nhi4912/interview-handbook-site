@@ -10,7 +10,7 @@
 <div class="shell">
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
-<h1 id="đơn-hàng-đã-được-tạo-chưa--từ-triệu-chứng-đến-bằng-chứng">Đơn hàng đã được tạo chưa? · Từ triệu chứng đến bằng chứng</h1>
+<h1 id="đơn-hàng-đã-được-tạo-chưa--từ-triệu-chứng-đến-bằng-chứng">Đơn hàng đã được tạo chưa? · Từ triệu chứng đến bằng chứng</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
 <p>Bạn đặt món cuối cùng trong kho. Trình duyệt báo hết thời gian chờ. Bạn định bấm lại. <strong>Bấm lại có lấy thêm hàng không?</strong></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--vì-sao-giao-diện-chờ-hết-giờ-dù-đơn-đã-có">1 · Vì sao giao diện chờ hết giờ dù đơn đã có?</a></li><li><a href="#2--cùng-món-hàng-vì-sao-có-ba-loại-mã">2 · Cùng món hàng, vì sao có ba loại mã?</a></li><li><a href="#3--db-đã-lưu-vì-sao-email-hay-báo-cáo-còn-thiếu">3 · DB đã lưu, vì sao email hay báo cáo còn thiếu?</a></li></ul></details></nav>
 <p><a href="47-transfer-practice.html">Bài mở đầu</a> giúp bạn vẽ đường đi của yêu cầu. Bài này dùng một lần đặt hàng cụ thể để chọn việc cần làm ở giao diện, API và cơ sở dữ liệu. Lượt đầu, chỉ cần đọc đến câu tự kiểm ở phần 1.</p>
 <h2 id="1--vì-sao-giao-diện-chờ-hết-giờ-dù-đơn-đã-có">1 · Vì sao giao diện chờ hết giờ dù đơn đã có?</h2>
@@ -106,10 +106,10 @@
 <td>Đối chiếu mã bản tin và đếm đơn đã commit theo checkout. Hai bản tin có thể thuộc cùng một đơn.</td>
 </tr>
 </tbody></table></div>
-<details>
+<p><strong>Buổi sau.</strong> Tự vẽ bốn mốc ở phần 1. Sau đó đổi một dữ kiện: phản hồi đầu về muộn nhưng người dùng đã mở checkout khác. Hỏi kết quả này được phép cập nhật màn hình nào. <a href="35-frontend-advanced.html#thi%E1%BA%BFt-k%E1%BA%BF-search-nh%E1%BB%8F-tr%C6%B0%E1%BB%9Bc-khi-t%E1%BB%91i-%C6%B0u">Đọc tiếp về response cũ trong React</a></p>
+</section><section class="lesson-panel" id="phong-van"><h2>Câu hỏi phỏng vấn</h2><details>
 <summary>Phỏng vấn · Làm sao giữ đúng một đơn nếu phản hồi bị mất?</summary><p>Nói theo ba bước. Cho mỗi thao tác một mã ổn định. Lưu kết quả cùng đơn trong một giao dịch và dùng ràng buộc duy nhất để phân xử khi hai bản gửi chạy đồng thời. Khi retry cùng mã và dữ liệu phù hợp, trả lại kết quả đã lưu. Kiểm bằng cách bỏ phản hồi đầu tiên sau commit rồi gửi lại, sau đó đối chiếu mã đơn, số dòng và tồn kho.</p>
 <blockquote lang="en">
 A timeout leaves the client unsure whether the order was created. I’d reuse a scoped idempotency key and commit the order and its replay result together. I’d test by dropping the first response after commit and checking that a retry returns the same order ID without another stock deduction.
-</blockquote></details><p><strong>Buổi sau.</strong> Tự vẽ bốn mốc ở phần 1. Sau đó đổi một dữ kiện: phản hồi đầu về muộn nhưng người dùng đã mở checkout khác. Hỏi kết quả này được phép cập nhật màn hình nào. <a href="35-frontend-advanced.html#thi%E1%BA%BFt-k%E1%BA%BF-search-nh%E1%BB%8F-tr%C6%B0%E1%BB%9Bc-khi-t%E1%BB%91i-%C6%B0u">Đọc tiếp về response cũ trong React</a></p>
-
+</blockquote></details></section>
 </main></div></body></html>

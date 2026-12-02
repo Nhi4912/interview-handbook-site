@@ -10,8 +10,8 @@
 <div class="shell">
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
-<h1 id="dsa-và-coding-interview--chọn-pattern-bằng-invariant">DSA và coding interview · Chọn pattern bằng invariant</h1>
-<p><strong>5 phút.</strong> Với <code>[3, 3]</code> và target 6, có thể trả cùng index hai lần không? Nêu contract. Viết cách kiểm phần bù trước khi thêm phần tử vào map. Buổi đầu chỉ cần giải thích vì sao hai số 3 vẫn tạo được cặp.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#từ-đề-bài-đến-một-invariant">Từ đề bài đến một invariant</a></li><li><a href="#lộ-trình-10-nhóm-pattern">Lộ trình 10 nhóm pattern</a></li><li><a href="#ví-dụ-đã-giải--sliding-window-có-phần-tử-trùng">Ví dụ đã giải · Sliding window có phần tử trùng</a></li><li><a href="#đổi-bài-để-nhận-ra-giới-hạn-pattern">Đổi bài để nhận ra giới hạn pattern</a></li><li><a href="#luyện-nối-pattern-qua-6-ca-nhỏ">Luyện nối pattern qua 6 ca nhỏ</a></li><li><a href="#luyện-như-phỏng-vấn-và-ôn-lại">Luyện như phỏng vấn và ôn lại</a></li></ul></details></nav>
+<h1 id="dsa-và-coding-interview--chọn-pattern-bằng-invariant">DSA và coding interview · Chọn pattern bằng invariant</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
+<p><strong>5 phút.</strong> Với <code>[3, 3]</code> và target 6, có thể trả cùng index hai lần không? Nêu contract. Viết cách kiểm phần bù trước khi thêm phần tử vào map. Buổi đầu chỉ cần giải thích vì sao hai số 3 vẫn tạo được cặp.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#từ-đề-bài-đến-một-invariant">Từ đề bài đến một invariant</a></li><li><a href="#lộ-trình-10-nhóm-pattern">Lộ trình 10 nhóm pattern</a></li><li><a href="#ví-dụ-đã-giải--sliding-window-có-phần-tử-trùng">Ví dụ đã giải · Sliding window có phần tử trùng</a></li><li><a href="#đổi-bài-để-nhận-ra-giới-hạn-pattern">Đổi bài để nhận ra giới hạn pattern</a></li><li><a href="#luyện-nối-pattern-qua-6-ca-nhỏ">Luyện nối pattern qua 6 ca nhỏ</a></li></ul></details></nav>
 <p><strong>Mục tiêu.</strong> Xác định input/output và invariant, tìm giải pháp đơn giản rồi cải tiến, chứng minh correctness và test edge cases. <a href="https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing.html">Microsoft · Technical interviewing</a></p>
 <h2 id="từ-đề-bài-đến-một-invariant">Từ đề bài đến một invariant</h2>
 <p>Giả sử người phỏng vấn đưa <code>[3, 3]</code> và target 6. Bắt đầu từ lời giải thử mọi cặp. Chọn cặp hai vị trí khác nhau, không tự so một phần tử với chính nó.</p>
@@ -183,7 +183,8 @@
 <li>Heap: giữ <code>{5,8,9}</code>. Phần tử nhỏ nhất trong ba ứng viên hiện tại là ngưỡng để bỏ số nhỏ hơn. Với k ≥ 2, duyệt n phần tử tốn O(n log k) theo upper bound và O(k) bộ nhớ.</li>
 <li>Graph: cả hai có indegree 1, queue rỗng nên xử lý 0/2, báo cycle. Với subsets, chọn hoặc bỏ từng phần tử, khi rời nhánh phải phục hồi list đã chọn hoặc dùng bản sao đúng lúc.</li>
 </ul>
-</details><h2 id="luyện-như-phỏng-vấn-và-ôn-lại">Luyện như phỏng vấn và ôn lại</h2>
+</details>
+</section><section class="lesson-panel" id="phong-van"><h2 id="luyện-như-phỏng-vấn-và-ôn-lại">Luyện như phỏng vấn và ôn lại</h2>
 <ol>
 <li>Làm rõ input, trường hợp rỗng, duplicate, thứ tự và giới hạn. Nói brute force và test một input.</li>
 <li>Chọn pattern bằng invariant. Viết dài vừa đủ để chạy và đọc lại được.</li>
@@ -192,5 +193,5 @@
 <li>Ôn D+1, D+3, D+7, D+14 nếu phù hợp nhịp học. Có thể đặt sớm hơn khi chưa dựng lại được invariant. Đánh dấu thành thạo sau một lượt tự giải, nêu correctness, complexity và xử lý biến thể hoặc edge case.</li>
 </ol>
 <p><strong>Mock 25 phút.</strong> Giải Sliding Window hoặc Course Schedule theo 4 phút làm rõ, 6 phút giải thích, 10 phút code, 5 phút test. Lượt sau trộn một bài nhìn giống nhưng cần pattern khác. <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">MIT 6.006 · Introduction to Algorithms</a> · <a href="30-learning-methods.html">Khoa học học tập</a></p>
-
+</section>
 </main></div></body></html>

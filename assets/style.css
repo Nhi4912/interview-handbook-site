@@ -174,7 +174,67 @@ pre {
 }
 pre code { padding: 0; color: inherit; background: transparent; }
 
-.chapter > p, .chapter > ol, .chapter > ul { max-width: 72ch; }
+.chapter > :is(p, ol, ul), .lesson-panel > :is(p, ol, ul) { max-width: 72ch; }
+
+.lesson-tabs:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem;
+}
+
+.lesson-tabs {
+  margin-block: 1.25rem;
+  padding: .25rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+
+.lesson-tabs button {
+  min-height: 2.75rem;
+  padding: .5rem .75rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--accent-deep);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lesson-tabs button[aria-selected="true"] {
+  border-color: var(--accent-deep);
+  background: var(--accent-deep);
+  color: white;
+}
+
+.lesson-tabs button[aria-selected="false"]:hover { background: #dcece1; }
+.lesson-panel { scroll-margin-top: 5rem; }
+
+main .interview-questions {
+  max-width: 62ch;
+  padding: 0;
+  margin: 1rem 0;
+  list-style: none;
+}
+
+.interview-questions > li {
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: .85rem 0;
+}
+
+.question-meta {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.interview-question {
+  margin: .15rem 0 .55rem;
+  font-weight: 700;
+}
+
+.interview-questions details { margin: 0; }
 
 main details {
   margin-block: 1rem;
@@ -284,6 +344,6 @@ main .search-results { padding: 0; list-style: none; }
   background: #dcece1;
 }
 
-.chapter > p {
+.chapter > p, .lesson-panel > p {
   max-width: min(100%, 62ch);
 }

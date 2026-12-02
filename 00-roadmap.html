@@ -11,7 +11,7 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a data-section href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/operating-systems.html">Hệ điều hành</a></p><h1 id="lộ-trình-14-ngày">Lộ trình 14 ngày</h1>
-<p><strong>Lần đầu học OS.</strong> Xem vì sao ứng dụng cần hệ điều hành, bảy chương nối với nhau ra sao và mỗi vai trò cần học đến đâu. Sau đó chọn một buổi trong lịch. <a href="tracks/operating-systems.html">Mở mục lục giáo trình OS</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#mô-hình-chung">Mô hình chung</a></li><li><a href="#bằng-chứng-từ-công-ty-mục-tiêu">Bằng chứng từ công ty mục tiêu</a></li><li><a href="#ưu-tiên-8020">Ưu tiên 80/20</a></li><li><a href="#lịch-học">Lịch học</a></li><li><a href="#cách-luyện-và-tự-chấm">Cách luyện và tự chấm</a></li></ul></details></nav>
+<p><strong>First pass.</strong> Open the 12-chapter book, review the dependencies, then use this two-week schedule to select what to practice each day. <a href="tracks/operating-systems.html">Open Operating Systems</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#mô-hình-chung">Mô hình chung</a></li><li><a href="#bằng-chứng-từ-công-ty-mục-tiêu">Bằng chứng từ công ty mục tiêu</a></li><li><a href="#ưu-tiên-8020">Ưu tiên 80/20</a></li><li><a href="#lịch-học">Lịch học</a></li><li><a href="#cách-luyện-và-tự-chấm">Cách luyện và tự chấm</a></li></ul></details></nav>
 <h2 id="mô-hình-chung">Mô hình chung</h2>
 <p>OS phân chia CPU, bộ nhớ và thiết bị giữa các chương trình, đồng thời cung cấp các abstraction như process, address space, file và socket. Một request có thể đi qua bốn dạng chờ khác nhau: đợi CPU, đợi dữ liệu vào, đợi lock hoặc đợi lưu trữ xác nhận. Phân loại đúng dạng chờ giúp chọn phép đo tiếp theo.</p>
 <h2 id="bằng-chứng-từ-công-ty-mục-tiêu">Bằng chứng từ công ty mục tiêu</h2>
@@ -145,8 +145,8 @@
 </tr>
 <tr>
 <td>06</td>
-<td>Concurrency lab</td>
-<td>Quan sát invariant trước và sau khi thêm mutex</td>
+<td><a href="os/04-ipc.html">IPC</a> và Concurrency lab</td>
+<td>Theo pipe đến EOF rồi quan sát invariant khi thêm mutex</td>
 </tr>
 <tr>
 <td>07</td>
@@ -155,8 +155,8 @@
 </tr>
 <tr>
 <td>08</td>
-<td>Memory lab</td>
-<td>So sánh VmSize, RSS và fault counters</td>
+<td><a href="os/08-virtual-memory.html">Virtual Memory</a> và Memory lab</td>
+<td>Giải một trace FIFO/LRU, rồi so VmSize, RSS và fault counters</td>
 </tr>
 <tr>
 <td>09</td>
@@ -170,13 +170,13 @@
 </tr>
 <tr>
 <td>11</td>
-<td><a href="08-system-connections.html">System connections</a></td>
-<td>Kể trọn vòng đời một request</td>
+<td><a href="os/10-io-management.html">I/O Management</a> và <a href="08-system-connections.html">System connections</a></td>
+<td>Theo request từ cache miss đến device completion</td>
 </tr>
 <tr>
 <td>12</td>
-<td><a href="12-hands-on-labs.html">Debugging labs</a></td>
-<td>Viết hai giả thuyết và bằng chứng phân biệt</td>
+<td><a href="os/11-security-protection.html">OS Security</a>, <a href="os/12-linux-internals.html">Linux Internals</a> và <a href="12-hands-on-labs.html">labs</a></td>
+<td>Chọn một ranh giới quyền và một phép kiểm Linux</td>
 </tr>
 <tr>
 <td>13</td>
@@ -237,5 +237,5 @@
 <li> Nối cơ chế với một bài khác.</li>
 </ul>
 <p>Nguồn xuyên suốt gồm giáo trình đại học cho mô hình, tài liệu kernel/man page cho hành vi Linux và bài giảng trực quan cho lượt học đầu. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a> · <a href="https://pdos.csail.mit.edu/6.1810/2025/schedule.html">MIT Operating System Engineering</a> · <a href="https://github.com/mit-pdos/xv6-riscv">xv6 RISC-V</a> · <a href="https://docs.kernel.org/">Linux Kernel Docs</a> · <a href="https://man7.org/linux/man-pages/">Linux man-pages</a> · <a href="https://www.youtube.com/watch?v=3Eaw1SSIqRg">Gate Smashers OS</a></p>
-<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài tiếp</span><a href="01-os-overview.html">01 · Hệ điều hành làm gì khi bạn chạy một chương trình?</a></li></ul></nav>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài tiếp</span><a href="01-os-overview.html">Chương 1 · OS Fundamentals</a></li></ul></nav>
 </main></div></body></html>

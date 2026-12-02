@@ -1,0 +1,56 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Chương 12 · Linux and OS Internals · Interview Handbook</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../index.html">Interview Handbook</a><a href="../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav book-nav" aria-label="Mục lục sách Hệ điều hành"><details class="site-menu"><summary>Mục lục sách</summary><div><ul><li><a href="../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../01-os-overview.html">Chương 1 · OS Fundamentals</a></li><li><a href="../02-process-management.html">Chương 2 · Processes and Threads</a></li><li><a href="../03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></li><li><a href="04-ipc.html">Chương 4 · Inter-Process Communication (IPC)</a></li><li><a href="../04-threads-concurrency.html">Chương 5 · Synchronization</a></li><li><a href="../07-deadlocks-sync.html">Chương 6 · Deadlocks</a></li><li><a href="../05-memory-management.html">Chương 7 · Memory Management</a></li><li><a href="08-virtual-memory.html">Chương 8 · Virtual Memory</a></li><li><a href="../06-file-systems.html">Chương 9 · File Systems</a></li><li><a href="10-io-management.html">Chương 10 · I/O Management</a></li><li><a href="11-security-protection.html">Chương 11 · OS Security and Protection</a></li><li><a aria-current="page" href="12-linux-internals.html">Chương 12 · Linux and OS Internals</a></li></ul><ul><li><a href="../09-interview-question-bank.html">Ngân hàng câu hỏi OS</a></li><li><a href="../index.html">Toàn bộ giáo trình</a></li></ul></div></details></nav>
+<main class="chapter book" id="noi-dung" tabindex="-1" lang="en">
+<p class="chapter-context"><a href="../tracks/operating-systems.html">Hệ điều hành</a></p><h1 id="chương-12--linux-and-os-internals">Chương 12 · Linux and OS Internals</h1>
+<p>A background worker stops responding. Before restarting it, find the process, identify its resources and observe what it is waiting for. This chapter connects the earlier mechanisms to the Linux interfaces used in an investigation.</p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--inspect-a-running-linux-process">Phần 1 · Inspect a running Linux process</a><ul><li><a href="#mục-11--from-user-space-to-kernel-space">Mục 1.1 · From user space to kernel space</a></li><li><a href="#mục-12--process-commands-and-file-descriptors">Mục 1.2 · Process commands and file descriptors</a></li></ul></li><li><a href="#phần-2--process-control-and-isolation">Phần 2 · Process control and isolation</a><ul><li><a href="#mục-21--signals-and-graceful-shutdown">Mục 2.1 · Signals and graceful shutdown</a></li><li><a href="#mục-22--containers-namespaces-cgroups-and-vms">Mục 2.2 · Containers, namespaces, cgroups and VMs</a></li></ul></li><li><a href="#ôn-tập-chương-12">Ôn tập chương 12</a><ul></ul></li></ul></details></nav>
+<h2 id="phần-1--inspect-a-running-linux-process">Phần 1 · Inspect a running Linux process</h2>
+<h3 id="mục-11--from-user-space-to-kernel-space">Mục 1.1 · From user space to kernel space</h3>
+<p>A service executes most application code in user space. Calls such as <code>read</code> and <code>write</code> ask the kernel to work on file descriptors. Process creation and program replacement fit the same boundary. A shell may call <code>fork</code> or another creation mechanism, then have the child call <code>execve</code>. Linux exposes selected process information through procfs, commonly mounted at <code>/proc</code>. <a href="https://man7.org/linux/man-pages/man5/proc.5.html">Linux · proc(5)</a> · <a href="https://man7.org/linux/man-pages/man2/execve.2.html">Linux · execve(2)</a></p>
+<h3 id="mục-12--process-commands-and-file-descriptors">Mục 1.2 · Process commands and file descriptors</h3>
+<p>In a Linux shell with procfs mounted, inspect your own shell:</p>
+<pre tabindex="0"><code class="language-bash">ps -p "$$" -o pid,ppid,stat,comm
+ls -l "/proc/$$/fd"
+printf 'one\ntwo\n' | wc -l
+</code></pre>
+<p><code>ps</code> gives a snapshot. <code>top</code> and <code>htop</code>, when installed, show changing samples. Linux process state <code>R</code> covers running or runnable. The <code>fd</code> directory shows open descriptors where permitted. By convention, descriptor 0 is standard input, 1 is standard output a shell pipeline can redirect, and 2 is standard error. In the final command, <code>wc</code> counts lines from the pipe instead of the terminal. <a href="https://man7.org/linux/man-pages/man1/ps.1.html">Linux · Process states</a> · <a href="https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html">Linux · proc_pid_fd(5)</a></p>
+<h2 id="phần-2--process-control-and-isolation">Phần 2 · Process control and isolation</h2>
+<h3 id="mục-21--signals-and-graceful-shutdown">Mục 2.1 · Signals and graceful shutdown</h3>
+<p><code>SIGINT</code> commonly comes from an interactive interrupt such as Ctrl+C. <code>SIGTERM</code> requests termination and can allow an application handler to drain outstanding work. <code>SIGKILL</code> cannot be caught, blocked or ignored, so application cleanup cannot run in response to it. In an interview, explain what acknowledgement or durable state establishes that work is safe before stopping a service. <a href="https://man7.org/linux/man-pages/man7/signal.7.html">Linux · signal(7)</a></p>
+<h3 id="mục-22--containers-namespaces-cgroups-and-vms">Mục 2.2 · Containers, namespaces, cgroups and VMs</h3>
+<p>A <strong>namespace</strong> changes a process's view of a resource, such as the PID tree or mount table. A <strong>cgroup</strong> groups processes for resource accounting and controls such as CPU and memory limits. Linux containers typically share a Linux kernel and use these mechanisms together. A <strong>VM</strong> runs a guest kernel over virtual hardware managed by a hypervisor. The virtualization boundary determines which kernel handles ordinary guest syscalls.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Need</th>
+<th scope="col">Start with</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Separate process IDs or filesystem view</td>
+<td>PID or mount namespace</td>
+</tr>
+<tr>
+<td>Account for a service's resources or limit CPU/memory</td>
+<td>cgroups</td>
+</tr>
+<tr>
+<td>Run a different guest kernel</td>
+<td>VM</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ghi nhớ.</strong> Namespace trả lời “tiến trình nhìn thấy gì?”. Cgroup trả lời “nhóm này đang dùng bao nhiêu tài nguyên và được dùng đến đâu?”. <a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">Linux · Namespaces</a> · <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">Linux kernel · cgroup v2</a> · <a href="https://docs.kernel.org/virt/kvm/index.html">Linux kernel · KVM</a></p>
+<h2 id="ôn-tập-chương-12">Ôn tập chương 12</h2>
+<details>
+<summary>Why can a container be CPU-throttled when the host still has spare CPU?</summary><p>Its cgroup can exhaust its own CPU budget within the scheduling period. I would check the container's CPU usage and throttling counters, then compare them with host CPU usage and application queue time. <a href="../03-cpu-scheduling.html">Chapter 3 · CPU Scheduling</a></p>
+</details><p><strong>Transfer exercise.</strong> One service is slow and a second service on the same host is healthy. Pick a first check for process state, memory pressure and I/O. Explain how each result would change your next step. <a href="../08-system-connections.html">Worked case · Follow a request</a></p>
+<nav class="chapter-next" aria-label="Lật chương"><ul><li><span>Chương trước</span><a href="11-security-protection.html">Chương 11 · OS Security and Protection</a></li></ul></nav>
+</main></div></body></html>

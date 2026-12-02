@@ -2,70 +2,146 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>Hệ điều hành · Từ chương trình đang chạy đến phỏng vấn · Interview Handbook</title>
+<title>Operating Systems · Hệ điều hành · Interview Handbook</title>
 <link rel="stylesheet" href="../assets/style.css">
 <script src="../assets/study.js" defer></script><script src="../assets/mermaid.min.js" defer></script><script src="../assets/diagrams.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="../index.html">Interview Handbook</a><a href="../search.html">Tìm bài</a></div></header>
 <div class="shell">
-<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="react-product.html">React và Product</a></li><li><a href="backend.html">Backend và Go</a></li><li><a aria-current="page" href="operating-systems.html">Hệ điều hành</a></li><li><a href="applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="../42-study-program.html">Mục lục chương trình</a></li><li><a href="../46-science-of-learning.html">Cách học</a></li><li><a href="../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
-<main class="chapter" id="noi-dung" tabindex="-1">
+<nav class="study-nav book-nav" aria-label="Mục lục sách Hệ điều hành"><details class="site-menu"><summary>Mục lục sách</summary><div><ul><li><a aria-current="page" href="operating-systems.html">Hệ điều hành</a></li><li><a href="../01-os-overview.html">Chương 1 · OS Fundamentals</a></li><li><a href="../02-process-management.html">Chương 2 · Processes and Threads</a></li><li><a href="../03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></li><li><a href="../os/04-ipc.html">Chương 4 · Inter-Process Communication (IPC)</a></li><li><a href="../04-threads-concurrency.html">Chương 5 · Synchronization</a></li><li><a href="../07-deadlocks-sync.html">Chương 6 · Deadlocks</a></li><li><a href="../05-memory-management.html">Chương 7 · Memory Management</a></li><li><a href="../os/08-virtual-memory.html">Chương 8 · Virtual Memory</a></li><li><a href="../06-file-systems.html">Chương 9 · File Systems</a></li><li><a href="../os/10-io-management.html">Chương 10 · I/O Management</a></li><li><a href="../os/11-security-protection.html">Chương 11 · OS Security and Protection</a></li><li><a href="../os/12-linux-internals.html">Chương 12 · Linux and OS Internals</a></li></ul><ul><li><a href="../09-interview-question-bank.html">Ngân hàng câu hỏi OS</a></li><li><a href="../index.html">Toàn bộ giáo trình</a></li></ul></div></details></nav>
+<main class="chapter book" id="noi-dung" tabindex="-1">
 <p><a id="operating-systems-và-systemssre"></a></p>
-<h1 id="hệ-điều-hành--từ-chương-trình-đang-chạy-đến-phỏng-vấn">Hệ điều hành · Từ chương trình đang chạy đến phỏng vấn</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p>Bạn mở ứng dụng, bật nhạc và tải một tệp cùng lúc. Cả ba cùng dùng CPU, bộ nhớ và thiết bị. <strong>Hệ điều hành (Operating System, OS)</strong> quản lý cách chúng dùng các tài nguyên đó. Nhờ vậy mỗi ứng dụng có thể làm việc, chờ khi chưa có dữ liệu và tiếp tục khi đến lượt.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#vì-sao-phải-học-hệ-điều-hành">Vì sao phải học hệ điều hành?</a></li><li><a href="#bảy-chương-nối-với-nhau-thế-nào">Bảy chương nối với nhau thế nào?</a></li><li><a href="#cơ-chế-theo-câu-hỏi">Cơ chế theo câu hỏi</a></li><li><a href="#học-và-ôn-phỏng-vấn">Học và ôn phỏng vấn</a></li></ul></details></nav>
-<p><a href="../01-os-overview.html#ch%C6%B0%C6%A1ng-1-g%E1%BB%93m-nh%E1%BB%AFng-ph%E1%BA%A7n-n%C3%A0o">Bắt đầu học Chương 1</a> · <a href="#b%E1%BA%A3y-ch%C6%B0%C6%A1ng-n%E1%BB%91i-v%E1%BB%9Bi-nhau-th%E1%BA%BF-n%C3%A0o">Xem bản đồ bảy chương</a></p>
-<h2 id="vì-sao-phải-học-hệ-điều-hành">Vì sao phải học hệ điều hành?</h2>
-<p>Khi mọi thứ chạy tốt, thư viện và framework che phần lớn công việc của OS. Khi ứng dụng đơ, API chậm hoặc dữ liệu biến mất sau sự cố, bạn cần biết <strong>chương trình đang làm gì và nó đang chờ ở đâu</strong>.</p>
+<p><a id="hệ-điều-hành--từ-chương-trình-đang-chạy-đến-phỏng-vấn"></a></p>
+<h1 id="operating-systems--hệ-điều-hành">Operating Systems · Hệ điều hành</h1>
+<p><a id="ly-thuyet"></a></p>
+<p><a id="tab-ly-thuyet"></a></p>
+<p>An operating system gives programs a place to run, a controlled way to share hardware, and a way to wait for or store data. Follow one thread from launch to scheduling, then across memory, files and devices.</p>
+<p><a href="../01-os-overview.html">Start Chapter 1</a> · <a href="#m%E1%BB%A5c-l%E1%BB%A5c-s%C3%A1ch">Open the table of contents</a></p>
+<h2 id="cấu-trúc-giáo-trình">Cấu trúc giáo trình</h2>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    S["Operating Systems"] --&gt; A["12 chapters"]
+    A --&gt; B["Chapter 1 · OS Fundamentals"]
+    B --&gt; C["Part 1 · The OS and privilege"]
+    C --&gt; D["Section 1.1 · What does an OS do?"]
+</code></pre>
+<p><strong>Cách đọc.</strong> Mở một chương. Chọn một Phần, rồi đọc từng Mục theo thứ tự. Ví dụ và sơ đồ nằm ở chỗ dùng đến chúng. Cuối chương có câu tự kiểm hoặc câu phỏng vấn.</p>
+<p><a id="cơ-chế-theo-câu-hỏi"></a></p>
+<h2 id="mục-lục-sách">Mục lục sách</h2>
+<p><a id="1--hệ-điều-hành"></a></p>
+<h3 id="chương-1--os-fundamentals"><a href="../01-os-overview.html">Chương 1 · OS Fundamentals</a></h3>
 <ul>
-<li><strong>Frontend.</strong> Một đoạn JavaScript tính quá lâu có thể giữ luồng chính, khiến giao diện chưa kịp xử lý lần bấm tiếp theo. <a href="../17-concurrency-runtime.html">Nối sang event loop</a></li>
-<li><strong>Backend.</strong> Một luồng đã có dữ liệu để đọc vẫn có thể đợi cấp CPU. Một luồng chờ socket thì đợi dữ liệu. Hai trạng thái này trông giống nhau từ phía người dùng nhưng cần đo ở hai nơi. <a href="../02-process-management.html#ba-tr%E1%BA%A1ng-th%C3%A1i-c%E1%BA%A7n-gi%E1%BB%AF-trong-%C4%91%E1%BA%A7u">Nối sang trạng thái luồng</a></li>
-<li><strong>Systems/SRE.</strong> Máy còn CPU nhưng một nhóm công việc vẫn có thể đợi vì đã dùng hết phần CPU được cấp. Biết chỗ đợi giúp chọn giữa kiểm hàng chờ, giới hạn CPU và I/O. <a href="../08-system-connections.html#b%C3%A0i-ch%E1%BA%A9n-%C4%91o%C3%A1n-v%E1%BB%9Bi-d%E1%BB%AF-ki%E1%BB%87n">Xem ca API chậm</a></li>
+<li><a href="../01-os-overview.html#ph%E1%BA%A7n-1--the-os-and-the-privilege-boundary">Phần 1 · The OS and the privilege boundary</a></li>
+<li><a href="../01-os-overview.html#ph%E1%BA%A7n-2--from-shell-command-to-running-program">Phần 2 · From shell command to running program</a></li>
+<li><a href="../01-os-overview.html#ph%E1%BA%A7n-3--system-calls-interrupts-and-blocking-io">Phần 3 · System calls, interrupts and blocking I/O</a></li>
+<li><a href="../01-os-overview.html#ph%E1%BA%A7n-4--boot-and-system-startup">Phần 4 · Boot and system startup</a></li>
 </ul>
-<h2 id="bảy-chương-nối-với-nhau-thế-nào">Bảy chương nối với nhau thế nào?</h2>
-<p>Theo một tiến trình API. Sau khi hệ điều hành đưa chương trình vào chạy, API có các luồng nhận yêu cầu. Ta có thể lần theo luồng để hiểu CPU, hoặc lần theo tài nguyên nó dùng để hiểu bộ nhớ và tệp.</p>
+<p><a id="2--tiến-trình-và-luồng"></a></p>
+<h3 id="chương-2--processes-and-threads"><a href="../02-process-management.html">Chương 2 · Processes and Threads</a></h3>
+<ul>
+<li><a href="../02-process-management.html#ph%E1%BA%A7n-1--process-identity-and-thread-state">Phần 1 · Process identity and thread state</a></li>
+<li><a href="../02-process-management.html#ph%E1%BA%A7n-2--lifetime-and-context-switching">Phần 2 · Lifetime and context switching</a></li>
+<li><a href="../02-process-management.html#ph%E1%BA%A7n-3--descriptors-and-the-bridge-to-ipc">Phần 3 · Descriptors and the bridge to IPC</a></li>
+</ul>
+<p><a id="3--chia-thời-gian-cpu"></a></p>
+<h3 id="chương-3--cpu-scheduling"><a href="../03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></h3>
+<ul>
+<li><a href="../03-cpu-scheduling.html#ph%E1%BA%A7n-1--runnable-tasks-and-dispatch">Phần 1 · Runnable tasks and dispatch</a></li>
+<li><a href="../03-cpu-scheduling.html#ph%E1%BA%A7n-2--scheduling-policies">Phần 2 · Scheduling policies</a></li>
+<li><a href="../03-cpu-scheduling.html#ph%E1%BA%A7n-3--gantt-charts-and-timing-metrics">Phần 3 · Gantt charts and timing metrics</a></li>
+<li><a href="../03-cpu-scheduling.html#ph%E1%BA%A7n-4--scheduling-under-production-load">Phần 4 · Scheduling under production load</a></li>
+</ul>
+<h3 id="chương-4--inter-process-communication-ipc"><a href="../os/04-ipc.html">Chương 4 · Inter-Process Communication (IPC)</a></h3>
+<ul>
+<li><a href="../os/04-ipc.html#ph%E1%BA%A7n-1--stream-ipc">Phần 1 · Stream IPC</a></li>
+<li><a href="../os/04-ipc.html#ph%E1%BA%A7n-2--messages-shared-memory-and-signals">Phần 2 · Messages, shared memory and signals</a></li>
+</ul>
+<p><a id="4--luồng-và-đồng-thời"></a></p>
+<h3 id="chương-5--synchronization"><a href="../04-threads-concurrency.html">Chương 5 · Synchronization</a></h3>
+<ul>
+<li><a href="../04-threads-concurrency.html#ph%E1%BA%A7n-1--shared-state-and-races">Phần 1 · Shared state and races</a></li>
+<li><a href="../04-threads-concurrency.html#ph%E1%BA%A7n-2--synchronization-primitives">Phần 2 · Synchronization primitives</a></li>
+<li><a href="../04-threads-concurrency.html#ph%E1%BA%A7n-3--contention-and-correctness-under-load">Phần 3 · Contention and correctness under load</a></li>
+</ul>
+<p><a id="7--đồng-bộ-và-deadlock"></a></p>
+<h3 id="chương-6--deadlocks"><a href="../07-deadlocks-sync.html">Chương 6 · Deadlocks</a></h3>
+<ul>
+<li><a href="../07-deadlocks-sync.html#ph%E1%BA%A7n-1--wait-for-cycles-and-progress">Phần 1 · Wait-for cycles and progress</a></li>
+<li><a href="../07-deadlocks-sync.html#ph%E1%BA%A7n-2--coordination-under-a-shared-lock">Phần 2 · Coordination under a shared lock</a></li>
+<li><a href="../07-deadlocks-sync.html#ph%E1%BA%A7n-3--prevention-avoidance-and-recovery">Phần 3 · Prevention, avoidance and recovery</a></li>
+</ul>
+<p><a id="5--quản-lý-bộ-nhớ"></a></p>
+<h3 id="chương-7--memory-management"><a href="../05-memory-management.html">Chương 7 · Memory Management</a></h3>
+<ul>
+<li><a href="../05-memory-management.html#ph%E1%BA%A7n-1--address-spaces-and-allocation">Phần 1 · Address spaces and allocation</a></li>
+<li><a href="../05-memory-management.html#ph%E1%BA%A7n-2--translation-from-virtual-to-physical">Phần 2 · Translation from virtual to physical</a></li>
+<li><a href="../05-memory-management.html#ph%E1%BA%A7n-3--memory-capacity-and-process-measurements">Phần 3 · Memory capacity and process measurements</a></li>
+</ul>
+<h3 id="chương-8--virtual-memory"><a href="../os/08-virtual-memory.html">Chương 8 · Virtual Memory</a></h3>
+<ul>
+<li><a href="../os/08-virtual-memory.html#ph%E1%BA%A7n-1--demand-paging-and-faults">Phần 1 · Demand paging and faults</a></li>
+<li><a href="../os/08-virtual-memory.html#ph%E1%BA%A7n-2--page-replacement">Phần 2 · Page replacement</a></li>
+<li><a href="../os/08-virtual-memory.html#ph%E1%BA%A7n-3--memory-pressure">Phần 3 · Memory pressure</a></li>
+</ul>
+<p><a id="6--hệ-thống-tệp"></a></p>
+<h3 id="chương-9--file-systems"><a href="../06-file-systems.html">Chương 9 · File Systems</a></h3>
+<ul>
+<li><a href="../06-file-systems.html#ph%E1%BA%A7n-1--names-metadata-and-allocation">Phần 1 · Names, metadata and allocation</a></li>
+<li><a href="../06-file-systems.html#ph%E1%BA%A7n-2--writes-durability-and-recovery">Phần 2 · Writes, durability and recovery</a></li>
+<li><a href="../06-file-systems.html#ph%E1%BA%A7n-3--where-file-systems-hand-off-io">Phần 3 · Where file systems hand off I/O</a></li>
+</ul>
+<h3 id="chương-10--io-management"><a href="../os/10-io-management.html">Chương 10 · I/O Management</a></h3>
+<ul>
+<li><a href="../os/10-io-management.html#ph%E1%BA%A7n-1--from-a-request-to-the-device">Phần 1 · From a request to the device</a></li>
+<li><a href="../os/10-io-management.html#ph%E1%BA%A7n-2--buffering-caching-and-spooling">Phần 2 · Buffering, caching and spooling</a></li>
+<li><a href="../os/10-io-management.html#ph%E1%BA%A7n-3--disk-scheduling">Phần 3 · Disk scheduling</a></li>
+</ul>
+<h3 id="chương-11--os-security-and-protection"><a href="../os/11-security-protection.html">Chương 11 · OS Security and Protection</a></h3>
+<ul>
+<li><a href="../os/11-security-protection.html#ph%E1%BA%A7n-1--identity-permissions-and-access-control">Phần 1 · Identity, permissions and access control</a></li>
+<li><a href="../os/11-security-protection.html#ph%E1%BA%A7n-2--protection-boundaries-and-least-privilege">Phần 2 · Protection boundaries and least privilege</a></li>
+</ul>
+<h3 id="chương-12--linux-and-os-internals"><a href="../os/12-linux-internals.html">Chương 12 · Linux and OS Internals</a></h3>
+<ul>
+<li><a href="../os/12-linux-internals.html#ph%E1%BA%A7n-1--inspect-a-running-linux-process">Phần 1 · Inspect a running Linux process</a></li>
+<li><a href="../os/12-linux-internals.html#ph%E1%BA%A7n-2--process-control-and-isolation">Phần 2 · Process control and isolation</a></li>
+</ul>
+<h2 id="vì-sao-phải-học-hệ-điều-hành">Vì sao phải học hệ điều hành?</h2>
+<ul>
+<li><strong>Frontend.</strong> A long-running task can occupy the main thread and delay the next user input. <a href="../17-concurrency-runtime.html">Follow one runtime task</a></li>
+<li><strong>Backend.</strong> A slow request may be waiting for socket data, a CPU slot, or a lock. Each hypothesis leads to a different measurement. <a href="../02-process-management.html#ba-tr%E1%BA%A1ng-th%C3%A1i-c%E1%BA%A7n-gi%E1%BB%AF-trong-%C4%91%E1%BA%A7u">Separate blocked from runnable</a></li>
+<li><strong>Systems and SRE.</strong> A cgroup may be out of CPU budget while the host has spare capacity. Follow the latency to the point where work actually waits. <a href="../08-system-connections.html#b%C3%A0i-ch%E1%BA%A9n-%C4%91o%C3%A1n-v%E1%BB%9Bi-d%E1%BB%AF-ki%E1%BB%87n">Production case</a></li>
+</ul>
+<p><a id="bảy-chương-nối-với-nhau-thế-nào"></a></p>
+<h2 id="chapter-dependencies">Chapter dependencies</h2>
+<p>The first chain follows execution. A thread becomes runnable, the scheduler runs it, and multiple flows can contend for shared state. A lock that protects the data can also be part of a cycle.</p>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
-    A["1 · Hệ điều hành"] --&gt;|"đưa vào chạy"| B["2 · Tiến trình và luồng"]
-    B --&gt;|"sẵn sàng chạy"| C["3 · Chia thời gian CPU"]
-    C --&gt;|"chạy xen nhau"| D["4 · Luồng và đồng thời"]
-    D --&gt;|"lấy khóa"| E["7 · Đồng bộ và deadlock"]
+    A["2 · Processes and Threads"] --&gt;|"runnable work"| B["3 · CPU Scheduling"]
+    B --&gt;|"interleavings"| C["5 · Synchronization"]
+    C --&gt;|"lock dependencies"| D["6 · Deadlocks"]
 </code></pre>
-<p>Trong nhánh CPU, Chương 2 giải thích luồng nào <strong>có thể chạy</strong>. Chương 3 mới quyết định <strong>luồng nào được chạy</strong>. Khi các lượt chạy xen nhau, Chương 4 cho thấy dữ liệu dùng chung có thể bị sửa sai. Chương 7 hỏi tiếp điều gì xảy ra nếu các luồng giữ khóa rồi chờ nhau.</p>
-<p>Nhìn cùng tiến trình theo tài nguyên mà nó dùng.</p>
+<p><strong>Chapter 4</strong> branches from process isolation. A pipe crosses the process boundary and introduces waiting; shared memory can introduce synchronization. <a href="../os/04-ipc.html">Follow a pipe to EOF</a></p>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
-    A["2 · Tiến trình"] --&gt;|"có vùng địa chỉ"| B["5 · Bộ nhớ"]
-    B --&gt;|"RAM đệm dữ liệu tệp"| C["6 · Hệ thống tệp"]
+    A["7 · Memory Management"] --&gt;|"resolve an access"| B["8 · Virtual Memory"]
+    B --&gt;|"file-backed pages"| C["9 · File Systems"]
+    C --&gt;|"cache miss or writeback"| D["10 · I/O Management"]
 </code></pre>
-<p>Chương 5 giải thích vùng địa chỉ cho tiến trình. Chương 6 giải thích lúc nó đọc hoặc ghi tệp. Hai chương gặp nhau ở <strong>bộ đệm tệp</strong> dùng RAM để phục vụ truy cập tệp. Khi đã học các nhánh này, thử theo một yêu cầu thật đi từ dữ liệu mạng đến bản ghi. <a href="../08-system-connections.html#theo-m%E1%BB%99t-request-t%E1%BB%AB-nic-t%E1%BB%9Bi-b%E1%BA%A3n-ghi-b%E1%BB%81n-v%E1%BB%AFng">Ghép cơ chế qua một request</a></p>
-<h2 id="cơ-chế-theo-câu-hỏi">Cơ chế theo câu hỏi</h2>
-<h3 id="1--hệ-điều-hành">1 · Hệ điều hành</h3>
-<p>Bạn gõ lệnh. Ai chuẩn bị chương trình và khi nào mã cần nhờ kernel? Chương này gồm vai trò OS, kernel và quyền CPU, lời gọi hệ thống, ngắt và quá trình khởi động. <a href="../01-os-overview.html#ch%C6%B0%C6%A1ng-1-g%E1%BB%93m-nh%E1%BB%AFng-ph%E1%BA%A7n-n%C3%A0o">Mở mục lục Chương 1</a></p>
-<h3 id="2--tiến-trình-và-luồng">2 · Tiến trình và luồng</h3>
-<p>Dữ liệu đã tới socket. Vì sao luồng vẫn chưa chạy? Học tiến trình, luồng, trạng thái chờ, chuyển ngữ cảnh, vòng đời và cách tiến trình trao dữ liệu. <a href="../02-process-management.html">Mở Chương 2</a></p>
-<h3 id="3--chia-thời-gian-cpu">3 · Chia thời gian CPU</h3>
-<p>Hai luồng đều có thể chạy. Luồng nào nên được chọn? Học hàng chờ, bốn quy tắc qua một tình huống, biểu đồ thời gian và cách tính thời gian đợi. <a href="../03-cpu-scheduling.html">Mở Chương 3</a></p>
-<h3 id="4--luồng-và-đồng-thời">4 · Luồng và đồng thời</h3>
-<p>Hai người cùng tăng bộ đếm. Vì sao chỉ tăng một lần? Học dữ liệu dùng chung, cách các lệnh xen nhau, vùng cần bảo vệ, mutex và phép toán nguyên tử. <a href="../04-threads-concurrency.html">Mở Chương 4</a></p>
-<h3 id="5--quản-lý-bộ-nhớ">5 · Quản lý bộ nhớ</h3>
-<p>Hai tiến trình dùng cùng địa chỉ mà đọc được hai dữ liệu khác nhau bằng cách nào? Học địa chỉ ảo, bảng trang, TLB, page fault và dấu hiệu thiếu RAM. <a href="../05-memory-management.html">Mở Chương 5</a></p>
-<h3 id="6--hệ-thống-tệp">6 · Hệ thống tệp</h3>
-<p>Ứng dụng vừa báo lưu thành công. Dữ liệu đã ở đâu? Học đường dẫn, inode, file descriptor, bộ đệm, <code>fsync</code> và khôi phục sau sự cố. <a href="../06-file-systems.html">Mở Chương 6</a></p>
-<h3 id="7--đồng-bộ-và-deadlock">7 · Đồng bộ và deadlock</h3>
-<p>Hai luồng đều chờ. Khi nào chúng có thể đợi mãi? Học chu trình chờ khóa, cách ngăn deadlock và hàng đợi producer–consumer có giới hạn. <a href="../07-deadlocks-sync.html">Mở Chương 7</a></p>
+<p><strong>Chapter 11</strong> adds the permission boundary. <strong>Chapter 12</strong> turns earlier mechanisms into Linux observations, including process state, file descriptors, namespaces and cgroups. <a href="../os/11-security-protection.html">Protection</a> · <a href="../os/12-linux-internals.html">Linux internals</a></p>
+<p><a id="phong-van"></a></p>
+<p><a id="tab-phong-van"></a></p>
+<h2 id="phỏng-vấn-hỏi-gì">Phỏng vấn hỏi gì?</h2>
+<p>Amazon's public software interview guide lists operating systems as a topic. Microsoft's guide emphasizes problem solving, testing and skills relevant to the role. Use the prompts below to practice mechanisms at different depths. <a href="https://www.amazon.jobs/content/en-gb/how-we-hire/interview-prep/software-development-topics">Amazon Jobs</a> · <a href="https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing.html">Microsoft Careers</a></p>
+<ul>
+<li><strong>Software Engineer or Backend.</strong> “What happens when a program runs?” Explain shell, kernel, <code>main</code>, and what changes if the first read blocks. <a href="../01-os-overview.html">Chapter 1</a></li>
+<li><strong>Concurrency-heavy Backend.</strong> “How can two requests lose an update?” Walk through the interleaving and state the invariant a test should verify. <a href="../04-threads-concurrency.html#v%E1%BA%A5n-%C4%91%E1%BB%81-v%C3%A0-m%C3%B4-h%C3%ACnh">Chapter 5</a></li>
+<li><strong>Systems, Infrastructure or SRE.</strong> “Can CPU wait increase with low host CPU usage?” State a hypothesis and pick a measurement that can distinguish it from I/O wait. <a href="../08-system-connections.html#b%C3%A0i-ch%E1%BA%A9n-%C4%91o%C3%A1n-v%E1%BB%9Bi-d%E1%BB%AF-ki%E1%BB%87n">Worked case</a></li>
+<li><strong>CoreOS or systems software.</strong> “What happens on a page fault?” Describe the check, the possible paths and when a failed access results in an error or signal. <a href="../os/08-virtual-memory.html#ph%E1%BA%A7n-1--demand-paging-and-faults">Chapter 8</a></li>
+</ul>
+<p><a href="../09-interview-question-bank.html">OS question bank</a> · <a href="../09-interview-question-bank.html#mock-interviews">Mock interviews</a></p>
 <h2 id="học-và-ôn-phỏng-vấn">Học và ôn phỏng vấn</h2>
 <ol>
-<li><strong>Buổi đầu.</strong> Mở Chương 1 và học hết Phần 1. Che bài, nói được OS giải quyết việc gì và kernel giữ quyền gì. <a href="../01-os-overview.html#ph%E1%BA%A7n-1--h%E1%BB%87-%C4%91i%E1%BB%81u-h%C3%A0nh-qu%E1%BA%A3n-l%C3%BD-vi%E1%BB%87c-g%C3%AC">Học Phần 1</a></li>
-<li><strong>Buổi sau.</strong> Tự vẽ một mũi tên từ trí nhớ. Nếu còn mơ hồ, mở đúng ví dụ, sửa một ý rồi kể lại. <a href="../00-roadmap.html#c%C3%A1ch-luy%E1%BB%87n-v%C3%A0-t%E1%BB%B1-ch%E1%BA%A5m">Lịch học và cách tự ôn</a> · <a href="../11-active-recall.csv" download="">Tải câu hỏi OS để ôn trong Anki hoặc bảng tính</a></li>
-<li><strong>Trước phỏng vấn.</strong> Nói trong khoảng một phút, làm thêm một câu đổi dữ kiện, rồi kiểm bằng số đo hoặc bài lab. <a href="../09-interview-question-bank.html#mock-interviews">Mock và câu hỏi</a> · <a href="../12-hands-on-labs.html">Bài lab</a></li>
+<li><strong>Core interview pass.</strong> Study Chapters 1–3 and 5–8. Draw one state diagram, a Gantt chart, a wait-for graph and an address translation.</li>
+<li><strong>Connect the mechanisms.</strong> Use Chapters 4, 9 and 10 to explain where bytes move and where work waits. Keep Chapters 11 and 12 for a deeper infrastructure or systems pass.</li>
+<li><strong>Practice from memory.</strong> Close the diagram, explain one arrow and change one condition. Answer the interview prompt in English, then use the Vietnamese notes to fix a point you missed. <a href="../00-roadmap.html#c%C3%A1ch-luy%E1%BB%87n-v%C3%A0-t%E1%BB%B1-ch%E1%BA%A5m">Study routine</a> · <a href="../11-active-recall.csv" download="">OS flashcards</a> · <a href="../12-hands-on-labs.html">Hands-on labs</a></li>
 </ol>
-</section><section class="lesson-panel" id="phong-van"><h2 id="phỏng-vấn-hỏi-gì">Phỏng vấn hỏi gì?</h2>
-<p>Amazon liệt kê <strong>Operating Systems</strong> trong hướng dẫn phỏng vấn software development. Microsoft nhấn mạnh giải quyết vấn đề, kiểm thử và kiến thức theo vai trò. Hướng dẫn phỏng vấn công khai cho biết phạm vi ôn. Mô tả công việc và bài viết kỹ thuật của đội ngũ giúp chọn mức đào sâu. <a href="https://www.amazon.jobs/content/en-gb/how-we-hire/interview-prep/software-development-topics">Amazon Jobs</a> · <a href="https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing.html">Microsoft Careers</a></p>
-<ul>
-<li><strong>Software Engineer hoặc Backend.</strong> “What happens when a program runs?” Kể từ lệnh đến <code>main</code> và chỉ ra lúc nào chương trình cần kernel. <a href="../01-os-overview.html#t%E1%BB%B1-%C3%B4n-ch%C6%B0%C6%A1ng-1">Luyện ở Chương 1</a></li>
-<li><strong>Backend làm nhiều về concurrency.</strong> “How can two requests lose an update?” Dựng thứ tự hai lần đọc và ghi, rồi nêu đoạn cần bảo vệ và cách test. <a href="../04-threads-concurrency.html#v%E1%BA%A5n-%C4%91%E1%BB%81-v%C3%A0-m%C3%B4-h%C3%ACnh">Luyện ở Chương 4</a></li>
-<li><strong>Systems, Infra hoặc SRE.</strong> “Can CPU wait increase while host CPU usage is low?” Chọn một số đo để tách đợi CPU khỏi đợi I/O. <a href="../08-system-connections.html#b%C3%A0i-ch%E1%BA%A9n-%C4%91o%C3%A1n-v%E1%BB%9Bi-d%E1%BB%AF-ki%E1%BB%87n">Luyện với ca p99</a></li>
-<li><strong>CoreOS hoặc phần mềm hệ thống.</strong> “What happens on a page fault?” Giải thích địa chỉ, quyền truy cập và khi nào có thể phát sinh I/O. <a href="../05-memory-management.html#t%E1%BB%AB-%C4%91%E1%BB%8Ba-ch%E1%BB%89-%E1%BA%A3o-%C4%91%E1%BA%BFn-fault-handler">Luyện ở Chương 5</a></li>
-</ul>
-<p>Bốn câu trên dùng để luyện. Với Systems/SRE, bài viết kỹ thuật của Netflix mô tả cách đo thời gian chờ trong hàng CPU của container. Với CoreOS, một tin Apple nêu tiến trình, đồng thời, bộ nhớ và file I/O. Đây là căn cứ chọn ca luyện theo công việc. <a href="https://netflixtechblog.com/noisy-neighbor-detection-with-ebpf-64b1f4b3bbdd">Netflix TechBlog</a> · <a href="https://jobs.apple.com/en-us/details/200690097-2911/systems-software-engineer-file-provider-sync-coreos">Apple CoreOS</a> · <a href="../00-roadmap.html#b%E1%BA%B1ng-ch%E1%BB%A9ng-t%E1%BB%AB-c%C3%B4ng-ty-m%E1%BB%A5c-ti%C3%AAu">Nguồn và ưu tiên theo vai trò</a></p>
-<p><a href="../09-interview-question-bank.html">Bộ câu hỏi OS</a> · <a href="../09-interview-question-bank.html#mock-interviews">Hai lượt phỏng vấn thử</a></p>
-</section>
+
 </main></div></body></html>

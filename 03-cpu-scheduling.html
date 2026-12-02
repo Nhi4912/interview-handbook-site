@@ -2,38 +2,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>03 · Chia thời gian CPU (CPU Scheduling) · Interview Handbook</title>
+<title>Chương 3 · CPU Scheduling · Interview Handbook</title>
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
-<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a data-section href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
-<main class="chapter" id="noi-dung" tabindex="-1">
+<nav class="study-nav book-nav" aria-label="Mục lục sách Hệ điều hành"><details class="site-menu"><summary>Mục lục sách</summary><div><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="01-os-overview.html">Chương 1 · OS Fundamentals</a></li><li><a href="02-process-management.html">Chương 2 · Processes and Threads</a></li><li><a aria-current="page" href="03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></li><li><a href="os/04-ipc.html">Chương 4 · Inter-Process Communication (IPC)</a></li><li><a href="04-threads-concurrency.html">Chương 5 · Synchronization</a></li><li><a href="07-deadlocks-sync.html">Chương 6 · Deadlocks</a></li><li><a href="05-memory-management.html">Chương 7 · Memory Management</a></li><li><a href="os/08-virtual-memory.html">Chương 8 · Virtual Memory</a></li><li><a href="06-file-systems.html">Chương 9 · File Systems</a></li><li><a href="os/10-io-management.html">Chương 10 · I/O Management</a></li><li><a href="os/11-security-protection.html">Chương 11 · OS Security and Protection</a></li><li><a href="os/12-linux-internals.html">Chương 12 · Linux and OS Internals</a></li></ul><ul><li><a href="09-interview-question-bank.html">Ngân hàng câu hỏi OS</a></li><li><a href="index.html">Toàn bộ giáo trình</a></li></ul></div></details></nav>
+<main class="chapter book" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/operating-systems.html">Hệ điều hành</a></p><p><a id="03--cpu-scheduling"></a></p>
-<h1 id="03--chia-thời-gian-cpu-cpu-scheduling">03 · Chia thời gian CPU (CPU Scheduling)</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p>Hãy hình dung một quầy ăn chỉ có một người nấu. Món A đang làm. Món B vừa đến và làm nhanh hơn phần việc còn lại của A. <strong>Nên làm tiếp A hay tạm dừng để làm B trước?</strong> Với một CPU trong bài tập, ta cũng phải chọn công việc được chạy tiếp.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#trong-chương-này">Trong chương này</a></li><li><a href="#vấn-đề-và-mô-hình">Vấn đề và mô hình</a></li><li><a href="#tính-tay">Tính tay</a></li><li><a href="#cơ-chế-và-trade-off-trong-thực-tế">Cơ chế và trade-off trong thực tế</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#bài-tập-suy-luận-về-hai-hàng-đợi">Bài tập suy luận về hai hàng đợi</a></li><li><a href="#thực-hành-và-tóm-tắt">Thực hành và tóm tắt</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
+<p><a id="03--chia-thời-gian-cpu-cpu-scheduling"></a></p>
+<p><a id="chương-3--chia-thời-gian-cpu"></a></p>
+<h1 id="chương-3--cpu-scheduling">Chương 3 · CPU Scheduling</h1>
+<p lang="en">At any instant, a scheduler chooses among tasks that can run. A schedule is useful only when you can explain the policy, draw the trace and compute the cost it optimizes.</p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--runnable-tasks-and-dispatch">Phần 1 · Runnable tasks and dispatch</a><ul><li><a href="#mục-11--ready-queue-and-workload">Mục 1.1 · Ready queue and workload</a></li><li><a href="#mục-12--scheduler-versus-dispatcher">Mục 1.2 · Scheduler versus dispatcher</a></li></ul></li><li><a href="#phần-2--scheduling-policies">Phần 2 · Scheduling policies</a><ul><li><a href="#mục-21--four-policies-on-one-workload">Mục 2.1 · Four policies on one workload</a></li><li><a href="#mục-22--trade-offs-priority-and-queue-policy">Mục 2.2 · Trade-offs, priority and queue policy</a></li></ul></li><li><a href="#phần-3--gantt-charts-and-timing-metrics">Phần 3 · Gantt charts and timing metrics</a><ul><li><a href="#mục-31--read-start-completion-and-waiting-time">Mục 3.1 · Read start, completion and waiting time</a></li><li><a href="#mục-32--worked-example--change-preemption">Mục 3.2 · Worked example · Change preemption</a></li><li><a href="#mục-33--practice--draw-round-robin">Mục 3.3 · Practice · Draw Round Robin</a></li></ul></li><li><a href="#phần-4--scheduling-under-production-load">Phần 4 · Scheduling under production load</a><ul><li><a href="#mục-41--high-latency-with-spare-cpu">Mục 4.1 · High latency with spare CPU</a></li><li><a href="#mục-42--two-queues-two-measurements">Mục 4.2 · Two queues, two measurements</a></li></ul></li><li><a href="#ôn-tập-chương-3">Ôn tập chương 3</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li><li><a href="#câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</a></li><li><a href="#câu-hỏi-đào-sâu">Câu hỏi đào sâu</a></li><li><a href="#từ-bài-tính-đến-câu-hỏi-production">Từ bài tính đến câu hỏi production</a></li></ul></li></ul></details></nav><p><a id="ly-thuyet"></a></p>
+<p><a id="tab-ly-thuyet"></a></p>
+<p><a id="trong-chương-này"></a></p>
+<p>Hãy hình dung một quầy ăn chỉ có một người nấu. Món A đang làm. Món B vừa đến và làm nhanh hơn phần việc còn lại của A. <strong>Nên làm tiếp A hay tạm dừng để làm B trước?</strong> Với một CPU trong bài tập, ta cũng phải chọn công việc được chạy tiếp.</p>
 <p>Lượt đầu, đọc quy tắc rồi đi theo một dòng thời gian. Sau đó dùng hai mốc trên hình để tự tính B phải đợi bao lâu. <a href="#m%E1%BB%99t-t%C3%ACnh-hu%E1%BB%91ng-%C4%91%E1%BB%83-ph%C3%A2n-bi%E1%BB%87t-b%E1%BB%91n-ch%C3%ADnh-s%C3%A1ch">Đi tới ví dụ cùng ba công việc</a></p>
-<h2 id="trong-chương-này">Trong chương này</h2>
-<ol>
-<li><a href="#v%E1%BA%A5n-%C4%91%E1%BB%81-v%C3%A0-m%C3%B4-h%C3%ACnh">Ai có thể được chọn?</a> Tách luồng sẵn sàng khỏi luồng đang đợi dữ liệu.</li>
-<li><a href="#m%E1%BB%99t-t%C3%ACnh-hu%E1%BB%91ng-%C4%91%E1%BB%83-ph%C3%A2n-bi%E1%BB%87t-b%E1%BB%91n-ch%C3%ADnh-s%C3%A1ch">Ai được chạy trước?</a> Giữ một bộ dữ kiện và đổi bốn cách chọn.</li>
-<li><a href="#t%C3%ADnh-tay">Đợi bao lâu và đo thế nào?</a> Đọc biểu đồ thời gian để tính thời gian đợi, phản hồi và hoàn tất.</li>
-</ol>
-<p>Khi CPU chuyển giữa các luồng, các lần đọc và ghi của chúng có thể xen nhau. <a href="04-threads-concurrency.html">Chương 4 · Luồng và đồng thời</a></p>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     A["Việc đã sẵn sàng"] --&gt;|"áp dụng quy tắc"| B["Chọn việc chạy"]
     B --&gt;|"vẽ các lượt chạy"| C["Dòng thời gian"]
     C --&gt;|"đọc các mốc"| D["Tính thời gian đợi"]
 </code></pre>
 <p><strong>Bằng chữ.</strong> Arrival và I/O cho biết task nào có mặt trong hàng đợi. Chính sách chọn một task. Timeline cho biết nó bắt đầu, bị ngắt hay hoàn thành lúc nào. Đọc các mốc rồi mới đánh giá thuật toán.</p>
-<h2 id="vấn-đề-và-mô-hình">Vấn đề và mô hình</h2>
-<p>CPU có số execution slots giới hạn. Scheduler chọn task trong tập runnable và quyết định khi nào preempt. Một task đang chờ socket không tranh slot cho đến khi được đánh thức. Run queue là hàng công việc đủ điều kiện. Mô hình một CPU, burst biết trước và switch cost bằng 0 giúp tính tay. Hệ thực có nhiều CPU, cache locality, affinity, tải thay đổi và nhiều chính sách cùng tồn tại.</p>
+<p><a id="phần-1--luồng-nào-có-thể-được-chạy"></a></p>
+<h2 id="phần-1--runnable-tasks-and-dispatch">Phần 1 · Runnable tasks and dispatch</h2>
+<p><a id="vấn-đề-và-mô-hình"></a></p>
+<p><a id="mục-11--hàng-chờ-và-loại-công-việc"></a></p>
+<h3 id="mục-11--ready-queue-and-workload">Mục 1.1 · Ready queue and workload</h3>
+<p lang="en">A ready queue contains tasks eligible to run. A blocked task leaves the competition until its event occurs. This distinction comes before choosing a scheduling policy.</p><p>CPU có số execution slots giới hạn. Scheduler chọn task trong tập runnable và quyết định khi nào preempt. Một task đang chờ socket không tranh slot cho đến khi được đánh thức. Run queue là hàng công việc đủ điều kiện. Mô hình một CPU, burst biết trước và switch cost bằng 0 giúp tính tay. Hệ thực có nhiều CPU, cache locality, affinity, tải thay đổi và nhiều chính sách cùng tồn tại.</p>
 <p><strong>CPU-bound</strong> dùng phần lớn thời gian ở compute. <strong>I/O-bound</strong> hay nhường CPU khi chờ sự kiện. Một service có thể đi qua cả hai trong cùng request, ví dụ chờ storage sau khi parse JSON. Scheduler nhìn thấy task state và accounting. Nó cần suy luận hoặc áp dụng policy thay vì trực tiếp biết deadline của mỗi request.</p>
-<h3 id="scheduler-chọn-dispatcher-đưa-task-lên-cpu">Scheduler chọn, dispatcher đưa task lên CPU</h3>
-<p><strong>Ready</strong> nghĩa là task có thể chạy nhưng chưa được cấp CPU. <strong>Running</strong> nghĩa là đang thực thi. <strong>Blocked</strong> nghĩa là còn chờ điều kiện như dữ liệu từ socket. Khi I/O hoàn thành, blocked trở thành ready. Khi hết quantum và vẫn chạy được, running có thể về lại ready. Scheduler chọn task đủ điều kiện. Dispatcher thực hiện việc chuyển quyền điều khiển. Context switch giữ trạng thái của task cũ và khôi phục trạng thái của task được chọn khi cần đổi task.</p>
-<h3 id="một-tình-huống-để-phân-biệt-bốn-chính-sách">Một tình huống để phân biệt bốn chính sách</h3>
-<p>Giữ nguyên ba phiếu. <strong>A</strong> đến lúc 0, cần 7 ms CPU. <strong>B</strong> đến lúc 2, cần 4 ms. <strong>C</strong> đến lúc 3, cần 2 ms. Món chưa có nguyên liệu giống việc đang chờ I/O. Trong bài tính này, cả ba có thể chạy ngay khi đến. Ta dùng một CPU và bỏ qua thời gian đổi việc.</p>
+<p><a id="scheduler-chọn-dispatcher-đưa-task-lên-cpu"></a></p>
+<p><a id="mục-12--ai-chọn-luồng-và-ai-chuyển-cpu-cho-luồng-đó"></a></p>
+<h3 id="mục-12--scheduler-versus-dispatcher">Mục 1.2 · Scheduler versus dispatcher</h3>
+<p lang="en">The scheduler chooses the next task. The dispatcher puts that choice on the CPU by transferring control and restoring the state needed to run.</p><p><strong>Ready</strong> nghĩa là task có thể chạy nhưng chưa được cấp CPU. <strong>Running</strong> nghĩa là đang thực thi. <strong>Blocked</strong> nghĩa là còn chờ điều kiện như dữ liệu từ socket. Khi I/O hoàn thành, blocked trở thành ready. Khi hết quantum và vẫn chạy được, running có thể về lại ready. Scheduler chọn task đủ điều kiện. Dispatcher thực hiện việc chuyển quyền điều khiển. Context switch giữ trạng thái của task cũ và khôi phục trạng thái của task được chọn khi cần đổi task.</p>
+<p><a id="phần-2--các-cách-chọn-việc-tiếp-theo"></a></p>
+<h2 id="phần-2--scheduling-policies">Phần 2 · Scheduling policies</h2>
+<p><a id="một-tình-huống-để-phân-biệt-bốn-chính-sách"></a></p>
+<p><a id="mục-21--bốn-cách-chọn-trên-cùng-ví-dụ-quán-ăn"></a></p>
+<h3 id="mục-21--four-policies-on-one-workload">Mục 2.1 · Four policies on one workload</h3>
+<p lang="en">Keep the same arrival times and CPU bursts. Compare FCFS, SJF, SRTF and Round Robin. A fixed workload makes each change in the trace attributable to the policy.</p><p>Giữ nguyên ba phiếu. <strong>A</strong> đến lúc 0, cần 7 ms CPU. <strong>B</strong> đến lúc 2, cần 4 ms. <strong>C</strong> đến lúc 3, cần 2 ms. Món chưa có nguyên liệu giống việc đang chờ I/O. Trong bài tính này, cả ba có thể chạy ngay khi đến. Ta dùng một CPU và bỏ qua thời gian đổi việc.</p>
 <p><strong>Đến trước làm trước (FCFS).</strong> A làm xong lúc 7. Khi bếp rảnh, B được chọn vì đã xếp hàng trước C.</p>
 <p><strong>Chọn việc ngắn nhất lúc bếp rảnh (SJF).</strong> A vẫn làm đến lúc 7. Lúc đó cả B và C đã đến. C được chọn vì cần 2 ms, ít hơn 4 ms của B.</p>
 <p><strong>Chọn việc còn ít thời gian nhất (SRTF).</strong> Lúc B đến, A còn 5 ms. B cần 4 ms, nên được chạy. Đến lúc 3, B còn 3 ms, C cần 2 ms, nên C được chạy. Sau khi C xong, xét lại phần việc còn lại của A và B.</p>
@@ -112,8 +120,22 @@
 <td>Tham số nhạy với workload và cần accounting để giảm gaming</td>
 </tr>
 </tbody></table></div>
-<h2 id="tính-tay">Tính tay</h2>
-<p>Tại thời điểm 0, A, B, C cùng đến theo thứ tự đó. CPU bursts lần lượt 8, 4, 2 ms. Bỏ qua I/O và overhead. Với priority thêm giả định B &gt; A &gt; C. Với RR dùng quantum 2 ms.</p>
+<p><a id="cơ-chế-và-trade-off-trong-thực-tế"></a></p>
+<p><a id="mục-22--các-đánh-đổi-khi-chia-thời-gian-cpu"></a></p>
+<h3 id="mục-22--trade-offs-priority-and-queue-policy">Mục 2.2 · Trade-offs, priority and queue policy</h3>
+<p lang="en">Priority can favor urgent work. Short quanta can give more tasks early service and add switch overhead. Measure the objective you actually care about before selecting a rule.</p><p>A <strong>Multilevel Queue (MLQ)</strong> assigns tasks to class queues. For example, interactive jobs and background jobs can stay in separate queues with fixed rules between classes. A <strong>Multilevel Feedback Queue (MLFQ)</strong> changes a task's class based on observed behavior. In one design, tasks that repeatedly use their full CPU allotment move down, and a priority boost periodically gives long-waiting tasks another chance. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf">OSTEP · MLFQ</a></p>
+<ul>
+<li><strong>Preemption</strong> tạo cơ hội phục vụ task khác khi hết budget hoặc có task phù hợp hơn. Quyết định có thể xảy ra sau timer, wakeup hoặc điểm scheduler khác. Redispatch cần thỏa điều kiện tiến triển và bảo toàn state.</li>
+<li><strong>Fairness và tail latency</strong>. Fair CPU time giữa các task không trực tiếp đảm bảo fair latency giữa requests. Mỗi request có thể đi qua nhiều pool và dùng nhiều CPU. Chỉ số nên gồm p95/p99, throughput, queue depth và per-class wait khi có đa dạng request.</li>
+<li><strong>Linux</strong>. Thuật toán giáo khoa dùng để suy luận. Fair class trên nhiều kernel Linux mới dùng EEVDF, xét eligibility dựa trên lag và chọn eligible task theo virtual deadline. Real-time/deadline classes và cgroup còn áp ràng buộc riêng. Phiên bản kernel, scheduling class và config quyết định chi tiết. <a href="https://docs.kernel.org/scheduler/sched-eevdf.html">Linux EEVDF</a></li>
+<li><strong>Multi-core</strong>. Pinning có thể giữ cache locality, nhưng pin cả workload vào một nhóm CPU nhỏ làm queue dài dù host utilization thấp. Migration có thể cân tải và đồng thời làm lạnh working set. Cgroup CPU quota có thể chặn container trong một phần chu kỳ.</li>
+</ul>
+<p><a id="phần-3--tính-thời-gian-từ-lịch-chạy"></a></p>
+<h2 id="phần-3--gantt-charts-and-timing-metrics">Phần 3 · Gantt charts and timing metrics</h2>
+<p><a id="tính-tay"></a></p>
+<p><a id="mục-31--đọc-thời-điểm-bắt-đầu-và-hoàn-tất"></a></p>
+<h3 id="mục-31--read-start-completion-and-waiting-time">Mục 3.1 · Read start, completion and waiting time</h3>
+<p lang="en">Mark the first execution and final completion for each task. Response time stops at first execution. Waiting time adds all runnable intervals spent off the CPU.</p><p>Tại thời điểm 0, A, B, C cùng đến theo thứ tự đó. CPU bursts lần lượt 8, 4, 2 ms. Bỏ qua I/O và overhead. Với priority thêm giả định B &gt; A &gt; C. Với RR dùng quantum 2 ms.</p>
 <pre tabindex="0"><code class="language-text">FCFS      0 A 8 B 12 C 14
 SJF       0 C 2 B  6 A 14
 Priority  0 B 4 A 12 C 14
@@ -161,8 +183,10 @@ RR        0 A 2 B  4 C  6 A  8 B  10 A  12 A 14
 <p><strong>SRTF với arrival khác nhau</strong>. A đến lúc 0 cần 8 ms, B đến lúc 1 cần 4 ms, C đến lúc 2 cần 2 ms. A chạy 0–1, B 1–2, C 2–4, B 4–7 và A 7–14.</p>
 <p>Completion A/B/C là 14/7/4, turnaround là 14/6/2 và waiting là 6/2/0. Response của cả ba bằng 0.</p>
 <p>Để so với SJF, A giữ CPU 0–8, C 8–10, B 10–14. Chỉ một thay đổi về khả năng preempt đã đổi mạnh độ trễ của B và C.</p>
-<h3 id="bài-mẫu--cùng-dữ-liệu-đổi-quyền-ngắt">Bài mẫu · Cùng dữ liệu, đổi quyền ngắt</h3>
-<p>Có A đến lúc 0, cần 7 ms. B đến lúc 2, cần 4 ms. Một core, biết burst, không I/O, không tính switch overhead.</p>
+<p><a id="bài-mẫu--cùng-dữ-liệu-đổi-quyền-ngắt"></a></p>
+<p><a id="mục-32--so-hai-lịch-khi-đổi-quyền-ngắt"></a></p>
+<h3 id="mục-32--worked-example--change-preemption">Mục 3.2 · Worked example · Change preemption</h3>
+<p lang="en">Use the same two jobs and vary whether the running job can be preempted. Observe which job waits and which job finishes last.</p><p>Có A đến lúc 0, cần 7 ms. B đến lúc 2, cần 4 ms. Một core, biết burst, không I/O, không tính switch overhead.</p>
 <p><strong>FCFS.</strong> Lúc 0 chỉ có A. A chạy đến 7. Lúc 2, B chỉ vào hàng chờ vì FCFS cơ bản không ngắt A. Lúc 7, B được chạy và xong lúc 11.</p>
 <p><strong>SRTF.</strong> Lúc 2, A còn 5 ms còn B cần 4 ms. B được chạy từ 2 đến 6. Lúc 6, A trở lại CPU và xong lúc 11.</p>
 <pre tabindex="0"><code class="language-text">FCFS: 0 [ A          ] 7 [ B     ] 11
@@ -215,8 +239,10 @@ SRTF: 0 [ A ] 2 [ B    ] 6 [ A       ] 11
 <p>SRTF giảm waiting trung bình từ 2,5 xuống 2 ms trong ví dụ, nhưng A hoàn tất muộn hơn 4 ms. A có response bằng 0 vì được chạy ngay, vẫn có waiting bằng 4 do bị preempt. Nếu mỗi lần đổi task có chi phí đáng kể, phải đưa nó vào timeline trước khi so.</p>
 <details>
 <summary>Đáp án · Đổi B thành 5 ms rồi giải tiếp</summary><p>Lúc 2, A còn 5 và B cần 5. Nếu quy ước giữ task đang chạy khi bằng nhau, A tiếp tục tới 7, rồi B chạy 7–12. Quy tắc SRTF cần nêu cách phá hòa. Nếu bài đổi tie-break, timeline có thể đổi dù tổng CPU vẫn là 12 ms.</p>
-</details><h3 id="bài-tự-vẽ--round-robin-với-quantum-2-ms">Bài tự vẽ · Round Robin với quantum 2 ms</h3>
-<p>A, B, C cùng đến lúc 0 theo thứ tự A → B → C. Burst là 5, 3, 1 ms. Sau mỗi lát, ghi lại phần còn lại và hàng đợi. Vẽ timeline, rồi tự tính waiting và response trung bình.</p>
+</details><p><a id="bài-tự-vẽ--round-robin-với-quantum-2-ms"></a></p>
+<p><a id="mục-33--tự-vẽ-lịch-round-robin"></a></p>
+<h3 id="mục-33--practice--draw-round-robin">Mục 3.3 · Practice · Draw Round Robin</h3>
+<p lang="en">At each time slice, update the remaining burst and the queue. A task that completed leaves the queue. A task with work left returns according to the exercise rule.</p><p>A, B, C cùng đến lúc 0 theo thứ tự A → B → C. Burst là 5, 3, 1 ms. Sau mỗi lát, ghi lại phần còn lại và hàng đợi. Vẽ timeline, rồi tự tính waiting và response trung bình.</p>
 <details>
 <summary>Đáp án · Hàng đợi sau từng lượt và các mốc</summary><div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -258,34 +284,34 @@ SRTF: 0 [ A ] 2 [ B    ] 6 [ A       ] 11
 </tr>
 </tbody></table></div>
 <p>Timeline là A 0–2, B 2–4, C 4–5, A 5–7, B 7–8, A 8–9. Start A/B/C là 0/2/4, completion là 9/8/5. Vì tất cả đến lúc 0 và không có I/O, waiting lần lượt là 4/5/4 và response 0/2/4. Trung bình waiting là 13/3 ms, response là 2 ms.</p>
-</details><h2 id="cơ-chế-và-trade-off-trong-thực-tế">Cơ chế và trade-off trong thực tế</h2>
-<ul>
-<li><strong>Preemption</strong> tạo cơ hội phục vụ task khác khi hết budget hoặc có task phù hợp hơn. Quyết định có thể xảy ra sau timer, wakeup hoặc điểm scheduler khác. Redispatch cần thỏa điều kiện tiến triển và bảo toàn state.</li>
-<li><strong>Fairness và tail latency</strong>. Fair CPU time giữa các task không trực tiếp đảm bảo fair latency giữa requests. Mỗi request có thể đi qua nhiều pool và dùng nhiều CPU. Chỉ số nên gồm p95/p99, throughput, queue depth và per-class wait khi có đa dạng request.</li>
-<li><strong>Linux</strong>. Thuật toán giáo khoa dùng để suy luận. Fair class trên nhiều kernel Linux mới dùng EEVDF, xét eligibility dựa trên lag và chọn eligible task theo virtual deadline. Real-time/deadline classes và cgroup còn áp ràng buộc riêng. Phiên bản kernel, scheduling class và config quyết định chi tiết. <a href="https://docs.kernel.org/scheduler/sched-eevdf.html">Linux EEVDF</a></li>
-<li><strong>Multi-core</strong>. Pinning có thể giữ cache locality, nhưng pin cả workload vào một nhóm CPU nhỏ làm queue dài dù host utilization thấp. Migration có thể cân tải và đồng thời làm lạnh working set. Cgroup CPU quota có thể chặn container trong một phần chu kỳ.</li>
-</ul>
-<h2 id="production-và-lỗi-suy-luận">Production và lỗi suy luận</h2>
-<p>API có p99 cao trong khi CPU host chỉ 45%. So theo từng core, container quota và thời điểm request. Kiểm tra queue trong app, run queue latency, CPU throttling và off-CPU stacks. Nếu p99 tăng cùng throttling trong cgroup, thử có kiểm soát với quota hoặc concurrency khác. Nếu nhiều worker ngủ chờ storage, tăng CPU quota có thể ít thay đổi. Bài <a href="08-system-connections.html">08</a> có dữ liệu để tập suy luận.</p>
+</details><p><a id="phần-4--đo-thời-gian-đợi-khi-vận-hành"></a></p>
+<h2 id="phần-4--scheduling-under-production-load">Phần 4 · Scheduling under production load</h2>
+<p><a id="production-và-lỗi-suy-luận"></a></p>
+<p><a id="mục-41--vì-sao-máy-còn-cpu-mà-api-vẫn-chậm"></a></p>
+<h3 id="mục-41--high-latency-with-spare-cpu">Mục 4.1 · High latency with spare CPU</h3>
+<p lang="en">Host-wide CPU usage averages over resources. A workload can be waiting behind runnable tasks or a cgroup budget even when other CPU capacity remains idle.</p><p>API có p99 cao trong khi CPU host chỉ 45%. So theo từng core, container quota và thời điểm request. Kiểm tra queue trong app, run queue latency, CPU throttling và off-CPU stacks. Nếu p99 tăng cùng throttling trong cgroup, thử có kiểm soát với quota hoặc concurrency khác. Nếu nhiều worker ngủ chờ storage, tăng CPU quota có thể ít thay đổi. Bài <a href="08-system-connections.html">08</a> có dữ liệu để tập suy luận.</p>
 <p>Priority inversion xảy ra khi task ưu tiên cao chờ lock của task ưu tiên thấp, trong khi task trung bình preempt holder làm nó khó nhả lock. Priority inheritance tạm nâng holder trong cơ chế hỗ trợ PI. Aging giải quyết starvation theo policy khác. Load average Linux cũng có thể tính task ở uninterruptible sleep, do đó cần nhìn chỉ số run queue và I/O để giải thích tải.</p>
-<h2 id="bài-tập-suy-luận-về-hai-hàng-đợi">Bài tập suy luận về hai hàng đợi</h2>
-<p>Một máy có 8 CPU logic. Service bị giới hạn tổng cộng 2 CPU theo quota của cgroup, không pin thread. Ở cửa sổ một giây, host dùng khoảng 4 CPU, nhưng container quan sát thấy throttling trong 8 trên 10 periods.</p>
+<p><a id="bài-tập-suy-luận-về-hai-hàng-đợi"></a></p>
+<p><a id="mục-42--tách-chờ-cpu-khỏi-chờ-công-việc-trong-ứng-dụng"></a></p>
+<h3 id="mục-42--two-queues-two-measurements">Mục 4.2 · Two queues, two measurements</h3>
+<p lang="en">Application queue time and runnable-to-running time occur on different boundaries. Measure both before deciding where to change concurrency or CPU limits.</p><p>Một máy có 8 CPU logic. Service bị giới hạn tổng cộng 2 CPU theo quota của cgroup, không pin thread. Ở cửa sổ một giây, host dùng khoảng 4 CPU, nhưng container quan sát thấy throttling trong 8 trên 10 periods.</p>
 <p>Khi đến burst, 12 workers đều runnable. Scheduler có thể cho nhiều worker chạy cùng lúc đủ nhanh để tiêu hết CPU budget sớm trong một period. Sau đó một số công việc chờ quota phục hồi dù các CPU khác trên host còn dư. Hai mức sử dụng có mẫu số khác nhau: capacity của host và budget được phép cho cgroup.</p>
 <p>Trước hết, đo queue wait trong ứng dụng, wake-to-run và cgroup counter theo interval. Nếu latency tăng trước khi quota bị dùng hết, xem application queue và dependency. Nếu wait tăng ngay khi quota hết, giữ nguyên concurrency và traffic rồi chỉnh quota trong môi trường test. Một thử nghiệm khác giữ quota và giảm worker count, có thể cải thiện locality nhưng hạ khả năng phục vụ I/O-bound work. So sánh cả p99 và throughput, ví dụ một cải thiện p99 dưới offered load thấp có thể mất đi khi burst lớn hơn.</p>
 <p><strong>MLFQ bằng tay.</strong> Giả sử có hai queues, quantum high 2 ms và low 8 ms. Job M CPU-bound cần 40 ms, job I chạy 1 ms rồi chờ I/O 5 ms.</p>
 <p>Cả hai vào high. M dùng hết 2 ms và bị demote. I dùng 1 ms rồi block. M tiếp tục ở low trong khi I chờ.</p>
 <p>Khi I wake, policy ưu tiên high có thể preempt M, cải thiện responsiveness của I. Nếu có luồng high liên tục, M cần aging hoặc periodic boost để có progress theo policy. Chỉ rõ xem scheduler tính quantum theo mỗi lần dispatch hay cộng cả allotment để trả lời câu hỏi “I/O sớm có giúp giữ priority mãi không?”.</p>
 <p><strong>Tự kiểm tra.</strong> Một job đến 0, chạy lần đầu 3, cần 4 ms CPU chia làm hai burst, chờ I/O 5 ms và kết thúc lúc 15. Response là 3, turnaround 15, ready waiting 6. Trong 6 ms đó có 3 ms trước dispatch đầu và 3 ms ở những lần chờ sau. Khi so với app metric, nhớ request có thể chưa được gán cho thread trong một phần interval.</p>
-<h2 id="thực-hành-và-tóm-tắt">Thực hành và tóm tắt</h2>
+<h2 id="ôn-tập-chương-3">Ôn tập chương 3</h2>
+<p><a id="thực-hành-và-tóm-tắt"></a></p>
+<h3 id="tóm-tắt-và-thực-hành">Tóm tắt và thực hành</h3>
 <p>Tính lại RR với quantum 4 trước khi mở <a href="12-hands-on-labs.html#lab-05--scheduling">lab 05</a>. Đổi arrival của C và chỉ rõ tie-break, mốc preempt và completion. Nói response, turnaround và ready wait theo định nghĩa. Giữ ba câu: scheduler chỉ chọn task eligible, queue làm tăng tail latency, và chính sách chỉ có nghĩa khi đã nêu mục tiêu cùng giả định.</p>
-<h2 id="đọc-thêm">Đọc thêm</h2>
-<ul>
-<li>Algorithm, metric, MLFQ và multiprocessor scheduling. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
-<li>Scheduler API và CPU control. <a href="https://man7.org/linux/man-pages/man7/sched.7.html">sched(7)</a> · <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">cgroup v2</a></li>
-</ul>
-</section><section class="lesson-panel" id="phong-van"><h2 id="interview-qa">Interview Q&amp;A</h2>
+<p><a id="interview-qa"></a></p>
+<p><a id="phong-van"></a></p>
+<p><a id="tab-phong-van"></a></p>
+<h3 id="câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</h3>
 <ul class="interview-questions" role="list"><li><span class="question-meta">SC01</span><p class="interview-question" lang="en">How does the OS choose the next thread?</p><details><summary>Xem đáp án SC01</summary><div lang="en">It selects an eligible runnable thread under the active scheduling policy, considering factors such as class, priority, fairness, and CPU affinity.</div></details></li><li><span class="question-meta">SC02</span><p class="interview-question" lang="en">Compare preemptive and non-preemptive scheduling.</p><details><summary>Xem đáp án SC02</summary><div lang="en">Preemptive scheduling can interrupt a running task to dispatch another. Non-preemptive scheduling waits for a task to finish its burst, block, or yield.</div></details></li><li><span class="question-meta">SC03</span><p class="interview-question" lang="en">Why can FCFS perform poorly?</p><details><summary>Xem đáp án SC03</summary><div lang="en">A long job at the head delays many short jobs. That convoy can hurt response time even if aggregate CPU utilization remains high.</div></details></li><li><span class="question-meta">SC04</span><p class="interview-question" lang="en">Why is SJF difficult to implement exactly?</p><details><summary>Xem đáp án SC04</summary><div lang="en">Future CPU bursts are usually unknown. A scheduler can estimate them from past behavior, but estimates may fail as workloads change.</div></details></li><li><span class="question-meta">SC05</span><p class="interview-question" lang="en">When does SRTF preempt a task?</p><details><summary>Xem đáp án SC05</summary><div lang="en">It may preempt when the new runnable task has a shorter remaining burst than the current task, under the assumed burst-length model.</div></details></li><li><span class="question-meta">SC06</span><p class="interview-question" lang="en">What if a Round Robin quantum is too small?</p><details><summary>Xem đáp án SC06</summary><div lang="en">Switch overhead and lost locality can consume a larger fraction of CPU time. A long quantum reduces switching but can lengthen first response for other tasks.</div></details></li><li><span class="question-meta">SC07</span><p class="interview-question" lang="en">How do response and turnaround time differ?</p><details><summary>Xem đáp án SC07</summary><div lang="en">Response measures arrival to first dispatch. Turnaround measures arrival to completion. Ready-queue waiting sums only time eligible but off CPU.</div></details></li><li><span class="question-meta">SC08</span><p class="interview-question" lang="en">What is starvation in scheduling?</p><details><summary>Xem đáp án SC08</summary><div lang="en">A runnable task gets repeatedly bypassed and may wait indefinitely. Aging, fair sharing, or reservations can improve progress, depending on the policy.</div></details></li><li><span class="question-meta">SC09</span><p class="interview-question" lang="en">What is priority inversion?</p><details><summary>Xem đáp án SC09</summary><div lang="en">A high-priority task waits for a lock held by a lower-priority task, whose progress can be delayed by medium-priority work. Priority inheritance can help the holder finish.</div></details></li><li><span class="question-meta">SC10</span><p class="interview-question" lang="en">Why can latency rise with spare host CPU?</p><details><summary>Xem đáp án SC10</summary><div lang="en">A single core, affinity mask, or container quota can be saturated. Requests can also spend most of their time waiting for storage, locks or an application queue.</div></details></li></ul>
-<h3 id="follow-up">Follow-up</h3>
+<p><a id="follow-up"></a></p>
+<h3 id="câu-hỏi-đào-sâu">Câu hỏi đào sâu</h3>
 <ul>
 <li>SC06 → At a 1 ms quantum and 0.1 ms per handoff, what share goes to switching if every slice leads to a handoff? <strong>Gợi ý:</strong> 0,1/1,1 ≈ 9,1%, chưa tính cache.</li>
 <li>SC08 → Can the same workload be fair by CPU time and unfair by request latency? <strong>Gợi ý:</strong> request cost và queue của từng tenant.</li>
@@ -298,5 +324,10 @@ SRTF: 0 [ A ] 2 [ B    ] 6 [ A       ] 11
 <summary>Đáp án · Vì sao MLFQ có ích khi chưa biết burst?</summary><p>MLQ đặt công việc vào các hàng thường cố định theo loại. MLFQ thay đổi hàng từ hành vi đã quan sát. Task hay block sau đoạn chạy ngắn có thể được đáp ứng sớm. Task dùng hết allotment liên tục có thể xuống hàng dài hơn. Boost định kỳ hoặc policy progress giảm starvation. Nếu muốn thấy đánh đổi, thử một task cố yield ngay trước khi hết quantum và kiểm scheduler cộng tổng allotment ra sao.</p>
 </details><details>
 <summary>Đáp án · Với 8 runnable threads trên 4 core, cân tải thế nào?</summary><p>Per-core queues giảm contention ở một queue chung và giữ locality. Cần cân bằng khi một core rảnh còn core khác có backlog. Chuyển task có thể làm mất cache ấm hoặc vi phạm affinity, nên kiểm run-queue wait, utilization theo core, migrations và latency dưới cùng workload. Khi tail latency cao, xem quota và blocked I/O trước khi kết luận thiếu core. <a href="08-system-connections.html#b%C3%A0i-ch%E1%BA%A9n-%C4%91o%C3%A1n-v%E1%BB%9Bi-d%E1%BB%AF-ki%E1%BB%87n">Ca OS có số liệu</a></p>
-</details></section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="02-process-management.html">02 · Tiến trình và luồng (Process Management)</a></li><li><span>Bài tiếp</span><a href="04-threads-concurrency.html">04 · Luồng và đồng thời (Threads &amp; Concurrency)</a></li></ul></nav>
+</details><h2 id="đọc-thêm">Đọc thêm</h2>
+<ul>
+<li>Algorithm, metric, MLFQ và multiprocessor scheduling. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
+<li>Scheduler API và CPU control. <a href="https://man7.org/linux/man-pages/man7/sched.7.html">sched(7)</a> · <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">cgroup v2</a></li>
+</ul>
+<nav class="chapter-next" aria-label="Lật chương"><ul><li><span>Chương trước</span><a href="02-process-management.html">Chương 2 · Processes and Threads</a></li><li><span>Chương tiếp</span><a href="os/04-ipc.html">Chương 4 · Inter-Process Communication (IPC)</a></li></ul></nav>
 </main></div></body></html>

@@ -1,0 +1,77 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Chương 8 · Virtual Memory · Interview Handbook</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/study.js" defer></script><script src="../assets/mermaid.min.js" defer></script><script src="../assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../index.html">Interview Handbook</a><a href="../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav book-nav" aria-label="Mục lục sách Hệ điều hành"><details class="site-menu"><summary>Mục lục sách</summary><div><ul><li><a href="../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../01-os-overview.html">Chương 1 · OS Fundamentals</a></li><li><a href="../02-process-management.html">Chương 2 · Processes and Threads</a></li><li><a href="../03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></li><li><a href="04-ipc.html">Chương 4 · Inter-Process Communication (IPC)</a></li><li><a href="../04-threads-concurrency.html">Chương 5 · Synchronization</a></li><li><a href="../07-deadlocks-sync.html">Chương 6 · Deadlocks</a></li><li><a href="../05-memory-management.html">Chương 7 · Memory Management</a></li><li><a aria-current="page" href="08-virtual-memory.html">Chương 8 · Virtual Memory</a></li><li><a href="../06-file-systems.html">Chương 9 · File Systems</a></li><li><a href="10-io-management.html">Chương 10 · I/O Management</a></li><li><a href="11-security-protection.html">Chương 11 · OS Security and Protection</a></li><li><a href="12-linux-internals.html">Chương 12 · Linux and OS Internals</a></li></ul><ul><li><a href="../09-interview-question-bank.html">Ngân hàng câu hỏi OS</a></li><li><a href="../index.html">Toàn bộ giáo trình</a></li></ul></div></details></nav>
+<main class="chapter book" id="noi-dung" tabindex="-1" lang="en">
+<p class="chapter-context"><a href="../tracks/operating-systems.html">Hệ điều hành</a></p><h1 id="chương-8--virtual-memory">Chương 8 · Virtual Memory</h1>
+<p>A program maps a large region and touches only one page. What can the OS postpone until the first access? <a href="../05-memory-management.html">Review page tables and TLBs</a></p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--demand-paging-and-faults">Phần 1 · Demand paging and faults</a><ul><li><a href="#mục-11--what-happens-on-a-page-fault">Mục 1.1 · What happens on a page fault?</a></li><li><a href="#mục-12--copy-on-write">Mục 1.2 · Copy-on-write</a></li></ul></li><li><a href="#phần-2--page-replacement">Phần 2 · Page replacement</a><ul><li><a href="#mục-21--why-policies-differ">Mục 2.1 · Why policies differ</a></li><li><a href="#mục-22--worked-example--three-frames">Mục 2.2 · Worked example · Three frames</a></li></ul></li><li><a href="#phần-3--memory-pressure">Phần 3 · Memory pressure</a><ul><li><a href="#mục-31--working-set-and-thrashing">Mục 3.1 · Working set and thrashing</a></li></ul></li><li><a href="#ôn-tập-chương-8">Ôn tập chương 8</a><ul></ul></li></ul></details></nav>
+<h2 id="phần-1--demand-paging-and-faults">Phần 1 · Demand paging and faults</h2>
+<h3 id="mục-11--what-happens-on-a-page-fault">Mục 1.1 · What happens on a page fault?</h3>
+<p>A <strong>page fault</strong> transfers control to the kernel because a memory access cannot complete with the current translation or permissions. The kernel checks the address range, access type and backing data. On a valid access it may create a zero-filled mapping, use an already cached page, copy a private page or load data. On Linux, an invalid access can result in a signal such as <code>SIGSEGV</code>. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf">OSTEP · Beyond physical memory</a></p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    A["CPU attempts access"] --&gt; B["Page fault"]
+    B --&gt; C{"Can OS resolve it?"}
+    C --&gt;|"yes"| D["Map page and retry"]
+    C --&gt;|"no"| E["Report access failure"]
+</code></pre>
+<p><strong>Ghi nhớ.</strong> TLB miss có thể chỉ cần tra page table. Một page fault hợp lệ cũng có thể hoàn tất trong RAM. Xác định thứ đang thiếu trước khi kết luận có disk I/O.</p>
+<h3 id="mục-12--copy-on-write">Mục 1.2 · Copy-on-write</h3>
+<p>Suppose a parent and a child initially share physical frames for private mappings after <code>fork</code>. The mappings enforce copy-on-write (COW). If one process writes, the kernel can give it a private copy so the other still sees the old data. This avoids copying private memory that neither process modifies. Shared mappings follow a different sharing contract. <a href="https://man7.org/linux/man-pages/man2/fork.2.html">Linux · fork(2)</a></p>
+<h2 id="phần-2--page-replacement">Phần 2 · Page replacement</h2>
+<h3 id="mục-21--why-policies-differ">Mục 2.1 · Why policies differ</h3>
+<ul>
+<li><strong>FIFO</strong> evicts the page that has been resident longest.</li>
+<li><strong>LRU</strong> evicts the page whose last use is oldest. Exact LRU requires tracking accesses and is useful as a model.</li>
+<li><strong>Optimal (OPT)</strong> evicts the page with the farthest next use. It requires future references and gives a benchmark for this model.</li>
+</ul>
+<h3 id="mục-22--worked-example--three-frames">Mục 2.2 · Worked example · Three frames</h3>
+<p>Start with three empty frames and read <code>A, B, C, A, D, A</code>. Count one fault whenever a requested page is absent.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Policy</th>
+<th scope="col">First three accesses</th>
+<th scope="col">When D arrives</th>
+<th scope="col">Last A</th>
+<th align="right" scope="col">Total faults</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FIFO</td>
+<td>3 faults</td>
+<td>Evict A</td>
+<td>Fault</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>LRU</td>
+<td>3 faults</td>
+<td>Evict B</td>
+<td>Hit</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td>OPT</td>
+<td>3 faults</td>
+<td>Evict B or C</td>
+<td>Hit</td>
+<td align="right">4</td>
+</tr>
+</tbody></table></div>
+<p>The fourth access makes A recent without changing its original arrival time. That single fact explains why FIFO and LRU make different decisions. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf">OSTEP · Replacement policies</a></p>
+<h2 id="phần-3--memory-pressure">Phần 3 · Memory pressure</h2>
+<h3 id="mục-31--working-set-and-thrashing">Mục 3.1 · Working set and thrashing</h3>
+<p>A <strong>working set</strong> is the set of pages actively referenced over a chosen window. If active workloads repeatedly need more pages than their available frames, eviction and refaults can dominate useful work. That behavior is <strong>thrashing</strong>. Inspect repeated faults, swap activity, memory pressure and changes in throughput together. Connect the observation to a particular workload or cgroup. <a href="../12-hands-on-labs.html#lab-07--demand-paging">Lab · Demand paging and pressure</a></p>
+<h2 id="ôn-tập-chương-8">Ôn tập chương 8</h2>
+<details>
+<summary>How do a TLB miss, a minor fault, and a major fault differ?</summary><p>A TLB miss concerns the translation cache. A valid page-table mapping may already exist. A Linux minor fault can be handled without the I/O counted as major-fault handling. A major fault indicates the fault required I/O. I would measure both alongside memory pressure before diagnosing a slowdown.</p>
+</details><p><strong>Transfer exercise.</strong> Change the fourth reference from A to B. Recompute which page LRU evicts when D arrives. Write down which page was last used earliest before checking the next access.</p>
+<nav class="chapter-next" aria-label="Lật chương"><ul><li><span>Chương trước</span><a href="../05-memory-management.html">Chương 7 · Memory Management</a></li><li><span>Chương tiếp</span><a href="../06-file-systems.html">Chương 9 · File Systems</a></li></ul></nav>
+</main></div></body></html>

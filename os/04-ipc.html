@@ -1,0 +1,80 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Chương 4 · Inter-Process Communication (IPC) · Interview Handbook</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/study.js" defer></script><script src="../assets/mermaid.min.js" defer></script><script src="../assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../index.html">Interview Handbook</a><a href="../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav book-nav" aria-label="Mục lục sách Hệ điều hành"><details class="site-menu"><summary>Mục lục sách</summary><div><ul><li><a href="../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../01-os-overview.html">Chương 1 · OS Fundamentals</a></li><li><a href="../02-process-management.html">Chương 2 · Processes and Threads</a></li><li><a href="../03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></li><li><a aria-current="page" href="04-ipc.html">Chương 4 · Inter-Process Communication (IPC)</a></li><li><a href="../04-threads-concurrency.html">Chương 5 · Synchronization</a></li><li><a href="../07-deadlocks-sync.html">Chương 6 · Deadlocks</a></li><li><a href="../05-memory-management.html">Chương 7 · Memory Management</a></li><li><a href="08-virtual-memory.html">Chương 8 · Virtual Memory</a></li><li><a href="../06-file-systems.html">Chương 9 · File Systems</a></li><li><a href="10-io-management.html">Chương 10 · I/O Management</a></li><li><a href="11-security-protection.html">Chương 11 · OS Security and Protection</a></li><li><a href="12-linux-internals.html">Chương 12 · Linux and OS Internals</a></li></ul><ul><li><a href="../09-interview-question-bank.html">Ngân hàng câu hỏi OS</a></li><li><a href="../index.html">Toàn bộ giáo trình</a></li></ul></div></details></nav>
+<main class="chapter book" id="noi-dung" tabindex="-1" lang="en">
+<p class="chapter-context"><a href="../tracks/operating-systems.html">Hệ điều hành</a></p><h1 id="chương-4--inter-process-communication-ipc">Chương 4 · Inter-Process Communication (IPC)</h1>
+<p>An exporter generates records and a separate process compresses them. Each process has its own address space. How do bytes move between them, and how does the reader know the writer is done?</p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--stream-ipc">Phần 1 · Stream IPC</a><ul><li><a href="#mục-11--pipes-and-fifos">Mục 1.1 · Pipes and FIFOs</a></li><li><a href="#mục-12--worked-example--close-the-last-writer">Mục 1.2 · Worked example · Close the last writer</a></li></ul></li><li><a href="#phần-2--messages-shared-memory-and-signals">Phần 2 · Messages, shared memory and signals</a><ul><li><a href="#mục-21--choose-the-communication-contract">Mục 2.1 · Choose the communication contract</a></li><li><a href="#mục-22--shared-memory-still-needs-synchronization">Mục 2.2 · Shared memory still needs synchronization</a></li></ul></li><li><a href="#ôn-tập-chương-4">Ôn tập chương 4</a><ul><li><a href="#interview-practice">Interview practice</a></li><li><a href="#transfer-exercise">Transfer exercise</a></li></ul></li></ul></details></nav>
+<h2 id="phần-1--stream-ipc">Phần 1 · Stream IPC</h2>
+<h3 id="mục-11--pipes-and-fifos">Mục 1.1 · Pipes and FIFOs</h3>
+<p>A <strong>pipe</strong> is a bounded, one-way byte stream with a read end and a write end. Use an anonymous pipe when a parent can give each child the right descriptor. Use a <strong>named pipe (FIFO)</strong> when independent processes need a pathname to meet. After the endpoints are open, both follow the same stream rules.</p>
+<p>An empty pipe with a writer still open can block a blocking read. Once every write descriptor is closed, the reader drains the queued bytes and then sees <strong>EOF</strong>. A full pipe can block a blocking writer, which creates <strong>backpressure</strong>. <a href="https://man7.org/linux/man-pages/man7/pipe.7.html">Linux · pipe(7)</a></p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    A["Producer writes bytes"] --&gt; B["Kernel pipe buffer"]
+    B --&gt; C["Consumer reads bytes"]
+    C --&gt; D["Drained + no writers: EOF"]
+</code></pre>
+<p><strong>Ghi nhớ.</strong> EOF phụ thuộc vào tất cả đầu ghi. Một descriptor bị giữ lại có thể làm reader tiếp tục chờ.</p>
+<h3 id="mục-12--worked-example--close-the-last-writer">Mục 1.2 · Worked example · Close the last writer</h3>
+<p>In <code>printf 'hello\n' | wc -l</code>, the shell connects the producer's standard output to the consumer's standard input. The consumer reads one line and keeps reading until it sees EOF. The shell and child processes close pipe endpoints they do not need. If an extra copy of the write end stays open, <code>wc</code> can wait for more input even after the producer exits. <a href="../12-hands-on-labs.html#lab-04--ipc-v%C3%A0-eof">Trace IPC and EOF</a></p>
+<h2 id="phần-2--messages-shared-memory-and-signals">Phần 2 · Messages, shared memory and signals</h2>
+<h3 id="mục-21--choose-the-communication-contract">Mục 2.1 · Choose the communication contract</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Mechanism</th>
+<th scope="col">Use it for</th>
+<th scope="col">Decide up front</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pipe or FIFO</td>
+<td>A local stream with a producer and a reader</td>
+<td>Framing, endpoint ownership and how EOF is delivered</td>
+</tr>
+<tr>
+<td>Message queue</td>
+<td>Separate messages with a kernel-managed queue</td>
+<td>Message limits, what happens when the queue is full, and who removes it</td>
+</tr>
+<tr>
+<td>Unix domain socket</td>
+<td>Local request–response or bidirectional streaming</td>
+<td>Endpoint permissions, framing for stream sockets and reconnect behavior</td>
+</tr>
+<tr>
+<td>Network socket</td>
+<td>Communication across hosts</td>
+<td>Timeouts, partial reads, flow control and what counts as application success</td>
+</tr>
+<tr>
+<td>Shared memory</td>
+<td>Processes repeatedly exchange large local data</td>
+<td>Layout, synchronization, ownership and cleanup</td>
+</tr>
+<tr>
+<td>Signal</td>
+<td>A process needs a small control notification</td>
+<td>Which signal, who handles it and what happens if it arrives again</td>
+</tr>
+</tbody></table></div>
+<p>A POSIX message queue keeps message boundaries. A stream may split or combine writes across reads, so the application needs its own framing. Ordinary signals may coalesce and fit control events such as shutdown. <a href="https://man7.org/linux/man-pages/man7/mq_overview.7.html">POSIX message queues</a> · <a href="https://man7.org/linux/man-pages/man7/unix.7.html">Unix sockets</a> · <a href="https://man7.org/linux/man-pages/man7/signal.7.html">Linux signals</a></p>
+<h3 id="mục-22--shared-memory-still-needs-synchronization">Mục 2.2 · Shared memory still needs synchronization</h3>
+<p>Two processes map the same shared object. The writer fills a slot, then publishes that it is ready through an agreed synchronization mechanism. The reader waits for that publication before reading the slot. Mapping the same bytes solves data sharing. A lock or another valid publication protocol coordinates ordering and ownership. <a href="https://man7.org/linux/man-pages/man7/shm_overview.7.html">POSIX shared memory</a> · <a href="../04-threads-concurrency.html">Next · Synchronization</a></p>
+<h2 id="ôn-tập-chương-4">Ôn tập chương 4</h2>
+<h3 id="interview-practice">Interview practice</h3>
+<details>
+<summary>Why does a pipe reader keep waiting after its writer exits?</summary><p>An inherited or duplicated descriptor can keep a write end alive. I would list which processes hold write ends and close unused copies. Once the buffer is empty and every write end is closed, the reader sees EOF.</p>
+</details><details>
+<summary>When would you use shared memory instead of message passing?</summary><p>I would consider shared memory after measuring data movement or allocation overhead for a local workload. I would then design slot ownership, synchronization and cleanup. A message interface can be easier to own across process failures.</p>
+</details><h3 id="transfer-exercise">Transfer exercise</h3>
+<p>The reader slows down and the pipe fills. Identify which process waits and which queue metric captures the change. Then explain what would need to change in a shared-memory design to obtain the same bound.</p>
+<nav class="chapter-next" aria-label="Lật chương"><ul><li><span>Chương trước</span><a href="../03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></li><li><span>Chương tiếp</span><a href="../04-threads-concurrency.html">Chương 5 · Synchronization</a></li></ul></nav>
+</main></div></body></html>

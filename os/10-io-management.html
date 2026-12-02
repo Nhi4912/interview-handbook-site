@@ -1,0 +1,68 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Chương 10 · I/O Management · Interview Handbook</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/study.js" defer></script><script src="../assets/mermaid.min.js" defer></script><script src="../assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../index.html">Interview Handbook</a><a href="../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav book-nav" aria-label="Mục lục sách Hệ điều hành"><details class="site-menu"><summary>Mục lục sách</summary><div><ul><li><a href="../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../01-os-overview.html">Chương 1 · OS Fundamentals</a></li><li><a href="../02-process-management.html">Chương 2 · Processes and Threads</a></li><li><a href="../03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></li><li><a href="04-ipc.html">Chương 4 · Inter-Process Communication (IPC)</a></li><li><a href="../04-threads-concurrency.html">Chương 5 · Synchronization</a></li><li><a href="../07-deadlocks-sync.html">Chương 6 · Deadlocks</a></li><li><a href="../05-memory-management.html">Chương 7 · Memory Management</a></li><li><a href="08-virtual-memory.html">Chương 8 · Virtual Memory</a></li><li><a href="../06-file-systems.html">Chương 9 · File Systems</a></li><li><a aria-current="page" href="10-io-management.html">Chương 10 · I/O Management</a></li><li><a href="11-security-protection.html">Chương 11 · OS Security and Protection</a></li><li><a href="12-linux-internals.html">Chương 12 · Linux and OS Internals</a></li></ul><ul><li><a href="../09-interview-question-bank.html">Ngân hàng câu hỏi OS</a></li><li><a href="../index.html">Toàn bộ giáo trình</a></li></ul></div></details></nav>
+<main class="chapter book" id="noi-dung" tabindex="-1" lang="en">
+<p class="chapter-context"><a href="../tracks/operating-systems.html">Hệ điều hành</a></p><h1 id="chương-10--io-management">Chương 10 · I/O Management</h1>
+<p>A file read sometimes returns immediately and sometimes blocks even when application work is unchanged. Follow the request from a cache miss to device completion. <a href="../06-file-systems.html">Review the file-system path</a></p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--from-a-request-to-the-device">Phần 1 · From a request to the device</a><ul><li><a href="#mục-11--controller-driver-and-completion">Mục 1.1 · Controller, driver and completion</a></li><li><a href="#mục-12--interrupts-polling-and-dma">Mục 1.2 · Interrupts, polling and DMA</a></li></ul></li><li><a href="#phần-2--buffering-caching-and-spooling">Phần 2 · Buffering, caching and spooling</a><ul><li><a href="#mục-21--pick-the-name-by-its-purpose">Mục 2.1 · Pick the name by its purpose</a></li></ul></li><li><a href="#phần-3--disk-scheduling">Phần 3 · Disk scheduling</a><ul><li><a href="#mục-31--worked-example--a-rotating-disk-model">Mục 3.1 · Worked example · A rotating-disk model</a></li></ul></li><li><a href="#ôn-tập-chương-10">Ôn tập chương 10</a><ul></ul></li></ul></details></nav>
+<h2 id="phần-1--from-a-request-to-the-device">Phần 1 · From a request to the device</h2>
+<h3 id="mục-11--controller-driver-and-completion">Mục 1.1 · Controller, driver and completion</h3>
+<p>A <strong>device controller</strong> exposes an interface to hardware. A <strong>device driver</strong> translates kernel operations into commands and handles completion. On a file-cache miss, a request can go through the filesystem and block layer before reaching the driver. It may wait in queues along the way.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    A["File cache miss"] --&gt; B["Filesystem and block layer"]
+    B --&gt; C["Driver submits I/O"]
+    C --&gt; D["Controller transfers data"]
+    D --&gt; E["Kernel handles completion"]
+</code></pre>
+<h3 id="mục-12--interrupts-polling-and-dma">Mục 1.2 · Interrupts, polling and DMA</h3>
+<p>An <strong>interrupt</strong> lets a device notify the CPU. <strong>Polling</strong> checks for available work or completion and trades CPU time for responsiveness under appropriate load. Implementations may combine the two. <strong>DMA</strong> lets a device transfer data to or from memory through mappings set up by system software. The CPU still prepares work, manages mappings and handles completion. <a href="https://docs.kernel.org/core-api/dma-api-howto.html">Linux kernel · DMA mapping</a> · <a href="https://docs.kernel.org/networking/napi.html">Linux kernel · NAPI</a></p>
+<p><strong>Ghi nhớ.</strong> DMA nói dữ liệu di chuyển ra sao. Interrupt và polling nói phần mềm biết đã xong bằng cách nào.</p>
+<h2 id="phần-2--buffering-caching-and-spooling">Phần 2 · Buffering, caching and spooling</h2>
+<h3 id="mục-21--pick-the-name-by-its-purpose">Mục 2.1 · Pick the name by its purpose</h3>
+<p>A <strong>buffer</strong> holds bytes while producers and consumers run at different rates. A <strong>cache</strong> keeps a copy to serve future accesses faster. <strong>Spooling</strong> queues complete work items, such as print jobs, for a device that services them later. One design may use all three: queue the job, buffer the transfer and cache frequently read data. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-devices.pdf">OSTEP · I/O devices</a></p>
+<h2 id="phần-3--disk-scheduling">Phần 3 · Disk scheduling</h2>
+<h3 id="mục-31--worked-example--a-rotating-disk-model">Mục 3.1 · Worked example · A rotating-disk model</h3>
+<p>The head starts at cylinder 50. Requests arrive in the order 10, 30, 55, 90 and are all available before scheduling begins. Cylinders are 0–99. SCAN and C-SCAN initially move upward. Count travel during a C-SCAN wrap and stop after the final request.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Policy</th>
+<th scope="col">Head path</th>
+<th align="right" scope="col">Total movement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FCFS</td>
+<td>50 → 10 → 30 → 55 → 90</td>
+<td align="right">120</td>
+</tr>
+<tr>
+<td>SSTF</td>
+<td>50 → 55 → 30 → 10 → 90</td>
+<td align="right">130</td>
+</tr>
+<tr>
+<td>SCAN</td>
+<td>50 → 55 → 90 → 99 → 30 → 10</td>
+<td align="right">138</td>
+</tr>
+<tr>
+<td>C-SCAN</td>
+<td>50 → 55 → 90 → 99 → 0 → 10 → 30</td>
+<td align="right">178</td>
+</tr>
+</tbody></table></div>
+<p>SSTF takes the nearest pending request at each step, which need not give the smallest total movement. In this exercise, SCAN reverses at the end and C-SCAN serves in one direction before wrapping. LOOK reverses at the final request in that direction. SSDs have no mechanical seek, so production choices depend on the device, queues and workload. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf">OSTEP · Hard disk drives</a></p>
+<h2 id="ôn-tập-chương-10">Ôn tập chương 10</h2>
+<details>
+<summary>Why might I/O latency rise when CPU utilization remains low?</summary><p>Requests may be waiting in a device or block-layer queue while threads are blocked. I would compare queue depth, wait time and service time under the same workload. A cache miss can also turn a fast in-memory path into device work.</p>
+</details><p><strong>Transfer exercise.</strong> Move the initial head to 20. Draw FCFS and SSTF again, then explain whether the classroom metric alone predicts latency on an SSD.</p>
+<nav class="chapter-next" aria-label="Lật chương"><ul><li><span>Chương trước</span><a href="../06-file-systems.html">Chương 9 · File Systems</a></li><li><span>Chương tiếp</span><a href="11-security-protection.html">Chương 11 · OS Security and Protection</a></li></ul></nav>
+</main></div></body></html>

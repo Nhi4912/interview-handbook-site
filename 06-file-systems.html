@@ -2,28 +2,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>06 · Hệ thống tệp (File Systems) · Interview Handbook</title>
+<title>Chương 9 · File Systems · Interview Handbook</title>
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/study.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
-<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a data-section href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
-<main class="chapter" id="noi-dung" tabindex="-1">
+<nav class="study-nav book-nav" aria-label="Mục lục sách Hệ điều hành"><details class="site-menu"><summary>Mục lục sách</summary><div><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="01-os-overview.html">Chương 1 · OS Fundamentals</a></li><li><a href="02-process-management.html">Chương 2 · Processes and Threads</a></li><li><a href="03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></li><li><a href="os/04-ipc.html">Chương 4 · Inter-Process Communication (IPC)</a></li><li><a href="04-threads-concurrency.html">Chương 5 · Synchronization</a></li><li><a href="07-deadlocks-sync.html">Chương 6 · Deadlocks</a></li><li><a href="05-memory-management.html">Chương 7 · Memory Management</a></li><li><a href="os/08-virtual-memory.html">Chương 8 · Virtual Memory</a></li><li><a aria-current="page" href="06-file-systems.html">Chương 9 · File Systems</a></li><li><a href="os/10-io-management.html">Chương 10 · I/O Management</a></li><li><a href="os/11-security-protection.html">Chương 11 · OS Security and Protection</a></li><li><a href="os/12-linux-internals.html">Chương 12 · Linux and OS Internals</a></li></ul><ul><li><a href="09-interview-question-bank.html">Ngân hàng câu hỏi OS</a></li><li><a href="index.html">Toàn bộ giáo trình</a></li></ul></div></details></nav>
+<main class="chapter book" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/operating-systems.html">Hệ điều hành</a></p><p><a id="06--file-systems"></a></p>
-<h1 id="06--hệ-thống-tệp-file-systems">06 · Hệ thống tệp (File Systems)</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p><strong>Câu hỏi trục</strong> — When can a service acknowledge a durable write?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#trong-chương-này">Trong chương này</a></li><li><a href="#vấn-đề-và-mô-hình">Vấn đề và mô hình</a></li><li><a href="#đường-ghi-và-ranh-giới-ack">Đường ghi và ranh giới ACK</a></li><li><a href="#links-và-vòng-đời-file">Links và vòng đời file</a></li><li><a href="#thêm-một-ví-dụ-về-atomicity-và-ordering">Thêm một ví dụ về atomicity và ordering</a></li><li><a href="#io-thiết-bị--khi-nào-request-chờ-queue">I/O thiết bị · Khi nào request chờ queue?</a></li><li><a href="#thực-hành-và-tóm-tắt">Thực hành và tóm tắt</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
+<p><a id="06--hệ-thống-tệp-file-systems"></a></p>
+<p><a id="chương-6--hệ-thống-tệp"></a></p>
+<h1 id="chương-9--file-systems">Chương 9 · File Systems</h1>
+<p lang="en">A pathname, an open descriptor and durable bytes are different things. Follow the relationships from a directory entry to the file and through a safe replacement.</p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--names-metadata-and-allocation">Phần 1 · Names, metadata and allocation</a><ul><li><a href="#mục-11--path-directory-entry-inode-and-descriptor">Mục 1.1 · Path, directory entry, inode and descriptor</a></li><li><a href="#mục-12--hard-links-symlinks-and-the-file-lifetime">Mục 1.2 · Hard links, symlinks and the file lifetime</a></li><li><a href="#mục-13--contiguous-linked-and-indexed-allocation">Mục 1.3 · Contiguous, linked and indexed allocation</a></li></ul></li><li><a href="#phần-2--writes-durability-and-recovery">Phần 2 · Writes, durability and recovery</a><ul><li><a href="#mục-21--buffer-write-and-durable-acknowledgement">Mục 2.1 · Buffer, write and durable acknowledgement</a></li><li><a href="#mục-22--worked-example--replace-a-file-safely">Mục 2.2 · Worked example · Replace a file safely</a></li><li><a href="#mục-23--group-commit-and-its-latency-budget">Mục 2.3 · Group commit and its latency budget</a></li></ul></li><li><a href="#phần-3--where-file-systems-hand-off-io">Phần 3 · Where file systems hand off I/O</a><ul><li><a href="#mục-31--queueing-below-the-filesystem">Mục 3.1 · Queueing below the filesystem</a></li></ul></li><li><a href="#ôn-tập-chương-9">Ôn tập chương 9</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li><li><a href="#câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</a></li><li><a href="#câu-hỏi-đào-sâu">Câu hỏi đào sâu</a></li></ul></li></ul></details></nav><p><a id="ly-thuyet"></a></p>
+<p><a id="tab-ly-thuyet"></a></p>
+<p><a id="trong-chương-này"></a></p>
+<p><strong>Câu hỏi trục</strong> — When can a service acknowledge a durable write?</p>
 <p><strong>Bắt đầu từ việc lưu một file.</strong> Ứng dụng nói “đã lưu”, nhưng có thể dữ liệu còn nằm trong buffer của chương trình hoặc page cache của hệ điều hành. Người khác đọc được file và file vẫn còn sau mất điện là hai yêu cầu khác nhau. Bài này theo một lần ghi từ bộ nhớ đến chỗ có cam kết lưu bền.</p>
-<h2 id="trong-chương-này">Trong chương này</h2>
-<ol>
-<li><a href="#v%E1%BA%A5n-%C4%91%E1%BB%81-v%C3%A0-m%C3%B4-h%C3%ACnh">Tên tệp dẫn tới dữ liệu bằng cách nào?</a> Đi từ đường dẫn đến mục thư mục, inode và file descriptor.</li>
-<li><a href="#%C4%91%C6%B0%E1%BB%9Dng-ghi-v%C3%A0-ranh-gi%E1%BB%9Bi-ack">Chỗ nào xác nhận dữ liệu đã lưu bền?</a> So dữ liệu trong bộ đệm với thời điểm kiểm kết quả <code>fsync</code>.</li>
-<li><a href="#th%C3%AAm-m%E1%BB%99t-v%C3%AD-d%E1%BB%A5-v%E1%BB%81-atomicity-v%C3%A0-ordering">Mất điện giữa hai thao tác thì sao?</a> Theo một ca thay tệp và nêu thứ tự cần đồng bộ.</li>
-</ol>
-<p>Dữ liệu trong bộ đệm vẫn chiếm RAM. Điều này nối với phần <a href="05-memory-management.html#reclaim-swap-v%C3%A0-pressure">thu hồi bộ nhớ và bộ đệm tệp</a>.</p>
-<details>
-<summary>Tự kiểm · Lần đọc lại thấy đúng nội dung đã đủ để xác nhận lưu bền?</summary><p>Kết quả có thể đến từ cache. Muốn xác nhận theo hợp đồng của hệ thống, ứng dụng cần gọi thao tác đồng bộ phù hợp và kiểm lỗi. Đổi tên file và cập nhật directory còn có ranh giới riêng. Đọc <a href="12-hands-on-labs.html#lab-10--write-v%C3%A0-fsync">bài lab write và fsync</a>.</p>
-</details><h2 id="vấn-đề-và-mô-hình">Vấn đề và mô hình</h2>
+<p><a id="phần-1--hệ-điều-hành-tìm-và-quản-lý-tệp"></a></p>
+<h2 id="phần-1--names-metadata-and-allocation">Phần 1 · Names, metadata and allocation</h2>
+<p><a id="vấn-đề-và-mô-hình"></a></p>
+<p><a id="mục-11--đường-dẫn-inode-và-mô-tả-tệp-đang-mở"></a></p>
+<h3 id="mục-11--path-directory-entry-inode-and-descriptor">Mục 1.1 · Path, directory entry, inode and descriptor</h3>
+<p lang="en">A pathname is resolved through directory entries. The inode records file metadata and how to access data on a Unix-like filesystem. An open descriptor gives the process a handle to the opened object.</p><p><strong>Mounting</strong> attaches a filesystem to a location in the directory tree as seen by a process. Resolving a path can cross that mount point into a different filesystem. During path traversal, the kernel checks directory search permissions and the access requested on the target. <a href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">Linux · Path resolution</a> · <a href="os/11-security-protection.html">Chapter 11 · OS Security</a></p>
 <p>Ứng dụng muốn đặt tên dữ liệu, đọc lại, chia sẻ và phục hồi sau crash. Thiết bị lưu trữ cung cấp các thao tác I/O cấp thấp hơn. File system đặt thêm namespace, metadata, allocation và quy tắc crash recovery. Luồng đơn giản là <strong>path → directory entry → inode → extents/blocks</strong>. Sau khi mở, ứng dụng thao tác qua FD.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -71,8 +72,24 @@
 <td>Tốn write amplification. Metadata journaling và application-level transaction có phạm vi khác nhau.</td>
 </tr>
 </tbody></table></div>
-<h2 id="đường-ghi-và-ranh-giới-ack">Đường ghi và ranh giới ACK</h2>
-<pre tabindex="0"><code class="language-text">application buffer → write(2) → dirty page cache → writeback → storage
+<p><a id="links-và-vòng-đời-file"></a></p>
+<p><a id="mục-12--tên-tệp-liên-kết-và-vòng-đời"></a></p>
+<h3 id="mục-12--hard-links-symlinks-and-the-file-lifetime">Mục 1.2 · Hard links, symlinks and the file lifetime</h3>
+<p lang="en">Hard links can name the same underlying file. A symbolic link stores a path to resolve. Removing a directory name can leave the opened file available until the last relevant reference is gone.</p><p>Hard link trỏ một tên khác vào cùng inode trong filesystem. Symbolic link là một đối tượng chứa đường dẫn có thể cross-filesystem hoặc bị dangling. <code>unlink</code> bỏ tên. Khi link count về 0, space của file vẫn có thể được giữ để phục vụ FD đang mở. App rotation cần reopen hoặc dùng protocol phù hợp.</p>
+<p><strong>Production</strong>. Node cảnh báo disk full, <code>du</code> dưới thư mục log thấp nhưng <code>df</code> cao. Tìm file đã xóa vẫn mở bằng <code>lsof +L1</code> trong phạm vi có quyền. Đối chiếu mount, snapshots và cách đếm trước khi kết luận. Khi ACK chậm, tách queue wait, <code>write</code>, <code>fsync</code> và replication. Kiểm tra storage metrics hoặc trace hẹp ở workload tái hiện.</p>
+<p><a id="phân-tích-allocation-và-đường-đọc"></a></p>
+<p><a id="mục-13--dữ-liệu-tệp-được-bố-trí-và-đọc-ra-sao"></a></p>
+<h3 id="mục-13--contiguous-linked-and-indexed-allocation">Mục 1.3 · Contiguous, linked and indexed allocation</h3>
+<p lang="en">Allocation determines how logical file offsets find storage blocks. Contiguous ranges favor sequential access; indexes or extent structures allow large files to grow across ranges.</p><p>Filesystem có thể đổi allocation theo thời gian. Delayed allocation cho phép gom nhiều writes và chọn vùng liên tục dễ hơn, đồng thời làm thời điểm báo lỗi allocation khó đoán nếu ứng dụng chỉ nhìn return value của buffered writes. Extents nén mapping cho file lớn có vùng liên tiếp. Một file có random writes tồn tại lâu có thể phân mảnh và có nhiều extents.</p>
+<p>Sparse file có size lớn qua metadata dù block allocation nhỏ, ví dụ khi seek tới offset xa rồi ghi một byte. Sao chép sang lớp lưu trữ khác cần kiểm tra công cụ giữ holes hay đổ chúng thành zero blocks. <code>stat</code>, <code>du</code> và <code>df</code> vì thế kể các phần khác nhau của câu chuyện.</p>
+<p>Đường đọc thường kiểm tra path lookup, quyền và page cache. Một read sẽ có latency thấp hơn nếu data đã resident. Sequential access có thể hưởng read-ahead. Random access có thể ít hưởng và churn cache.</p>
+<p>Hỏi thiết bị là local hay remote, IO pattern đã ổn định chưa, và OS page cache có làm benchmark đo RAM nhiều hơn storage không. Bài thử warm và cold cần được ghi riêng theo điều kiện chạy. Đọc qua <code>mmap</code> có thể đưa chi phí vào page faults, vì vậy profile ứng dụng và kernel phải nhìn cùng một khoảng thời gian.</p>
+<p><a id="phần-2--từ-ghi-dữ-liệu-đến-lưu-bền"></a></p>
+<h2 id="phần-2--writes-durability-and-recovery">Phần 2 · Writes, durability and recovery</h2>
+<p><a id="đường-ghi-và-ranh-giới-ack"></a></p>
+<p><a id="mục-21--ghi-vào-bộ-đệm-và-xác-nhận-lưu-bền"></a></p>
+<h3 id="mục-21--buffer-write-and-durable-acknowledgement">Mục 2.1 · Buffer, write and durable acknowledgement</h3>
+<p lang="en">A successful write can mean the kernel accepted bytes into memory. A durability assertion needs the filesystem’s synchronization contract and error handling.</p><pre tabindex="0"><code class="language-text">application buffer → write(2) → dirty page cache → writeback → storage
                                        └──────── fsync + check ────► ACK
 </code></pre>
 <p>Một <code>write</code> có thể ghi ít byte hơn yêu cầu. Lặp theo số byte đã ghi, xử lý interrupt hoặc error theo API và policy. Với Python/C buffered stream, gọi flush trước khi sync FD hoặc dữ liệu vẫn có thể còn trong buffer của runtime. <code>fsync</code> trả lỗi có thể xuất phát từ allocation/writeback. Service chỉ ACK sau khi thỏa durability policy. Mất điện, device có volatile cache và filesystem remote phụ thuộc cam kết của lớp dưới. Giải thích rõ phạm vi khi phỏng vấn.</p>
@@ -84,38 +101,42 @@
 </ol>
 <p>Concurrent readers mở target có thể thấy bản cũ hoặc bản mới theo ranh giới rename. Reader đang cầm FD cũ tiếp tục dùng inode cũ. Atomic visibility của tên và crash durability là hai thuộc tính khác nhau. Cross-filesystem rename có thể lỗi <code>EXDEV</code>.</p>
 <p><strong>Journaling và WAL</strong>. Filesystem journal chuẩn bị recovery ở mức metadata hoặc cả data tùy mode. Database WAL ghi đủ thông tin cho transaction recovery ở mức ứng dụng và cần ordering giữa log, data và ACK. Group commit gom nhiều event vào một lần durable flush. Kích thước batch, thời gian chờ tối đa và storage tail latency quyết định trade-off. Dùng idempotency key để xử lý retry khi server đã commit nhưng client chưa nhận ACK.</p>
-<h2 id="links-và-vòng-đời-file">Links và vòng đời file</h2>
-<p>Hard link trỏ một tên khác vào cùng inode trong filesystem. Symbolic link là một đối tượng chứa đường dẫn có thể cross-filesystem hoặc bị dangling. <code>unlink</code> bỏ tên. Khi link count về 0, space của file vẫn có thể được giữ để phục vụ FD đang mở. App rotation cần reopen hoặc dùng protocol phù hợp.</p>
-<p><strong>Production</strong>. Node cảnh báo disk full, <code>du</code> dưới thư mục log thấp nhưng <code>df</code> cao. Tìm file đã xóa vẫn mở bằng <code>lsof +L1</code> trong phạm vi có quyền. Đối chiếu mount, snapshots và cách đếm trước khi kết luận. Khi ACK chậm, tách queue wait, <code>write</code>, <code>fsync</code> và replication. Kiểm tra storage metrics hoặc trace hẹp ở workload tái hiện.</p>
-<h2 id="thêm-một-ví-dụ-về-atomicity-và-ordering">Thêm một ví dụ về atomicity và ordering</h2>
-<p>Service giữ file <code>checkpoint.json</code> để biết offset log nào đã được xử lý. Nếu mở target với truncate rồi ghi đè, reader đồng thời có thể thấy file rỗng hoặc nội dung một phần. Crash giữa chừng có thể để checkpoint hỏng.</p>
+<details>
+<summary>Tự kiểm · Lần đọc lại thấy đúng nội dung đã đủ để xác nhận lưu bền?</summary><p>Kết quả có thể đến từ cache. Muốn xác nhận theo hợp đồng của hệ thống, ứng dụng cần gọi thao tác đồng bộ phù hợp và kiểm lỗi. Đổi tên file và cập nhật directory còn có ranh giới riêng. Đọc <a href="12-hands-on-labs.html#lab-10--write-v%C3%A0-fsync">bài lab write và fsync</a>.</p>
+</details><p><a id="thêm-một-ví-dụ-về-atomicity-và-ordering"></a></p>
+<p><a id="mục-22--thứ-tự-cập-nhật-khi-thay-một-tệp"></a></p>
+<h3 id="mục-22--worked-example--replace-a-file-safely">Mục 2.2 · Worked example · Replace a file safely</h3>
+<p lang="en">Track both file content and the directory name. A rename can change which file readers see, while persistence across a crash depends on which data and metadata have reached durable storage.</p><p>Service giữ file <code>checkpoint.json</code> để biết offset log nào đã được xử lý. Nếu mở target với truncate rồi ghi đè, reader đồng thời có thể thấy file rỗng hoặc nội dung một phần. Crash giữa chừng có thể để checkpoint hỏng.</p>
 <p>Thay bằng temp file trong cùng directory và rename giúp reader mở theo path thấy phiên bản nguyên vẹn. Reader có schema validation và checksum nếu cần xác định hỏng dữ liệu.</p>
 <p>Chỉ rename sau khi đã xác nhận ghi đủ và sync temp file. Sau rename, xử lý sync parent và báo lỗi theo contract. Tên temp còn sót có thể được dọn trong recovery theo quy ước tên và ownership rõ.</p>
 <p>Checkpoint cũng đặt ra ordering giữa <strong>log</strong> và <strong>checkpoint</strong>. Nếu checkpoint offset tiến xa hơn những log entries đã bền vững, restart có thể bỏ qua việc cần xử lý. Định nghĩa khi nào entry mới đủ điều kiện được checkpoint. Có thể làm log durable trước, xử lý nghiệp vụ idempotent, rồi publish checkpoint. Một crash trước checkpoint khiến hệ thống có thể đọc lại một đoạn và dựa vào idempotency. Giải thích trường hợp crash ở trước và sau mỗi bước trước khi tối ưu batching.</p>
-<h3 id="phân-tích-allocation-và-đường-đọc">Phân tích allocation và đường đọc</h3>
-<p>Filesystem có thể đổi allocation theo thời gian. Delayed allocation cho phép gom nhiều writes và chọn vùng liên tục dễ hơn, đồng thời làm thời điểm báo lỗi allocation khó đoán nếu ứng dụng chỉ nhìn return value của buffered writes. Extents nén mapping cho file lớn có vùng liên tiếp. Một file có random writes tồn tại lâu có thể phân mảnh và có nhiều extents.</p>
-<p>Sparse file có size lớn qua metadata dù block allocation nhỏ, ví dụ khi seek tới offset xa rồi ghi một byte. Sao chép sang lớp lưu trữ khác cần kiểm tra công cụ giữ holes hay đổ chúng thành zero blocks. <code>stat</code>, <code>du</code> và <code>df</code> vì thế kể các phần khác nhau của câu chuyện.</p>
-<p>Đường đọc thường kiểm tra path lookup, quyền và page cache. Một read sẽ có latency thấp hơn nếu data đã resident. Sequential access có thể hưởng read-ahead. Random access có thể ít hưởng và churn cache.</p>
-<p>Hỏi thiết bị là local hay remote, IO pattern đã ổn định chưa, và OS page cache có làm benchmark đo RAM nhiều hơn storage không. Bài thử warm và cold cần được ghi riêng theo điều kiện chạy. Đọc qua <code>mmap</code> có thể đưa chi phí vào page faults, vì vậy profile ứng dụng và kernel phải nhìn cùng một khoảng thời gian.</p>
-<h3 id="tự-tính-trade-off-của-group-commit">Tự tính trade-off của group commit</h3>
-<p>Giả sử writer nhận đều 400 events/s và một sync cố định mất 3 ms. Mỗi event sync riêng cho trần lý tưởng khoảng 333 events/s, chưa tính ghi, nên queue dễ tăng. Batch 8 events cho trần riêng của sync cao hơn.</p>
+<p><a id="tự-tính-trade-off-của-group-commit"></a></p>
+<p><a id="mục-23--gom-nhiều-lần-ghi-để-đồng-bộ"></a></p>
+<h3 id="mục-23--group-commit-and-its-latency-budget">Mục 2.3 · Group commit and its latency budget</h3>
+<p lang="en">Batching durability work can amortize device costs. Draw a timeline for the first and last request in a batch to see the extra waiting introduced by grouping.</p><p>Giả sử writer nhận đều 400 events/s và một sync cố định mất 3 ms. Mỗi event sync riêng cho trần lý tưởng khoảng 333 events/s, chưa tính ghi, nên queue dễ tăng. Batch 8 events cho trần riêng của sync cao hơn.</p>
 <p>Event đầu batch mất khoảng 17,5 ms để chờ thêm 7 arrivals ở tốc độ đều, cộng thời gian flush và I/O. Nếu latency budget 10 ms, thiết kế buffer cần timer bound hoặc batch nhỏ hơn.</p>
 <p>Đo ở tải thấp, cao và burst vì tốc độ arrival thay đổi. Đặt ACK sau sync thành công nếu hợp đồng yêu cầu durability.</p>
 <p><strong>Tự kiểm tra.</strong> Viết checklist theo chuỗi <code>flush</code>, <code>fsync</code>, <code>rename</code>, <code>fsync directory</code>. Với mỗi bước, nêu dữ liệu nào visible, dữ liệu nào được xác nhận durable và lỗi nào cần làm request thất bại. Sau đó vẽ hai file descriptors cùng inode nhưng có offset độc lập vì được mở bằng hai lần <code>open</code>.</p>
-<h2 id="io-thiết-bị--khi-nào-request-chờ-queue">I/O thiết bị · Khi nào request chờ queue?</h2>
-<p><strong>Là gì.</strong> Block I/O đưa yêu cầu đọc hoặc ghi xuống thiết bị lưu trữ. <strong>Vì sao.</strong> Một request chậm có thể chờ ở filesystem, I/O scheduler/queue hoặc controller. Nhìn CPU thấp chưa đủ để kết luận dư tài nguyên.</p>
+<p><a id="phần-3--độ-trễ-thiết-bị"></a></p>
+<h2 id="phần-3--where-file-systems-hand-off-io">Phần 3 · Where file systems hand off I/O</h2>
+<p><a id="io-thiết-bị--khi-nào-request-chờ-queue"></a></p>
+<p><a id="mục-31--khi-nào-thao-tác-io-phải-xếp-hàng"></a></p>
+<h3 id="mục-31--queueing-below-the-filesystem">Mục 3.1 · Queueing below the filesystem</h3>
+<p lang="en">A cached read may finish in memory. A miss can generate lower-level I/O with queue and device time. Chapter 10 continues from the driver to the device.</p><p><strong>Là gì.</strong> Block I/O đưa yêu cầu đọc hoặc ghi xuống thiết bị lưu trữ. <strong>Vì sao.</strong> Một request chậm có thể chờ ở filesystem, I/O scheduler/queue hoặc controller. Nhìn CPU thấp chưa đủ để kết luận dư tài nguyên.</p>
 <p>Một cache miss có thể đi từ filesystem qua block layer đến driver. Với thiết bị hỗ trợ DMA, controller chuyển dữ liệu giữa thiết bị và memory qua vùng đã map, còn CPU điều phối và xử lý completion. Hệ điều hành có thể dùng interrupt, polling hoặc kết hợp tùy device/workload. Với NVMe, hàng đợi song song giúp nhiều I/O cùng tiến triển. Quá nhiều outstanding requests vẫn có thể đẩy tail latency lên.</p>
 <p><strong>Ví dụ.</strong> Nếu đọc lại file lần hai nhanh hơn, giả thuyết đầu là page cache ấm. Nếu <code>fsync</code> chậm trong khi <code>write</code> nhanh, kiểm thời gian chờ flush/durability, queue depth và latency của storage. Nêu một thay đổi thử được trong Linux VM, giữ workload và ghi số đo trước/sau. <a href="https://docs.kernel.org/block/blk-mq.html">Linux blk-mq</a> · <a href="12-hands-on-labs.html#lab-10--write-v%C3%A0-fsync">Lab filesystem</a></p>
-<h2 id="thực-hành-và-tóm-tắt">Thực hành và tóm tắt</h2>
+<p><a id="ôn-tập-chương-6"></a></p>
+<h2 id="ôn-tập-chương-9">Ôn tập chương 9</h2>
+<p><a id="thực-hành-và-tóm-tắt"></a></p>
+<h3 id="tóm-tắt-và-thực-hành">Tóm tắt và thực hành</h3>
 <p>Chạy <a href="12-hands-on-labs.html#lab-09--inode-v%C3%A0-unlink">lab 09</a> và <a href="12-hands-on-labs.html#lab-10--write-v%C3%A0-fsync">lab 10</a>. Tự vẽ hai bảng FD và inode khi mở file, tạo hard link, rồi xóa hai tên. Mô tả bằng tiếng Anh ranh giới ứng dụng được ACK và lý do đo <code>fsync</code> riêng. Giữ bốn mốc: tên, handle, visibility và durability.</p>
-<h2 id="đọc-thêm">Đọc thêm</h2>
-<ul>
-<li>File API, implementation và crash consistency. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
-<li>Hành vi Linux. <a href="https://man7.org/linux/man-pages/man2/open.2.html">open(2)</a> · <a href="https://man7.org/linux/man-pages/man2/write.2.html">write(2)</a> · <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">fsync(2)</a> · <a href="https://man7.org/linux/man-pages/man2/rename.2.html">rename(2)</a> · <a href="https://docs.kernel.org/filesystems/ext4/journal.html">ext4 journal</a></li>
-</ul>
-</section><section class="lesson-panel" id="phong-van"><h2 id="interview-qa">Interview Q&amp;A</h2>
+<p><a id="interview-qa"></a></p>
+<p><a id="phong-van"></a></p>
+<p><a id="tab-phong-van"></a></p>
+<h3 id="câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</h3>
 <ul class="interview-questions" role="list"><li><span class="question-meta">FS01</span><p class="interview-question" lang="en">How does a filesystem organize data?</p><details><summary>Xem đáp án FS01</summary><div lang="en">Directories map names to file objects, and inode metadata maps logical offsets to storage. The filesystem manages allocation and recovery on top of a device.</div></details></li><li><span class="question-meta">FS02</span><p class="interview-question" lang="en">What is an inode?</p><details><summary>Xem đáp án FS02</summary><div lang="en">It is the filesystem record for an object, including metadata and data-location information. Directory entries associate names with it.</div></details></li><li><span class="question-meta">FS03</span><p class="interview-question" lang="en">What is the difference between an FD and an inode?</p><details><summary>Xem đáp án FS03</summary><div lang="en">An FD identifies an open handle in a process. It refers through an open file description to the underlying file object, which can have multiple handles and names.</div></details></li><li><span class="question-meta">FS04</span><p class="interview-question" lang="en">What happens on a buffered write?</p><details><summary>Xem đáp án FS04</summary><div lang="en">Data is generally copied into the page cache and marked dirty. The kernel schedules later writeback, while the application checks the returned byte count.</div></details></li><li><span class="question-meta">FS05</span><p class="interview-question" lang="en">Does a successful write imply durability?</p><details><summary>Xem đáp án FS05</summary><div lang="en">A buffered write can return before persistent storage has the data. The application needs the appropriate synchronization operation and must check for errors.</div></details></li><li><span class="question-meta">FS06</span><p class="interview-question" lang="en">Why can a deleted file occupy disk space?</p><details><summary>Xem đáp án FS06</summary><div lang="en">Open references can retain the file after its directory name is removed. Its blocks can be freed once the remaining references are gone.</div></details></li><li><span class="question-meta">FS07</span><p class="interview-question" lang="en">Compare hard links and symlinks.</p><details><summary>Xem đáp án FS07</summary><div lang="en">Hard links are multiple names for one inode. A symlink stores a path that can resolve across filesystems and may become dangling.</div></details></li><li><span class="question-meta">FS08</span><p class="interview-question" lang="en">What does journaling protect?</p><details><summary>Xem đáp án FS08</summary><div lang="en">It supports filesystem consistency by recording transactions for recovery. The exact scope depends on the filesystem and mode, while application invariants still need their own protocol.</div></details></li><li><span class="question-meta">FS09</span><p class="interview-question" lang="en">How do you durably replace a file?</p><details><summary>Xem đáp án FS09</summary><div lang="en">I write and sync a temporary file in the same directory, atomically rename it over the target, then sync the directory and check errors.</div></details></li><li><span class="question-meta">FS10</span><p class="interview-question" lang="en">Why do databases use write-ahead logging?</p><details><summary>Xem đáp án FS10</summary><div lang="en">A durable log records enough information to recover transactions after a crash. The protocol orders log persistence before the changes or acknowledgement that depend on it.</div></details></li></ul>
-<h3 id="follow-up">Follow-up</h3>
+<p><a id="follow-up"></a></p>
+<h3 id="câu-hỏi-đào-sâu">Câu hỏi đào sâu</h3>
 <ul>
 <li>FS05 → What if the app uses a buffered stream and syncs its FD first? <strong>Gợi ý:</strong> thứ tự flush → sync, partial write và error.</li>
 <li>FS06 → Why might <code>du</code> disagree with <code>df</code>? <strong>Gợi ý:</strong> directory traversal, allocated blocks, open unlinked file.</li>
@@ -127,5 +148,10 @@
 <li><strong>FS06.</strong> <code>du</code> duyệt tên tệp còn nhìn thấy. <code>df</code> đo block theo filesystem. File đã unlink vẫn giữ block nếu có process giữ FD. Đối chiếu cùng mount và loại khả năng như snapshot trước.</li>
 <li><strong>FS09.</strong> Rename có thể đã đổi tên mà process đang chạy thấy, còn độ bền của mục directory qua crash tùy filesystem và sync. Khi contract yêu cầu durable replace, sync nội dung file trước rename và sync directory sau rename theo giao thức đã chọn.</li>
 </ul>
-</details></section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="05-memory-management.html">05 · Quản lý bộ nhớ (Memory Management)</a></li><li><span>Bài tiếp</span><a href="07-deadlocks-sync.html">07 · Đồng bộ và deadlock (Deadlocks &amp; Synchronization)</a></li></ul></nav>
+</details><h2 id="đọc-thêm">Đọc thêm</h2>
+<ul>
+<li>File API, implementation và crash consistency. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
+<li>Hành vi Linux. <a href="https://man7.org/linux/man-pages/man2/open.2.html">open(2)</a> · <a href="https://man7.org/linux/man-pages/man2/write.2.html">write(2)</a> · <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">fsync(2)</a> · <a href="https://man7.org/linux/man-pages/man2/rename.2.html">rename(2)</a> · <a href="https://docs.kernel.org/filesystems/ext4/journal.html">ext4 journal</a></li>
+</ul>
+<nav class="chapter-next" aria-label="Lật chương"><ul><li><span>Chương trước</span><a href="os/08-virtual-memory.html">Chương 8 · Virtual Memory</a></li><li><span>Chương tiếp</span><a href="os/10-io-management.html">Chương 10 · I/O Management</a></li></ul></nav>
 </main></div></body></html>

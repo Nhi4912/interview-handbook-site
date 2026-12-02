@@ -132,6 +132,34 @@ h1, h2, h3, h4 { line-height: 1.24; scroll-margin-top: 1rem; }
 h1 { margin: 0 0 1.25rem; font-size: clamp(1.75rem, 3.6vw, 2.8rem); letter-spacing: -.035em; }
 h2 { margin: 2.1rem 0 .75rem; font-size: clamp(1.28rem, 2vw, 1.65rem); }
 h3 { margin: 1.6rem 0 .55rem; font-size: 1.12rem; }
+
+.book h1, .book h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: normal;
+}
+
+.book h2 {
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.book h3 { color: var(--accent-deep); }
+.book-outline { max-width: 62ch; }
+.book-outline ul { list-style: none; padding-inline-start: 0; }
+.book-outline > details > ul > li > a { font-weight: 700; }
+
+.book-outline li ul {
+  border-inline-start: 2px solid var(--line);
+  margin: .3rem 0 .65rem .25rem;
+  padding-inline-start: .75rem;
+}
+
+.book-outline a {
+  display: inline-block;
+  padding-block: .28rem;
+}
+
+.book-nav ul:first-child > li:first-child > a { font-weight: 750; }
 p { margin: .7rem 0 1rem; }
 li + li { margin-top: .28rem; }
 main ul, main ol { padding-inline-start: 1.55rem; }

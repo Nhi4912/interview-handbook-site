@@ -15,17 +15,8 @@
 <h1 id="operating-systems--hệ-điều-hành">Operating Systems · Hệ điều hành</h1>
 <p><a id="ly-thuyet"></a></p>
 <p><a id="tab-ly-thuyet"></a></p>
-<p>An operating system gives programs a place to run, a controlled way to share hardware, and a way to wait for or store data. Follow one thread from launch to scheduling, then across memory, files and devices.</p>
-<p><a href="../01-os-overview.html">Start Chapter 1</a> · <a href="#m%E1%BB%A5c-l%E1%BB%A5c-s%C3%A1ch">Open the table of contents</a></p>
-<h2 id="cấu-trúc-giáo-trình">Cấu trúc giáo trình</h2>
-<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
-    S["Operating Systems"] --&gt; A["12 chapters"]
-    A --&gt; B["Chapter 1 · OS Fundamentals"]
-    B --&gt; C["Part 1 · The OS and privilege"]
-    C --&gt; D["Section 1.1 · What does an OS do?"]
-</code></pre>
-<p><strong>Cách đọc.</strong> Mở một chương. Chọn một Phần, rồi đọc từng Mục theo thứ tự. Ví dụ và sơ đồ nằm ở chỗ dùng đến chúng. Cuối chương có câu tự kiểm hoặc câu phỏng vấn.</p>
-<p>Mỗi chương có một tình huống được giải theo cặp <strong>English / Tiếng Việt</strong>. Hai bản dùng cùng dữ kiện. Bạn có thể đọc bản Việt để hiểu cơ chế rồi thử diễn giải lại bằng các thuật ngữ tiếng Anh đã gặp. <a href="../os/08-virtual-memory.html#m%E1%BB%A5c-22--worked-example--three-frames">Xem ví dụ ba frame ở Chương 8</a></p>
+<p>Hệ điều hành quản lý CPU, bộ nhớ và thiết bị để các chương trình cùng chạy. Giáo trình có 12 chương. Chương đầu giải thích vai trò của kernel và cách chương trình yêu cầu hệ điều hành làm việc.</p>
+<p><strong>Bài đầu tiên.</strong> <a href="../01-os-overview.html#m%E1%BB%A5c-11--what-does-an-operating-system-do">Bắt đầu Chương 1 · OS Fundamentals</a></p>
 <p><a id="cơ-chế-theo-câu-hỏi"></a></p>
 <h2 id="mục-lục-sách">Mục lục sách</h2>
 <p><a id="1--hệ-điều-hành"></a></p>
@@ -106,6 +97,14 @@
 <li><a href="../os/12-linux-internals.html#ph%E1%BA%A7n-1--inspect-a-running-linux-process">Phần 1 · Inspect a running Linux process</a></li>
 <li><a href="../os/12-linux-internals.html#ph%E1%BA%A7n-2--process-control-and-isolation">Phần 2 · Process control and isolation</a></li>
 </ul>
+<h2 id="cấu-trúc-giáo-trình">Cấu trúc giáo trình</h2>
+<p>Mỗi <strong>Chương</strong> có các <strong>Phần</strong>. Trong từng phần, đọc các <strong>Mục</strong> theo thứ tự. Cuối chương có phần ôn tập và câu hỏi phỏng vấn.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    S["Operating Systems"] --&gt; A["12 chapters"]
+    A --&gt; B["Chapter 1 · OS Fundamentals"]
+    B --&gt; C["Part 1 · The OS and privilege"]
+    C --&gt; D["Section 1.1 · What does an OS do?"]
+</code></pre>
 <h2 id="vì-sao-phải-học-hệ-điều-hành">Vì sao phải học hệ điều hành?</h2>
 <ul>
 <li><strong>Frontend.</strong> A long-running task can occupy the main thread and delay the next user input. <a href="../17-concurrency-runtime.html">Follow one runtime task</a></li>

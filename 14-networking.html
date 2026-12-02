@@ -8,18 +8,24 @@
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
-<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a aria-current="page" href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
-<p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="networking--từ-url-tới-api">Networking · Từ URL tới API</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p><strong>Buổi ngắn:</strong> Che bài và kể 4 mốc: tên miền, kết nối, request, response. Học buổi tiếp theo từ mốc bạn bỏ sót. <a href="13-study-start.html">Cách chia buổi</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--network-basics">1 · Network basics</a></li><li><a href="#2--transport">2 · Transport</a></li><li><a href="#3--dns-tls-và-http">3 · DNS, TLS và HTTP</a></li><li><a href="#4--web-communication">4 · Web communication</a></li><li><a href="#5--proxy-load-balancing-cdn-và-cors">5 · Proxy, load balancing, CDN và CORS</a></li><li><a href="#thử-một-biến-thể">Thử một biến thể</a></li></ul></details></nav>
-<p>Sau bài, bạn có thể vẽ đường từ URL đến response, phân biệt <strong>đến đúng máy</strong>, <strong>truyền đúng byte</strong> và <strong>nghiệp vụ đã commit</strong>. Nền tảng tiếp theo là <a href="37-system-design.html">API và hệ thống chịu lỗi</a>.</p>
-<p><strong>Đọc theo một lần mở trang.</strong> Bạn gõ <code>https://orders.example.com/orders/42</code>. DNS giúp tìm địa chỉ cho tên. Kết nối giúp gửi dữ liệu tới đích. TLS bảo vệ đường truyền và xác thực đầu bên kia theo hợp đồng. HTTP nói bạn muốn đọc đơn nào. API còn cần kiểm bạn có quyền rồi mới trả dữ liệu. Hãy giữ câu hỏi của từng tầng trước khi học tên các protocol.</p>
-<details>
-<summary>Tự kiểm · DNS thành công thì vì sao vẫn không mở được trang?</summary><p>DNS có thể đã trả địa chỉ đúng trong khi connect, TLS, HTTP hoặc app thất bại. Nếu chỉ HTTP trả 403, có thể đường truyền đã hoạt động và server từ chối theo quyền. Đo timing và status để tìm tầng cần kiểm.</p>
-</details><h2 id="1--network-basics">1 · Network basics</h2>
-<p>Network cần gửi dữ liệu qua từng link để đi tới đích có địa chỉ IP. Trong một hệ IPv4/Ethernet điển hình, host so địa chỉ đích với prefix và routing table. Đích cùng link thì tìm MAC của đích bằng ARP nếu chưa có cache. Đích ở mạng khác thì tìm MAC của next hop, thường là gateway.</p>
-<p>Thiết bị chuyển tiếp tạo frame phù hợp với link kế tiếp. IP đích đi theo tuyến end-to-end trong mô hình đơn giản, với NAT hoặc proxy là các trường hợp cần nêu rõ.</p>
-<p>IPv6 dùng Neighbor Discovery thay ARP. LAN mô tả mạng local, WAN nối các mạng trên khoảng cách hoặc phạm vi lớn hơn.</p>
+<h1 id="networking--từ-url-tới-api">Networking · Từ URL tới API</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
+<p>Mạng cho phép các thiết bị trao đổi dữ liệu. Môn này đi từ cách gửi gói tin đến đúng đích tới cách trình duyệt và server trao đổi qua HTTP.</p>
+<p><strong>Bài đầu tiên.</strong> <a href="#1--network-basics">Địa chỉ mạng và đường đi của gói tin</a></p>
+<h2 id="mục-lục-môn">Mục lục môn</h2>
+<ol>
+<li><a href="#1--network-basics">Network basics</a> · LAN/WAN, IP, MAC, ARP và mạng con.</li>
+<li><a href="#2--transport">Transport</a> · Port, TCP, UDP và cách truyền dữ liệu.</li>
+<li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Tìm địa chỉ, bảo vệ kết nối và gửi yêu cầu.</li>
+<li><a href="#4--web-communication">Web communication</a> · REST, GraphQL, WebSocket, SSE và gRPC.</li>
+<li><a href="#5--proxy-load-balancing-cdn-v%C3%A0-cors">Hạ tầng mạng</a> · Proxy, cân bằng tải, CDN và CORS.</li>
+</ol>
+<h2 id="1--network-basics">1 · Network basics</h2>
+<p>Dữ liệu truyền qua mạng theo từng đơn vị. Một <strong>IP packet</strong> là gói tin có địa chỉ nguồn và đích. Thiết bị gửi dùng <strong>địa chỉ IP đích</strong> để chọn đường đi.</p>
+<p><strong>Mạng con</strong> (subnet) là một dải địa chỉ IP được nhận biết qua <strong>prefix</strong>, tức phần đầu chung của địa chỉ. Thiết bị gửi tra <strong>routing table</strong> để biết gói tin có thể gửi trực tiếp hay cần đưa cho một router.</p>
+<p>Trên một kết nối Ethernet, dữ liệu đi đến thiết bị ở chặng kế tiếp bằng <strong>địa chỉ MAC</strong>. Khi dùng IPv4, thiết bị gửi có thể hỏi <strong>ARP</strong> để tìm MAC ứng với IP ở chặng đó. IPv6 dùng Neighbor Discovery cho việc này.</p>
+<p><strong>Tách hai địa chỉ.</strong> IP chỉ đích của gói tin. MAC trên một Ethernet frame chỉ đích của chặng hiện tại. Qua router, frame có thể đổi vì chặng kế tiếp đã đổi. <strong>LAN</strong> là mạng trong phạm vi cục bộ. <strong>WAN</strong> nối các mạng qua phạm vi rộng hơn.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -132,5 +138,5 @@
 <summary>Đáp án mẫu · What happens when you enter a URL?</summary><blockquote lang="en">
 The browser parses the URL, resolves the hostname when needed, and opens or reuses a connection. For HTTPS it uses an authenticated encrypted channel. It sends an HTTP request, receives a response, and processes its body. A cache, proxy, redirect, or existing connection can change the actual sequence.
 </blockquote><p><strong>Follow-up:</strong> Server ghi xong trước deadline nhưng client mất response. Client có thể thử lại cùng idempotency key và nhận lại kết quả đã lưu. TCP delivery và business commit là hai mức xác nhận.</p>
-</details></section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="13-study-start.html">Bắt đầu học Backend Fundamentals</a></li><li><span>Bài tiếp</span><a href="15-database.html">Database · Từ SQL đến nhất quán</a></li></ul></nav>
+</details></section>
 </main></div></body></html>

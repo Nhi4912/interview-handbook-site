@@ -8,16 +8,44 @@
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="../../index.html">Interview Handbook</a><a href="../../search.html">Tìm bài</a></div></header>
 <div class="shell">
-<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../../47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="../../tracks/react-product.html">React và Product</a></li><li><a data-section href="../../tracks/backend.html">Backend và Go</a></li><li><a href="../../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../../tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="../../42-study-program.html">Mục lục chương trình</a></li><li><a href="../../46-science-of-learning.html">Cách học</a></li><li><a href="../../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="../../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../../14-networking.html">Networking</a></li><li><a href="../../tracks/applied-ai.html">Applied AI</a></li><li><a href="../../tracks/react-product.html">React và Product</a></li><li><a data-section href="../../tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="../../42-study-program.html">Mục lục chương trình</a></li><li><a href="../../46-science-of-learning.html">Cách học</a></li><li><a href="../../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="../../tracks/backend.html">Backend và Go</a></p><h1 id="sql-cho-màn-hình-khách-hàng">SQL cho màn hình khách hàng</h1>
-<p>Dashboard cần hiển thị số đơn đã trả, tổng tiền và các đơn lớn nhất của mỗi khách. Trước mỗi câu, ghi một hàng kết quả đại diện cho ai và dự đoán ID hoặc số tiền. Nếu có 5 phút, làm riêng câu 1.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--join-và-khách-có-tổng-bằng-0">1 · JOIN và khách có tổng bằng 0</a></li><li><a href="#2--join-với-items-làm-tổng-tăng-ở-đâu">2 · JOIN với items làm tổng tăng ở đâu?</a></li><li><a href="#3--hai-đơn-hay-hai-mức-giá">3 · Hai đơn hay hai mức giá?</a></li><li><a href="#4--có-ít-nhất-một-lần-mua">4 · Có ít nhất một lần mua</a></li><li><a href="#5--pagination-khi-danh-sách-đang-thay-đổi">5 · Pagination khi danh sách đang thay đổi</a></li></ul></details></nav>
-<p>Nếu đang học API danh sách, đọc <a href="../../15-database.html#pagination--c%E1%BB%91-%C4%91%E1%BB%8Bnh-c%C3%A1ch-%C4%91%E1%BB%8Dc-ti%E1%BA%BFp">lý thuyết về mốc phân trang</a> rồi chạy <a href="#5--pagination-khi-danh-s%C3%A1ch-%C4%91ang-thay-%C4%91%E1%BB%95i">câu 5</a>.</p>
-<p>Từ <strong>thư mục gốc của repo</strong>, mở một phiên psql mới vào database thực hành, ví dụ <code>psql -X -d ten_database</code>. Trong psql, chạy dòng dưới đây rồi giữ nguyên phiên để làm bài. Dữ liệu nằm trong ba bảng tạm và tự mất khi thoát. Để bắt đầu lại, mở phiên mới và nạp lại <a href="sql-fluency-fixtures.sql" download="">file dữ liệu</a>.</p>
-<pre tabindex="0"><code class="language-text">\i labs/sql/sql-fluency-fixtures.sql
-</code></pre>
+<p>Màn hình cần biết mỗi khách có bao nhiêu đơn đã trả và đã chi bao nhiêu. Trước khi viết SQL, hãy nhìn dữ liệu đã lưu.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--join-và-khách-có-tổng-bằng-0">1 · JOIN và khách có tổng bằng 0</a></li><li><a href="#2--join-với-items-làm-tổng-tăng-ở-đâu">2 · JOIN với items làm tổng tăng ở đâu?</a></li><li><a href="#3--hai-đơn-hay-hai-mức-giá">3 · Hai đơn hay hai mức giá?</a></li><li><a href="#4--có-ít-nhất-một-lần-mua">4 · Có ít nhất một lần mua</a></li><li><a href="#5--pagination-khi-danh-sách-đang-thay-đổi">5 · Pagination khi danh sách đang thay đổi</a></li><li><a href="#chạy-bài-trên-postgresql">Chạy bài trên PostgreSQL</a></li></ul></details></nav>
+<ul>
+<li><code>customers</code> có <strong>một hàng cho mỗi khách</strong>.</li>
+<li><code>orders</code> có <strong>một hàng cho mỗi đơn</strong>. Cột <code>customer_id</code> cho biết đơn thuộc khách nào.</li>
+<li><code>order_items</code> có <strong>một hàng cho mỗi dòng sản phẩm trong đơn</strong>. Một đơn có thể có nhiều dòng.</li>
+</ul>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Khách</th>
+<th scope="col">Các đơn trong dữ liệu mẫu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>An</td>
+<td>Đã trả 10.000, 10.000, 9.000 và 8.000 cent</td>
+</tr>
+<tr>
+<td>Bình</td>
+<td>Có đơn 15.000 cent chưa trả</td>
+</tr>
+<tr>
+<td>Chi</td>
+<td>Chưa có đơn</td>
+</tr>
+<tr>
+<td>Dũng</td>
+<td>Đã trả 6.000 cent</td>
+</tr>
+</tbody></table></div>
+<p><code>paid</code> nghĩa là đã trả. <code>pending</code> nghĩa là đang chờ. Bắt đầu bằng cách tính cho An. Bạn có thể đọc và theo dõi kết quả trên trang. Khi muốn thử các lệnh SQL, xem phần <a href="#ch%E1%BA%A1y-b%C3%A0i-tr%C3%AAn-postgresql">Chạy bài trên PostgreSQL</a>.</p>
 <h2 id="1--join-và-khách-có-tổng-bằng-0">1 · JOIN và khách có tổng bằng 0</h2>
-<p>Hiển thị cả bốn khách theo ID, kèm số đơn <code>paid</code> và tổng <code>total_cents</code>. Bình chỉ có đơn pending, Chi chưa đặt đơn. Dự đoán điều gì xảy ra nếu đưa bộ lọc status vào <code>WHERE</code>.</p>
+<p>Màn hình cần giữ đủ bốn khách. An có 4 đơn đã trả, tổng cộng 37.000 cent. Bình và Chi vẫn cần có một hàng, với 0 đơn đã trả.</p>
+<p><strong>JOIN</strong> nối dữ liệu từ hai bảng. Ở đây, ta ghép ID của khách với <code>customer_id</code> của đơn. <strong>LEFT JOIN</strong> giữ hàng bên trái, tức khách hàng, ngay cả khi phía đơn không có kết quả khớp.</p>
+<p>Điều kiện <code>status = 'paid'</code> đặt trong <code>ON</code> để chỉ ghép đơn đã trả. Khi không có đơn khớp, các cột của đơn là <code>NULL</code>. <code>GROUP BY</code> gom về một hàng cho mỗi khách. <code>COUNT(o.id)</code> đếm các đơn có ID, còn <code>SUM(o.total_cents)</code> cộng tiền. <code>COALESCE</code> đổi tổng <code>NULL</code> thành 0.</p>
 <details>
 <summary>Đối chiếu query và bốn hàng</summary><pre tabindex="0"><code class="language-sql">SELECT c.id, c.name, COUNT(o.id) AS paid_orders,
        COALESCE(SUM(o.total_cents), 0) AS spend_cents
@@ -61,9 +89,10 @@ ORDER BY c.id;
 <td align="right">6000</td>
 </tr>
 </tbody></table></div>
-<p>Khi thiếu đơn khớp, LEFT JOIN giữ hàng khách và điền NULL vào cột của đơn. <code>COUNT(o.id)</code> bỏ NULL. Điều kiện <code>WHERE o.status = 'paid'</code> sẽ loại hai khách có tổng 0.</p>
+<p>Nếu đem điều kiện <code>paid</code> xuống <code>WHERE</code>, câu lệnh lọc sau bước ghép. Hai hàng của Bình và Chi sẽ bị loại. Nếu dùng <code>COUNT(*)</code>, cả hàng được giữ với ID đơn bằng <code>NULL</code> cũng bị đếm.</p>
 </details><h2 id="2--join-với-items-làm-tổng-tăng-ở-đâu">2 · JOIN với items làm tổng tăng ở đâu?</h2>
-<p>Hiển thị ID khách có đơn paid, tổng tiền đơn và số dòng item. Đơn 101 có ba dòng item. An có hai đơn cùng giá 10.000. Thử dự đoán cả tổng sai khi nối thẳng và kết quả của <code>SUM(DISTINCT total_cents)</code>.</p>
+<p>Đơn <strong>101</strong> của An có giá <strong>10.000 cent</strong> và chứa <strong>ba dòng sản phẩm</strong>. Khi nối thẳng <code>orders</code> với <code>order_items</code>, đơn 101 xuất hiện ba lần, mỗi hàng mang cùng giá 10.000. Cộng cột giá lúc này tính riêng đơn 101 thành 30.000.</p>
+<p>Để tính cả hai chỉ số, đếm số dòng sản phẩm theo từng đơn trước. Sau bước này, đơn 101 có một hàng với giá 10.000 và số dòng là 3. Ta mới cộng tiền và số dòng theo khách.</p>
 <details>
 <summary>Đối chiếu mức gom nhóm và tổng</summary><pre tabindex="0"><code class="language-sql">WITH items_per_order AS (
   SELECT order_id, COUNT(*) AS item_lines
@@ -78,9 +107,45 @@ WHERE o.status = 'paid'
 GROUP BY o.customer_id
 ORDER BY o.customer_id;
 </code></pre>
-<p>Kết quả <code>(customer_id, spend_cents, item_lines)</code> là <strong>(1, 37000, 7)</strong> và <strong>(4, 6000, 1)</strong>. Với An, JOIN trực tiếp lặp số tiền của mỗi đơn theo số dòng item: 3 × 10.000 + 10.000 + 2 × 9.000 + 8.000 = <strong>66.000</strong>. SUM DISTINCT chỉ còn <strong>27.000</strong> vì đã gộp hai đơn 10.000 thành một giá trị.</p>
+<p>An có <strong>37.000 cent, 7 dòng sản phẩm</strong>. Dũng có <strong>6.000 cent, 1 dòng sản phẩm</strong>.</p>
+<p>Nối thẳng rồi cộng sẽ làm kết quả của An thành 66.000. Dùng <code>SUM(DISTINCT total_cents)</code> trên phép nối ấy làm kết quả thành 27.000 vì hai đơn khác nhau cùng có giá 10.000. Mỗi đơn cần được tính một lần theo <strong>ID đơn</strong>.</p>
 </details><h2 id="3--hai-đơn-hay-hai-mức-giá">3 · Hai đơn hay hai mức giá?</h2>
-<p>Với mỗi khách, lấy tối đa hai đơn paid có giá lớn nhất, ưu tiên ID nhỏ khi bằng giá. Rồi đổi yêu cầu thành lấy tất cả đơn thuộc hai <strong>mức giá</strong> lớn nhất. ID nào xuất hiện thêm?</p>
+<p>Bốn đơn của An được xếp theo giá từ cao xuống thấp. Khi bằng giá, đặt ID nhỏ trước.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">ID đơn</th>
+<th align="right" scope="col">Giá (cent)</th>
+<th align="right" scope="col">Vị trí của đơn</th>
+<th align="right" scope="col">Hạng của mức giá</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>101</td>
+<td align="right">10.000</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>102</td>
+<td align="right">10.000</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>103</td>
+<td align="right">9.000</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>104</td>
+<td align="right">8.000</td>
+<td align="right">4</td>
+<td align="right">3</td>
+</tr>
+</tbody></table></div>
+<p>Lấy <strong>hai đơn</strong> nghĩa là giữ vị trí 1 và 2, dùng <code>ROW_NUMBER</code>. Lấy <strong>hai mức giá</strong> nghĩa là giữ hạng 1 và 2, dùng <code>DENSE_RANK</code> để các đơn bằng giá có cùng hạng. Theo cách thứ hai, đơn 103 cũng xuất hiện.</p>
 <details>
 <summary>Chạy hai cách xếp hạng</summary><pre tabindex="0"><code class="language-sql">WITH ranked AS (
   SELECT customer_id, id, total_cents,
@@ -106,7 +171,8 @@ ORDER BY customer_id, total_cents DESC, id;
 </code></pre>
 <p>Hai kết quả lần lượt là <strong>(1,101), (1,102), (4,401)</strong> và <strong>(1,101), (1,102), (1,103), (4,401)</strong>. Đơn 103 đứng hàng thứ ba nhưng thuộc mức giá thứ hai. Nếu dùng <code>RANK()</code> trên số tiền, các hạng của An là 1, 1, 3, 4. So lại điều kiện của từng yêu cầu trong <a href="../../15-database.html">bài Database</a>.</p>
 </details><h2 id="4--có-ít-nhất-một-lần-mua">4 · Có ít nhất một lần mua</h2>
-<p>CRM cần ID của mỗi khách từng mua SKU <code>tea</code> trong đơn paid. An có nhiều dòng tea, Bình có tea trong đơn pending. Viết query trả mỗi ID một lần.</p>
+<p>Ta cần biết khách nào <strong>đã trả tiền cho ít nhất một đơn có trà</strong>. Trong dữ liệu, trà có mã <code>tea</code>. An có nhiều dòng trà trong đơn đã trả. Bình có trà trong đơn đang chờ. Kết quả chỉ có ID của An là 1.</p>
+<p><strong>EXISTS</strong> hỏi có ít nhất một dòng thỏa điều kiện hay không. SQL xét từng khách. Khi tìm được một dòng trà trong đơn đã trả của khách đó, khách được giữ trong kết quả.</p>
 <details>
 <summary>Đối chiếu query EXISTS</summary><pre tabindex="0"><code class="language-sql">SELECT c.id
 FROM customers AS c
@@ -120,7 +186,28 @@ ORDER BY c.id;
 </code></pre>
 <p>Kết quả chỉ có <strong>1</strong>. Outer query xét mỗi khách một lần. Thử đổi SKU thành <code>cake</code> trước khi đọc lại dữ liệu. Kết quả cần có <strong>1</strong> và <strong>4</strong>.</p>
 </details><h2 id="5--pagination-khi-danh-sách-đang-thay-đổi">5 · Pagination khi danh sách đang thay đổi</h2>
-<p>API hiển thị đơn paid của An, hai đơn mỗi trang, theo <code>total_cents DESC, id DESC</code>. Với dữ liệu ban đầu, thứ tự là <strong>102, 101, 103, 104</strong>. Bạn đọc trang đầu rồi có thêm đơn <strong>105</strong>, cũng trả <strong>10.000</strong>. Trước khi chạy, dự đoán trang hai theo offset và theo cursor. <a href="../../15-database.html#pagination--c%E1%BB%91-%C4%91%E1%BB%8Bnh-c%C3%A1ch-%C4%91%E1%BB%8Dc-ti%E1%BA%BFp">Lý thuyết · Hai loại mốc phân trang</a></p>
+<p>Màn hình tải hai đơn một lần. Phần này xếp giá cao trước và dùng ID <strong>lớn trước</strong> khi bằng giá. Trang đầu là <strong>102, 101</strong>. Ngay sau đó, đơn 105 có cùng giá được đưa lên đầu.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Thời điểm</th>
+<th scope="col">Danh sách theo thứ tự</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Khi đọc trang đầu</td>
+<td>102 → 101 → 103 → 104</td>
+</tr>
+<tr>
+<td>Sau khi thêm 105</td>
+<td>105 → 102 → 101 → 103 → 104</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Offset</strong> bỏ qua hai hàng đầu của danh sách đang có. Trang sau là <strong>101, 103</strong>. Đơn 101 xuất hiện lần thứ hai vì đã bị đẩy xuống.</li>
+<li><strong>Cursor</strong> nhớ mốc của hàng cuối đã xem. Ở đây mốc là giá <strong>10.000</strong> và ID <strong>101</strong>. Đọc tiếp sau mốc này cho <strong>103, 104</strong>.</li>
+</ul>
+<p><a href="../../15-database.html#pagination--c%E1%BB%91-%C4%91%E1%BB%8Bnh-c%C3%A1ch-%C4%91%E1%BB%8Dc-ti%E1%BA%BFp">Lý thuyết · Khi nào dùng offset hoặc cursor?</a></p>
 <details>
 <summary>Đối chiếu hai truy vấn và ID trả về</summary><p>Chạy trong cùng phiên với dữ liệu mẫu. Transaction dùng để khôi phục dữ liệu cuối bài.</p>
 <pre tabindex="0"><code class="language-sql">BEGIN;
@@ -154,6 +241,11 @@ ROLLBACK;
 <p>Sau khi chèn, thứ tự là <strong>105, 102, 101, 103, 104</strong>. Offset bỏ hai hàng đầu theo thứ tự mới, nên trả lại <strong>101</strong>. Cursor giữ mốc <strong>(10000, 101)</strong> của trang trước. Điều kiện so cặp xét giá trước và xét ID khi giá bằng nhau. Nó tiếp tục ở <strong>103, 104</strong>. <a href="https://www.postgresql.org/docs/18/functions-comparisons.html#ROW-WISE-COMPARISON">PostgreSQL · Row comparisons</a></p>
 </details><details>
 <summary>Đổi một điều kiện · Trang chỉ có một hàng</summary><p>Giữ dữ liệu gốc, đổi sang <code>LIMIT 1</code>. Trang đầu trả <strong>102</strong>, cursor là <strong>(10000, 102)</strong>. Trang sau đúng ra trả <strong>101</strong>. Nếu chỉ dùng <code>total_cents &lt; 10000</code>, query bỏ qua 101 và nhảy tới 103. Đây là phép thử buộc cursor chứa cả khóa phá hòa.</p>
-</details><p><strong>Tự chấm.</strong> Với bài JOIN, che lời giải rồi giải thích vì sao 66.000 và 27.000 đều sai. Với pagination, nêu trang nào có thể lặp khi thay đổi dữ liệu và tự giải được ca một hàng. <a href="../../20-postgresql-explain-walkthrough.html">Tiếp tục với index và EXPLAIN</a></p>
+</details><h2 id="chạy-bài-trên-postgresql">Chạy bài trên PostgreSQL</h2>
+<p>Từ thư mục gốc của repo, mở <code>psql</code> vào một database thực hành. <code>psql</code> là công cụ dòng lệnh của PostgreSQL. Trong phiên đó, nạp <a href="sql-fluency-fixtures.sql" download="">file dữ liệu mẫu</a>.</p>
+<pre tabindex="0"><code class="language-text">\i labs/sql/sql-fluency-fixtures.sql
+</code></pre>
+<p>Nếu tải riêng tệp SQL từ web, dùng đường dẫn tới tệp đã tải thay cho đường dẫn trên. Giữ nguyên phiên rồi dán query từ mục muốn thử. Ba bảng là bảng tạm và sẽ biến mất khi đóng phiên.</p>
+<p>Khi đã hiểu kết quả trả về, đọc <a href="../../20-postgresql-explain-walkthrough.html">cách xem SQL đã làm bao nhiêu việc với EXPLAIN</a>.</p>
 <nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="../../43-delivery-observability.html">Delivery và observability · Từ commit đến phục hồi</a></li></ul></nav>
 </main></div></body></html>

@@ -31,7 +31,33 @@
 <li><strong>Có nhiều tài liệu.</strong> App phải tìm đúng đoạn và lọc quyền trước. Đó là phần <a href="24-rag-retrieval-grounding.html">RAG</a>. Nếu một tài liệu đúng không được đưa vào, xem bước tìm và xếp hạng.</li>
 <li><strong>Người dùng yêu cầu tạo bản nháp.</strong> Lúc này hệ thống làm thêm một việc ngoài trả lời. <a href="25-ai-agents-workflows.html">Workflow</a> cần giữ trạng thái, quyền và kết quả nếu phải thử lại. Học <a href="26-ai-production.html">đánh giá</a> để biết thay đổi có làm lỗi mới hay không.</li>
 </ol>
-<p>HTTP deadlines và stream nối với <a href="14-networking.html">Networking</a>. Retrieval dùng tính chất của index và workload như trong <a href="16-postgresql-indexing.html">PostgreSQL</a>. Checkpoint và retry nối với <a href="21-postgresql-transactions-lab.html">transactions</a>. Quyền xem tài liệu và quyền dùng tool đi qua <a href="18-web-security.html">kiểm tra authorization</a>.</p>
+<h3 id="cùng-câu-trả-lời-sai-bắt-đầu-kiểm-ở-đâu">Cùng câu trả lời sai, bắt đầu kiểm ở đâu?</h3>
+<p>Giữ câu hỏi “Tôi có bao lâu để trả hàng?” và lỗi “5 ngày”. Với tài liệu được phép đọc, hãy kiểm đoạn “30 ngày kể từ lúc giao” có tới model hay chưa. Nếu tài liệu nằm ngoài quyền của khách, cách xử lý đổi từ bước tìm nguồn.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Bạn tìm được gì?</th>
+<th scope="col">Bước tiếp theo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Đoạn 30 ngày có trong kho nhưng vắng trong kết quả tìm kiếm.</td>
+<td>Kiểm tập tài liệu được phép và điểm xếp hạng. <a href="24-rag-retrieval-grounding.html#06--retrieval">Đọc bước tìm nguồn</a></td>
+</tr>
+<tr>
+<td>Kết quả tìm kiếm có đoạn 30 ngày, nhưng lời gọi model thiếu đoạn này.</td>
+<td>Kiểm cách ứng dụng chọn và cắt phần văn bản gửi đi. <a href="24-rag-retrieval-grounding.html#07--grounded-generation">Theo nguồn từ kết quả tìm đến câu trả lời</a></td>
+</tr>
+<tr>
+<td>Đoạn 30 ngày đã được gửi cùng câu hỏi.</td>
+<td>Đối chiếu từng ý trong câu trả lời với đoạn được gửi. <a href="24-rag-retrieval-grounding.html#07--grounded-generation">Đọc bước dùng nguồn</a></td>
+</tr>
+<tr>
+<td>Tài liệu 30 ngày thuộc phạm vi người dùng không được đọc.</td>
+<td>Bỏ tài liệu đó khỏi đường trả lời. Nếu thiếu nguồn hợp lệ, báo chưa đủ căn cứ. <a href="18-web-security.html">Đọc bước kiểm quyền</a></td>
+</tr>
+</tbody></table></div>
+<p>Khi đã tìm được lớp lỗi, thiết kế một ca kiểm riêng. Ví dụ cố định nguồn model nhận được rồi so câu trả lời trước và sau lần sửa. Nếu trợ lý được phép tạo bản nháp, cần kiểm thêm bản nháp đã lưu mấy lần khi worker thử lại. <a href="26-ai-production.html#10--evaluation">Cách chấm từng lớp</a> · <a href="25-ai-agents-workflows.html#09--durable-workflow">Theo một lần tạo bản nháp</a></p>
 <h2 id="12-kỹ-năng-qua-các-buổi-ngắn">12 kỹ năng qua các buổi ngắn</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>

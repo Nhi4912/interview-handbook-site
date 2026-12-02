@@ -108,6 +108,7 @@ function describe&lt;T&gt;(state: Remote&lt;T&gt;): string {
     R-&gt;&gt;R: Bỏ vì thuộc lần tìm cũ
 </code></pre>
 <p><strong>Bằng chữ.</strong> API trả request mới trước. UI nhận 18. Sau đó API trả request cũ 17, UI giữ kết quả đã có. Khi người dùng đổi tenant, identity còn phải thay đổi theo scope.</p>
+<p><strong>Nếu đây là nút Đặt hàng.</strong> Việc bỏ qua phản hồi thuộc checkout cũ giúp màn hình hiện tại hiển thị đúng dữ liệu. Đơn của checkout cũ vẫn có thể đã được lưu. Nếu khách mở lại checkout đó, dùng mã của thao tác để xác nhận kết quả. Khi test, kiểm riêng trạng thái trên màn hình và số đơn đã ghi. <a href="49-checkout-evidence.html#1--v%C3%AC-sao-giao-di%E1%BB%87n-ch%E1%BB%9D-h%E1%BA%BFt-gi%E1%BB%9D-d%C3%B9-%C4%91%C6%A1n-%C4%91%C3%A3-c%C3%B3">Theo từ màn hình xuống cơ sở dữ liệu</a></p>
 <p><strong>Đo một ca cụ thể.</strong> Giả sử trace tại 100 ms có input, handler bắt đầu ở 120 ms, xong ở 180 ms, frame tiếp theo hiển thị ở 200 ms. Ba khoảng tương ứng là 20, 60 và 20 ms. Handler đang chiếm phần lớn trong trace này. Giảm công việc đồng bộ hoặc số hàng render, rồi đo lại trên cùng thiết bị và dữ liệu. API p95 là một phép đo riêng. Một trace cũng chưa đủ để kết luận INP thực tế của toàn bộ người dùng. <a href="https://web.dev/articles/optimize-inp">Optimize INP</a></p>
 <h2 id="kiến-trúc-hiệu-năng-và-accessibility">Kiến trúc, hiệu năng và accessibility</h2>
 <ul>

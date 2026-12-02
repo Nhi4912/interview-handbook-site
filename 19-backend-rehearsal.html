@@ -15,14 +15,12 @@
 <p><strong>Cách dùng bài này.</strong> Với một case, viết ba dòng: người dùng thấy gì, một giả thuyết, một số đo có thể làm bạn đổi ý. Nếu thấy khó, chỉ theo một request từ browser đến DB theo <a href="47-transfer-practice.html">bài dẫn nhập</a>, rồi quay lại ca dưới.</p>
 <h2 id="từ-nền-tảng-đến-production">Từ nền tảng đến production</h2>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
-    A[Browser] --&gt;|DNS, kết nối, TLS, HTTP| B[API]
-    B --&gt;|AuthN, AuthZ, bounded work| C[Runtime worker]
-    C --&gt;|Socket và OS scheduler| D[PostgreSQL]
-    D --&gt;|Estimate, index, join| E[Đọc hoặc ghi dữ liệu]
-    E --&gt;|Commit và lưu bền vững theo cấu hình| F[Response]
-    F --&gt;|Timeout có thể dẫn đến retry| A
+    A["Trình duyệt"] --&gt;|"gửi HTTP"| B["API nhận yêu cầu"]
+    B --&gt;|"mã xử lý được chạy"| C["Handler kiểm quyền"]
+    C --&gt;|"gửi SQL khi được phép"| D["PostgreSQL xử lý"]
+    D --&gt;|"trả dữ liệu hoặc kết quả ghi"| E["API trả phản hồi"]
 </code></pre>
-<p><strong>Bằng chữ.</strong> Browser kết nối API. API kiểm tra quyền rồi cấp worker. Worker gửi query cho PostgreSQL. Database đọc hoặc commit theo yêu cầu. Response về muộn có thể khiến client retry. Với checkout, dùng <a href="practice/react-product/checkout.html">bộ test và dữ liệu rollout</a> để luyện bước cuối.</p>
+<p><strong>Bằng chữ.</strong> Trình duyệt kết nối và gửi HTTP. Runtime cần chạy được mã xử lý để handler kiểm quyền. Nếu cần đọc hoặc ghi dữ liệu, handler gửi SQL và đợi kết quả từ PostgreSQL. Ở đường ghi, API có thể trả sau khi DB commit. Nếu tab đã hết thời gian chờ, tab cần xác nhận lại kết quả. <a href="49-checkout-evidence.html">Theo một lần đặt hàng qua ba tầng</a></p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>

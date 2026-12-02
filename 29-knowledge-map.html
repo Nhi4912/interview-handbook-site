@@ -39,6 +39,7 @@
 <details>
 <summary>Gợi ý</summary><p>Cả hai có thể đọc cùng trạng thái “chưa có”. Unique constraint dùng khóa đã scope theo tenant tạo một điểm phân xử ở DB. Kết quả và tác động nghiệp vụ cần commit cùng nhau khi chúng nằm trong cùng DB.</p>
 </details><p>Khi hai tab tạo hai key khác nhau, xác định một checkout có được tạo nhiều order hay không. Luyện cả hai trường hợp trong <a href="practice/react-product/checkout.html#15-ph%C3%BAt--ch%E1%BB%8Dn-scope-v%C3%A0-vi%E1%BA%BFt-test">bài checkout React</a>.</p>
+<p>Nếu sơ đồ có quá nhiều nhánh ở lượt đầu, xem một timeline có số liệu rồi quay lại ô “Có kết quả đã commit?”. <a href="49-checkout-evidence.html#1--v%C3%AC-sao-giao-di%E1%BB%87n-ch%E1%BB%9D-h%E1%BA%BFt-gi%E1%BB%9D-d%C3%B9-%C4%91%C6%A1n-%C4%91%C3%A3-c%C3%B3">Theo mốc 480 ms và 500 ms</a></p>
 <h2 id="3--rag-nói-sai-evidence-biến-mất-ở-đâu">3 · RAG nói sai. Evidence biến mất ở đâu?</h2>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     A["Tài liệu và metadata quyền"] --&gt;|"parse và index tạo corpus"| B["Corpus có thể tìm"]

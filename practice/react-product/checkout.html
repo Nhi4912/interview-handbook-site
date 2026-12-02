@@ -12,6 +12,7 @@
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="../../tracks/react-product.html">React và Product</a></p><h1 id="checkout-từ-react-đến-rollout">Checkout từ React đến rollout</h1>
 <p><strong>5 phút.</strong> Một người đặt hàng. DB commit, nhưng tab không nhận response. Vẽ ba mốc <strong>pending → commit → timeout</strong>. Khi người dùng bấm lại, client gửi gì và server trả gì? Viết dự đoán trước khi mở đáp án.</p>
+<p>Nếu bạn mới gặp từ commit hoặc chưa phân biệt mã thao tác và mã checkout, xem ví dụ có mốc thời gian rồi quay lại bài tập. <a href="../../49-checkout-evidence.html">Đọc bài giải từng bước</a></p>
 <details>
 <summary>Đáp án 5 phút</summary><p>Timeout cho biết client chưa nhận kết quả. Với cùng thao tác, gửi lại cùng key và nội dung. Server đối chiếu key trong scope đã xác thực và trả lại order đã commit. UI chỉ báo thành công khi nhận được kết quả xác nhận. UI giữ trạng thái “chưa xác nhận kết quả” khi timeout và cho phép thử lại có chủ đích.</p>
 </details><h2 id="15-phút--chọn-scope-và-viết-test">15 phút · Chọn scope và viết test</h2>

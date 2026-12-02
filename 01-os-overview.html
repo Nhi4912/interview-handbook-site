@@ -2,23 +2,74 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>01 · OS Overview — From Application Code to Hardware · Interview Handbook</title>
+<title>01 · Hệ điều hành làm gì khi bạn chạy một chương trình? · Interview Handbook</title>
 <link rel="stylesheet" href="assets/style.css">
-<script src="assets/study.js" defer></script></head><body>
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a data-section href="tracks/operating-systems.html">Operating Systems</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
-<p class="chapter-context"><a href="tracks/operating-systems.html">Operating Systems</a></p><h1 id="01--os-overview--from-application-code-to-hardware">01 · OS Overview — From Application Code to Hardware</h1>
-<p><strong>Câu hỏi trục</strong> — What happens when a program runs?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#bức-tranh-tổng-quan">Bức tranh tổng quan</a></li><li><a href="#what--why--how--when">WHAT · WHY · HOW · WHEN</a></li><li><a href="#đi-sâu-vào-đường-chạy-của-chương-trình-linux">Đi sâu vào đường chạy của chương trình Linux</a></li><li><a href="#đi-sâu-vào-đường-vào-kernel">Đi sâu vào đường vào kernel</a></li><li><a href="#boot-từ-firmware-đến-dịch-vụ">Boot từ firmware đến dịch vụ</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#interview-qa">Interview Q&amp;A</a></li><li><a href="#thực-hành-và-tự-kiểm-tra">Thực hành và tự kiểm tra</a></li><li><a href="#tóm-tắt-một-trang">Tóm tắt một trang</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
-<p><strong>Đọc từ một việc quen.</strong> Bạn chạy một chương trình rồi nó in ra màn hình. Chương trình có quyền tính trong bộ nhớ của nó. Khi cần ghi ra terminal, nó nhờ kernel. Hãy giữ hai câu hỏi: mã nào đang chạy và ai giữ quyền truy cập tài nguyên?</p>
+<p class="chapter-context"><a href="tracks/operating-systems.html">Operating Systems</a></p><p><a id="01--os-overview--from-application-code-to-hardware"></a></p>
+<h1 id="01--hệ-điều-hành-làm-gì-khi-bạn-chạy-một-chương-trình">01 · Hệ điều hành làm gì khi bạn chạy một chương trình?</h1>
+<p>Bạn mở terminal và chạy một chương trình nhỏ tên <code>echo-one</code>. Nó đợi bạn gõ chữ <strong>A</strong> rồi in lại chữ đó. Trong lúc bạn chưa gõ, nhạc trên máy vẫn phát. <strong>Vì sao chương trình đang chờ mà máy vẫn làm việc khác?</strong></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#bức-tranh-tổng-quan">Bức tranh tổng quan</a></li><li><a href="#what--why--how--when">WHAT · WHY · HOW · WHEN</a></li><li><a href="#đi-sâu-vào-đường-chạy-của-chương-trình-linux">Đi sâu vào đường chạy của chương trình Linux</a></li><li><a href="#đi-sâu-vào-đường-vào-kernel">Đi sâu vào đường vào kernel</a></li><li><a href="#boot-từ-firmware-đến-dịch-vụ">Boot từ firmware đến dịch vụ</a></li><li><a href="#production-và-lỗi-suy-luận">Production và lỗi suy luận</a></li><li><a href="#interview-qa">Interview Q&amp;A</a></li><li><a href="#thực-hành-và-tự-kiểm-tra">Thực hành và tự kiểm tra</a></li><li><a href="#tóm-tắt-một-trang">Tóm tắt một trang</a></li><li><a href="#đọc-thêm">Đọc thêm</a></li></ul></details></nav>
+<p>Đọc theo ba câu hỏi bên dưới. Sau khi giải thích được vì sao nhạc tiếp tục phát, bạn có thể dừng và thử câu tự kiểm.</p>
+<h2 id="bức-tranh-tổng-quan">Bức tranh tổng quan</h2>
+<h3 id="1--ai-đưa-chương-trình-vào-chạy">1 · Ai đưa chương trình vào chạy?</h3>
+<p>Bạn gõ <code>./echo-one</code>. <strong>Shell</strong> đọc lệnh và yêu cầu hệ điều hành chạy tệp đó. Với một lệnh ngoài điển hình trên Linux, shell tạo một tiến trình con. Trong tiến trình con, <strong>kernel</strong> chuẩn bị vùng địa chỉ để chương trình chạy. Mã khởi động của chương trình thiết lập những gì cần thiết rồi mới đến hàm <code>main</code>.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    A["Bạn gõ lệnh"] --&gt; B["Shell yêu cầu chạy tệp"]
+    B --&gt; C["Kernel chuẩn bị vùng nhớ"]
+    C --&gt; D["Mã khởi động gọi main"]
+</code></pre>
+<p><strong>Nhớ đường đi.</strong> Shell nhận lệnh. Kernel chuẩn bị chương trình để có thể chạy. Khi luồng được cấp CPU, mã khởi động chạy trước <code>main</code>. Bài sau sẽ giải thích tiến trình con có danh tính riêng ở bước nào. <a href="02-process-management.html#v%E1%BA%A5n-%C4%91%E1%BB%81-v%C3%A0-m%C3%B4-h%C3%ACnh">Từ chương trình đến tiến trình</a></p>
+<h3 id="2--khi-nào-chương-trình-cần-nhờ-kernel">2 · Khi nào chương trình cần nhờ kernel?</h3>
+<p>Trong <code>main</code>, chương trình có thể tự cộng hai số. CPU thường thực hiện phép cộng ngay ở chế độ ứng dụng (<strong>user mode</strong>). Đọc chữ từ terminal là việc khác. Chương trình cần lấy dữ liệu qua một tài nguyên do hệ điều hành quản lý. Nó gọi <code>read</code> để yêu cầu kernel thực hiện.</p>
+<p>Kernel kiểm tra đầu vào mà chương trình được phép đọc. Khi có byte sẵn, kernel có thể chép byte đó vào vùng nhớ của chương trình và trả kết quả. Lối vào có kiểm soát như vậy gọi là <strong>lời gọi hệ thống (system call)</strong>. CPU thực thi phần xử lý của kernel ở <strong>kernel mode</strong>.</p>
+<h3 id="3--ai-dùng-cpu-trong-lúc-chương-trình-đợi-chữ">3 · Ai dùng CPU trong lúc chương trình đợi chữ?</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Khi <code>read</code> chạy</th>
+<th scope="col">Điều xảy ra tiếp</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Đầu vào đã có dữ liệu.</td>
+<td>Kernel có thể trả ngay. Luồng của <code>echo-one</code> có thể tiếp tục chạy.</td>
+</tr>
+<tr>
+<td>Đầu vào chưa có dữ liệu và đang đọc ở chế độ chờ.</td>
+<td>Kernel cho luồng đợi. Scheduler có thể chọn luồng khác, chẳng hạn luồng của trình phát nhạc.</td>
+</tr>
+</tbody></table></div>
+<p>Khi bạn gõ chữ rồi nhấn Enter, giả sử terminal đang dùng chế độ nhập theo dòng, dữ liệu có thể được giao cho lần đọc đang chờ. Kernel đánh thức luồng. Nó <strong>đã sẵn sàng chạy</strong>. Khi được cấp CPU, luồng mới tiếp tục phần xử lý của lần đọc.</p>
+<p><strong>Điểm dễ lẫn.</strong> Vào kernel đổi <strong>quyền của mã đang chạy</strong>. Chuyển ngữ cảnh (<strong>context switch</strong>) đổi <strong>luồng đang chạy</strong>. Ở dòng đầu của bảng có thể xảy ra việc thứ nhất và luồng cũ vẫn tiếp tục. Ở dòng thứ hai, CPU có thể chuyển cho luồng khác. <a href="02-process-management.html#ba-tr%E1%BA%A1ng-th%C3%A1i-c%E1%BA%A7n-gi%E1%BB%AF-trong-%C4%91%E1%BA%A7u">Theo ba trạng thái của luồng</a></p>
 <details>
-<summary>Tự kiểm · Một chương trình nhân hai số cần gọi kernel không?</summary><p>Một phép nhân thông thường chạy ngay trong user mode. Một lần ghi ra terminal thường đi qua lời gọi hệ thống, có thể sau một bước buffer trong thư viện. Việc vào kernel không tự động đồng nghĩa chuyển sang một luồng khác. <a href="02-process-management.html">Process và context switch</a></p>
-</details><h2 id="bức-tranh-tổng-quan">Bức tranh tổng quan</h2>
-<p>Khi chạy <code>./orders-api</code>, shell xử lý câu lệnh, kernel chuẩn bị không gian địa chỉ và runtime đưa CPU tới mã ứng dụng. Khi chương trình đọc request hoặc ghi file, kernel kiểm tra quyền và điều phối tài nguyên. Câu chuyện có bốn lớp: mã ứng dụng, thư viện/runtime, kernel và phần cứng. Hãy xác định lớp nào đang xử lý ở từng bước, thread nào đang chạy và khi nào thread có thể bị chặn.</p>
-<p>OS giải quyết ba vấn đề cùng lúc. <strong>Abstraction</strong> cho ứng dụng thao tác với file và socket thay vì biết giao thức của từng thiết bị. <strong>Resource management</strong> phân thời gian CPU, bộ nhớ và băng thông cho nhiều workload. <strong>Protection</strong> dùng quyền CPU, bit quyền trang, danh tính và chính sách kernel để kiểm soát truy cập. Khi API mở file log, một lần gọi có thể chạm cả ba: tên file thuận tiện, page cache dùng chung và quyền ghi được kiểm tra.</p>
+<summary>Tự kiểm · Nếu ngay từ đầu dữ liệu đã có sẵn, còn mốc nào thay đổi?</summary><p><code>read</code> vẫn cần kernel để đọc từ đầu vào. Luồng có thể nhận byte và tiếp tục mà không cần ngủ đợi. Hãy chỉ đúng hai bước trên sơ đồ của bạn: một bước vào kernel để đọc và một bước chờ dữ liệu chỉ xuất hiện trong ca thiếu đầu vào.</p>
+</details><h3 id="thử-quan-sát-hai-lần-đọc">Thử quan sát hai lần đọc</h3>
+<p>Đoạn C này đọc một byte từ đầu vào rồi ghi lại byte đó, kèm dấu xuống dòng. Hãy đoán lần nào sẽ đợi bạn nhấn Enter trước khi chạy.</p>
+<pre tabindex="0"><code class="language-c">#include &lt;unistd.h&gt;
+
+int main(void) {
+    char ch;
+    if (read(STDIN_FILENO, &amp;ch, 1) != 1) {
+        return 1;
+    }
+    char line[] = {ch, '\n'};
+    return write(STDOUT_FILENO, line, sizeof line) == sizeof line ? 0 : 1;
+}
+</code></pre>
+<p>Lưu thành <code>echo-one.c</code> rồi chạy trên Linux hoặc macOS có trình biên dịch C và shell tương thích.</p>
+<pre tabindex="0"><code class="language-bash">cc echo-one.c -o echo-one
+./echo-one              # Gõ A rồi nhấn Enter
+printf A | ./echo-one   # Lấy A từ một chương trình khác
+</code></pre>
+<p>Lần thứ hai không cần bạn gõ. Nếu tiến trình đọc chạy trước khi <code>printf</code> ghi, nó vẫn có thể đợi pipe một lúc. Trên Linux, bài lab có lệnh để thấy lúc chương trình khởi chạy và lúc nó gọi <code>read</code> hoặc <code>write</code>. <a href="12-hands-on-labs.html#lab-01--trace-ch%C6%B0%C6%A1ng-tr%C3%ACnh">Xem trace hệ thống</a></p>
 <h2 id="what--why--how--when">WHAT · WHY · HOW · WHEN</h2>
+<p>Trong ví dụ trên, hệ điều hành làm ba việc. Nó cho hai chương trình chia thời gian CPU. Nó kiểm quyền truy cập từng tài nguyên. Nó cho chương trình đọc qua cùng một lệnh <code>read</code> dù đầu vào đến từ terminal, file hay pipe. Người ta gọi ba vai trò này là <strong>quản lý tài nguyên</strong>, <strong>bảo vệ</strong> và <strong>trừu tượng hóa</strong>.</p>
+<details>
+<summary>Tra các thuật ngữ đã gặp và các thuật ngữ sẽ gặp tiếp</summary><p><strong>Kernel</strong> là phần lõi có đặc quyền của hệ điều hành. Shell và các công cụ cũng giúp bạn sử dụng hệ điều hành, chỉ chạy ở bên ngoài kernel.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -65,7 +116,7 @@
 <td>Initramfs giúp nạp driver và tìm root filesystem. Một container thông thường dùng kernel đã boot của host.</td>
 </tr>
 </tbody></table></div>
-<h2 id="đi-sâu-vào-đường-chạy-của-chương-trình-linux">Đi sâu vào đường chạy của chương trình Linux</h2>
+</details><h2 id="đi-sâu-vào-đường-chạy-của-chương-trình-linux">Đi sâu vào đường chạy của chương trình Linux</h2>
 <ol>
 <li><strong>Shell chuẩn bị lệnh.</strong> Shell phân tích argument, biến môi trường, redirect và pipeline. Built-in có thể chạy ngay trong shell. Với external executable foreground, mô hình thường gặp là shell tạo child rồi chờ. Shell hoặc runtime có thể dùng <code>posix_spawn</code> hay tối ưu theo ngữ cảnh. Redirection thường sắp file descriptor của child trước khi chạy chương trình.</li>
 <li><strong>Kernel xử lý <code>execve</code>.</strong> Tên file, quyền, loại executable và các mapping cần thiết được kiểm tra. <code>execve</code> thành công thay thế program image của tiến trình và giữ PID. Nó không quay lại instruction sau syscall ở image cũ. FD có cờ close-on-exec sẽ bị đóng. Khi lỗi như thiếu interpreter, caller cũ nhận lỗi.</li>
@@ -80,6 +131,7 @@ main  ── read   ──► kernel ── trả ngay hoặc chờ I/O ──�
 </code></pre>
 <p><strong>Ví dụ</strong>. <code>./orders-api &gt;service.log</code> mở file và gán FD 1 vào file trước khi executable mới chạy theo mô hình shell/child điển hình. Sau đó <code>printf</code> có thể chỉ thêm dữ liệu vào buffer của libc. <code>fflush</code> chuyển dữ liệu buffer tới lớp OS. Khi hợp đồng yêu cầu bền vững qua mất điện, ứng dụng còn cần cơ chế như <code>fsync</code> và kiểm tra lỗi. Đường ghi chi tiết nằm ở <a href="06-file-systems.html">bài 06</a>.</p>
 <h2 id="đi-sâu-vào-đường-vào-kernel">Đi sâu vào đường vào kernel</h2>
+<p>Lời gọi <code>read</code> bắt đầu vì chương trình chủ động xin dữ liệu. Kernel còn có thể chạy vì phần cứng báo có việc, chẳng hạn bộ đếm thời gian phát tín hiệu (<strong>interrupt</strong>). Một đường khác bắt đầu ngay từ lệnh đang chạy. Ví dụ lệnh truy cập một trang nhớ cần kernel thiết lập ánh xạ sẽ tạo <strong>page fault</strong>, một loại exception. Ba đường cùng có thể vào kernel, nhưng lý do bắt đầu khác nhau.</p>
 <p>Trên Linux x86-64, wrapper thường dùng instruction <code>syscall</code> với số hiệu và registers theo ABI. CPU đi vào entry point đặc quyền và mã kernel sắp xếp trạng thái để xử lý và trở về. Kernel kiểm tra quyền của process, ví dụ credentials và chính sách áp dụng cho file. User pointer cần được truy cập theo cơ chế an toàn của kernel, vì mapping có thể không hợp lệ hoặc cần fault handling. Chi tiết instruction và entry convention khác trên AArch64.</p>
 <p>Một <strong>mode switch</strong> đổi mức đặc quyền của CPU. Một <strong>context switch</strong> đổi schedulable execution context, lưu trạng thái thread A và khôi phục trạng thái thread B. Trong <code>write</code> nhỏ vào pipe còn chỗ, caller có thể chuyển mode rồi trở lại ngay. <code>read</code> blocking trên pipe rỗng còn writer có thể đưa caller vào wait queue; scheduler có thể chạy thread khác. Khi có dữ liệu, caller được đánh thức thành runnable rồi mới có cơ hội chạy. <a href="02-process-management.html">Bài 02</a> và <a href="03-cpu-scheduling.html">bài 03</a> giải thích hai nửa của bước đó.</p>
 <div class="table-scroll" tabindex="0"><table>

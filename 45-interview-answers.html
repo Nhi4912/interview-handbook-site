@@ -42,6 +42,7 @@ The join changed the grain from one row per order to one row per item. I would a
 </blockquote><p><a href="15-database.html#sql--b%E1%BA%AFt-%C4%91%E1%BA%A7u-t%E1%BB%AB-m%E1%BB%99t-h%C3%A0ng-%C4%91%E1%BA%A7u-ra">Chương Database và kết quả từng bước</a> · <a href="labs/sql/README.html">Lab SQL</a></p>
 </details><h2 id="câu-5--how-do-you-prevent-overselling-and-duplicate-orders">Câu 5 · How do you prevent overselling and duplicate orders?</h2>
 <p>Hai khách cạnh tranh món cuối. Một request khác được gửi lại sau khi mất response. Cần bảo đảm gì ở từng trường hợp?</p>
+<p>Nếu câu hỏi còn khó, xem ba trường hợp đặt cạnh nhau rồi tự trả lời lại. <a href="49-checkout-evidence.html#2--c%C3%B9ng-m%C3%B3n-h%C3%A0ng-v%C3%AC-sao-c%C3%B3-ba-lo%E1%BA%A1i-m%C3%A3">So mã thao tác, mã checkout và SKU</a></p>
 <details>
 <summary>Mở lời giải · Invariant tồn kho và identity của thao tác</summary><p>Cạnh tranh món cuối cần conditional update trong cùng transaction với tạo order. Một lượt thay đổi hàng khi còn tồn, lượt kia chờ rồi kiểm lại điều kiện ở Read Committed. Retry cùng thao tác cần key theo tenant và kiểm payload. Khi order và kết quả của key đã commit, trả lại kết quả đó. Hai key khác nhau có thể vẫn chỉ một checkout nếu policy giới hạn theo checkout ID; cần business constraint riêng.</p>
 <blockquote lang="en">

@@ -11,7 +11,8 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../../47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="../../tracks/react-product.html">React và Product</a></li><li><a data-section href="../../tracks/backend.html">Backend và Go</a></li><li><a href="../../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../../tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="../../42-study-program.html">Mục lục chương trình</a></li><li><a href="../../46-science-of-learning.html">Cách học</a></li><li><a href="../../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="../../tracks/backend.html">Backend và Go</a></p><h1 id="sql-cho-màn-hình-khách-hàng">SQL cho màn hình khách hàng</h1>
-<p>Dashboard cần hiển thị số đơn đã trả, tổng tiền và các đơn lớn nhất của mỗi khách. Trước mỗi câu, ghi một hàng kết quả đại diện cho ai và dự đoán ID hoặc số tiền. Nếu có 5 phút, làm riêng câu 1.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--join-và-khách-có-tổng-bằng-0">1 · JOIN và khách có tổng bằng 0</a></li><li><a href="#2--join-với-items-làm-tổng-tăng-ở-đâu">2 · JOIN với items làm tổng tăng ở đâu?</a></li><li><a href="#3--hai-đơn-hay-hai-mức-giá">3 · Hai đơn hay hai mức giá?</a></li><li><a href="#4--có-ít-nhất-một-lần-mua">4 · Có ít nhất một lần mua</a></li></ul></details></nav>
+<p>Dashboard cần hiển thị số đơn đã trả, tổng tiền và các đơn lớn nhất của mỗi khách. Trước mỗi câu, ghi một hàng kết quả đại diện cho ai và dự đoán ID hoặc số tiền. Nếu có 5 phút, làm riêng câu 1.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--join-và-khách-có-tổng-bằng-0">1 · JOIN và khách có tổng bằng 0</a></li><li><a href="#2--join-với-items-làm-tổng-tăng-ở-đâu">2 · JOIN với items làm tổng tăng ở đâu?</a></li><li><a href="#3--hai-đơn-hay-hai-mức-giá">3 · Hai đơn hay hai mức giá?</a></li><li><a href="#4--có-ít-nhất-một-lần-mua">4 · Có ít nhất một lần mua</a></li><li><a href="#5--pagination-khi-danh-sách-đang-thay-đổi">5 · Pagination khi danh sách đang thay đổi</a></li></ul></details></nav>
+<p>Nếu đang học API danh sách, đọc <a href="../../15-database.html#pagination--c%E1%BB%91-%C4%91%E1%BB%8Bnh-c%C3%A1ch-%C4%91%E1%BB%8Dc-ti%E1%BA%BFp">lý thuyết về mốc phân trang</a> rồi chạy <a href="#5--pagination-khi-danh-s%C3%A1ch-%C4%91ang-thay-%C4%91%E1%BB%95i">câu 5</a>.</p>
 <p>Từ <strong>thư mục gốc của repo</strong>, mở một phiên psql mới vào database thực hành, ví dụ <code>psql -X -d ten_database</code>. Trong psql, chạy dòng dưới đây rồi giữ nguyên phiên để làm bài. Dữ liệu nằm trong ba bảng tạm và tự mất khi thoát. Để bắt đầu lại, mở phiên mới và nạp lại <a href="sql-fluency-fixtures.sql" download="">file dữ liệu</a>.</p>
 <pre tabindex="0"><code class="language-text">\i labs/sql/sql-fluency-fixtures.sql
 </code></pre>
@@ -118,6 +119,41 @@ WHERE EXISTS (
 ORDER BY c.id;
 </code></pre>
 <p>Kết quả chỉ có <strong>1</strong>. Outer query xét mỗi khách một lần. Thử đổi SKU thành <code>cake</code> trước khi đọc lại dữ liệu. Kết quả cần có <strong>1</strong> và <strong>4</strong>.</p>
-</details><p><strong>Tự chấm.</strong> Che lời giải, giải thích vì sao 66.000 và 27.000 đều sai. Sau đó kể một yêu cầu sản phẩm mà kết quả thực sự cần cả đơn 103. <a href="../../20-postgresql-explain-walkthrough.html">Tiếp tục với index và EXPLAIN</a></p>
+</details><h2 id="5--pagination-khi-danh-sách-đang-thay-đổi">5 · Pagination khi danh sách đang thay đổi</h2>
+<p>API hiển thị đơn paid của An, hai đơn mỗi trang, theo <code>total_cents DESC, id DESC</code>. Với dữ liệu ban đầu, thứ tự là <strong>102, 101, 103, 104</strong>. Bạn đọc trang đầu rồi có thêm đơn <strong>105</strong>, cũng trả <strong>10.000</strong>. Trước khi chạy, dự đoán trang hai theo offset và theo cursor. <a href="../../15-database.html#pagination--c%E1%BB%91-%C4%91%E1%BB%8Bnh-c%C3%A1ch-%C4%91%E1%BB%8Dc-ti%E1%BA%BFp">Lý thuyết · Hai loại mốc phân trang</a></p>
+<details>
+<summary>Đối chiếu hai truy vấn và ID trả về</summary><p>Chạy trong cùng phiên với dữ liệu mẫu. Transaction dùng để khôi phục dữ liệu cuối bài.</p>
+<pre tabindex="0"><code class="language-sql">BEGIN;
+
+-- Page 1: 102, 101
+SELECT id, total_cents
+FROM orders
+WHERE customer_id = 1 AND status = 'paid'
+ORDER BY total_cents DESC, id DESC
+LIMIT 2;
+
+INSERT INTO orders VALUES (105, 1, 'paid', 10000);
+
+-- Page 2 with offset: 101, 103
+SELECT id, total_cents
+FROM orders
+WHERE customer_id = 1 AND status = 'paid'
+ORDER BY total_cents DESC, id DESC
+LIMIT 2 OFFSET 2;
+
+-- Page 2 with the last key from page 1: 103, 104
+SELECT id, total_cents
+FROM orders
+WHERE customer_id = 1 AND status = 'paid'
+  AND (total_cents, id) &lt; (10000, 101)
+ORDER BY total_cents DESC, id DESC
+LIMIT 2;
+
+ROLLBACK;
+</code></pre>
+<p>Sau khi chèn, thứ tự là <strong>105, 102, 101, 103, 104</strong>. Offset bỏ hai hàng đầu theo thứ tự mới, nên trả lại <strong>101</strong>. Cursor giữ mốc <strong>(10000, 101)</strong> của trang trước. Điều kiện so cặp xét giá trước và xét ID khi giá bằng nhau. Nó tiếp tục ở <strong>103, 104</strong>. <a href="https://www.postgresql.org/docs/18/functions-comparisons.html#ROW-WISE-COMPARISON">PostgreSQL · Row comparisons</a></p>
+</details><details>
+<summary>Đổi một điều kiện · Trang chỉ có một hàng</summary><p>Giữ dữ liệu gốc, đổi sang <code>LIMIT 1</code>. Trang đầu trả <strong>102</strong>, cursor là <strong>(10000, 102)</strong>. Trang sau đúng ra trả <strong>101</strong>. Nếu chỉ dùng <code>total_cents &lt; 10000</code>, query bỏ qua 101 và nhảy tới 103. Đây là phép thử buộc cursor chứa cả khóa phá hòa.</p>
+</details><p><strong>Tự chấm.</strong> Với bài JOIN, che lời giải rồi giải thích vì sao 66.000 và 27.000 đều sai. Với pagination, nêu trang nào có thể lặp khi thay đổi dữ liệu và tự giải được ca một hàng. <a href="../../20-postgresql-explain-walkthrough.html">Tiếp tục với index và EXPLAIN</a></p>
 <nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="../../43-delivery-observability.html">Delivery và observability · Từ commit đến phục hồi</a></li></ul></nav>
 </main></div></body></html>

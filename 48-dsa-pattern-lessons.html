@@ -2,16 +2,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>DSA · Bốn bài giải để hiểu điều kiện chọn thuật toán · Interview Handbook</title>
+<title>DSA · Bài giải để hiểu điều kiện chọn thuật toán · Interview Handbook</title>
 <link rel="stylesheet" href="assets/style.css">
-<script src="assets/study.js" defer></script></head><body>
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
-<h1 id="dsa--bốn-bài-giải-để-hiểu-điều-kiện-chọn-thuật-toán">DSA · Bốn bài giải để hiểu điều kiện chọn thuật toán</h1>
-<p>Chọn <strong>một</strong> bài theo chỗ bạn đang vướng. Mỗi bài nói trước input, theo một ví dụ nhỏ, rồi đổi một điều kiện. <a href="36-dsa-interview.html">Mười nhóm DSA và các bài luyện</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#bài-1--binary-search-tìm-điểm-đầu-tiên-đủ-điều-kiện">Bài 1 · Binary search tìm điểm đầu tiên đủ điều kiện</a></li><li><a href="#bài-2--heap-giữ-top-k-khi-dữ-liệu-tới-lần-lượt">Bài 2 · Heap giữ top K khi dữ liệu tới lần lượt</a></li><li><a href="#bài-3--topological-sort-xuất-phát-từ-việc-chưa-có-phụ-thuộc">Bài 3 · Topological sort xuất phát từ việc chưa có phụ thuộc</a></li><li><a href="#bài-4--dynamic-programming-khi-lựa-chọn-hiện-tại-cần-xét-phần-còn-lại">Bài 4 · Dynamic programming khi lựa chọn hiện tại cần xét phần còn lại</a></li></ul></details></nav>
+<p><a id="dsa--bốn-bài-giải-để-hiểu-điều-kiện-chọn-thuật-toán"></a></p>
+<h1 id="dsa--bài-giải-để-hiểu-điều-kiện-chọn-thuật-toán">DSA · Bài giải để hiểu điều kiện chọn thuật toán</h1>
+<p>Chọn <strong>một</strong> bài theo chỗ bạn đang vướng. Mỗi bài nói trước input, theo một ví dụ nhỏ, rồi đổi một điều kiện. <a href="36-dsa-interview.html">Mười nhóm DSA và các bài luyện</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#bài-1--binary-search-tìm-điểm-đầu-tiên-đủ-điều-kiện">Bài 1 · Binary search tìm điểm đầu tiên đủ điều kiện</a></li><li><a href="#bài-2--heap-giữ-top-k-khi-dữ-liệu-tới-lần-lượt">Bài 2 · Heap giữ top K khi dữ liệu tới lần lượt</a></li><li><a href="#bài-3--topological-sort-xuất-phát-từ-việc-chưa-có-phụ-thuộc">Bài 3 · Topological sort xuất phát từ việc chưa có phụ thuộc</a></li><li><a href="#bài-4--dynamic-programming-khi-lựa-chọn-hiện-tại-cần-xét-phần-còn-lại">Bài 4 · Dynamic programming khi lựa chọn hiện tại cần xét phần còn lại</a></li><li><a href="#bài-5--đường-ngắn-nhất--bfs-hay-dijkstra">Bài 5 · Đường ngắn nhất · BFS hay Dijkstra?</a></li></ul></details></nav>
 <h2 id="bài-1--binary-search-tìm-điểm-đầu-tiên-đủ-điều-kiện">Bài 1 · Binary search tìm điểm đầu tiên đủ điều kiện</h2>
 <p>Giá của các gói đã được sắp là <code>[5, 8, 8, 13]</code>. Tìm index đầu tiên có giá từ 8 trở lên. Quét từ đầu sẽ đúng. Có thể bỏ qua một nửa vì điều kiện “giá ≥ 8” đổi từ sai sang đúng một lần và giữ đúng về sau.</p>
 <p>Ta giữ vùng tìm <code>[lo, hi)</code>. Mỗi lượt lấy <code>mid</code> trong vùng. Nếu <code>a[mid] &gt;= target</code>, đáp án có thể là mid hoặc nằm bên trái, nên đặt hi = mid. Nếu nhỏ hơn, mọi vị trí đến mid đều không đạt, nên đặt lo = mid + 1. Hết vùng, lo là vị trí chèn phù hợp, có thể bằng độ dài nếu không có giá đạt.</p>
@@ -58,6 +59,47 @@
 <p>Giả sử mệnh giá là số nguyên dương, số cần đổi là số nguyên không âm và mỗi đồng dùng được nhiều lần. Với [1, 3, 4], các giá trị từ 0 tới 6 là 0, 1, 2, 1, 1, 2, 2. Thời gian O(số mệnh giá × amount), bộ nhớ O(amount).</p>
 <details>
 <summary>Đổi điều kiện · Mỗi đồng chỉ được dùng một lần</summary><p>Cách trên có thể dùng cùng đồng nhiều lần. Sau mỗi đồng trong danh sách, cập nhật các tổng theo thứ tự giảm để phần còn lại thuộc trạng thái trước khi dùng đồng này. Kiểm lại ca chỉ có một đồng 3 và cần 6. Kết quả phải là không thể.</p>
-</details><p><strong>Buổi ôn.</strong> Che tên thuật toán. Với mỗi bài, chỉ điều kiện làm cách giải hợp lệ: tính đơn điệu, ngưỡng top K, số điều kiện tiên quyết, hoặc lời giải con. Nếu còn lẫn, chọn hai bài và nói tại sao cách của bài thứ nhất không hợp với bài thứ hai. <a href="46-science-of-learning.html">Cách ôn và nhận phản hồi</a></p>
+</details><h2 id="bài-5--đường-ngắn-nhất--bfs-hay-dijkstra">Bài 5 · Đường ngắn nhất · BFS hay Dijkstra?</h2>
+<p>Trước khi chọn thuật toán, xác định “ngắn” có nghĩa là ít cạnh hay tổng trọng số nhỏ. Cùng một đồ thị có thể cho hai đáp án vì hai bài đang tối ưu hai đại lượng khác nhau.</p>
+<div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
+<p><strong>Breadth-first search (BFS)</strong> explores one hop count at a time. A FIFO queue processes all nodes at distance 1 before distance 2. Mark a node visited when you enqueue it. Its first discovery gives the minimum hop count.</p>
+<p><strong>Dijkstra's algorithm</strong> explores by the smallest known cost. With nonnegative edge weights, the current minimum becomes final when removed for processing. A newly found cheaper path updates the estimate until that point. The priority queue orders candidates by cumulative cost.</p>
+</div><div lang="vi"><p><strong>Tiếng Việt</strong></p>
+<p><strong>BFS</strong> duyệt theo số cạnh đã đi. Hàng đợi FIFO xử lý hết các node cách nguồn một cạnh trước khi sang hai cạnh. Đánh dấu node ngay khi đưa vào hàng đợi. Lần đầu gặp node là lần đã tìm được số cạnh ít nhất.</p>
+<p><strong>Dijkstra</strong> duyệt theo chi phí tốt nhất đang biết. Với trọng số cạnh không âm, chi phí nhỏ nhất được chốt khi lấy node đó ra xử lý. Trước mốc ấy, một đường đi mới rẻ hơn vẫn có thể thay số đã ghi. Priority queue xếp ứng viên theo tổng chi phí từ nguồn.</p>
+</div></div><h3 id="cùng-bản-đồ-hai-mục-tiêu">Cùng bản đồ, hai mục tiêu</h3>
+<p>Bốn cạnh có hướng là A → B (1), B → C (1), C → D (1) và A → D (7). Nếu đề hỏi ít cạnh nhất, BFS tìm ngay A → D, dài một cạnh. Nếu đề hỏi tổng chi phí thấp nhất, theo dấu thứ tự Dijkstra.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart LR
+    A --&gt;|1| B --&gt;|1| C --&gt;|1| D
+    A --&gt;|7| D
+</code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Node được chốt</th>
+<th scope="col">Thông tin mới</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A · 0</td>
+<td>B có chi phí 1. D có chi phí tạm thời 7.</td>
+</tr>
+<tr>
+<td>B · 1</td>
+<td>Qua B, tìm C với chi phí 2.</td>
+</tr>
+<tr>
+<td>C · 2</td>
+<td>Qua C, cập nhật D từ 7 xuống 3.</td>
+</tr>
+<tr>
+<td>D · 3</td>
+<td>Đường rẻ nhất từ A là A → B → C → D.</td>
+</tr>
+</tbody></table></div>
+<p>D đã được phát hiện khi xử lý A, còn chi phí D chỉ được chốt ở bước cuối. Đây là điểm cần đổi khi chuyển từ BFS sang Dijkstra. Với adjacency list, BFS dùng O(V + E) thời gian và O(V) bộ nhớ phụ. Dijkstra với binary heap có hỗ trợ cập nhật priority dùng O((V + E) log V) thời gian. Nếu thêm bản ghi mới mỗi khi cập nhật chi phí, bỏ bản ghi cũ khi lấy ra và tính chi phí heap theo số lần thêm. <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-13-dijkstra/">MIT OpenCourseWare · Dijkstra</a></p>
+<details>
+<summary>Tự kiểm · Hạ chi phí cạnh A → D từ 7 xuống 2</summary><p>Đường ít cạnh vẫn là A → D. Đường rẻ nhất giờ cũng là A → D với chi phí 2. Đường qua B và C tốn 3. Khi trả lời, nêu mục tiêu, điều kiện trọng số và mốc chốt đáp án. Nếu có cạnh âm, điều kiện của Dijkstra bị vi phạm.</p>
+</details><p><strong>Buổi ôn.</strong> Che tên thuật toán và nêu điều kiện làm lời giải hợp lệ. Với bài đồ thị, nói rõ đề đang hỏi ít cạnh, tổng chi phí hay thứ tự phụ thuộc rồi mới chọn queue hoặc priority queue. <a href="46-science-of-learning.html">Cách ôn và nhận phản hồi</a></p>
 
 </main></div></body></html>

@@ -11,7 +11,7 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../../47-transfer-practice.html">Bắt đầu đọc</a></li></ul><p>Lộ trình</p><ul><li><a data-section href="../../tracks/react-product.html">React và Product</a></li><li><a href="../../tracks/backend.html">Backend và Go</a></li><li><a href="../../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../../tracks/applied-ai.html">Applied AI</a></li></ul><p>Tra cứu</p><ul><li><a href="../../42-study-program.html">Mục lục chương trình</a></li><li><a href="../../46-science-of-learning.html">Cách học</a></li><li><a href="../../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="../../tracks/react-product.html">React và Product</a></p><h1 id="checkout-từ-react-đến-rollout">Checkout từ React đến rollout</h1>
-<p><strong>5 phút.</strong> Một người đặt hàng. DB commit, nhưng tab không nhận response. Vẽ ba mốc <strong>pending → commit → timeout</strong>. Khi người dùng bấm lại, client gửi gì và server trả gì? Viết dự đoán trước khi mở đáp án.</p>
+<p><strong>5 phút.</strong> Một người đặt hàng. DB commit, nhưng tab không nhận response. Vẽ ba mốc <strong>pending → commit → timeout</strong>. Khi người dùng bấm lại, client gửi gì và server trả gì? Viết dự đoán trước khi mở đáp án.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#15-phút--chọn-scope-và-viết-test">15 phút · Chọn scope và viết test</a></li><li><a href="#25-phút--tính-metric-và-quyết-định-rollout">25 phút · Tính metric và quyết định rollout</a></li><li><a href="#product-analytics--tổng-tăng-nhưng-từng-nhóm-giảm">Product Analytics · Tổng tăng nhưng từng nhóm giảm</a></li></ul></details></nav>
 <p>Nếu bạn mới gặp từ commit hoặc chưa phân biệt mã thao tác và mã checkout, xem ví dụ có mốc thời gian rồi quay lại bài tập. <a href="../../49-checkout-evidence.html">Đọc bài giải từng bước</a></p>
 <details>
 <summary>Đáp án 5 phút</summary><p>Timeout cho biết client chưa nhận kết quả. Với cùng thao tác, gửi lại cùng key và nội dung. Server đối chiếu key trong scope đã xác thực và trả lại order đã commit. UI chỉ báo thành công khi nhận được kết quả xác nhận. UI giữ trạng thái “chưa xác nhận kết quả” khi timeout và cho phép thử lại có chủ đích.</p>
@@ -96,7 +96,43 @@
 <blockquote lang="en">
 I’d pause the rollout because one checkout created two orders. I’d verify the uniqueness rule on the server and repeat the two-tab test. I’d also reconcile events with committed orders so delayed or repeated events don’t skew completion.
 </blockquote><p><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">Transactional outbox và duplicate delivery</a></p>
-</details><p><strong>Buổi sau.</strong> Che đáp án và thêm một checkout hợp lệ của cùng người dùng. Vẽ hai trường hợp dùng chung và dùng khác checkout ID. Nêu test bảo vệ cả hai. Ghi điểm <strong>0</strong> nếu cần mở đáp án, <strong>1</strong> nếu giải thích được cơ chế, <strong>2</strong> nếu giải được biến thể và gọi tên bằng chứng.</p>
+</details><h2 id="product-analytics--tổng-tăng-nhưng-từng-nhóm-giảm">Product Analytics · Tổng tăng nhưng từng nhóm giảm</h2>
+<p><strong>Conversion rate</strong> là số đơn vị hoàn thành chia cho số đơn vị đủ điều kiện bắt đầu trong cùng cửa sổ. Bài này đếm theo checkout. Tỷ lệ chung là trung bình của các tỷ lệ theo nhóm, có trọng số theo số checkout. Khi tỷ trọng mobile và desktop đổi, tỷ lệ chung có thể đi ngược tỷ lệ của từng nhóm.</p>
+<div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
+<p>An aggregate rate mixes performance within each segment with the proportion of traffic in that segment. A release group can have a higher overall rate simply because it has more traffic from a segment that usually converts well. Inspect the counts and the traffic assignment before attributing the difference to the feature.</p>
+</div><div lang="vi"><p><strong>Tiếng Việt</strong></p>
+<p>Tỷ lệ chung phụ thuộc hai thứ. Mỗi nhóm hoàn thành tốt đến đâu và nhóm đó chiếm bao nhiêu lượt. Bản mới có thể có tỷ lệ chung cao chỉ vì nhận nhiều lượt từ nhóm vốn dễ hoàn thành. Xem số lượng từng nhóm và cách traffic được phân vào hai bản trước khi quy tác động cho tính năng.</p>
+</div></div><p>Hai nhóm rollout dưới đây đều có 200 checkout. Mỗi ô là số đã hoàn thành chia cho số đã bắt đầu. Dữ liệu được dựng để luyện đọc tỷ lệ.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Thiết bị</th>
+<th align="right" scope="col">Bản hiện tại</th>
+<th align="right" scope="col">Bản mới</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Desktop</td>
+<td align="right">16/20 = 80%</td>
+<td align="right">135/180 = 75%</td>
+</tr>
+<tr>
+<td>Mobile</td>
+<td align="right">36/180 = 20%</td>
+<td align="right">3/20 = 15%</td>
+</tr>
+<tr>
+<td>Tổng</td>
+<td align="right">52/200 = 26%</td>
+<td align="right">138/200 = 69%</td>
+</tr>
+</tbody></table></div>
+<details>
+<summary>Đối chiếu · Có nên công bố bản mới cải thiện checkout?</summary><p>Desktop chiếm 10% lượt ở bản hiện tại và 90% ở bản mới. Vì desktop có tỷ lệ hoàn thành cao hơn mobile trong cả hai bản, việc đổi tỷ trọng đủ làm tỷ lệ chung đi lên dù từng nhóm giảm 5 điểm phần trăm.</p>
+<p>Nếu minh họa bằng cùng tỷ trọng <strong>50% desktop và 50% mobile</strong>, bản hiện tại ra 50% và bản mới ra 45%. Trọng số này chỉ giúp thấy cơ chế. Để kết luận tác động, kiểm tra assignment, tiêu chí đủ điều kiện, thiết bị đo và cửa sổ quan sát. Hai nhóm nhỏ có 20 checkout, nên cũng cần xét độ bất định. <a href="https://www.microsoft.com/en-us/research/publication/diagnosing-sample-ratio-mismatch-in-online-controlled-experiments-a-taxonomy-and-rules-of-thumb-for-practitioners/">Microsoft Research · Diagnosing sample ratio mismatch</a></p>
+</details><details>
+<summary>Đổi một điều kiện · Hai bản đều có 80% lượt mobile</summary><p>Giữ các tỷ lệ theo thiết bị. Bản hiện tại ra <code>0,2 × 80% + 0,8 × 20% = 32%</code>. Bản mới ra <code>0,2 × 75% + 0,8 × 15% = 27%</code>. Khi áp cùng tỷ trọng, ví dụ bộc lộ mức giảm 5 điểm phần trăm trong mỗi nhóm.</p>
+</details><p><strong>Buổi sau.</strong> Với phần reliability, thêm một checkout hợp lệ của cùng người dùng rồi nêu test phân biệt hai checkout. Với phần analytics, tính lại một lần với cùng tỷ trọng giữa hai bản. Ghi điểm <strong>0</strong> nếu cần mở đáp án, <strong>1</strong> nếu giải thích được cơ chế, <strong>2</strong> nếu giải được biến thể và gọi tên bằng chứng.</p>
 <p><a href="../../33-react-product-engineer-roadmap.html">Lộ trình React → Product Engineer</a> · <a href="../../34-interview-practice-and-learning.html">Mock và apply</a> · <a href="../../29-knowledge-map.html#2--client-timeout-sau-commit-retry-c%C3%B9ng-key-%C4%91i-%C4%91%C3%A2u">Sơ đồ retry và commit</a></p>
 <nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="../../33-react-product-engineer-roadmap.html">Lộ trình thực hành · React Frontend → Product Engineer</a></li><li><span>Bài tiếp</span><a href="../../39-subscription-saas.html">Portfolio · Subscription Management SaaS</a></li></ul></nav>
 </main></div></body></html>

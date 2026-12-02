@@ -19,7 +19,7 @@
 <p>Khi thấy số 3 thứ nhất, map trống, ghi <code>3 → 0</code>. Khi thấy số 3 thứ hai, map có index 0. Trả <code>[0, 1]</code>.</p>
 <p>Quy tắc <strong>tra trước, ghi sau</strong> bảo vệ điều kiện hai index. Độ phức tạp kỳ vọng là O(n) thời gian và O(n) bộ nhớ với hash table.</p>
 <p>Nếu đề đổi thành “lấy đoạn liên tiếp dài nhất không có phần tử lặp”, map vẫn hữu ích nhưng nhiệm vụ khác. Ta cần giữ một vùng hợp lệ, nên lưu lần xuất hiện cuối và dời biên trái. Nếu đề chỉ hỏi đoạn nào có tổng đúng K và có số âm, giá trị tổng không đơn điệu theo biên. Khi đó prefix sum và tần suất nói rõ vì sao một đoạn thỏa. Đọc tiếp ví dụ bên dưới rồi giải thích khi nào từng invariant mất hiệu lực.</p>
-<p>Nếu còn lẫn lúc nào được loại phương án, đọc <a href="48-dsa-pattern-lessons.html">bốn bài có diễn giải từng bước</a> rồi quay lại bảng tra.</p>
+<p>Nếu còn lẫn lúc nào được loại phương án, đọc <a href="48-dsa-pattern-lessons.html">các bài giải từng bước</a> rồi quay lại bảng tra. Với đồ thị, bắt đầu bằng <a href="48-dsa-pattern-lessons.html#b%C3%A0i-5--%C4%91%C6%B0%E1%BB%9Dng-ng%E1%BA%AFn-nh%E1%BA%A5t--bfs-hay-dijkstra">phân biệt ít cạnh và ít chi phí</a>.</p>
 <h2 id="lộ-trình-10-nhóm-pattern">Lộ trình 10 nhóm pattern</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>

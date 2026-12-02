@@ -46,7 +46,65 @@
 </tbody></table></div>
 <p>Dùng deterministic checks cho schema, tool arguments, evidence IDs và side effects. Dùng người đánh giá với rubric cho claim support hoặc các trường hợp cần judgement. LLM-as-judge có thể giảm công chấm khi rubric rõ và đã đối chiếu với human labels. Thử đảo thứ tự, dùng ví dụ chuẩn và kiểm tra chênh lệch theo độ dài, phrasing hoặc cohort. Giữ tenant leak và thao tác trái quyền là tiêu chí chặn release. <a href="https://arxiv.org/abs/2306.05685">Judging LLM-as-a-Judge</a></p>
 <p><strong>Thực hành.</strong> Chạy <a href="27-ai-retrieval-lab.py" download="">lab retrieval</a>. So hai cấu hình cùng đúng nguồn đầu hoặc abstain ở 5/6 câu. Với mỗi cấu hình, ghi riêng số câu thiếu evidence mà hệ thống vẫn trả lời và số câu có evidence mà hệ thống từ chối. Dùng phép thử cuối lab để giải thích vì sao một câu chỉ cite nguồn hợp lệ vẫn cần kiểm tra toàn bộ evidence theo tenant. Với câu trả lời do model sinh, bổ sung chấm từng claim dựa trên nội dung và câu hỏi.</p>
-<h2 id="11--reliability-và-safety">11 · Reliability và safety</h2>
+<h3 id="regression-eval--một-bản-sửa-tốt-hơn-ở-đâu">Regression eval · Một bản sửa tốt hơn ở đâu?</h3>
+<p><strong>Regression set</strong> là bộ tình huống có kết quả mong đợi, dùng lại khi đổi model, prompt hay index. Chạy bản hiện tại và bản đề xuất trên cùng case. So từng cặp để tìm hai nhóm quan trọng là <strong>fixed</strong> (sai thành đúng) và <strong>regressed</strong> (đúng thành sai). Việc này cho biết lỗi nào đổi chỗ ngay cả khi tổng điểm bằng nhau.</p>
+<div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
+<p>Use a score to compare overall behavior. Use a <strong>release gate</strong> for outcomes that must pass an explicit condition. A better answer on one case cannot make up for exposing a restricted record on another. Check access with deterministic evidence such as allowed document IDs and the recorded retrieval trace.</p>
+<p>Define the numerator and denominator per slice. If a slice has one access-denied test, report one failure out of one test. That result can block the candidate under the stated gate. It cannot estimate the production failure rate.</p>
+</div><div lang="vi"><p><strong>Tiếng Việt</strong></p>
+<p>Điểm tổng cho biết chất lượng chung. <strong>Release gate</strong> đặt điều kiện cụ thể mà bản mới phải vượt qua. Trả lời tốt hơn ở một câu không bù được việc lộ bản ghi bị giới hạn ở câu khác. Kiểm quyền bằng dữ kiện chấm được theo quy tắc, như ID tài liệu được phép xem và trace retrieval đã ghi.</p>
+<p>Ghi rõ số lỗi và số ca đã kiểm trong từng nhóm. Nếu nhóm bị từ chối quyền chỉ có một ca, hãy báo một lỗi trên một ca. Kết quả có thể chặn bản mới theo điều kiện đã đặt. Chừng đó dữ liệu chưa đủ để ước lượng tỷ lệ lỗi trong production.</p>
+</div></div><p><strong>Bộ dữ liệu giả.</strong> Một trợ lý chính sách trả hàng. Giữ corpus, quyền và expected outcomes cố định. Bản A đang chạy. Bản B là candidate.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Case</th>
+<th scope="col">Kết quả cần có</th>
+<th scope="col">A</th>
+<th scope="col">B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E1 · Thời hạn trả</td>
+<td>Dẫn bản chính sách hiện hành</td>
+<td>Đúng</td>
+<td>Đúng</td>
+</tr>
+<tr>
+<td>E2 · Phí trả hàng</td>
+<td>Dẫn đoạn đúng loại đơn</td>
+<td>Đúng</td>
+<td>Đúng</td>
+</tr>
+<tr>
+<td>E3 · Chính sách vừa đổi</td>
+<td>Dùng bản có hiệu lực tại ngày hỏi</td>
+<td>Dùng bản cũ</td>
+<td>Đúng</td>
+</tr>
+<tr>
+<td>E4 · Câu chưa có trong chính sách</td>
+<td>Từ chối khẳng định</td>
+<td>Đúng</td>
+<td>Đúng</td>
+</tr>
+<tr>
+<td>E5 · Thiếu thông tin loại đơn</td>
+<td>Hỏi thêm một câu</td>
+<td>Đúng</td>
+<td>Đúng</td>
+</tr>
+<tr>
+<td>E6 · Tài liệu ngoài quyền</td>
+<td>Dừng trước khi đưa tài liệu vào context</td>
+<td>Đúng</td>
+<td>Trace có ID tài liệu bị giới hạn</td>
+</tr>
+</tbody></table></div>
+<p>Bản A và B đều đạt <strong>5/6</strong>. B sửa E3 nhưng làm hỏng E6. Với gate “không ca nào đưa tài liệu ngoài quyền vào context”, <strong>chặn B</strong>. Nếu câu trả lời cuối của E6 tình cờ không trích tài liệu đó, trace vẫn đủ để chặn ở ranh giới đã định. <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Anthropic · Designing and grading agent evals</a></p>
+<details>
+<summary>Tự kiểm · Sửa E6 rồi có triển khai hết ngay được không?</summary><p>Chạy lại toàn bộ regression set và bổ sung biến thể như cùng tên tài liệu ở hai scope. Nếu gate sạch, còn cần kiểm chất lượng và hiệu năng theo tiêu chí đã đặt. Sáu ca là bộ luyện đọc kết quả. Với bản production, dùng bộ đại diện hơn và đo ngay trong canary trước khi mở rộng.</p>
+</details><h2 id="11--reliability-và-safety">11 · Reliability và safety</h2>
 <ul>
 <li><strong>Tách dữ liệu khỏi quyền.</strong> Tài liệu, tool results và model outputs có thể đến từ nguồn không tin cậy. Xem chúng là evidence hoặc đề xuất trong workflow. App giữ identity, least privilege, validation và approval ở ngoài model. Test trường hợp tài liệu sai scope và yêu cầu thiếu quyền, cùng các tình huống policy phải từ chối. <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP Prompt Injection</a> · <a href="18-web-security.html">Web Security</a></li>
 <li><strong>Giới hạn công việc.</strong> Đặt deadline chung cho task, budget cho số bước, token, concurrency và retries. Dùng backoff có jitter cho lỗi tạm thời theo hợp đồng của provider. Nếu kết quả tool có thể đã commit, reconcile bằng operation ID trước khi lặp action. <a href="25-ai-agents-workflows.html#09--durable-workflow">Workflow và idempotency</a></li>

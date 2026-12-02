@@ -57,7 +57,19 @@
 <li>Modular monolith giảm chi phí vận hành khi một team sở hữu release. Tách service khi cần boundary về ownership, scale hoặc isolation và chấp nhận network partial failure. Saga dùng steps và hành động bù theo nghiệp vụ, có thể cần can thiệp nếu bù thất bại.</li>
 <li>Theo dõi success rate, latency, traffic và saturation. Truy sự cố từ signal → trace → log đã lọc dữ liệu. Tập restore backup để đối chiếu RPO (mất dữ liệu tối đa) và RTO (thời gian phục hồi mục tiêu). <a href="43-delivery-observability.html">Vận hành và incident</a></li>
 </ul>
-
+<h3 id="rate-limiting--đọc-token-bucket-theo-thời-gian">Rate limiting · Đọc token bucket theo thời gian</h3>
+<p>Một API báo cáo cần giữ tốc độ tạo báo cáo trong khả năng xử lý nhưng vẫn cho phép khách gửi vài yêu cầu sát nhau. <strong>Token bucket</strong> diễn tả hai yêu cầu bằng hai con số độc lập.</p>
+<div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
+<p>The refill rate determines how quickly the request budget recovers. The bucket capacity caps how much budget can accumulate during idle time. On arrival, refill up to the cap, check for a token, and spend one if the request is admitted. A rejected request spends nothing in this model.</p>
+<p>For a shared limit, do these steps atomically for the same key. Two servers reading the last token concurrently must agree on which request can spend it.</p>
+</div><div lang="vi"><p><strong>Tiếng Việt</strong></p>
+<p>Refill rate quyết định ngân sách phục hồi nhanh đến đâu. Bucket capacity giới hạn số token có thể tích lũy trong lúc rảnh. Khi có request, nạp đến mức trần, kiểm còn token rồi trừ một token nếu nhận request. Trong mô hình này, request bị từ chối không tiêu token.</p>
+<p>Nếu nhiều server dùng chung giới hạn, thực hiện các bước đó thành một thao tác atomic trên cùng key. Hai server cùng thấy token cuối phải có đúng một bên dùng được token.</p>
+</div></div><p><strong>Ví dụ.</strong> Bucket bắt đầu đầy với 3 token và nạp 2 token mỗi giây. Tại giây 0, bốn yêu cầu đến cùng lúc. Ba yêu cầu được nhận và một bị từ chối. Tới giây 0,5 đã nạp lại 1 token, nên thêm một yêu cầu được nhận. Nếu từ đó không có yêu cầu đến giây 2, bucket đầy trở lại.</p>
+<p><strong>Giới hạn.</strong> Limiter kiểm tốc độ nhận việc. Với tác vụ chạy lâu, vẫn có thể có quá nhiều việc đang chạy đồng thời. Khi đó thêm giới hạn concurrency hoặc hàng đợi hữu hạn và định nghĩa cách báo quá tải. <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html">AWS · Token bucket rate and burst</a></p>
+<details>
+<summary>Tự kiểm · Tăng capacity từ 3 lên 6 nhưng giữ 2 token mỗi giây</summary><p>Nếu bucket đầy, ta nhận được burst ban đầu tới 6 yêu cầu. Sau khi dùng hết, ngân sách vẫn chỉ hồi với tốc độ 2 token mỗi giây. Tăng capacity đổi kích thước burst. Muốn đổi tốc độ lâu dài, chỉnh refill rate và kiểm throughput của hệ thống phía sau.</p>
+</details>
 </section><section class="lesson-panel" id="phong-van"><h2 id="10-ca-thiết-kế-để-luyện">10 ca thiết kế để luyện</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>

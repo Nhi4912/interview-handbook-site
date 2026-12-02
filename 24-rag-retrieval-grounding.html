@@ -57,6 +57,38 @@
 </tbody></table></div>
 <p>Áp quyền vào candidate set và kiểm tra độc lập ở data boundary. Với ANN, mức recall chịu ảnh hưởng bởi index, các tham số tìm kiếm và filters. Đo chất lượng khi lọc tenant thật, không dùng số liệu index không lọc để suy ra kết quả. Khi đổi embedding model, có thể xây index phiên bản song song, backfill, so eval và chuyển traffic sau khi kiểm chứng. <a href="https://arxiv.org/abs/1908.10084">Sentence-BERT</a> · <a href="https://github.com/pgvector/pgvector#filtering">pgvector và filtering</a></p>
 <p><strong>Tính tay.</strong> Đáp án cần hai nguồn A và B. Top 3 chứa A, X, Y. <code>Recall@3=1/2</code> và <code>Precision@3=1/3</code>. Nếu lấy thêm B ở vị trí 4, Recall@4 tăng thành 1 và Precision@4 thành 1/2. Tăng K có thể thêm bằng chứng, nhưng cũng tăng nhiễu, latency và context. Tập đánh giá có thể cần tách answerable, không đủ bằng chứng và không có quyền.</p>
+<h3 id="rrf--hợp-nhất-hai-danh-sách-tìm-kiếm">RRF · Hợp nhất hai danh sách tìm kiếm</h3>
+<p><strong>Hybrid retrieval</strong> có thể dùng cả tìm theo từ khóa và tìm theo nghĩa. Hai cách cho ra điểm theo thang khác nhau. <strong>Reciprocal Rank Fusion (RRF)</strong> dùng vị trí trong từng danh sách để tính một thứ hạng chung.</p>
+<p>Trong mỗi danh sách, tài liệu ở hạng <code>r</code> đóng góp <code>1 / (k + r)</code>, với hạng bắt đầu từ 1 và <code>k</code> là hằng số làm dịu chênh lệch giữa các hạng. Cộng phần đóng góp qua các danh sách. Tài liệu vắng mặt trong danh sách nào thì nhận 0 từ danh sách đó.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Tài liệu</th>
+<th align="right" scope="col">Hạng theo từ khóa</th>
+<th align="right" scope="col">Hạng theo nghĩa</th>
+<th align="right" scope="col">Điểm với k = 10</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td align="right">1</td>
+<td align="right">—</td>
+<td align="right">1/11 ≈ 0,091</td>
+</tr>
+<tr>
+<td>B</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2/12 ≈ 0,167</td>
+</tr>
+<tr>
+<td>C</td>
+<td align="right">—</td>
+<td align="right">1</td>
+<td align="right">1/11 ≈ 0,091</td>
+</tr>
+</tbody></table></div>
+<p>B đứng đầu vì xuất hiện khá cao ở cả hai danh sách. Đây là bước <strong>hợp nhất</strong> các ứng viên. <strong>Reranker</strong> có thể đọc câu hỏi và nội dung ứng viên để xếp lại sau. Đo Recall@K cùng độ trễ trước và sau khi đổi cách gộp. <a href="https://github.com/Nhi4912/interview-2025/blob/a630ea6111981453c98df76510492ad2cc5f698b/docs/shared/06-ai-and-agents/04-rag-and-embeddings.md">interview-2025 · Hybrid search</a> · <a href="https://doi.org/10.1145/1571941.1572114">Cormack và cộng sự · RRF</a></p>
 <p>Chạy <a href="27-ai-retrieval-lab.py" download="">lab Python</a> để so ngưỡng lexical score 1 và 2. Lab đếm số từ chung rồi trích nguyên văn nguồn đứng đầu. Trước khi chạy, dự đoán một ca sẽ được cải thiện và một ca sẽ xấu đi khi tăng ngưỡng.</p>
 <pre tabindex="0"><code class="language-bash">python3 27-ai-retrieval-lab.py
 </code></pre>

@@ -17,7 +17,7 @@
 <ol>
 <li><a href="#1--network-basics">Network basics</a> · LAN/WAN, IP, MAC, ARP và mạng con.</li>
 <li><a href="#2--transport">Transport</a> · Port, TCP, UDP và cách truyền dữ liệu.</li>
-<li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Tìm địa chỉ, bảo vệ kết nối và gửi yêu cầu.</li>
+<li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Tìm địa chỉ, bảo vệ kết nối, gửi yêu cầu và dùng HTTP cache.</li>
 <li><a href="#4--web-communication">Web communication</a> · REST, GraphQL, WebSocket, SSE và gRPC.</li>
 <li><a href="#5--proxy-load-balancing-cdn-v%C3%A0-cors">Hạ tầng mạng</a> · Proxy, cân bằng tải, CDN và CORS.</li>
 </ol>
@@ -71,6 +71,14 @@
 <p>Cookies là trạng thái mà browser lưu và gửi theo scope, ví dụ host, path, Secure và SameSite. <code>HttpOnly</code> giúp tránh đọc cookie từ JavaScript. <a href="https://www.rfc-editor.org/rfc/rfc9110.html">HTTP Semantics RFC 9110</a> · <a href="https://www.rfc-editor.org/rfc/rfc8446.html">TLS 1.3 RFC 8446</a> · <a href="https://www.rfc-editor.org/rfc/rfc9001.html#section-3">QUIC và TLS RFC 9001</a> · <a href="https://www.rfc-editor.org/rfc/rfc9114.html#section-3.2">HTTP/3 RFC 9114</a></p>
 <p><strong>Ưu tiên phỏng vấn</strong>. Nói đầy đủ về 2xx/4xx/5xx trong tình huống ứng dụng, 401 cho thiếu thông tin xác thực hợp lệ, 403 cho request bị từ chối, và 429 cho rate limiting. GET có ngữ nghĩa đọc an toàn theo HTTP. PUT có ngữ nghĩa idempotent ở mức method. POST tạo order có thể được thiết kế idempotent bằng hợp đồng riêng.</p>
 <p>Tách thời gian DNS, connect/TLS, thời gian đến byte đầu và tải body. TTFB có thể gồm proxy, mạng và thời gian xử lý app. <a href="https://www.rfc-editor.org/rfc/rfc9110.html">HTTP Semantics RFC 9110</a></p>
+<h3 id="http-cache--freshness-và-xác-nhận-lại">HTTP cache · Freshness và xác nhận lại</h3>
+<p>Phản hồi còn <strong>fresh</strong> khi tuổi của nó nhỏ hơn thời hạn sử dụng lại. Khi đó, cache có thể dùng lại bản phù hợp mà chưa cần hỏi server. <strong>Revalidation</strong> là hỏi server xem bản đã lưu còn dùng được không. Server có thể đính kèm <strong>ETag</strong>, một giá trị để xác nhận phiên bản đang có.</p>
+<ol>
+<li>Lần đầu tải <code>/catalog</code>, server trả <code>200 OK</code>, nội dung, <code>Cache-Control: max-age=60</code> và <code>ETag: "catalog-v1"</code>.</li>
+<li>Khi tuổi phản hồi dưới 60 giây, trình duyệt có thể lấy lại bản đã lưu nếu yêu cầu khớp và chính sách cho phép.</li>
+<li>Khi bản đã lưu hết hạn, trình duyệt có thể gửi lại GET kèm <code>If-None-Match: "catalog-v1"</code>. Nếu phiên bản vẫn khớp, server trả <code>304 Not Modified</code> và trình duyệt dùng nội dung đã lưu. Nếu nội dung đã đổi, server trả <code>200 OK</code> cùng nội dung mới.</li>
+</ol>
+<p><code>no-cache</code> cho phép lưu nhưng yêu cầu xác nhận trước khi dùng lại. <code>no-store</code> yêu cầu cache không lưu phản hồi. <a href="https://github.com/Nhi4912/interview-2025/blob/a630ea6111981453c98df76510492ad2cc5f698b/docs/fe-track/10-networking/01-http-fundamentals.md">interview-2025 · HTTP headers</a> · <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-4.3">RFC 9111 · Validation</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.5">RFC 9110 · 304 Not Modified</a></p>
 <h2 id="4--web-communication">4 · Web communication</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>

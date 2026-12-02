@@ -34,6 +34,18 @@ isolated = append(isolated, 42)
 <p>Struct <code>Plan</code> giữ dữ liệu plan. Một method dùng pointer receiver có thể đổi giá trị được trỏ tới, còn value receiver nhận bản sao giá trị. Receiver cũng ảnh hưởng method set và việc thỏa interface. Dùng interface tại nơi cần hành vi. Ví dụ HTTP handler chỉ cần store trả một plan, nên test có thể truyền store giả. Dùng generic khi cần cùng thuật toán cho nhiều kiểu, chẳng hạn lọc collection, và giữ API đơn giản ở các ranh giới rõ.</p>
 <p>Error là một giá trị. Store có thể trả <code>ErrNotFound</code>. Service bọc bằng <code>fmt.Errorf("read plan: %w", err)</code> để thêm ngữ cảnh. Handler dùng <code>errors.Is</code> và trả 404 theo hợp đồng. Lỗi timeout của dependency cần policy riêng. <code>defer</code> thường trả tài nguyên khi hàm kết thúc. <code>recover</code> chỉ có hiệu lực phù hợp khi gọi trực tiếp trong deferred function của goroutine đang panic, nên lỗi nghiệp vụ thông thường đi qua error value.</p>
 <p><a href="https://go.dev/tour/welcome/1">Go Tour</a> · <a href="https://go.dev/blog/go1.13-errors">Go Blog · Error handling</a></p>
+<h3 id="interface-nil--vì-sao-có-con-trỏ-nil-mà-error-vẫn-khác-nil">Interface nil · Vì sao có con trỏ nil mà error vẫn khác nil?</h3>
+<p>Giá trị <strong>interface</strong> chứa kiểu cụ thể và giá trị của kiểu đó. Interface chỉ bằng <code>nil</code> khi cả hai đều vắng mặt. Một con trỏ <code>*parseError</code> có thể bằng <code>nil</code>, đồng thời giá trị interface chứa nó vẫn có kiểu <code>*parseError</code>.</p>
+<pre tabindex="0"><code class="language-go">type parseError struct{}
+
+func (*parseError) Error() string { return "invalid input" }
+
+func check() error {
+	var issue *parseError
+	return issue
+}
+</code></pre>
+<p><code>check() != nil</code> cho kết quả <code>true</code>. Lúc trả về, giá trị con trỏ nil đã được đưa vào interface <code>error</code> cùng kiểu của nó. Trong hàm trả <code>error</code>, nếu thao tác thành công thì trả <code>nil</code> trực tiếp. Nếu đang có con trỏ lỗi cụ thể, kiểm tra nó trước khi chuyển sang interface. <a href="https://github.com/Nhi4912/interview-2025/blob/a630ea6111981453c98df76510492ad2cc5f698b/docs/be-track/01-golang/02-interfaces-generics.md">interview-2025 · Interfaces</a> · <a href="https://go.dev/doc/faq#nil_error">Go FAQ · Why is my nil error value not equal to nil?</a></p>
 <h2 id="concurrency-cancellation-và-profile">Concurrency, cancellation và profile</h2>
 <p><strong>Là gì.</strong> Goroutine là đơn vị thực thi do Go runtime điều phối. Channel trao đổi giá trị hoặc tín hiệu. <code>select</code> chờ một trong những operation sẵn sàng, bao gồm <code>ctx.Done()</code>. <code>WaitGroup</code> chờ số task xác định, còn mutex bảo vệ invariant của shared state.</p>
 <p><strong>Ví dụ.</strong> Tạo 8 workers và 16 slots queue cho tác vụ gửi digest. Producer đóng channel jobs khi đã gửi xong. Worker chọn nhận job hoặc dừng theo context. Worker cũng phải truyền context xuống API call. <code>WaitGroup</code> giúp đóng kết quả sau khi tất cả worker thoát. Test giảm queue xuống 0, hủy khi producer đang chờ và đảm bảo goroutine kết thúc. Mutex tốt khi nhiều thao tác phải nhất quán. Atomic chỉ hợp với invariant thật sự biểu diễn được qua primitive đó. <code>go test -race</code> kiểm race ở phần code đã chạy.</p>

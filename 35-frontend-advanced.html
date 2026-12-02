@@ -28,6 +28,25 @@ const second = makeLabel("ab");
 console.log(first(), second()); // a ab
 </code></pre>
 <p>Mỗi lần gọi <code>makeLabel</code> có một biến <code>query</code> riêng. Vì vậy <code>first()</code> đọc <code>"a"</code> và <code>second()</code> đọc <code>"ab"</code>. Nếu hai hàm cùng đọc một biến chung, khi biến đó đổi thì cả hai lần gọi sau đều thấy giá trị mới. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures">MDN · Closures</a></p>
+<h3 id="hoisting--khi-nào-đọc-được-biến">Hoisting · Khi nào đọc được biến?</h3>
+<p><strong>Hoisting</strong> là cách gọi việc JavaScript chuẩn bị tên của các khai báo trước khi chạy từng lệnh trong phạm vi đó. Để biết một phép đọc có chạy được, cần xem tên đã có <strong>giá trị ban đầu</strong> chưa.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Khai báo</th>
+<th scope="col">Khi đọc trước dòng khai báo trong cùng phạm vi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>var count = 3</code></td>
+<td>Đọc được <code>undefined</code>. Phép gán <code>3</code> chạy khi tới dòng đó.</td>
+</tr>
+<tr>
+<td><code>let count = 3</code> hoặc <code>const count = 3</code></td>
+<td>Phát sinh <code>ReferenceError</code>. Tên đã thuộc phạm vi nhưng chưa được khởi tạo.</td>
+</tr>
+</tbody></table></div>
+<p>Khoảng từ lúc vào block tới lúc tên được khởi tạo gọi là <strong>temporal dead zone (TDZ)</strong>. Nếu block trong khai báo một tên trùng block ngoài, phép đọc trong block đó đã trỏ đến tên bên trong, kể cả khi nó còn ở TDZ. <a href="https://github.com/Nhi4912/interview-2025/blob/a630ea6111981453c98df76510492ad2cc5f698b/docs/fe-track/01-javascript/03-scope-hoisting.md">interview-2025 · Scope và hoisting</a> · <a href="https://tc39.es/ecma262/#sec-let-and-const-declarations">ECMAScript · Let and const declarations</a></p>
 <h3 id="javascript-tìm-thuộc-tính-và-xác-định-this-thế-nào">JavaScript tìm thuộc tính và xác định this thế nào?</h3>
 <p>Một <strong>object</strong> giữ các thuộc tính. Khi đọc <code>item.title</code>, JavaScript tìm <code>title</code> ngay trên <code>item</code>. Nếu thiếu, nó đi tiếp qua chuỗi <strong>prototype</strong> cho tới khi tìm thấy hoặc hết chuỗi. Cơ chế này cho phép nhiều object dùng chung phương thức.</p>
 <p>Với một phương thức thông thường gọi bằng <code>item.show()</code>, <code>this</code> trong hàm là <code>item</code>. Nếu lấy riêng <code>const show = item.show</code> rồi gọi <code>show()</code>, lời gọi ấy không còn chỉ ra <code>item</code>. Với arrow function, <code>this</code> lấy từ phạm vi bao quanh lúc hàm được tạo. <a href="https://tc39.es/ecma262/#sec-ordinaryget">ECMAScript · OrdinaryGet</a> · <a href="https://tc39.es/ecma262/#sec-evaluatecall">ECMAScript · EvaluateCall</a></p>
@@ -44,7 +63,7 @@ console.log("finish");
 </details><h3 id="theo-một-lần-gõ-trong-ô-tìm-kiếm">Theo một lần gõ trong ô tìm kiếm</h3>
 <p>Hàm xử lý sự kiện chạy trên <strong>main thread</strong> của trang. Nếu hàm lọc một danh sách lớn ngay trong lúc gõ, công việc đó có thể làm chậm lần cập nhật màn hình. Khi cần phân biệt chậm vì xử lý JavaScript hay chờ server, đo thời gian chạy hàm và thời gian request riêng.</p>
 <details>
-<summary>English recap · Scope, closure and event loop</summary><p lang="en">Scope determines where a name is accessible. A closure can still read variables from where it was created. The browser finishes the current task and drains pending microtasks before it takes the next task.</p></details><p><a id="typescript--biểu-diễn-trạng-thái-và-kiểm-dữ-liệu"></a></p>
+<summary>English recap · Scope, closure and event loop</summary><p lang="en">Scope determines where a name is accessible. A closure can still read variables from where it was created. In the temporal dead zone, a lexical binding is in scope and has yet to be initialized. The browser finishes the current task and drains pending microtasks before it takes the next task.</p></details><p><a id="typescript--biểu-diễn-trạng-thái-và-kiểm-dữ-liệu"></a></p>
 <h2 id="02--typescript--kiểu-dữ-liệu">02 · TypeScript · Kiểu dữ liệu</h2>
 <h3 id="kiểu-dữ-liệu-giúp-kiểm-tra-điều-gì">Kiểu dữ liệu giúp kiểm tra điều gì?</h3>
 <p>TypeScript mô tả giá trị nào được phép truyền vào một hàm, đọc từ một object hoặc gán vào một biến. Nếu tham số cần <code>number</code> mà mã truyền <code>string</code>, TypeScript báo lỗi khi kiểm kiểu. Khi đủ thông tin, TypeScript có thể tự suy ra kiểu từ mã. Đây là <strong>type inference</strong>. <a href="https://www.typescriptlang.org/docs/handbook/2/basic-types.html">TypeScript · The Basics</a></p>
@@ -149,7 +168,7 @@ function describe&lt;T&gt;(state: Remote&lt;T&gt;): string {
 </ul>
 <p>Nếu gõ bị chậm, xem riêng thời gian đợi callback, thời gian xử lý và thời gian đến khung hình. <strong>Lazy loading</strong> trì hoãn tải phần chưa cần. <strong>Virtualization</strong> giới hạn số hàng đang dựng trong danh sách dài. Chọn cách sửa theo phần tốn thời gian đã đo được. <a href="https://web.dev/articles/vitals">Core Web Vitals</a> · <a href="https://web.dev/articles/optimize-inp">Optimize INP</a></p>
 <h3 id="bảo-mật-ở-ranh-giới-browser-và-server">Bảo mật ở ranh giới browser và server</h3>
-<p><strong>Origin</strong> gồm giao thức, tên máy và cổng. <strong>CORS</strong> quy định khi nào trình duyệt cho JavaScript đọc phản hồi từ origin khác. Server vẫn phải kiểm quyền cho yêu cầu. <strong>CSP</strong> giới hạn tài nguyên trang được phép tải hoặc chạy, giúp giảm rủi ro XSS. Mỗi vấn đề có một ranh giới riêng. <a href="14-networking.html#5--proxy-load-balancing-cdn-v%C3%A0-cors">HTTP, cache và CORS</a> · <a href="18-web-security.html">Session, XSS và CSRF</a></p>
+<p><strong>Origin</strong> gồm giao thức, tên máy và cổng. <strong>CORS</strong> quy định khi nào trình duyệt cho JavaScript đọc phản hồi từ origin khác. Server vẫn phải kiểm quyền cho yêu cầu. <strong>CSP</strong> giới hạn tài nguyên trang được phép tải hoặc chạy, giúp giảm rủi ro XSS. <a href="14-networking.html#http-cache--freshness-v%C3%A0-x%C3%A1c-nh%E1%BA%ADn-l%E1%BA%A1i">HTTP cache và xác nhận lại</a> · <a href="14-networking.html#5--proxy-load-balancing-cdn-v%C3%A0-cors">CORS</a> · <a href="18-web-security.html">Session, XSS và CSRF</a></p>
 <h3 id="accessibility">Accessibility</h3>
 <p>Dùng các phần tử HTML đúng chức năng, như <code>button</code> cho thao tác và <code>label</code> cho trường nhập. Kiểm tra người dùng có thể di chuyển bằng Tab, kích hoạt nút từ bàn phím và biết mình đang ở đâu sau khi trang thay đổi. Với widget tùy chỉnh, kiểm thêm vai trò và cách điều khiển theo mẫu ARIA. <a href="https://www.w3.org/WAI/ARIA/apg/">W3C · ARIA Authoring Practices</a></p>
 <h3 id="kiểm-thử-và-phát-hành">Kiểm thử và phát hành</h3>

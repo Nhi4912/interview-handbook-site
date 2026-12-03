@@ -245,7 +245,37 @@ with open(sys.argv[1], "wb") as log:
 PY
 tail -n 8 "$lab/trace"
 </code></pre>
-<p>Tìm FD của file và thứ tự <code>write</code> → <code>fsync</code> → <code>close</code>. Đây là phép quan sát syscall. Nếu cần durability của tên file vừa tạo hoặc rename, thực hiện và quan sát sync parent directory theo bài 06. So sánh overhead trên cùng filesystem và nhiều lượt trước khi kết luận về performance.</p>
+<p>Tìm FD của file và thứ tự <code>write</code> → <code>fsync</code> → <code>close</code>. Đây là phép quan sát syscall. So sánh overhead trên cùng filesystem và nhiều lượt trước khi kết luận về performance.</p>
+<h3 id="thử-mở-tệp-trước-và-sau-rename">Thử mở tệp trước và sau rename</h3>
+<p>Trên Linux, giữ một lần mở khi offset còn <strong>41</strong>, rồi thay tệp và mở lại. Trước khi chạy, dự đoán hai lần đọc sẽ thấy gì. Ví dụ tạo tệp trong thư mục tạm và dọn khi kết thúc.</p>
+<pre tabindex="0"><code class="language-bash">python3 - &lt;&lt;'PY'
+import os
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as folder:
+    parent = Path(folder)
+    target = parent / "checkpoint.json"
+    pending = parent / "checkpoint.tmp"
+    target.write_text('{"offset": 41}\n', encoding="utf-8")
+    with target.open(encoding="utf-8") as previous:
+        with pending.open("w", encoding="utf-8") as updated:
+            updated.write('{"offset": 42}\n')
+            updated.flush()
+            os.fsync(updated.fileno())
+        os.replace(pending, target)
+        already_open = previous.read().strip()
+        opened_now = target.read_text(encoding="utf-8").strip()
+        directory_fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
+        print("Already open:", already_open)
+        print("Opened now:", opened_now)
+PY
+</code></pre>
+<p>Ngay sau rename và trước khi đồng bộ thư mục, lần mở cũ đọc <strong>41</strong>, lần mở mới đọc <strong>42</strong>. Lab quan sát trạng thái khi hệ thống đang chạy. Phục hồi sau mất điện cần một thí nghiệm riêng. <a href="06-file-systems.html#m%E1%BB%A5c-22--worked-example--replace-a-file-safely">Chương 9 · Quy trình thay tệp</a></p>
 <h2 id="lab-11--deadlock-và-lock-order">Lab 11 · Deadlock và lock order</h2>
 <p>Hai thread trong lượt đầu giữ locks ngược thứ tự. Barrier bảo đảm cả hai giữ lock đầu. Timeout ở lock thứ hai và một barrier nữa cho phép quan sát hai lần chờ thất bại rồi cả hai thoát.</p>
 <pre tabindex="0"><code class="language-bash">python3 - &lt;&lt;'PY'

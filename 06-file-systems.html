@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Chương 9 · File Systems · Interview Handbook</title>
 <link rel="stylesheet" href="assets/style.css">
-<script src="assets/study.js" defer></script></head><body>
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
@@ -14,7 +14,7 @@
 <p><a id="06--hệ-thống-tệp-file-systems"></a></p>
 <p><a id="chương-6--hệ-thống-tệp"></a></p>
 <h1 id="chương-9--file-systems">Chương 9 · File Systems</h1>
-<p lang="en">A pathname, an open descriptor and durable bytes are different things. Follow the relationships from a directory entry to the file and through a safe replacement.</p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--names-metadata-and-allocation">Phần 1 · Names, metadata and allocation</a><ul><li><a href="#mục-11--path-directory-entry-inode-and-descriptor">Mục 1.1 · Path, directory entry, inode and descriptor</a></li><li><a href="#mục-12--hard-links-symlinks-and-the-file-lifetime">Mục 1.2 · Hard links, symlinks and the file lifetime</a></li><li><a href="#mục-13--contiguous-linked-and-indexed-allocation">Mục 1.3 · Contiguous, linked and indexed allocation</a></li></ul></li><li><a href="#phần-2--writes-durability-and-recovery">Phần 2 · Writes, durability and recovery</a><ul><li><a href="#mục-21--buffer-write-and-durable-acknowledgement">Mục 2.1 · Buffer, write and durable acknowledgement</a></li><li><a href="#mục-22--worked-example--replace-a-file-safely">Mục 2.2 · Worked example · Replace a file safely</a></li><li><a href="#mục-23--group-commit-and-its-latency-budget">Mục 2.3 · Group commit and its latency budget</a></li></ul></li><li><a href="#phần-3--where-file-systems-hand-off-io">Phần 3 · Where file systems hand off I/O</a><ul><li><a href="#mục-31--queueing-below-the-filesystem">Mục 3.1 · Queueing below the filesystem</a></li><li><a href="#mục-32--worked-diagnosis--a-deleted-log-still-takes-space">Mục 3.2 · Worked diagnosis · A deleted log still takes space</a></li></ul></li><li><a href="#ôn-tập-chương-9">Ôn tập chương 9</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li><li><a href="#câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</a></li><li><a href="#câu-hỏi-đào-sâu">Câu hỏi đào sâu</a></li></ul></li></ul></details></nav><p><a id="ly-thuyet"></a></p>
+<p lang="en">A pathname, an open descriptor and durable bytes are different things. Follow the relationships from a directory entry to the file and through a safe replacement.</p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--names-metadata-and-allocation">Phần 1 · Names, metadata and allocation</a><ul><li><a href="#mục-11--path-directory-entry-inode-and-descriptor">Mục 1.1 · Path, directory entry, inode and descriptor</a></li><li><a href="#mục-12--hard-links-symlinks-and-the-file-lifetime">Mục 1.2 · Hard links, symlinks and the file lifetime</a></li><li><a href="#mục-13--contiguous-linked-and-indexed-allocation">Mục 1.3 · Contiguous, linked and indexed allocation</a></li></ul></li><li><a href="#phần-2--writes-durability-and-recovery">Phần 2 · Writes, durability and recovery</a><ul><li><a href="#mục-21--buffer-write-and-durable-acknowledgement">Mục 2.1 · Buffer, write and durable acknowledgement</a></li><li><a href="#mục-22--worked-example--replace-a-file-safely">Mục 2.2 · Worked example · Replace a file safely</a></li><li><a href="#mục-23--group-commit-and-its-latency-budget">Mục 2.3 · Group commit and its latency budget</a></li><li><a href="#mục-24--journaling--filesystem-khôi-phục-phần-nào">Mục 2.4 · Journaling · Filesystem khôi phục phần nào?</a></li></ul></li><li><a href="#phần-3--where-file-systems-hand-off-io">Phần 3 · Where file systems hand off I/O</a><ul><li><a href="#mục-31--queueing-below-the-filesystem">Mục 3.1 · Queueing below the filesystem</a></li><li><a href="#mục-32--worked-diagnosis--a-deleted-log-still-takes-space">Mục 3.2 · Worked diagnosis · A deleted log still takes space</a></li></ul></li><li><a href="#ôn-tập-chương-9">Ôn tập chương 9</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li><li><a href="#câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</a></li><li><a href="#câu-hỏi-đào-sâu">Câu hỏi đào sâu</a></li></ul></li></ul></details></nav><p><a id="ly-thuyet"></a></p>
 <p><a id="tab-ly-thuyet"></a></p>
 <p><a id="trong-chương-này"></a></p>
 <p><strong>Câu hỏi trục</strong> — When can a service acknowledge a durable write?</p>
@@ -89,27 +89,47 @@
 <p><a id="đường-ghi-và-ranh-giới-ack"></a></p>
 <p><a id="mục-21--ghi-vào-bộ-đệm-và-xác-nhận-lưu-bền"></a></p>
 <h3 id="mục-21--buffer-write-and-durable-acknowledgement">Mục 2.1 · Buffer, write and durable acknowledgement</h3>
-<p lang="en">A successful write can mean the kernel accepted bytes into memory. A durability assertion needs the filesystem’s synchronization contract and error handling.</p><pre tabindex="0"><code class="language-text">application buffer → write(2) → dirty page cache → writeback → storage
-                                       └──────── fsync + check ────► ACK
+<p lang="en">A successful write can mean the kernel accepted bytes into memory. A durability assertion needs the filesystem’s synchronization contract and error handling.</p><pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    A["Bộ đệm ứng dụng"] --&gt;|"flush → write(2)"| B["Trang đã sửa trong RAM"]
+    B --&gt;|"read có thể lấy từ cache"| R["Reader thấy nội dung mới"]
+    B --&gt;|"writeback gửi yêu cầu ghi"| S["Storage"]
 </code></pre>
-<p>Một <code>write</code> có thể ghi ít byte hơn yêu cầu. Lặp theo số byte đã ghi, xử lý interrupt hoặc error theo API và policy. Với Python/C buffered stream, gọi flush trước khi sync FD hoặc dữ liệu vẫn có thể còn trong buffer của runtime. <code>fsync</code> trả lỗi có thể xuất phát từ allocation/writeback. Service chỉ ACK sau khi thỏa durability policy. Mất điện, device có volatile cache và filesystem remote phụ thuộc cam kết của lớp dưới. Giải thích rõ phạm vi khi phỏng vấn.</p>
-<p><strong>Atomic replace của một file cấu hình</strong> trong cùng filesystem:</p>
-<ol>
-<li>Tạo temp file trong cùng thư mục, ghi đủ dữ liệu, flush user-space và kiểm tra kết quả.</li>
-<li><code>fsync</code> file mới. Sau đó <code>rename</code> temp qua target để thay tên theo semantics của filesystem.</li>
-<li><code>fsync</code> parent directory để đồng bộ thay đổi directory entry trên filesystem hỗ trợ. Xử lý lỗi và recovery của temp file.</li>
-</ol>
-<p>Concurrent readers mở target có thể thấy bản cũ hoặc bản mới theo ranh giới rename. Reader đang cầm FD cũ tiếp tục dùng inode cũ. Atomic visibility của tên và crash durability là hai thuộc tính khác nhau. Cross-filesystem rename có thể lỗi <code>EXDEV</code>.</p>
-<p><strong>Journaling và WAL</strong>. Filesystem journal chuẩn bị recovery ở mức metadata hoặc cả data tùy mode. Database WAL ghi đủ thông tin cho transaction recovery ở mức ứng dụng và cần ordering giữa log, data và ACK. Group commit gom nhiều event vào một lần durable flush. Kích thước batch, thời gian chờ tối đa và storage tail latency quyết định trade-off. Dùng idempotency key để xử lý retry khi server đã commit nhưng client chưa nhận ACK.</p>
+<p><strong>Bước 1 · Ra khỏi bộ đệm ứng dụng.</strong> Với stream có bộ đệm trong Python hoặc C, <code>flush</code> đẩy byte xuống kernel. Khi gọi thẳng <code>write(2)</code>, hãy xem số byte đã ghi. Nếu ghi được ít hơn yêu cầu, xử lý phần còn lại theo hợp đồng của API.</p>
+<p><strong>Bước 2 · Người đọc thấy dữ liệu.</strong> Với buffered I/O, kernel có thể nhận byte vào <strong>page cache</strong> trong RAM. Một trang đã sửa và còn chờ ghi xuống filesystem gọi là <strong>dirty page</strong>. Reader có thể đọc dữ liệu mới từ đây trong lúc writeback còn chờ.</p>
+<p><strong>Bước 3 · Xác nhận lưu bền.</strong> Gọi <code>fsync(fd)</code> sau khi dữ liệu đã xuống kernel. Kiểm tra kết quả rồi mới xác nhận thành công theo cam kết của ứng dụng. Nếu storage có cache mất dữ liệu khi mất điện, đường ghi phải thực hiện đồng bộ theo cam kết của thiết bị. <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">Linux · fsync(2)</a> · <a href="os/10-io-management.html#m%E1%BB%A5c-22--page-cache-and-device-cache">Cache ở tầng thiết bị</a></p>
+<p><code>fsync</code> đồng bộ dữ liệu và metadata của tệp. <code>fdatasync</code> đồng bộ dữ liệu cùng metadata cần để đọc lại đúng, chẳng hạn kích thước tệp vừa tăng. Thay đổi tên trong thư mục có bước đồng bộ riêng ở mục tiếp theo. <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">Linux · fsync và fdatasync</a></p>
 <details>
 <summary>Tự kiểm · Lần đọc lại thấy đúng nội dung đã đủ để xác nhận lưu bền?</summary><p>Kết quả có thể đến từ cache. Muốn xác nhận theo hợp đồng của hệ thống, ứng dụng cần gọi thao tác đồng bộ phù hợp và kiểm lỗi. Đổi tên file và cập nhật directory còn có ranh giới riêng. Đọc <a href="12-hands-on-labs.html#lab-10--write-v%C3%A0-fsync">bài lab write và fsync</a>.</p>
 </details><p><a id="thêm-một-ví-dụ-về-atomicity-và-ordering"></a></p>
 <p><a id="mục-22--thứ-tự-cập-nhật-khi-thay-một-tệp"></a></p>
 <h3 id="mục-22--worked-example--replace-a-file-safely">Mục 2.2 · Worked example · Replace a file safely</h3>
-<p lang="en">Track both file content and the directory name. A rename can change which file readers see, while persistence across a crash depends on which data and metadata have reached durable storage.</p><p>Service giữ file <code>checkpoint.json</code> để biết offset log nào đã được xử lý. Nếu mở target với truncate rồi ghi đè, reader đồng thời có thể thấy file rỗng hoặc nội dung một phần. Crash giữa chừng có thể để checkpoint hỏng.</p>
-<p>Thay bằng temp file trong cùng directory và rename giúp reader mở theo path thấy phiên bản nguyên vẹn. Reader có schema validation và checksum nếu cần xác định hỏng dữ liệu.</p>
-<p>Chỉ rename sau khi đã xác nhận ghi đủ và sync temp file. Sau rename, xử lý sync parent và báo lỗi theo contract. Tên temp còn sót có thể được dọn trong recovery theo quy ước tên và ownership rõ.</p>
-<p>Checkpoint cũng đặt ra ordering giữa <strong>log</strong> và <strong>checkpoint</strong>. Nếu checkpoint offset tiến xa hơn những log entries đã bền vững, restart có thể bỏ qua việc cần xử lý. Định nghĩa khi nào entry mới đủ điều kiện được checkpoint. Có thể làm log durable trước, xử lý nghiệp vụ idempotent, rồi publish checkpoint. Một crash trước checkpoint khiến hệ thống có thể đọc lại một đoạn và dựa vào idempotency. Giải thích trường hợp crash ở trước và sau mỗi bước trước khi tối ưu batching.</p>
+<p lang="en">Track both file content and the directory name. A rename can change which file readers see, while persistence across a crash depends on which data and metadata have reached durable storage.</p><p>Service thay <code>checkpoint.json</code> từ offset <strong>41</strong> sang <strong>42</strong>. Nếu mở tệp đích, xóa nội dung cũ rồi ghi lại, reader có thể gặp tệp rỗng hoặc đang ghi dở. Để mỗi lần mở theo tên thấy trọn một phiên bản, chuẩn bị một tệp mới rồi đổi tên.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Thứ tự</th>
+<th scope="col">Thao tác</th>
+<th scope="col">Reader mở <code>checkpoint.json</code> ngay sau đó</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Tạo tệp tạm trong cùng thư mục. Ghi đủ, <code>flush</code> rồi <code>fsync</code> tệp tạm.</td>
+<td>Vẫn thấy 41.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>rename</code> tệp tạm đè lên tên đích.</td>
+<td>Thấy 42. Reader đã mở từ trước vẫn giữ descriptor của bản 41.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>fsync</code> thư mục cha và kiểm lỗi.</td>
+<td>Vẫn thấy 42. Đây là bước đồng bộ thay đổi tên theo hợp đồng của filesystem.</td>
+</tr>
+</tbody></table></div>
+<p>Giữa bước 2 và 3, phiên bản mới đã hiện cho reader đang chạy. Nếu mất điện ở đó, tên mới chưa được xác nhận bền theo quy trình trên. Mô hình này áp dụng cho thao tác đổi tên trong cùng filesystem, với filesystem và thiết bị thực hiện đúng cam kết đồng bộ. Cross-filesystem rename có thể trả <code>EXDEV</code>. <a href="https://man7.org/linux/man-pages/man2/rename.2.html">Linux · rename(2)</a> · <a href="12-hands-on-labs.html#th%E1%BB%AD-m%E1%BB%9F-t%E1%BB%87p-tr%C6%B0%E1%BB%9Bc-v%C3%A0-sau-rename">Lab · Mở trước và sau rename</a></p>
+<p>Nếu offset đánh dấu công việc đã xử lý, chỉ ghi 42 sau khi dữ liệu và trạng thái cần để tiếp tục từ 42 đã được lưu theo cam kết. Nếu tiến trình dừng khi checkpoint còn 41, lần chạy sau có thể phải xử lý lại mục 42. Thiết kế thao tác theo hướng xử lý lại an toàn.</p>
 <p><a id="tự-tính-trade-off-của-group-commit"></a></p>
 <p><a id="mục-23--gom-nhiều-lần-ghi-để-đồng-bộ"></a></p>
 <h3 id="mục-23--group-commit-and-its-latency-budget">Mục 2.3 · Group commit and its latency budget</h3>
@@ -117,6 +137,10 @@
 <p>Event đầu batch mất khoảng 17,5 ms để chờ thêm 7 arrivals ở tốc độ đều, cộng thời gian flush và I/O. Nếu latency budget 10 ms, thiết kế buffer cần timer bound hoặc batch nhỏ hơn.</p>
 <p>Đo ở tải thấp, cao và burst vì tốc độ arrival thay đổi. Đặt ACK sau sync thành công nếu hợp đồng yêu cầu durability.</p>
 <p><strong>Tự kiểm tra.</strong> Viết checklist theo chuỗi <code>flush</code>, <code>fsync</code>, <code>rename</code>, <code>fsync directory</code>. Với mỗi bước, nêu dữ liệu nào visible, dữ liệu nào được xác nhận durable và lỗi nào cần làm request thất bại. Sau đó vẽ hai file descriptors cùng inode nhưng có offset độc lập vì được mở bằng hai lần <code>open</code>.</p>
+<h3 id="mục-24--journaling--filesystem-khôi-phục-phần-nào">Mục 2.4 · Journaling · Filesystem khôi phục phần nào?</h3>
+<p>Một thao tác có thể đổi nhiều khối metadata. Ví dụ, thêm tên tệp cần thay đổi thư mục và thông tin theo dõi inode. Nếu máy dừng giữa hai lần ghi, filesystem cần biết giao dịch nào đã được ghi nhận đầy đủ. <strong>Journal</strong> giữ thông tin để có thể phát lại các cập nhật đã commit.</p>
+<p>Với ext4 ở chế độ mặc định <code>data=ordered</code>, journal chủ yếu chứa metadata. Khi khôi phục, ext4 phát lại giao dịch journal có commit record hợp lệ. Giao dịch đang ghi dở và thiếu commit record bị bỏ qua. Ứng dụng vẫn dùng <code>fsync</code> khi cần xác nhận phiên bản cụ thể của dữ liệu đã lưu.</p>
+<p><strong>Đọc nối.</strong> PostgreSQL giữ <a href="15-database.html#wal--v%C3%AC-sao-commit-c%C3%B3-th%E1%BB%83-tr%E1%BA%A3-tr%C6%B0%E1%BB%9Bc-khi-ghi-trang-d%E1%BB%AF-li%E1%BB%87u">WAL của database</a> để phục hồi các thay đổi ở bảng và index. Journal của ext4 làm việc với các cập nhật ở tầng filesystem. <a href="https://github.com/Nhi4912/interview-2025/blob/a630ea6111981453c98df76510492ad2cc5f698b/docs/be-track/02-backend-knowledge/05-os-go.md">interview-2025 · File Systems</a> · <a href="https://docs.kernel.org/filesystems/ext4/journal.html">Linux kernel · ext4 journal</a></p>
 <p><a id="phần-3--độ-trễ-thiết-bị"></a></p>
 <h2 id="phần-3--where-file-systems-hand-off-io">Phần 3 · Where file systems hand off I/O</h2>
 <p><a id="io-thiết-bị--khi-nào-request-chờ-queue"></a></p>

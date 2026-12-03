@@ -145,6 +145,17 @@ RETURNING available;
 <p>Một lựa chọn khác là dùng Serializable cho các transaction liên quan và retry toàn bộ khi có serialization failure. <a href="https://www.postgresql.org/docs/18/applevel-consistency.html">PostgreSQL về kiểm tra tính nhất quán</a></p>
 <p>Tạo unique constraint trên <code>(tenant_id, idempotency_key)</code> khi dùng key theo tenant. Ghi kết quả cùng transaction với order. Khi retry key cũ, đối chiếu payload phù hợp với policy và trả kết quả đã commit. Sau deadlock, retry toàn transaction. Nếu còn gửi thông báo ra ngoài, cân nhắc transactional outbox và xử lý duplicate ở consumer. <a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL Transaction Isolation</a> · <a href="https://www.postgresql.org/docs/18/explicit-locking.html">Explicit Locking</a></p>
 <p>Nếu đang phân vân nên giữ một đơn theo mã gửi lại hay theo mã checkout, thử ca hai tab và kho vẫn còn hàng. Dữ kiện này cho thấy vì sao kiểm tồn kho vẫn có thể để lọt hai đơn cho cùng checkout. <a href="49-checkout-evidence.html#2--c%C3%B9ng-m%C3%B3n-h%C3%A0ng-v%C3%AC-sao-c%C3%B3-ba-lo%E1%BA%A1i-m%C3%A3">So ba loại mã trong checkout</a></p>
+<h3 id="wal--vì-sao-commit-có-thể-trả-trước-khi-ghi-trang-dữ-liệu">WAL · Vì sao COMMIT có thể trả trước khi ghi trang dữ liệu?</h3>
+<p><strong>Write-ahead log (WAL)</strong> ghi lại các thay đổi cần để khôi phục bảng và index. PostgreSQL có thể sửa trang trong bộ đệm trước. Trước khi ghi một trang đã sửa vào tệp dữ liệu, PostgreSQL phải đồng bộ bản ghi WAL mô tả thay đổi đó.</p>
+<p>Với một giao dịch ghi thông thường trên PostgreSQL, giả sử <code>fsync=on</code> và <code>synchronous_commit=on</code> trên một máy độc lập, đường xác nhận đi như sau.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    A["Thay đổi tồn kho"] --&gt; B["Ghi bản ghi thay đổi vào WAL"]
+    B --&gt; C["Thêm bản ghi COMMIT"]
+    C --&gt; D["Đồng bộ WAL tới mốc COMMIT"]
+    D --&gt; E["Báo COMMIT thành công"]
+</code></pre>
+<p>Khi báo thành công, WAL đã đủ để phục hồi giao dịch. Trang dữ liệu có thể vẫn nằm trong bộ đệm. Nếu server dừng trước khi trang đó kịp ghi, PostgreSQL đọc WAL khi khởi động lại và thực hiện lại các thay đổi cần thiết, gọi là <strong>redo</strong>. Quy tắc ghi WAL trước trang dữ liệu vẫn áp dụng nếu một trang cần được đẩy xuống đĩa trước khi giao dịch commit.</p>
+<p><strong>Đổi một điều kiện.</strong> Đặt <code>synchronous_commit=off</code> cho phép server xác nhận giao dịch trước khi WAL được đồng bộ. Nếu máy dừng đúng lúc đó, một giao dịch vừa nhận thành công có thể mất sau khi khôi phục. Khi chọn cấu hình, xét ứng dụng có chấp nhận mất các giao dịch gần nhất hay không. <a href="https://github.com/Nhi4912/interview-2025/blob/a630ea6111981453c98df76510492ad2cc5f698b/docs/be-track/03-database-advanced/01-sql-fundamentals.md">interview-2025 · SQL durability</a> · <a href="https://www.postgresql.org/docs/18/wal-intro.html">PostgreSQL · WAL</a> · <a href="https://www.postgresql.org/docs/18/wal-async-commit.html">PostgreSQL · Asynchronous commit</a></p>
 <h2 id="scaling--hỏi-workload-trước">Scaling · Hỏi workload trước</h2>
 <p>Màn hình sau khi mua cần thấy đơn vừa tạo. Dashboard tháng trước có thể chấp nhận cập nhật chậm trong vài giây. Đặt hai yêu cầu này cạnh nhau trước khi chọn cách scale.</p>
 <ol>

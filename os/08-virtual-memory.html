@@ -11,8 +11,13 @@
 <nav class="study-nav book-nav" aria-label="Mục lục sách Hệ điều hành"><details class="site-menu"><summary>Mục lục sách</summary><div><ul><li><a href="../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../01-os-overview.html">Chương 1 · OS Fundamentals</a></li><li><a href="../02-process-management.html">Chương 2 · Processes and Threads</a></li><li><a href="../03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></li><li><a href="04-ipc.html">Chương 4 · Inter-Process Communication (IPC)</a></li><li><a href="../04-threads-concurrency.html">Chương 5 · Synchronization</a></li><li><a href="../07-deadlocks-sync.html">Chương 6 · Deadlocks</a></li><li><a href="../05-memory-management.html">Chương 7 · Memory Management</a></li><li><a aria-current="page" href="08-virtual-memory.html">Chương 8 · Virtual Memory</a></li><li><a href="../06-file-systems.html">Chương 9 · File Systems</a></li><li><a href="10-io-management.html">Chương 10 · I/O Management</a></li><li><a href="11-security-protection.html">Chương 11 · OS Security and Protection</a></li><li><a href="12-linux-internals.html">Chương 12 · Linux and OS Internals</a></li></ul><ul><li><a href="../09-interview-question-bank.html">Ngân hàng câu hỏi OS</a></li><li><a href="../index.html">Toàn bộ giáo trình</a></li></ul></div></details></nav>
 <main class="chapter book" id="noi-dung" tabindex="-1" lang="en">
 <p class="chapter-context"><a href="../tracks/operating-systems.html">Hệ điều hành</a></p><h1 id="chương-8--virtual-memory">Chương 8 · Virtual Memory</h1>
-<p>A program maps a large region and touches only one page. What can the OS postpone until the first access? <a href="../05-memory-management.html">Review page tables and TLBs</a></p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--demand-paging-and-faults">Phần 1 · Demand paging and faults</a><ul><li><a href="#mục-11--what-happens-on-a-page-fault">Mục 1.1 · What happens on a page fault?</a></li><li><a href="#mục-12--copy-on-write">Mục 1.2 · Copy-on-write</a></li></ul></li><li><a href="#phần-2--page-replacement">Phần 2 · Page replacement</a><ul><li><a href="#mục-21--why-policies-differ">Mục 2.1 · Why policies differ</a></li><li><a href="#mục-22--worked-example--three-frames">Mục 2.2 · Worked example · Three frames</a></li><li><a href="#mục-23--advanced--when-fifo-gets-more-frames">Mục 2.3 · Advanced · When FIFO gets more frames</a></li></ul></li><li><a href="#phần-3--memory-pressure">Phần 3 · Memory pressure</a><ul><li><a href="#mục-31--working-set-and-thrashing">Mục 3.1 · Working set and thrashing</a></li><li><a href="#mục-32--worked-diagnosis--warm-up-or-ongoing-pressure">Mục 3.2 · Worked diagnosis · Warm-up or ongoing pressure?</a></li></ul></li><li><a href="#ôn-tập-chương-8">Ôn tập chương 8</a><ul></ul></li></ul></details></nav>
-<p lang="vi">Một chương trình đặt trước một vùng địa chỉ lớn nhưng chỉ đọc một trang. Hệ điều hành có thể trì hoãn phần việc nào đến lần truy cập đầu tiên? Chương này theo dấu một lần truy cập, rồi xét chuyện gì xảy ra khi nhiều trang cùng cần chỗ trong RAM.</p><h2 id="phần-1--demand-paging-and-faults">Phần 1 · Demand paging and faults</h2>
+<p lang="en">Virtual memory gives each process a virtual address space. Demand paging lets the kernel prepare individual pages when the process accesses them. Reclaim makes room when available memory gets tight.</p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--demand-paging-and-faults">Phần 1 · Demand paging and faults</a><ul><li><a href="#mục-11--what-happens-on-a-page-fault">Mục 1.1 · What happens on a page fault?</a></li><li><a href="#mục-12--copy-on-write">Mục 1.2 · Copy-on-write</a></li><li><a href="#mục-13--memory-mappings--trang-lấy-dữ-liệu-từ-đâu">Mục 1.3 · Memory mappings · Trang lấy dữ liệu từ đâu?</a></li></ul></li><li><a href="#phần-2--page-replacement">Phần 2 · Page replacement</a><ul><li><a href="#mục-21--why-policies-differ">Mục 2.1 · Why policies differ</a></li><li><a href="#mục-22--worked-example--three-frames">Mục 2.2 · Worked example · Three frames</a></li><li><a href="#mục-23--advanced--when-fifo-gets-more-frames">Mục 2.3 · Advanced · When FIFO gets more frames</a></li><li><a href="#mục-24--clock--vì-sao-cần-một-cách-gần-đúng-lru">Mục 2.4 · Clock · Vì sao cần một cách gần đúng LRU?</a></li></ul></li><li><a href="#phần-3--memory-pressure">Phần 3 · Memory pressure</a><ul><li><a href="#mục-31--working-set-and-thrashing">Mục 3.1 · Working set and thrashing</a></li><li><a href="#mục-32--worked-diagnosis--warm-up-or-ongoing-pressure">Mục 3.2 · Worked diagnosis · Warm-up or ongoing pressure?</a></li><li><a href="#mục-33--reclaim--trang-nào-có-thể-nhường-chỗ">Mục 3.3 · Reclaim · Trang nào có thể nhường chỗ?</a></li><li><a href="#mục-34--memory-limits--vì-sao-host-còn-ram-mà-tiến-trình-vẫn-chậm">Mục 3.4 · Memory limits · Vì sao host còn RAM mà tiến trình vẫn chậm?</a></li></ul></li><li><a href="#ôn-tập-chương-8">Ôn tập chương 8</a><ul></ul></li></ul></details></nav><p>Một chương trình có thể có vùng địa chỉ hợp lệ rộng hơn số trang đang nằm trong RAM. Chương này giải thích kernel chuẩn bị trang lúc nào, lấy dữ liệu từ đâu và chọn trang nào để nhường chỗ. <a href="../05-memory-management.html#ph%E1%BA%A7n-2--translation-from-virtual-to-physical">Ôn cách CPU dịch địa chỉ</a></p>
+<ol>
+<li><a href="#ph%E1%BA%A7n-1--demand-paging-and-faults">Demand paging và page fault</a></li>
+<li><a href="#ph%E1%BA%A7n-2--page-replacement">Chọn trang để thay thế</a></li>
+<li><a href="#ph%E1%BA%A7n-3--memory-pressure">Thu hồi trang và giới hạn bộ nhớ</a></li>
+</ol>
+<h2 id="phần-1--demand-paging-and-faults">Phần 1 · Demand paging and faults</h2>
 <h3 id="mục-11--what-happens-on-a-page-fault">Mục 1.1 · What happens on a page fault?</h3>
 <div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
 <p>Suppose a program maps a file and reads a byte on page A for the first time. With <strong>demand paging</strong>, the OS can defer setting up the page-table mapping until that access. If there is no usable entry, the CPU raises a <strong>page fault</strong> and the kernel checks whether this address and read are allowed.</p>
@@ -39,6 +44,33 @@
 <p>Trước <code>fork</code>, tiến trình cha ghi <code>7</code> vào một trang private. Sau <code>fork</code>, cả cha lẫn con có thể đọc <code>7</code> từ cùng một frame vật lý. Linux đặt quyền bảo vệ để khi tiến trình con ghi <code>9</code>, CPU phát sinh lỗi truy cập ghi. Trong ví dụ này hai bên vẫn dùng chung frame, nên kernel sao chép trang cho tiến trình con rồi cho chạy lại lệnh ghi.</p>
 <p>Tiến trình con đọc được <code>9</code>. Tiến trình cha vẫn đọc được <code>7</code>. <strong>Copy-on-write (COW)</strong> trì hoãn sao chép đến khi một lần ghi riêng thực sự cần bản sao. Với mapping được tạo để chia sẻ, cả hai tiến trình có thể thấy thay đổi.</p>
 </div></div><p><a href="https://man7.org/linux/man-pages/man2/fork.2.html">Linux · fork(2)</a> · <a href="https://man7.org/linux/man-pages/man2/mmap.2.html">Linux · Private and shared mappings</a></p>
+<h3 id="mục-13--memory-mappings--trang-lấy-dữ-liệu-từ-đâu">Mục 1.3 · Memory mappings · Trang lấy dữ liệu từ đâu?</h3>
+<p lang="en">A mapping describes a virtual region, its permissions and its backing. Anonymous pages start with zero-filled contents. File-backed mappings obtain initial contents from a file. Shared and private mappings determine what happens to changes.</p><p><strong>Memory mapping</strong> mô tả một vùng địa chỉ, quyền truy cập và nguồn dữ liệu ban đầu của vùng đó. Trên Linux, <code>mmap</code> tạo mapping, <code>mprotect</code> đổi quyền và <code>munmap</code> bỏ mapping.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Loại</th>
+<th scope="col">Khi đọc lần đầu</th>
+<th scope="col">Sau khi ghi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Anonymous mapping</strong> · vùng không có tệp gốc</td>
+<td>Dữ liệu ban đầu bằng 0. Kernel có thể chuẩn bị frame khi chương trình chạm trang.</td>
+<td>Dữ liệu thuộc vùng nhớ. Trang đủ điều kiện có thể được chuyển sang swap.</td>
+</tr>
+<tr>
+<td><strong>File-backed, MAP_PRIVATE</strong> · ánh xạ tệp kiểu riêng</td>
+<td>Đọc dữ liệu ban đầu từ tệp, có thể qua page cache.</td>
+<td>Copy-on-write giữ thay đổi của lần ghi ở bản riêng.</td>
+</tr>
+<tr>
+<td><strong>File-backed, MAP_SHARED</strong> · ánh xạ tệp kiểu chia sẻ</td>
+<td>Đọc dữ liệu của tệp, có thể qua page cache.</td>
+<td>Các tiến trình cùng ánh xạ có thể thấy thay đổi. Việc đồng bộ xuống tệp có cam kết riêng.</td>
+</tr>
+</tbody></table></div>
+<p>Khi kernel xử lý một page fault, nó đối chiếu quyền của <strong>vùng</strong> với trạng thái hiện tại của <strong>trang</strong>. Một vùng private cho phép ghi có thể tạm dùng PTE chỉ đọc để bắt lần ghi COW. Với vùng thực sự cấm ghi, Linux có thể báo <code>SIGSEGV</code>. Nếu địa chỉ nằm trong mapping của tệp nhưng trang tương ứng nằm hoàn toàn sau cuối tệp, Linux có thể báo <code>SIGBUS</code>. <a href="https://man7.org/linux/man-pages/man2/mmap.2.html">Linux · mmap</a> · <a href="https://man7.org/linux/man-pages/man2/mprotect.2.html">Linux · mprotect</a> · <a href="../06-file-systems.html#ph%E1%BA%A7n-2--writes-durability-and-recovery">Đọc thêm về lưu bền dữ liệu tệp</a></p>
 <h2 id="phần-2--page-replacement">Phần 2 · Page replacement</h2>
 <h3 id="mục-21--why-policies-differ">Mục 2.1 · Why policies differ</h3>
 <div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
@@ -117,6 +149,14 @@
 <p>Chạy FIFO trên chuỗi <code>1 2 3 4 1 2 5 1 2 3 4 5</code> với các frame ban đầu trống. Với ba frame, lượt 8 và 9 đều hit. Với bốn frame, cả hai lượt lại fault. Thêm frame nhưng tổng số fault tăng từ <strong>9</strong> lên <strong>10</strong>. Đây là <strong>nghịch lý Belady</strong>.</p>
 <p>Dừng ngay sau lượt 7. Với ba frame, hàng đợi FIFO đang giữ <code>1 2 5</code>. Với bốn frame, nó giữ <code>2 3 4 5</code>. So hai hàng đợi để thấy vì sao lượt đọc <code>1</code> tiếp theo cho kết quả khác nhau.</p>
 </div></div><p><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf">OSTEP · FIFO and Belady's anomaly</a></p>
+<h3 id="mục-24--clock--vì-sao-cần-một-cách-gần-đúng-lru">Mục 2.4 · Clock · Vì sao cần một cách gần đúng LRU?</h3>
+<p><strong>LRU chính xác</strong> cần biết thứ tự lần truy cập gần nhất của các trang. Việc cập nhật thứ tự đó ở từng lần truy cập có chi phí. <strong>Clock</strong> dùng một bit tham chiếu để cho trang vừa được dùng thêm cơ hội.</p>
+<ol>
+<li>Xếp các frame thành vòng và giữ một con trỏ quét. Khi trang được tham chiếu, bit của nó được đặt thành 1.</li>
+<li>Nếu con trỏ gặp bit 1, xóa bit và đi tiếp. Trang đó được giữ lại ở lượt quét này.</li>
+<li>Nếu con trỏ gặp bit 0, chọn trang đó để thay trong mô hình đơn giản.</li>
+</ol>
+<p>Ví dụ con trỏ đang ở A, vòng chứa <strong>A:1 → B:0 → C:1</strong>. Khi cần chỗ cho D, ta xóa bit của A rồi đi tiếp. B có bit 0, nên B nhường frame cho D. Clock minh họa cách tận dụng lịch sử truy cập gần đây với ít thông tin hơn LRU. Linux có cơ chế reclaim riêng và có thể dùng Multi-Gen LRU tùy cấu hình. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf">OSTEP · Approximating LRU</a> · <a href="https://docs.kernel.org/admin-guide/mm/multigen_lru.html">Linux kernel · Multi-Gen LRU</a></p>
 <h2 id="phần-3--memory-pressure">Phần 3 · Memory pressure</h2>
 <h3 id="mục-31--working-set-and-thrashing">Mục 3.1 · Working set and thrashing</h3>
 <div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
@@ -134,6 +174,32 @@
 <p>So sánh hai lần chạy cùng một worker với cùng tốc độ gửi request. Lần A có nhiều fault lúc khởi động, sau đó tốc độ xử lý ổn định. Lần B tiếp tục bị fault trên các trang đã từng dùng, vẫn bị chững vì áp lực bộ nhớ và xử lý được ít request hơn mỗi giây. Lần A phù hợp với giai đoạn warm-up. Với lần B, hãy kiểm tra working set có vượt lượng bộ nhớ worker dùng được hay không.</p>
 <p>Đo mức thay đổi trong các khoảng thời gian bằng nhau. Trên Linux, <code>ru_minflt</code> đếm số fault xử lý được mà không cần I/O, còn <code>ru_majflt</code> đếm số fault cần I/O. Đọc lại dữ liệu tệp cũng có thể làm tăng major fault. Hãy đối chiếu swap và memory PSI của workload trước khi quy nguyên nhân chậm cho swap.</p>
 </div></div><p><a href="https://man7.org/linux/man-pages/man2/getrusage.2.html">Linux · Fault counters</a> · <a href="https://docs.kernel.org/accounting/psi.html">Linux · Pressure Stall Information</a> · <a href="../12-hands-on-labs.html#lab-08--memory-pressure">Lab · Memory pressure</a></p>
+<h3 id="mục-33--reclaim--trang-nào-có-thể-nhường-chỗ">Mục 3.3 · Reclaim · Trang nào có thể nhường chỗ?</h3>
+<p><strong>Replacement policy</strong> gợi ý trang nào nên nhường frame. <strong>Reclaim</strong> thực hiện công việc để frame có thể được dùng lại. Công việc tùy thuộc vào nơi dữ liệu có thể được lấy lại.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Trang được chọn</th>
+<th scope="col">Kernel cần làm gì trước khi dùng lại frame?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>File-backed còn sạch</td>
+<td>Có thể bỏ bản trong RAM. Lần cần lại có thể lấy từ tệp.</td>
+</tr>
+<tr>
+<td>File-backed đã sửa và cần ghi về tệp</td>
+<td>Ghi dữ liệu về tệp theo cơ chế writeback trước khi giải phóng bản trong RAM.</td>
+</tr>
+<tr>
+<td>Anonymous chứa dữ liệu còn sống</td>
+<td>Có thể lưu sang swap nếu trang đủ điều kiện và hệ thống có swap.</td>
+</tr>
+</tbody></table></div>
+<p>Nếu tiến trình liên tục chạm lại những trang vừa bị thu hồi, <strong>refaults</strong> tăng và công việc có thể chậm. Điều này xảy ra cả khi trang được đọc lại từ tệp. Khi xem số đo, đối chiếu refaults, I/O và thời gian chờ của tiến trình hoặc cgroup. <a href="https://docs.kernel.org/admin-guide/mm/concepts.html">Linux kernel · Memory Management Concepts</a> · <a href="../06-file-systems.html#m%E1%BB%A5c-21--buffer-write-and-durable-acknowledgement">Hệ thống tệp · Page cache và writeback</a></p>
+<h3 id="mục-34--memory-limits--vì-sao-host-còn-ram-mà-tiến-trình-vẫn-chậm">Mục 3.4 · Memory limits · Vì sao host còn RAM mà tiến trình vẫn chậm?</h3>
+<p>Trong Linux cgroup v2, giới hạn được áp dụng cho một nhóm tiến trình. Khi vượt <strong><code>memory.high</code></strong>, nhóm bị làm chậm và chịu reclaim để giảm mức sử dụng. Khi chạm <strong><code>memory.max</code></strong> mà kernel không thể thu hồi đủ, nhóm có thể gặp <strong>out of memory (OOM)</strong> và có tiến trình bị dừng để giải phóng bộ nhớ. Kiểm tra <code>memory.current</code> và các bộ đếm high, max, oom trong <code>memory.events</code> của đúng nhóm.</p>
+<p><strong>Overcommit</strong> là chính sách Linux dùng khi quyết định có chấp nhận yêu cầu bộ nhớ mới hay không. Ví dụ, hệ thống có thể cho tạo vùng địa chỉ lớn dù chương trình mới dùng một phần. Khi nhiều chương trình thực sự chạm vào các trang, RAM, swap và giới hạn cgroup quyết định dung lượng còn phục vụ được. Do đó, số byte vùng đã cấp, số byte đang resident và mức sử dụng của cgroup cần được đọc riêng. <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html#memory-interface-files">Linux kernel · cgroup v2 memory controller</a> · <a href="https://docs.kernel.org/mm/overcommit-accounting.html">Linux kernel · Overcommit accounting</a></p>
 <h2 id="ôn-tập-chương-8">Ôn tập chương 8</h2>
 <details>
 <summary><span lang="en">A worker has more major faults. Is it swapping?</span> · <span lang="vi">Major fault của worker tăng. Có thể kết luận đang swap không?</span></summary><div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>

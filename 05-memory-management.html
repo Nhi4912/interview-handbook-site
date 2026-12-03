@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Chương 7 · Memory Management · Interview Handbook</title>
 <link rel="stylesheet" href="assets/style.css">
-<script src="assets/study.js" defer></script></head><body>
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
@@ -14,102 +14,135 @@
 <p><a id="05--quản-lý-bộ-nhớ-memory-management"></a></p>
 <p><a id="chương-5--quản-lý-bộ-nhớ"></a></p>
 <h1 id="chương-7--memory-management">Chương 7 · Memory Management</h1>
-<p lang="en">Two processes can read the same virtual address and observe different data. In this chapter, follow the mapping and permissions that explain why.</p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--address-spaces-and-allocation">Phần 1 · Address spaces and allocation</a><ul><li><a href="#mục-11--address-spaces-pages-and-frames">Mục 1.1 · Address spaces, pages and frames</a></li><li><a href="#mục-12--stack-and-heap--vùng-nhớ-sống-bao-lâu">Mục 1.2 · Stack and heap · Vùng nhớ sống bao lâu?</a></li></ul></li><li><a href="#phần-2--translation-from-virtual-to-physical">Phần 2 · Translation from virtual to physical</a><ul><li><a href="#mục-21--page-tables-tlb-and-translation">Mục 2.1 · Page tables, TLB and translation</a></li><li><a href="#mục-22--tlb-reach-fragmentation-and-locality">Mục 2.2 · TLB reach, fragmentation and locality</a></li></ul></li><li><a href="#phần-3--memory-capacity-and-process-measurements">Phần 3 · Memory capacity and process measurements</a><ul><li><a href="#mục-31--reclaim-and-swap-in-context">Mục 3.1 · Reclaim and swap in context</a></li><li><a href="#mục-32--read-resident-memory-and-fault-counters">Mục 3.2 · Read resident memory and fault counters</a></li><li><a href="#mục-33--worked-cases--choose-the-memory-signal">Mục 3.3 · Worked cases · Choose the memory signal</a></li><li><a href="#mục-34--worked-example--reserved-bytes-versus-touched-pages">Mục 3.4 · Worked example · Reserved bytes versus touched pages</a></li></ul></li><li><a href="#ôn-tập-chương-7">Ôn tập chương 7</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li><li><a href="#câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</a></li><li><a href="#câu-hỏi-đào-sâu">Câu hỏi đào sâu</a></li></ul></li></ul></details></nav><p><a id="ly-thuyet"></a></p>
+<p lang="en">Two processes can read the same virtual address and observe different data. In this chapter, follow the mapping and permissions that explain why.</p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--address-spaces-and-allocation">Phần 1 · Address spaces and allocation</a><ul><li><a href="#mục-11--address-spaces-pages-and-frames">Mục 1.1 · Address spaces, pages and frames</a></li><li><a href="#mục-12--stack-and-heap--vùng-nhớ-sống-bao-lâu">Mục 1.2 · Stack and heap · Vùng nhớ sống bao lâu?</a></li><li><a href="#mục-13--contiguous-allocation-segmentation-and-paging">Mục 1.3 · Contiguous allocation, segmentation and paging</a></li></ul></li><li><a href="#phần-2--translation-from-virtual-to-physical">Phần 2 · Translation from virtual to physical</a><ul><li><a href="#mục-21--page-tables-tlb-and-translation">Mục 2.1 · Page tables, TLB and translation</a></li><li><a href="#mục-22--tlb-reach-fragmentation-and-locality">Mục 2.2 · TLB reach, fragmentation and locality</a></li><li><a href="#mục-23--multi-level-page-tables--vì-sao-chia-nhiều-cấp">Mục 2.3 · Multi-level page tables · Vì sao chia nhiều cấp?</a></li><li><a href="#mục-24--translation-context-and-tlb-invalidation">Mục 2.4 · Translation context and TLB invalidation</a></li></ul></li><li><a href="#phần-3--memory-capacity-and-process-measurements">Phần 3 · Memory capacity and process measurements</a><ul><li><a href="#mục-31--reclaim-and-swap-in-context">Mục 3.1 · Reclaim and swap in context</a></li><li><a href="#mục-32--read-resident-memory-and-fault-counters">Mục 3.2 · Read resident memory and fault counters</a></li><li><a href="#mục-33--worked-cases--choose-the-memory-signal">Mục 3.3 · Worked cases · Choose the memory signal</a></li><li><a href="#mục-34--worked-example--reserved-bytes-versus-touched-pages">Mục 3.4 · Worked example · Reserved bytes versus touched pages</a></li></ul></li><li><a href="#ôn-tập-chương-7">Ôn tập chương 7</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li><li><a href="#câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</a></li><li><a href="#câu-hỏi-đào-sâu">Câu hỏi đào sâu</a></li></ul></li></ul></details></nav><p><a id="ly-thuyet"></a></p>
 <p><a id="tab-ly-thuyet"></a></p>
 <p><a id="trong-chương-này"></a></p>
-<p><strong>Câu hỏi trục</strong> — What happens on a page fault?</p>
-<p>Hai tiến trình cùng đọc địa chỉ <code>0x400000</code>, nhưng mỗi tiến trình thấy dữ liệu của mình. <strong>Vì sao cùng một con số lại có thể chỉ hai chỗ khác nhau trong RAM?</strong> Chương 1 nói kernel chuẩn bị vùng địa chỉ. Chương này mở phần bên trong của bước đó.</p>
+<p>Hai tiến trình có thể cùng đọc địa chỉ <code>0x400000</code> và thấy dữ liệu khác nhau. Để hiểu vì sao, học lần lượt ba phần của chương.</p>
+<ol>
+<li><a href="#ph%E1%BA%A7n-1--address-spaces-and-allocation">Không gian địa chỉ và cấp phát</a> · Chương trình có những vùng nhớ nào?</li>
+<li><a href="#ph%E1%BA%A7n-2--translation-from-virtual-to-physical">Dịch địa chỉ</a> · CPU tìm đúng vị trí trong RAM bằng cách nào?</li>
+<li><a href="#ph%E1%BA%A7n-3--memory-capacity-and-process-measurements">Dung lượng và số đo</a> · Một tiến trình đang dùng bao nhiêu bộ nhớ vật lý?</li>
+</ol>
+<p><a href="os/08-virtual-memory.html">Chương 8 · Virtual Memory</a> tiếp tục từ lúc CPU chưa tìm được ánh xạ dùng được.</p>
 <p><a id="phần-1--không-gian-địa-chỉ-của-tiến-trình"></a></p>
 <h2 id="phần-1--address-spaces-and-allocation">Phần 1 · Address spaces and allocation</h2>
 <p><a id="vấn-đề-và-mô-hình"></a></p>
 <p><a id="mục-11--địa-chỉ-ảo-và-trang-nhớ"></a></p>
 <h3 id="mục-11--address-spaces-pages-and-frames">Mục 1.1 · Address spaces, pages and frames</h3>
-<p lang="en">A virtual address is interpreted in a process’s mapping context. Paging divides the virtual space into pages and physical memory into frames. The mapping can point the same virtual page number to different frames in different processes.</p><p>Registers and CPU caches hold the closest working data, while RAM holds resident pages. Storage can back file pages and, when configured, swapped data. <strong>Address binding</strong> connects addresses used by a program to locations at a stage such as load time or execution time. With virtual memory, the CPU translates memory references during execution using the current mapping.</p>
-<p>In a simple <strong>contiguous allocation</strong> model, a process receives one consecutive physical region. Variable-sized allocations can leave free gaps that are too small individually, called external fragmentation. Paging uses fixed-size frames, so a process can occupy frames in separate locations. A classical <strong>segmentation</strong> model instead checks an offset against the base and limit of a logical segment. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP · Address translation and virtual memory</a></p>
-<p>Hai process có thể cùng dùng virtual address <code>0x400000</code> cho dữ liệu khác nhau. CPU dịch địa chỉ trong ngữ cảnh mapping của process và kiểm tra quyền. Kernel quyết định virtual range hợp lệ, map frame và thu hồi bộ nhớ khi cần. Virtual memory phục vụ isolation, mapping, sharing, demand allocation và storage-backed data.</p>
+<p lang="en">A virtual address is interpreted in a process’s mapping context. Paging divides the virtual space into pages and physical memory into frames. The mapping can point the same virtual page number to different frames in different processes.</p><p><strong>Địa chỉ ảo (virtual address)</strong> là địa chỉ mà lệnh của chương trình dùng. Toàn bộ các địa chỉ trong ngữ cảnh của một tiến trình tạo thành <strong>không gian địa chỉ ảo</strong> của nó. Kernel quyết định vùng nào được dùng và cho phép đọc, ghi hay thực thi.</p>
+<p><strong>Địa chỉ vật lý (physical address)</strong> là địa chỉ sau khi CPU dịch. <strong>Paging</strong> chia vùng địa chỉ ảo thành các <strong>page</strong> và chia bộ nhớ vật lý thành các <strong>frame</strong> cùng kích thước tương ứng. <strong>Ánh xạ (mapping)</strong> cho biết page nào đang trỏ tới frame nào và có quyền gì. Các page ảo nằm cạnh nhau có thể trỏ tới những frame cách xa nhau.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th scope="col">Khái niệm</th>
-<th scope="col">What · Why</th>
-<th scope="col">How · When</th>
-<th scope="col">Chi phí và liên hệ</th>
+<th scope="col">Cùng địa chỉ ảo</th>
+<th scope="col">Ngữ cảnh dùng để dịch</th>
+<th scope="col">Kết quả có thể có</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Stack và heap · P0</td>
-<td>Stack thường chứa call frames, heap chứa allocation có lifetime tùy ý.</td>
-<td>Mỗi OS thread thường có user stack riêng. Allocator quản lý heap và có thể xin vùng bằng <code>mmap</code> hoặc cơ chế khác. Một số local sống trong register.</td>
-<td>Stack có giới hạn, heap có fragmentation, allocator contention và chi phí GC tùy runtime.</td>
+<td><code>0x400000</code></td>
+<td>Bảng trang của tiến trình A</td>
+<td>Frame của A</td>
 </tr>
 <tr>
-<td>Paging · P0</td>
-<td>Chia virtual space thành page và RAM thành frame để đặt linh hoạt.</td>
-<td>Page table map virtual page tới frame và lưu các bit trạng thái/quyền. Offset bên trong page được giữ.</td>
-<td>Đổi external fragmentation của vùng cấp phát liên tục lấy page table cost và internal fragmentation.</td>
-</tr>
-<tr>
-<td>MMU và TLB · P0</td>
-<td>MMU dịch địa chỉ. TLB cache kết quả dịch và thông tin quyền.</td>
-<td>TLB hit dùng kết quả cache. Miss cần lookup page tables hoặc software refill tùy kiến trúc.</td>
-<td>Page walk tốn thêm truy cập. Huge pages có thể tăng TLB reach, đồng thời tăng granularity và footprint.</td>
-</tr>
-<tr>
-<td>Page fault và demand paging · P0</td>
-<td>CPU báo access cần OS xử lý, chẳng hạn page thiếu mapping hiện diện hoặc vi phạm quyền.</td>
-<td>Kernel kiểm tra virtual region và operation. Có thể cấp zero page, làm COW, lấy từ page cache hoặc đợi storage.</td>
-<td>Major fault cần I/O theo cách đếm Linux. Nhiều minor fault vẫn có thể tốn CPU.</td>
-</tr>
-<tr>
-<td>LRU và reclaim · P1</td>
-<td>Khi RAM khan hiếm, chọn page ít khả năng được reuse.</td>
-<td>Mô hình LRU đẩy trang ít dùng gần đây nhất. Linux dùng cơ chế reclaim/ước lượng theo kernel, ví dụ MGLRU nếu bật.</td>
-<td>Exact LRU đắt. Dirty page cần xử lý trước khi bỏ. Thường xuyên reclaim/refault có thể gây thrashing.</td>
-</tr>
-<tr>
-<td>Segmentation · P2</td>
-<td>Biểu diễn miền logic có base và limit.</td>
-<td>Dùng segment/offset và kiểm tra giới hạn trong mô hình cổ điển.</td>
-<td>Miền kích thước biến thiên có thể gây external fragmentation. Virtual memory trên Linux 64-bit hiện đại chủ yếu dựa vào paging.</td>
+<td><code>0x400000</code></td>
+<td>Bảng trang của tiến trình B</td>
+<td>Frame của B</td>
 </tr>
 </tbody></table></div>
+<p>Hai ngữ cảnh khác nhau giúp tiến trình giữ dữ liệu riêng. Kernel cũng có thể ánh xạ cùng một frame vào hai tiến trình khi chúng cần chia sẻ dữ liệu. <strong>Address binding</strong> là cách địa chỉ chương trình được gắn với một vị trí cụ thể. Trong mô hình này, CPU dịch địa chỉ trong lúc chạy dựa trên bảng trang đang áp dụng. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf">OSTEP · Address Spaces</a> · <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf">OSTEP · Paging</a></p>
 <h3 id="mục-12--stack-and-heap--vùng-nhớ-sống-bao-lâu">Mục 1.2 · Stack and heap · Vùng nhớ sống bao lâu?</h3>
 <p>Khi một hàm gọi hàm khác, <strong>call stack</strong> theo dõi các lời gọi đang chạy. Một <strong>stack frame</strong> có thể giữ địa chỉ để quay về và dữ liệu phục vụ lời gọi. Khi hàm trả về, chỗ của frame có thể được dùng lại. Trình biên dịch cũng có thể giữ một số giá trị trong thanh ghi hoặc tối ưu bỏ chúng.</p>
 <p><strong>Heap</strong> phục vụ các vùng nhớ có vòng đời linh hoạt. Dữ liệu cần dùng sau khi hàm tạo nó đã trả về có thể nằm ở heap. Allocator quản lý vùng đó. Việc thu hồi phụ thuộc ngôn ngữ và runtime, chẳng hạn <code>free</code> trong C hoặc garbage collector trong Go.</p>
 <p lang="en">Stack storage follows active calls. Heap storage can outlive the call that allocated it. In Go, escape analysis helps the compiler decide where storage can safely live.</p><p>Ví dụ, khi một hàm Go trả con trỏ tới biến cục bộ, dữ liệu vẫn phải còn dùng được. Trình biên dịch có thể đặt dữ liệu đó ở heap sau khi phân tích vòng đời. Stack và heap đều nằm trong không gian địa chỉ của tiến trình. CPU vẫn dùng cơ chế dịch địa chỉ khi truy cập chúng. <a href="https://github.com/Nhi4912/interview-2025/blob/a630ea6111981453c98df76510492ad2cc5f698b/docs/shared/01-cs-fundamentals/os-theory.md">interview-2025 · Stack và heap</a> · <a href="https://go.dev/doc/gc-guide#Where_Go_Values_Live">Go · Escape analysis và GC</a></p>
+<h3 id="mục-13--contiguous-allocation-segmentation-and-paging">Mục 1.3 · Contiguous allocation, segmentation and paging</h3>
+<p lang="en">Contiguous allocation needs one run of memory. Segmentation uses a separate base and bound for each logical region. Paging uses fixed-size units and maps pages independently.</p><div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Mô hình</th>
+<th scope="col">Cấp phát và dịch địa chỉ</th>
+<th scope="col">Vấn đề cần giải</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Contiguous allocation</strong> · một vùng liền nhau</td>
+<td>Cấp cho tiến trình một vùng liên tục. Kiểm offset có nằm trong giới hạn rồi cộng với địa chỉ đầu vùng.</td>
+<td>Tổng chỗ trống có thể đủ nhưng bị chia thành nhiều khoảng nhỏ.</td>
+</tr>
+<tr>
+<td><strong>Segmentation</strong> · cấp theo đoạn</td>
+<td>Mỗi vùng logic như mã hoặc dữ liệu có một địa chỉ đầu (<strong>base</strong>) và giới hạn (<strong>bound</strong>). Chọn đoạn, kiểm offset rồi cộng base.</td>
+<td>Các đoạn có kích thước khác nhau. Những khoảng trống nhỏ giữa chúng gây khó khi cần cấp đoạn lớn hơn.</td>
+</tr>
+<tr>
+<td><strong>Paging</strong> · cấp theo trang</td>
+<td>Mỗi page có thể trỏ tới một frame riêng. Các frame cho một vùng ảo liên tục có thể nằm rải rác trong RAM.</td>
+<td>Cần bộ nhớ cho bảng trang. Phần dư trong đơn vị cấp phát vẫn có thể bị bỏ trống.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Phân mảnh ngoài (external fragmentation)</strong> là chỗ trống bị tách thành nhiều khoảng rời. Nếu có hai khoảng trống 4 KiB, một yêu cầu cần 8 KiB <strong>liền nhau</strong> vẫn có thể thất bại. <strong>Phân mảnh trong (internal fragmentation)</strong> là chỗ bỏ trống bên trong khối đã cấp. Nếu mô hình cấp riêng một page 4 KiB cho dữ liệu 3 KiB, còn dư 1 KiB trong page. Allocator của ứng dụng có thể đặt nhiều đối tượng nhỏ trong cùng page. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-segmentation.pdf">OSTEP · Segmentation</a> · <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf">OSTEP · Free-Space Management</a></p>
 <p><a id="phần-2--từ-địa-chỉ-đến-dữ-liệu"></a></p>
 <h2 id="phần-2--translation-from-virtual-to-physical">Phần 2 · Translation from virtual to physical</h2>
 <p><a id="từ-địa-chỉ-ảo-đến-fault-handler"></a></p>
 <p><a id="mục-21--dịch-địa-chỉ-tlb-và-page-fault"></a></p>
 <h3 id="mục-21--page-tables-tlb-and-translation">Mục 2.1 · Page tables, TLB and translation</h3>
-<p lang="en">The hardware uses an active translation context. A TLB stores recently useful translations and permissions. A miss may need a page-table walk. Chapter 8 follows accesses the kernel must resolve.</p><p><strong>Worked example.</strong> With 4 KiB pages, virtual address <code>0x1234</code> is page 1, offset <code>0x234</code>. If that page maps to frame 9, the resulting physical address is <code>0x9234</code>, provided the requested access is allowed. The mapping changes the page number. The offset stays the same. <a href="os/08-virtual-memory.html">Chapter 8 · Virtual Memory</a></p>
-<p>Ví dụ page 4 KiB, virtual address <code>0x12345</code> có VPN <code>0x12</code> và offset <code>0x345</code>. Nếu VPN map tới frame <code>0xAB</code>, physical address là <code>0xAB345</code>. Trên CPU nhiều cấp page table, VPN còn được chia thành các chỉ mục đi qua bảng. Huge page có offset rộng hơn và walk có thể dừng ở cấp cao hơn.</p>
-<pre tabindex="0"><code class="language-text">virtual address + access kind
-    → TLB hit, quyền hợp lệ → physical address
-    → TLB miss → page-table lookup → mapping hợp lệ → TLB refill
-    → entry thiếu / quyền cần xử lý → exception → kernel fault handler
+<p lang="en">The MMU translates virtual addresses. A page-table entry describes the mapping and access permissions for a page. The TLB keeps recent translations so an access can often skip a page-table walk.</p><p><strong>MMU (Memory Management Unit)</strong> là phần cứng hỗ trợ dịch địa chỉ. Một mục trong bảng trang (<strong>PTE</strong>, page-table entry) mô tả ánh xạ và quyền của trang. Với một page thường, CPU cần biết frame đang dùng và thao tác này được đọc, ghi hoặc thực thi hay không.</p>
+<p><strong>Một phép dịch.</strong> Với page 4 KiB, địa chỉ <code>0x12345</code> gồm số page ảo <strong>VPN <code>0x12</code></strong> và vị trí trong page <strong>offset <code>0x345</code></strong>. Nếu bảng trang cho biết page này trỏ tới frame <code>0xAB</code>, CPU giữ nguyên offset và ghép thành địa chỉ vật lý <code>0xAB345</code>, khi quyền truy cập cho phép.</p>
+<p><strong>TLB (Translation Lookaside Buffer)</strong> lưu những phép dịch vừa dùng. Nếu mục cần tìm có trong TLB, CPU có thể dùng kết quả đã lưu. Khi thiếu, hệ thống tra bảng trang. Một số kiến trúc tra bằng phần cứng, một số dùng phần mềm hỗ trợ.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    A["Lệnh truy cập địa chỉ ảo"] --&gt; B{"TLB có phép dịch?"}
+    B --&gt;|"Có"| C{"Ánh xạ và quyền phù hợp?"}
+    B --&gt;|"Thiếu"| W["Tra bảng trang"]
+    W --&gt; C
+    C --&gt;|"Có"| M["Dùng địa chỉ vật lý"]
+    C --&gt;|"Cần kernel xử lý"| F["Page fault"]
 </code></pre>
-<p>Khi page fault xảy ra, kernel nhận địa chỉ và loại truy cập, sau đó tìm virtual memory area tương ứng. Với mapping anonymous hợp lệ ở lần ghi đầu, kernel có thể cấp frame đã zero. Với mapping copy-on-write, kernel tạo private mapping phù hợp trước khi chạy tiếp. Với file-backed mapping, cache hit có thể xử lý mà không đọc storage, cache miss có thể block. Nếu nguyên nhân không thể giải quyết, kernel có thể gửi <code>SIGSEGV</code>, hoặc <code>SIGBUS</code> trong một số lỗi file-backed. Sau khi handler sửa được mapping, CPU có thể retry instruction.</p>
-<p>Một <strong>TLB miss</strong> là thiếu entry cache. Một <strong>minor fault</strong> là fault kernel xử lý mà không cần I/O theo accounting Linux. Một <strong>major fault</strong> đòi I/O theo accounting đó. Một PTE có quyền read-only có thể là do chính sách thật hoặc để thực hiện COW. Xem virtual region và loại access để biết đường nào đúng.</p>
+<p>Khi bảng trang có ánh xạ phù hợp, lần tra có thể bổ sung kết quả vào TLB và tiếp tục. Nếu trạng thái trang hoặc quyền của lần truy cập cần kernel xử lý, CPU phát sinh <strong>page fault</strong>. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf">OSTEP · TLB</a> · <a href="os/08-virtual-memory.html#ph%E1%BA%A7n-1--demand-paging-and-faults">Chương 8 · Demand paging và fault</a></p>
 <details>
 <summary>Điểm dễ nhầm · TLB miss có luôn là page fault?</summary><p>Nếu bảng trang đã có ánh xạ hợp lệ và quyền phù hợp, hệ thống có thể tìm phép dịch và tiếp tục. Khi thực sự có page fault, hệ điều hành mới xử lý tình trạng của trang. Một trang mới được cấp khi chạm lần đầu có thể xử lý trong RAM, còn trang thuộc tệp có thể cần I/O. <a href="06-file-systems.html">Nối sang hệ thống tệp</a></p>
 </details><p><a id="đối-chiếu-tlb-reach-fragmentation-và-locality"></a></p>
 <p><a id="mục-22--phạm-vi-của-tlb-phân-mảnh-và-tính-cục-bộ"></a></p>
 <h3 id="mục-22--tlb-reach-fragmentation-and-locality">Mục 2.2 · TLB reach, fragmentation and locality</h3>
 <p lang="en">Page size affects translation overhead, memory waste and which working sets fit in translation caches. Compare approaches using a workload and an access pattern.</p><p>Một TLB với 64 entries dành cho page 4 KiB bao phủ tối đa 256 KiB trong mô hình đơn giản. Với 64 entries và page 2 MiB, con số lý thuyết là 128 MiB. CPU thật có thể tách TLB cho instruction/data, dùng nhiều levels và phân entry theo page size. Tính nhẩm giúp hình dung vì sao random access trên working set lớn có thể tốn nhiều page walks. Cache dữ liệu của CPU và TLB đo hai hiện tượng: dữ liệu có gần core và translation có sẵn.</p>
-<p>Với allocation 1 byte mà yêu cầu một frame 4 KiB riêng, phần dư bên trong frame là internal fragmentation theo mô hình. Allocator user-space thường đóng gói nhiều allocation nhỏ trong một page để giảm chi phí. Heap có external fragmentation khi vùng rảnh bị chia nhỏ và khó đáp ứng allocation lớn theo yêu cầu liên tục của allocator. Pageable physical frames thông thường giảm nhu cầu contiguous memory, còn huge pages có thể làm constraint cấp phát khó hơn.</p>
+<p><strong>Tính cục bộ (locality)</strong> giúp tái sử dụng phép dịch. Đọc nhiều byte liền nhau trong cùng page thường dùng chung một entry. Nhảy qua nhiều page có thể làm TLB phải thay entry liên tục. Page lớn giúp mỗi entry bao phủ rộng hơn, đồng thời tăng phần dư nếu chương trình chỉ dùng ít dữ liệu trong mỗi page. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf">OSTEP · TLB và locality</a> · <a href="#m%E1%BB%A5c-13--contiguous-allocation-segmentation-and-paging">Ôn hai loại phân mảnh</a></p>
+<h3 id="mục-23--multi-level-page-tables--vì-sao-chia-nhiều-cấp">Mục 2.3 · Multi-level page tables · Vì sao chia nhiều cấp?</h3>
+<p>Một bảng trang phẳng dành chỗ cho các vị trí trong toàn không gian địa chỉ. Tiến trình thường chỉ dùng một số vùng. Với <strong>bảng trang nhiều cấp</strong>, hệ thống chia VPN thành nhiều chỉ mục. Mỗi cấp dẫn tới bảng con tiếp theo. Hệ thống có thể chưa cấp bảng con cho cả vùng chưa dùng.</p>
+<p>Trong mô hình có bảng con 4 KiB và mỗi entry dài 8 byte, một bảng lá có <strong>512 entry</strong>. Nếu mỗi entry map một page 4 KiB, bảng lá đó có thể mô tả <strong>2 MiB</strong> địa chỉ ảo. Chia bảng giúp tiết kiệm chỗ ở vùng thưa. Đổi lại, một lần <strong>page-table walk</strong> có thể phải đọc qua nhiều cấp khi TLB thiếu phép dịch. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-smalltables.pdf">OSTEP · Paging: Smaller Tables</a></p>
+<h3 id="mục-24--translation-context-and-tlb-invalidation">Mục 2.4 · Translation context and TLB invalidation</h3>
+<p lang="en">TLB entries can be tagged with an address-space identifier so translations from different processes can coexist. When a mapping or its permissions change, stale translations must be invalidated where they can still be used.</p><p>Khi đổi tiến trình, CPU chuyển ngữ cảnh dịch địa chỉ. Một số CPU gắn mã nhận diện không gian địa chỉ vào entry TLB. Tên thường gặp là <strong>ASID</strong>, hoặc <strong>PCID</strong> trên x86. Nhờ mã đó, cùng một địa chỉ ảo có thể có nhiều phép dịch trong TLB, mỗi phép dịch thuộc đúng ngữ cảnh.</p>
+<p>Khi kernel bỏ ánh xạ hoặc đổi quyền, các entry cũ có thể còn trong TLB của một hoặc nhiều CPU. Kernel phải làm chúng mất hiệu lực ở những nơi còn có thể dùng phép dịch cũ. Việc yêu cầu các CPU khác cập nhật như vậy thường gọi là <strong>TLB shootdown</strong>. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf">OSTEP · TLB và context switch</a> · <a href="https://docs.kernel.org/core-api/cachetlb.html">Linux kernel · Cache and TLB Flushing</a></p>
 <p><a id="phần-3--khi-bộ-nhớ-không-còn-đủ"></a></p>
 <h2 id="phần-3--memory-capacity-and-process-measurements">Phần 3 · Memory capacity and process measurements</h2>
 <p><a id="reclaim-swap-và-pressure"></a></p>
 <p><a id="mục-31--thu-hồi-swap-và-áp-lực-bộ-nhớ"></a></p>
 <h3 id="mục-31--reclaim-and-swap-in-context">Mục 3.1 · Reclaim and swap in context</h3>
-<p lang="en">Linux can reclaim file-backed cache pages or move eligible anonymous pages to swap. Interpret the policy in the context of what is backed by a file, dirty, pinned or actively used.</p><p>Memory allocator có thể reserve vùng địa chỉ lớn mà chưa chạm từng page. <strong>VmSize</strong> mô tả kích thước virtual memory, <strong>RSS</strong> là số page resident được quy về process, còn <strong>PSS</strong> phân bổ page shared theo tỷ lệ. Tổng RSS của nhiều process có thể đếm lặp shared pages. Đọc <code>smaps_rollup</code> nếu cần anonymous/file-backed breakdown.</p>
-<p>Kernel có thể evict clean file-backed page rồi đọc lại từ file khi cần. Anonymous pages có thể được swap nếu cấu hình cho phép. Một cache vừa được reclaim sẽ tốn công tạo/đọc lại nếu working set vẫn dùng nó. Cgroup memory limit có thể gây reclaim hoặc OOM dù host còn RAM. Nếu app giữ lại object nhưng RSS ổn định, heap profile có thể vẫn thấy tăng theo thời gian. Nếu object được giải phóng trong runtime nhưng allocator giữ arena hoặc page cache tăng, RSS chưa chắc giảm ngay.</p>
-<p><strong>Ví dụ LRU</strong>. Ba frame, chuỗi <code>A B C A D B</code>, RAM ban đầu rỗng. Ba access đầu miss; A hit làm A gần đây nhất. D miss và đẩy B. B miss và đẩy C. Tổng 5 miss. LRU là công cụ suy luận locality, hữu ích cho cache ứng dụng, dù reclaim của OS chịu nhiều constraint khác.</p>
+<p lang="en">Linux can reclaim file-backed cache pages or move eligible anonymous pages to swap. Interpret the policy in the context of what is backed by a file, dirty, pinned or actively used.</p><p><strong>Resident</strong> nghĩa là trang đang nằm trong RAM. Một vùng địa chỉ đã được dành cho chương trình có thể chứa nhiều trang chưa resident. Khi cần thêm frame, kernel dùng <strong>reclaim</strong> để thu hồi bộ nhớ có thể giải phóng.</p>
+<p>Với một trang sạch có bản gốc trong tệp, kernel có thể bỏ bản trong RAM rồi đọc lại từ tệp khi cần. Một số trang có dữ liệu riêng của tiến trình có thể tạm chuyển sang <strong>swap</strong> nếu hệ thống có cấu hình phù hợp. Thu hồi giúp dành chỗ trong RAM. Nếu trang sớm được dùng lại, hệ thống phải tốn công dựng lại hoặc đọc lại nó. <a href="os/08-virtual-memory.html#ph%E1%BA%A7n-2--page-replacement">Chương 8 · Thay trang và áp lực bộ nhớ</a></p>
 <p><a id="production-và-lỗi-suy-luận"></a></p>
 <p><a id="mục-32--đọc-tín-hiệu-bộ-nhớ-khi-chạy-thật"></a></p>
 <h3 id="mục-32--read-resident-memory-and-fault-counters">Mục 3.2 · Read resident memory and fault counters</h3>
-<p lang="en">A process can reserve virtual addresses without having the same amount of resident memory. Compare size, residency and fault activity over time before naming a memory bottleneck.</p><p>API có p99 tăng sau deploy và RSS tăng từ 300 lên 700 MiB. Giữ điều kiện traffic tương đương, xem cgroup <code>memory.current</code>, <code>memory.events</code>, memory PSI và trend minor/major faults. Tách RSS theo anonymous/file mappings, phân tích heap profile và allocation rate ở nhiều thời điểm. Nếu container OOM, tìm counter <code>oom_kill</code> và event của orchestrator. Nếu major fault hoặc memory PSI tăng trước p99, thử kiểm tra working-set churn. Heap profile phình song song với retained object là hướng khác với cache cold-start.</p>
+<p lang="en">A process can reserve virtual addresses without having the same amount of resident memory. Compare size, residency and fault activity over time before naming a memory bottleneck.</p><div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Số đo</th>
+<th scope="col">Trả lời câu hỏi nào?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>VmSize</strong> · virtual memory size</td>
+<td>Tổng kích thước vùng địa chỉ ảo của tiến trình là bao nhiêu?</td>
+</tr>
+<tr>
+<td><strong>RSS</strong> · resident set size</td>
+<td>Bao nhiêu dung lượng trong các ánh xạ của tiến trình đang nằm trong RAM? Một trang dùng chung có thể xuất hiện trong RSS của nhiều tiến trình.</td>
+</tr>
+<tr>
+<td><strong>PSS</strong> · proportional set size</td>
+<td>Khi chia phần dùng chung theo tỷ lệ, có thể quy bao nhiêu RAM cho tiến trình?</td>
+</tr>
+</tbody></table></div>
+<p>Nếu chỉ xét một trang <strong>4 KiB</strong> được hai tiến trình map và trang đang ở RAM, mỗi tiến trình tính <strong>4 KiB RSS</strong> và <strong>2 KiB PSS</strong> cho trang đó. Trên Linux, <code>/proc/&lt;pid&gt;/smaps_rollup</code> tóm tắt các số đo trên toàn bộ mapping và cho biết các phần PSS như anonymous hoặc file-backed. <a href="https://docs.kernel.org/filesystems/proc.html">Linux kernel · proc và smaps_rollup</a></p>
+<p>API có p99 tăng sau deploy và RSS tăng từ 300 lên 700 MiB. Giữ điều kiện traffic tương đương, xem cgroup <code>memory.current</code>, <code>memory.events</code>, memory PSI và trend minor/major faults. Tách RSS theo anonymous/file mappings, phân tích heap profile và allocation rate ở nhiều thời điểm. Nếu container OOM, tìm counter <code>oom_kill</code> và event của orchestrator. Nếu major fault hoặc memory PSI tăng trước p99, thử kiểm tra working-set churn. Heap profile phình song song với retained object là hướng khác với cache cold-start.</p>
 <p><strong>Systems deep dive</strong>. Huge pages có lợi khi TLB misses là bottleneck, nhưng cần benchmark allocation latency và memory waste. NUMA làm first-touch và placement khác nhau về latency. Khi kiểm tra false sharing, quan sát per-core cache behavior và layout. Page size, NUMA policy và TLB features phải phù hợp máy thực.</p>
 <p><a id="ba-tình-huống-đi-từ-phép-đo-đến-cơ-chế"></a></p>
 <p><a id="mục-33--chọn-phép-đo-trong-ba-tình-huống"></a></p>

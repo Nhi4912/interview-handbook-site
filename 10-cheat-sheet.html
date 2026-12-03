@@ -28,6 +28,8 @@
 <div class="os-review-columns"><div><p><strong>Process</strong> giữ không gian địa chỉ và tài nguyên như file descriptors. <strong>Thread</strong> là một đường thực thi trong process. Mỗi thread có thanh ghi và stack dùng cho lần chạy của nó. Các thread cùng process thường dùng chung vùng mã, heap và file descriptors.</p>
 <p><a href="02-process-management.html#m%E1%BB%A5c-11--program-process-and-thread">Đọc Chương 2 · Program, process and thread</a> · <a href="os/04-ipc.html">IPC giữa hai process</a></p>
 </div><div><pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Bộ nhớ của hai thread trong cùng một process
+    accDescr: Hai thread dùng chung vùng mã và heap. Mỗi thread có một stack riêng trong cùng không gian địa chỉ.
     subgraph P["Không gian địa chỉ"]
         direction TB
         S["Mã và heap dùng chung"] ~~~ A["Stack của thread A"]
@@ -62,10 +64,12 @@
 <div class="os-review-columns"><div><p><strong>Runnable</strong> là đủ điều kiện chạy. <strong>Running</strong> là đang dùng CPU. <strong>Blocked</strong> là đang chờ điều kiện như dữ liệu vào. Khi có dữ liệu, luồng trở lại runnable. Scheduler chọn một luồng runnable để cấp CPU.</p>
 <p><a href="02-process-management.html#ba-tr%E1%BA%A1ng-th%C3%A1i-c%E1%BA%A7n-gi%E1%BB%AF-trong-%C4%91%E1%BA%A7u">Đọc Chương 2 · Các trạng thái</a> · <a href="03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></p>
 </div><div><pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
-    Q["Runnable"] --&gt;|"được cấp CPU"| R["Running"]
-    R --&gt;|"chờ dữ liệu"| W["Blocked"]
-    W --&gt;|"dữ liệu tới"| Q
-    R --&gt;|"nhường hoặc hết lượt"| Q
+    accTitle: Ba trạng thái thực thi của thread
+    accDescr: Runnable chuyển sang Running khi được cấp CPU. Running chuyển sang Blocked khi chờ dữ liệu. Khi có dữ liệu hoặc khi thread đang chạy nhường CPU, thread trở lại Runnable.
+    Q["Runnable"] --&gt;|"cấp CPU"| R["Running"]
+    R --&gt;|"chờ I/O"| W["Blocked"]
+    W --&gt;|"I/O xong"| Q
+    R --&gt;|"hết lượt"| Q
 </code></pre>
 </div></div><details>
 <summary>Tự kiểm · Dữ liệu đã đến. Luồng có thể vẫn đang chờ gì?</summary><p>Luồng có thể đã runnable và đang chờ scheduler cấp CPU. Tách thời gian chờ dữ liệu trước wake-up khỏi thời gian chờ CPU sau wake-up.</p>
@@ -73,6 +77,8 @@
 <div class="os-review-columns"><div><p><strong>Race condition</strong> xảy ra khi tính đúng của kết quả phụ thuộc vào thứ tự các thao tác xen kẽ. <strong>Deadlock</strong> xảy ra khi các bên giữ tài nguyên và chờ nhau theo vòng. <strong>Mutex</strong> cấp quyền độc quyền với quy tắc ai giữ thì nhả. <strong>Semaphore</strong> đếm số lượt được phép đi tiếp.</p>
 <p><a href="04-threads-concurrency.html">Đọc Chương 5 · Synchronization</a> · <a href="07-deadlocks-sync.html">Chương 6 · Deadlocks</a></p>
 </div><div><pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Hai thread chờ khóa của nhau
+    accDescr: A giữ khóa 1 và chờ khóa 2 của B. B giữ khóa 2 và chờ khóa 1 của A.
     A["A giữ khóa 1"] --&gt;|"chờ khóa 2"| B["B giữ khóa 2"]
     B --&gt;|"chờ khóa 1"| A
 </code></pre>
@@ -82,6 +88,8 @@
 <div class="os-review-columns"><div><p><strong>Stack</strong> gắn với các lời gọi đang chạy. <strong>Heap</strong> giữ dữ liệu có vòng đời linh hoạt. Trong paging, CPU tra số trang ảo để tìm <strong>frame</strong> vật lý và giữ nguyên <strong>offset</strong>. Khi thiếu ánh xạ dùng được hoặc quyền cần xử lý, lần truy cập có thể phát sinh <strong>page fault</strong>.</p>
 <p><a href="05-memory-management.html#ph%E1%BA%A7n-2--translation-from-virtual-to-physical">Đọc Chương 7 · Dịch địa chỉ</a> · <a href="os/08-virtual-memory.html">Chương 8 · Virtual Memory</a></p>
 </div><div><pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Dịch địa chỉ bằng paging
+    accDescr: Tách địa chỉ ảo thành số page và offset. Tra số page để tìm số frame, rồi ghép số frame với offset ban đầu.
     A["Địa chỉ ảo"] --&gt;|"tách"| B["Số page và offset"]
     B --&gt;|"tra số page"| C["Số frame và cùng offset"]
     C --&gt; D["Địa chỉ vật lý"]
@@ -93,6 +101,8 @@
 <p><strong>Blocking</strong> mô tả caller có phải chờ. Khi chưa có dữ liệu, <code>read</code> non-blocking có thể trả <code>EAGAIN</code> để caller làm việc khác. <strong>Asynchronous I/O</strong> cho phép gửi yêu cầu rồi nhận kết quả hoàn tất ở một bước sau.</p>
 <p><a href="06-file-systems.html">Đọc Chương 9 · File Systems</a> · <a href="os/10-io-management.html">Chương 10 · I/O Management</a></p>
 </div><div><pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Đường đọc qua page cache
+    accDescr: Process gọi read. File system tra page cache và có thể yêu cầu thiết bị đọc dữ liệu khi cache miss.
     P["Process gọi read"] --&gt; F["File system"]
     F --&gt; C["Tra page cache"]
     C --&gt;|"cache miss"| D["Có thể đọc từ storage"]

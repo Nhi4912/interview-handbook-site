@@ -145,6 +145,35 @@ RETURNING available;
 <p>Một lựa chọn khác là dùng Serializable cho các transaction liên quan và retry toàn bộ khi có serialization failure. <a href="https://www.postgresql.org/docs/18/applevel-consistency.html">PostgreSQL về kiểm tra tính nhất quán</a></p>
 <p>Tạo unique constraint trên <code>(tenant_id, idempotency_key)</code> khi dùng key theo tenant. Ghi kết quả cùng transaction với order. Khi retry key cũ, đối chiếu payload phù hợp với policy và trả kết quả đã commit. Sau deadlock, retry toàn transaction. Nếu còn gửi thông báo ra ngoài, cân nhắc transactional outbox và xử lý duplicate ở consumer. <a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL Transaction Isolation</a> · <a href="https://www.postgresql.org/docs/18/explicit-locking.html">Explicit Locking</a></p>
 <p>Nếu đang phân vân nên giữ một đơn theo mã gửi lại hay theo mã checkout, thử ca hai tab và kho vẫn còn hàng. Dữ kiện này cho thấy vì sao kiểm tồn kho vẫn có thể để lọt hai đơn cho cùng checkout. <a href="49-checkout-evidence.html#2--c%C3%B9ng-m%C3%B3n-h%C3%A0ng-v%C3%AC-sao-c%C3%B3-ba-lo%E1%BA%A1i-m%C3%A3">So ba loại mã trong checkout</a></p>
+<h3 id="mvcc--vì-sao-hai-lần-đọc-có-thể-thấy-hai-số-tồn-kho">MVCC · Vì sao hai lần đọc có thể thấy hai số tồn kho?</h3>
+<p>Khi một giao dịch đổi tồn kho từ 1 xuống 0, PostgreSQL tạo một <strong>phiên bản hàng</strong> mới. Phiên bản chứa số 1 vẫn có thể phục vụ người đang đọc. Mỗi câu <code>SELECT</code> thông thường dùng một <strong>snapshot</strong> để xác định những thay đổi từ giao dịch khác mà nó được thấy. Vì vậy, người đọc có thể tiếp tục đọc số 1 trong khi người mua đang cập nhật đúng hàng đó. <a href="https://www.postgresql.org/docs/18/mvcc-intro.html">PostgreSQL về MVCC</a></p>
+<p>Giả sử tồn kho đã commit là 1. Phiên A chỉ đọc. Theo dõi cùng một lịch dưới hai mức cô lập của A và dự đoán kết quả ở bước 3.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Bước</th>
+<th scope="col">Phiên A</th>
+<th scope="col">Phiên B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Mở giao dịch và đọc tồn kho bằng <code>SELECT</code>. Kết quả là 1.</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Giữ giao dịch mở.</td>
+<td><code>UPDATE</code> tồn kho thành 0 rồi <code>COMMIT</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Chạy lại đúng câu <code>SELECT</code>, sau đó kết thúc giao dịch.</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p>Ở <strong>Read Committed</strong>, lần đọc thứ hai lấy snapshot mới sau khi B commit, nên A thấy <strong>0</strong>. Ở <strong>Repeatable Read</strong>, lần đọc đầu tiên ở bước 1 đã xác lập snapshot cho giao dịch. A vẫn thấy <strong>1</strong>. Nếu A chỉ mới <code>BEGIN</code> ở bước 1 và để đến sau khi B commit mới thực hiện lệnh đọc đầu tiên, cả hai mức đều thấy <strong>0</strong>. <a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL về transaction isolation</a></p>
+<p>Điều này giải thích công việc của <strong>VACUUM</strong>. Trong lượt Repeatable Read, snapshot của A còn có thể cần phiên bản chứa số 1 nên VACUUM phải giữ phiên bản ấy. Khi không còn giao dịch nào có thể thấy nó, VACUUM có thể thu hồi chỗ cho bảng dùng lại. Kích thước tệp trên đĩa thường vẫn giữ nguyên. Một truy vấn đọc lâu hoặc một giao dịch giữ snapshot cũ có thể khiến nhiều phiên bản trên bảng cập nhật thường xuyên phải chờ dọn. Khi chẩn đoán, cần xác định snapshot nào còn được giữ thay vì chỉ nhìn thời gian từ lúc mở giao dịch. <a href="https://www.postgresql.org/docs/18/routine-vacuuming.html#VACUUM-FOR-SPACE-RECOVERY">PostgreSQL về thu hồi dung lượng</a></p>
 <h3 id="wal--vì-sao-commit-có-thể-trả-trước-khi-ghi-trang-dữ-liệu">WAL · Vì sao COMMIT có thể trả trước khi ghi trang dữ liệu?</h3>
 <p><strong>Write-ahead log (WAL)</strong> ghi lại các thay đổi cần để khôi phục bảng và index. PostgreSQL có thể sửa trang trong bộ đệm trước. Trước khi ghi một trang đã sửa vào tệp dữ liệu, PostgreSQL phải đồng bộ bản ghi WAL mô tả thay đổi đó.</p>
 <p>Với một giao dịch ghi thông thường trên PostgreSQL, giả sử <code>fsync=on</code> và <code>synchronous_commit=on</code> trên một máy độc lập, đường xác nhận đi như sau.</p>

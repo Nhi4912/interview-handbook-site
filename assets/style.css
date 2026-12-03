@@ -186,6 +186,54 @@ main ul, main ol { padding-inline-start: 1.55rem; }
 
 .parallel-reading > [lang] > :last-child { margin-bottom: 0; }
 
+.os-review-index ol,
+.os-review-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .45rem 1rem;
+}
+
+.os-review-cards {
+  display: grid;
+  gap: 1rem;
+}
+
+.os-review-card {
+  --review-accent: #386d99;
+  --review-surface: #f3f8fc;
+  min-width: 0;
+  padding: clamp(.85rem, 2vw, 1.25rem);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--review-accent);
+  border-radius: 10px;
+  background: var(--review-surface);
+}
+
+.os-review-card:nth-child(4n + 2) {
+  --review-accent: #307752;
+  --review-surface: #f2f8f3;
+}
+
+.os-review-card:nth-child(4n + 3) {
+  --review-accent: #a16432;
+  --review-surface: #fcf7f0;
+}
+
+.os-review-card:nth-child(4n + 4) {
+  --review-accent: #745b9a;
+  --review-surface: #f8f4fc;
+}
+
+.os-review-card h2 {
+  margin-block-start: 0;
+  color: var(--ink);
+}
+
+.os-review-columns > div { min-width: 0; }
+.os-review-card .diagram { margin-block: .35rem .75rem; background: var(--paper); }
+.os-review-card .diagram svg { width: min(var(--diagram-width), 100%); }
+.os-review-card details { margin-block-end: 0; }
+
 .table-scroll {
   max-width: 100%;
   overflow-x: auto;

@@ -16,7 +16,7 @@
 <h2 id="mục-lục-môn">Mục lục môn</h2>
 <ol>
 <li><a href="#1--network-basics">Network basics</a> · LAN/WAN, IP, MAC, ARP và mạng con.</li>
-<li><a href="#2--transport">Transport</a> · Port, TCP, UDP và cách truyền dữ liệu.</li>
+<li><a href="#2--transport">Transport</a> · Port, TCP, UDP và <a href="#tcp-windows--khi-n%C3%A0o-b%C3%AAn-g%E1%BB%ADi-ph%E1%BA%A3i-ch%E1%BB%9D">hai cửa sổ TCP</a>.</li>
 <li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Tìm địa chỉ, bảo vệ kết nối, gửi yêu cầu và dùng HTTP cache.</li>
 <li><a href="#4--web-communication">Web communication</a> · REST, GraphQL, WebSocket, SSE và gRPC.</li>
 <li><a href="#5--proxy-load-balancing-cdn-v%C3%A0-cors">Hạ tầng mạng</a> · Proxy, cân bằng tải, CDN và CORS.</li>
@@ -61,6 +61,29 @@
 <p><strong>Flow control</strong> giới hạn lượng gửi theo sức nhận của receiver. <strong>Congestion control</strong> điều chỉnh tốc độ dựa vào tín hiệu về mạng. FIN đóng một chiều của stream. RST kết thúc đột ngột. Protocol ứng dụng tự định nghĩa message boundaries, timeout và business acknowledgement.</p>
 <p><strong>UDP</strong> chuyển datagram với ít cơ chế transport. Ứng dụng có thể bổ sung reliability hoặc ưu tiên dữ liệu mới. QUIC triển khai nhiều tính năng của transport an toàn trên UDP và được HTTP/3 sử dụng. <a href="https://www.rfc-editor.org/rfc/rfc9293.html">TCP RFC 9293</a> · <a href="https://www.rfc-editor.org/rfc/rfc9000.html">QUIC RFC 9000</a></p>
 <p>Ví dụ server đọc hai lần từ TCP socket, lần đầu 14 byte, lần sau 380 byte. Hai lần đọc có thể thuộc cùng một HTTP request. Lớp HTTP xác định ranh giới bản tin theo phiên bản giao thức.</p>
+<h3 id="tcp-windows--khi-nào-bên-gửi-phải-chờ">TCP windows · Khi nào bên gửi phải chờ?</h3>
+<p lang="en">The receive window limits outstanding data according to what the receiver advertises. The congestion window is maintained by the sender using feedback about the network path. The smaller window bounds the amount of unacknowledged data in this model.</p><p>Khi TCP gửi byte đi, nó có thể gửi thêm trước khi nhận ACK. Có hai giới hạn cho lượng byte <strong>đã gửi nhưng chưa được xác nhận</strong>.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Cửa sổ</th>
+<th scope="col">Ai quyết định?</th>
+<th scope="col">Giải quyết việc gì?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Receive window · <code>rwnd</code></strong></td>
+<td>Bên nhận báo cho bên gửi.</td>
+<td>Giữ lượng dữ liệu gửi tới trong phạm vi bên nhận có thể tiếp nhận. Đây là <strong>flow control</strong>.</td>
+</tr>
+<tr>
+<td><strong>Congestion window · <code>cwnd</code></strong></td>
+<td>Bên gửi duy trì theo tín hiệu về đường truyền.</td>
+<td>Điều chỉnh lượng dữ liệu đang gửi để ứng phó với nghẽn mạng. Đây là <strong>congestion control</strong>.</td>
+</tr>
+</tbody></table></div>
+<p>Trong mô hình đơn giản, giới hạn là <code>min(rwnd, cwnd)</code>. Nếu <code>rwnd = 12 KiB</code>, <code>cwnd = 32 KiB</code> và đang có <code>8 KiB</code> chưa được ACK, bên gửi còn chỗ cho <strong>4 KiB</strong> dữ liệu mới. Nếu bên nhận mở cửa sổ lên <code>48 KiB</code> còn <code>cwnd</code> giữ nguyên, giới hạn chuyển sang <code>32 KiB</code>.</p>
+<p>Nếu ứng dụng bên nhận đọc socket chậm, <code>rwnd</code> có thể nhỏ lại. Nếu đường truyền có tín hiệu nghẽn, thuật toán phía gửi có thể giảm <code>cwnd</code>. Chẩn đoán một lần truyền chậm bắt đầu bằng việc xác định giới hạn nào đang nhỏ hơn. <a href="https://www.rfc-editor.org/rfc/rfc5681.html#section-2">RFC 5681 · Congestion control</a> · <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.8.6">RFC 9293 · Managing the Window</a> · <a href="https://github.com/Nhi4912/interview-2025/blob/a630ea6111981453c98df76510492ad2cc5f698b/docs/be-track/02-backend-knowledge/06-networking-go.md">interview-2025 · Networking và Go</a></p>
 <h3 id="vì-sao-tcp-gửi-lại-và-api-thử-lại-là-hai-chuyện-khác-nhau">Vì sao TCP gửi lại và API thử lại là hai chuyện khác nhau?</h3>
 <p><strong>Ở đường truyền.</strong> Nếu một đoạn dữ liệu mất trên đường đi, TCP có thể gửi lại đoạn đó. Bên nhận ghép các byte theo thứ tự. Ứng dụng vẫn đọc một luồng byte.</p>
 <p><strong>Ở ứng dụng.</strong> Nếu hết thời gian chờ rồi gửi lại <code>POST /orders</code>, trình duyệt đã tạo một yêu cầu HTTP khác. Database có thể đã lưu đơn từ yêu cầu đầu. Lúc này API cần nhận ra <strong>cùng một thao tác</strong> để trả kết quả cũ, chẳng hạn dùng mã thao tác đã lưu cùng đơn. <a href="49-checkout-evidence.html#1--v%C3%AC-sao-giao-di%E1%BB%87n-ch%E1%BB%9D-h%E1%BA%BFt-gi%E1%BB%9D-d%C3%B9-%C4%91%C6%A1n-%C4%91%C3%A3-c%C3%B3">Xem timeline chờ phản hồi và thử lại</a></p>

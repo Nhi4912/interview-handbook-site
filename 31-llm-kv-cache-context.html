@@ -23,7 +23,7 @@
     K --&gt;|"cung cấp K và V cũ"| A
     A --&gt;|"lưu K và V mới cho vòng sau"| K
 </code></pre>
-<p><strong>Bằng chữ.</strong> Tái sử dụng KV giúp tránh tính lại key/value cho toàn bộ lịch sử mỗi bước decode. Chi phí còn phụ thuộc số vị trí được attend, cách kernel đọc bộ nhớ, batching và cách đặt cache.</p>
+<p><strong>KV cache</strong> giữ key và value đã tính để model dùng lại ở bước decode sau. Chi phí còn phụ thuộc vào số token mà attention xét, cách compute kernel đọc bộ nhớ, batching và cách lưu cache.</p>
 <h2 id="lượt-2--tính-bộ-nhớ-từ-số-token-đang-giữ">Lượt 2 · Tính bộ nhớ từ số token đang giữ</h2>
 <p>Với decoder dense, full attention, không chia sẻ prefix hay nén cache, xấp xỉ bộ nhớ lưu KV logical cho các sequence đang hoạt động:</p>
 <pre tabindex="0"><code class="language-text">bytes ≈ 2 × layers × KV heads × head dimension × bytes per element × sum(cached tokens)

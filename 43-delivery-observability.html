@@ -25,7 +25,7 @@
 <li><strong>Startup:</strong> ứng dụng đã khởi động đủ để bắt đầu các kiểm tra còn lại chưa?</li>
 </ul>
 <details>
-<summary>Đổi điều kiện · DB tạm mất kết nối thì app có cần restart?</summary><p>Nếu để DB trở thành điều kiện liveness, DB yếu có thể khiến nhiều bản app restart cùng lúc. Hãy xem app còn có thể hoạt động ở chế độ giảm chức năng hay nên ngừng nhận traffic, rồi đặt readiness/degradation theo hợp đồng. Thử DB mất kết nối và phục hồi để xem app có tự quay lại không. <a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes">Kubernetes · Probes</a></p>
+<summary>Đổi điều kiện · DB tạm mất kết nối thì app có cần restart?</summary><p>Nếu liveness probe phụ thuộc vào database, một lần mất kết nối có thể làm nhiều replica restart cùng lúc. Xác định ứng dụng còn xử lý được request nào khi database mất kết nối. Dùng readiness probe nếu instance cần tạm ngừng nhận traffic. Kiểm tra instance có tự nhận traffic lại khi kết nối được khôi phục hay không. <a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes">Kubernetes · Probes</a></p>
 </details><p><strong>Trước khi sửa.</strong> Dùng <code>git diff</code>, <code>git log</code> và <code>git show</code> để biết revision nào đổi. Trong shell, nhìn exit code và tách stdout/stderr. Nếu lệnh nằm giữa pipeline lỗi, Bash có thể cần <code>pipefail</code> để lần chạy phản ánh lỗi đó. <a href="https://git-scm.com/docs">Git documentation</a></p>
 <h2 id="2--cloud-iac-và-release">2 · Cloud, IaC và release</h2>
 <div class="table-scroll" tabindex="0"><table>

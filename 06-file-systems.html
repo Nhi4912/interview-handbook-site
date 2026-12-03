@@ -25,7 +25,7 @@
 <p><a id="mục-11--đường-dẫn-inode-và-mô-tả-tệp-đang-mở"></a></p>
 <h3 id="mục-11--path-directory-entry-inode-and-descriptor">Mục 1.1 · Path, directory entry, inode and descriptor</h3>
 <p lang="en">A pathname is resolved through directory entries. The inode records file metadata and how to access data on a Unix-like filesystem. An open descriptor gives the process a handle to the opened object.</p><p><strong>Mounting</strong> attaches a filesystem to a location in the directory tree as seen by a process. Resolving a path can cross that mount point into a different filesystem. During path traversal, the kernel checks directory search permissions and the access requested on the target. <a href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">Linux · Path resolution</a> · <a href="os/11-security-protection.html">Chapter 11 · OS Security</a></p>
-<p>Ứng dụng muốn đặt tên dữ liệu, đọc lại, chia sẻ và phục hồi sau crash. Thiết bị lưu trữ cung cấp các thao tác I/O cấp thấp hơn. File system đặt thêm namespace, metadata, allocation và quy tắc crash recovery. Luồng đơn giản là <strong>path → directory entry → inode → extents/blocks</strong>. Sau khi mở, ứng dụng thao tác qua FD.</p>
+<p><strong>File system</strong> tổ chức dữ liệu thành file và directory. Nó lưu tên, metadata, vị trí của dữ liệu trên thiết bị và thông tin cần để phục hồi sau crash. Trong mô hình có inode, kernel tra theo thứ tự <strong>path → directory entry → inode → extents hoặc blocks</strong>. Sau khi mở file, ứng dụng đọc hoặc ghi qua file descriptor.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -94,12 +94,12 @@
     B --&gt;|"read có thể lấy từ cache"| R["Reader thấy nội dung mới"]
     B --&gt;|"writeback gửi yêu cầu ghi"| S["Storage"]
 </code></pre>
-<p><strong>Bước 1 · Ra khỏi bộ đệm ứng dụng.</strong> Với stream có bộ đệm trong Python hoặc C, <code>flush</code> đẩy byte xuống kernel. Khi gọi thẳng <code>write(2)</code>, hãy xem số byte đã ghi. Nếu ghi được ít hơn yêu cầu, xử lý phần còn lại theo hợp đồng của API.</p>
+<p><strong>Bước 1 · Chuyển dữ liệu từ buffer của ứng dụng cho kernel.</strong> Với buffered stream trong Python hoặc C, gọi <code>flush</code> để chuyển dữ liệu chưa ghi. Nếu gọi trực tiếp <code>write(2)</code>, đọc giá trị trả về. Khi lệnh chỉ ghi được một phần, xử lý lỗi hoặc tiếp tục ghi phần còn lại theo quy tắc của API.</p>
 <p><strong>Bước 2 · Người đọc thấy dữ liệu.</strong> Với buffered I/O, kernel có thể nhận byte vào <strong>page cache</strong> trong RAM. Một trang đã sửa và còn chờ ghi xuống filesystem gọi là <strong>dirty page</strong>. Reader có thể đọc dữ liệu mới từ đây trong lúc writeback còn chờ.</p>
 <p><strong>Bước 3 · Xác nhận lưu bền.</strong> Gọi <code>fsync(fd)</code> sau khi dữ liệu đã xuống kernel. Kiểm tra kết quả rồi mới xác nhận thành công theo cam kết của ứng dụng. Nếu storage có cache mất dữ liệu khi mất điện, đường ghi phải thực hiện đồng bộ theo cam kết của thiết bị. <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">Linux · fsync(2)</a> · <a href="os/10-io-management.html#m%E1%BB%A5c-22--page-cache-and-device-cache">Cache ở tầng thiết bị</a></p>
 <p><code>fsync</code> đồng bộ dữ liệu và metadata của tệp. <code>fdatasync</code> đồng bộ dữ liệu cùng metadata cần để đọc lại đúng, chẳng hạn kích thước tệp vừa tăng. Thay đổi tên trong thư mục có bước đồng bộ riêng ở mục tiếp theo. <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">Linux · fsync và fdatasync</a></p>
 <details>
-<summary>Tự kiểm · Lần đọc lại thấy đúng nội dung đã đủ để xác nhận lưu bền?</summary><p>Kết quả có thể đến từ cache. Muốn xác nhận theo hợp đồng của hệ thống, ứng dụng cần gọi thao tác đồng bộ phù hợp và kiểm lỗi. Đổi tên file và cập nhật directory còn có ranh giới riêng. Đọc <a href="12-hands-on-labs.html#lab-10--write-v%C3%A0-fsync">bài lab write và fsync</a>.</p>
+<summary>Tự kiểm · Lần đọc lại thấy đúng nội dung đã đủ để xác nhận lưu bền?</summary><p>Lần đọc có thể lấy dữ liệu từ page cache. Nếu cần giữ nội dung sau mất điện, ứng dụng phải gọi thao tác đồng bộ phù hợp và kiểm tra kết quả. Khi thêm hoặc đổi tên file, có thể cần đồng bộ cả directory. <a href="12-hands-on-labs.html#lab-10--write-v%C3%A0-fsync">Lab về write và fsync</a></p>
 </details><p><a id="thêm-một-ví-dụ-về-atomicity-và-ordering"></a></p>
 <p><a id="mục-22--thứ-tự-cập-nhật-khi-thay-một-tệp"></a></p>
 <h3 id="mục-22--worked-example--replace-a-file-safely">Mục 2.2 · Worked example · Replace a file safely</h3>

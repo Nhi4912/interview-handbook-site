@@ -97,7 +97,8 @@
 <td>Đường rẻ nhất từ A là A → B → C → D.</td>
 </tr>
 </tbody></table></div>
-<p>D đã được phát hiện khi xử lý A, còn chi phí D chỉ được chốt ở bước cuối. Đây là điểm cần đổi khi chuyển từ BFS sang Dijkstra. Với adjacency list, BFS dùng O(V + E) thời gian và O(V) bộ nhớ phụ. Dijkstra với binary heap có hỗ trợ cập nhật priority dùng O((V + E) log V) thời gian. Nếu thêm bản ghi mới mỗi khi cập nhật chi phí, bỏ bản ghi cũ khi lấy ra và tính chi phí heap theo số lần thêm. <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-13-dijkstra/">MIT OpenCourseWare · Dijkstra</a></p>
+<p>D được phát hiện ngay khi xử lý A, với chi phí tạm thời là 7. Dijkstra chỉ xác nhận chi phí cuối cùng là 3 khi lấy D ra khỏi priority queue với khoảng cách nhỏ nhất còn lại.</p>
+<p>Với adjacency list, BFS dùng O(V + E) thời gian và O(V) bộ nhớ phụ. Dijkstra dùng O((V + E) log V) thời gian nếu binary heap hỗ trợ cập nhật priority. Nếu thêm một entry mới mỗi khi giảm chi phí, bỏ qua entry lỗi thời khi lấy ra và tính chi phí theo số entry thực tế đã thêm. <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-13-dijkstra/">MIT OpenCourseWare · Dijkstra</a></p>
 <details>
 <summary>Tự kiểm · Hạ chi phí cạnh A → D từ 7 xuống 2</summary><p>Đường ít cạnh vẫn là A → D. Đường rẻ nhất giờ cũng là A → D với chi phí 2. Đường qua B và C tốn 3. Khi trả lời, nêu mục tiêu, điều kiện trọng số và mốc chốt đáp án. Nếu có cạnh âm, điều kiện của Dijkstra bị vi phạm.</p>
 </details><h2 id="bài-6--union-find--hai-đỉnh-đã-nối-với-nhau-chưa">Bài 6 · Union-Find · Hai đỉnh đã nối với nhau chưa?</h2>

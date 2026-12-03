@@ -12,7 +12,7 @@
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/operating-systems.html">Hệ điều hành</a></p><p><a id="cheat-sheet--20-phút-trước-phỏng-vấn"></a></p>
 <h1 id="ôn-hệ-điều-hành--8-chủ-đề">Ôn Hệ điều hành · 8 chủ đề</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p>Chọn một chủ đề, đọc ý chính và nhìn sơ đồ. Sau đó thử trả lời câu tự kiểm trước khi mở đáp án. Khi cần giải thích sâu hơn, mở bài lý thuyết ở cuối mục.</p>
+<p>Chọn một chủ đề trong mục lục. Đọc phần tóm tắt và thử trả lời câu tự kiểm trước khi mở đáp án. Mỗi mục có link đến chương lý thuyết tương ứng.</p>
 <h2 id="mục-lục-môn">Mục lục môn</h2>
 <div class="os-review-index"><ol>
 <li><a href="#1--process-v%C3%A0-thread">Process và Thread</a></li>
@@ -25,7 +25,7 @@
 <li><a href="#8--security-v%C3%A0-reliability">Security và Reliability</a></li>
 </ol>
 </div><div class="os-review-cards"><div class="os-review-card"><h2 id="1--process-và-thread">1 · Process và Thread</h2>
-<div class="os-review-columns"><div><p><strong>Process</strong> giữ không gian địa chỉ và tài nguyên như file descriptors. <strong>Thread</strong> là một đường thực thi trong process. Mỗi thread có thanh ghi và stack dùng cho lần chạy của nó. Các thread cùng process thường dùng chung vùng mã, heap và file descriptors.</p>
+<div class="os-review-columns"><div><p><strong>Process</strong> có address space và tài nguyên như file descriptors. <strong>Thread</strong> là một luồng thực thi trong process. Mỗi thread có registers và stack riêng. Các thread trong cùng process dùng chung address space, gồm cả vùng mã và heap.</p>
 <p><a href="02-process-management.html#m%E1%BB%A5c-11--program-process-and-thread">Đọc Chương 2 · Program, process and thread</a> · <a href="os/04-ipc.html">IPC giữa hai process</a></p>
 </div><div><pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     accTitle: Bộ nhớ của hai thread trong cùng một process
@@ -37,11 +37,11 @@
     end
 </code></pre>
 </div></div><details>
-<summary>Tự kiểm · Hai thread cùng process có thể dùng chung heap không?</summary><p>Có. Chúng dùng cùng không gian địa chỉ. Stack của mỗi thread phục vụ đường thực thi riêng, song vẫn nằm trong không gian địa chỉ chung.</p>
+<summary>Tự kiểm · Hai thread cùng process có thể dùng chung heap không?</summary><p>Có. Hai thread trong cùng process dùng chung heap vì chúng dùng chung address space. Mỗi thread có stack riêng, nằm trong chính address space đó.</p>
 </details></div><div class="os-review-card"><h2 id="2--concurrency-và-parallelism">2 · Concurrency và Parallelism</h2>
-<div class="os-review-columns"><div><p><strong>Concurrency</strong> nghĩa là nhiều việc cùng có tiến triển trong một khoảng thời gian. Một core có thể luân phiên chạy chúng. <strong>Parallelism</strong> nghĩa là nhiều việc thực sự chạy cùng lúc. <strong>Context switch</strong> lưu trạng thái của luồng đang rời CPU và khôi phục trạng thái luồng được chọn.</p>
+<div class="os-review-columns"><div><p><strong>Concurrency</strong> cho phép nhiều task cùng tiến triển trong một khoảng thời gian. Một CPU core có thể chạy luân phiên từng task. <strong>Parallelism</strong> xảy ra khi nhiều task chạy tại cùng một thời điểm. Khi chuyển từ thread này sang thread khác, kernel lưu và khôi phục trạng thái qua một <strong>context switch</strong>.</p>
 <p><a href="02-process-management.html#m%E1%BB%A5c-21--what-a-context-switch-saves">Đọc Chương 2 · Context switching</a> · <a href="17-concurrency-runtime.html">Mô hình thực thi</a></p>
-</div><div><p><strong>A và B qua bốn khoảng thời gian</strong></p>
+</div><div><p><strong>Cách CPU chạy hai task A và B</strong></p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -61,7 +61,7 @@
 </div></div><details>
 <summary>Tự kiểm · Một core luân phiên A và B có tính chất nào?</summary><p>Có concurrency. Trong mô hình một core chỉ chạy một luồng tại mỗi thời điểm, A và B thay phiên nhau.</p>
 </details></div><div class="os-review-card"><h2 id="3--scheduling-và-vòng-đời">3 · Scheduling và vòng đời</h2>
-<div class="os-review-columns"><div><p><strong>Runnable</strong> là đủ điều kiện chạy. <strong>Running</strong> là đang dùng CPU. <strong>Blocked</strong> là đang chờ điều kiện như dữ liệu vào. Khi có dữ liệu, luồng trở lại runnable. Scheduler chọn một luồng runnable để cấp CPU.</p>
+<div class="os-review-columns"><div><p>Thread ở trạng thái <strong>blocked</strong> khi đang chờ một sự kiện, ví dụ dữ liệu đến socket. Khi kernel đánh thức thread, nó chuyển sang <strong>runnable</strong>. Scheduler cấp CPU thì thread mới chuyển sang <strong>running</strong>.</p>
 <p><a href="02-process-management.html#ba-tr%E1%BA%A1ng-th%C3%A1i-c%E1%BA%A7n-gi%E1%BB%AF-trong-%C4%91%E1%BA%A7u">Đọc Chương 2 · Các trạng thái</a> · <a href="03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></p>
 </div><div><pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     accTitle: Ba trạng thái thực thi của thread
@@ -72,9 +72,9 @@
     R --&gt;|"hết lượt"| Q
 </code></pre>
 </div></div><details>
-<summary>Tự kiểm · Dữ liệu đã đến. Luồng có thể vẫn đang chờ gì?</summary><p>Luồng có thể đã runnable và đang chờ scheduler cấp CPU. Tách thời gian chờ dữ liệu trước wake-up khỏi thời gian chờ CPU sau wake-up.</p>
+<summary>Tự kiểm · Dữ liệu đã đến. Luồng có thể vẫn đang chờ gì?</summary><p>Thread có thể đang runnable và chờ scheduler cấp CPU. Tính riêng thời gian chờ dữ liệu trước wake-up và thời gian chờ CPU sau wake-up.</p>
 </details></div><div class="os-review-card"><h2 id="4--race-condition-và-deadlock">4 · Race condition và Deadlock</h2>
-<div class="os-review-columns"><div><p><strong>Race condition</strong> xảy ra khi tính đúng của kết quả phụ thuộc vào thứ tự các thao tác xen kẽ. <strong>Deadlock</strong> xảy ra khi các bên giữ tài nguyên và chờ nhau theo vòng. <strong>Mutex</strong> cấp quyền độc quyền với quy tắc ai giữ thì nhả. <strong>Semaphore</strong> đếm số lượt được phép đi tiếp.</p>
+<div class="os-review-columns"><div><p><strong>Race condition</strong> xảy ra khi kết quả có thể sai do thứ tự thực thi của các thao tác. <strong>Deadlock</strong> có thể xảy ra khi các thread giữ tài nguyên và chờ nhau theo vòng. Chỉ một thread giữ <strong>mutex</strong> tại một thời điểm, và thread giữ mutex phải nhả nó. <strong>Semaphore</strong> đếm số permit còn có thể lấy.</p>
 <p><a href="04-threads-concurrency.html">Đọc Chương 5 · Synchronization</a> · <a href="07-deadlocks-sync.html">Chương 6 · Deadlocks</a></p>
 </div><div><pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     accTitle: Hai thread chờ khóa của nhau
@@ -83,9 +83,9 @@
     B --&gt;|"chờ khóa 1"| A
 </code></pre>
 </div></div><details>
-<summary>Tự kiểm · Cả A và B đều lấy khóa 1 trước khóa 2. Vòng trên thay đổi thế nào?</summary><p>B phải chờ khóa 1 trước khi có thể giữ khóa 2. Sơ đồ mất cạnh A chờ khóa 2 của B trong tình huống này, nên vòng hai bên không hình thành.</p>
+<summary>Tự kiểm · Cả A và B đều lấy khóa 1 trước khóa 2. Vòng trên thay đổi thế nào?</summary><p>Nếu A giữ lock 1 thì B phải chờ trước khi được lấy lock 2. Khi đó A có thể lấy lock 2, hoàn tất công việc rồi nhả cả hai lock. Hai thread không còn chờ nhau theo vòng.</p>
 </details></div><div class="os-review-card"><h2 id="5--memory-management">5 · Memory Management</h2>
-<div class="os-review-columns"><div><p><strong>Stack</strong> gắn với các lời gọi đang chạy. <strong>Heap</strong> giữ dữ liệu có vòng đời linh hoạt. Trong paging, CPU tra số trang ảo để tìm <strong>frame</strong> vật lý và giữ nguyên <strong>offset</strong>. Khi thiếu ánh xạ dùng được hoặc quyền cần xử lý, lần truy cập có thể phát sinh <strong>page fault</strong>.</p>
+<div class="os-review-columns"><div><p><strong>Stack</strong> chứa thông tin của các lời gọi hàm đang chạy. <strong>Heap</strong> chứa các vùng bộ nhớ cấp phát động. Với <strong>paging</strong>, CPU dịch số virtual page thành số physical frame và giữ nguyên offset. Lần truy cập có thể gây <strong>page fault</strong> nếu page chưa có trong RAM hoặc quyền hiện tại không cho phép truy cập.</p>
 <p><a href="05-memory-management.html#ph%E1%BA%A7n-2--translation-from-virtual-to-physical">Đọc Chương 7 · Dịch địa chỉ</a> · <a href="os/08-virtual-memory.html">Chương 8 · Virtual Memory</a></p>
 </div><div><pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     accTitle: Dịch địa chỉ bằng paging
@@ -97,8 +97,8 @@
 </div></div><details>
 <summary>Tự kiểm · TLB thiếu phép dịch. CPU còn có thể tìm ở đâu?</summary><p>CPU hoặc hệ điều hành có thể tra bảng trang tùy kiến trúc. Nếu tìm được ánh xạ hợp lệ và quyền phù hợp, lần truy cập tiếp tục.</p>
 </details></div><div class="os-review-card"><h2 id="6--io-và-file-systems">6 · I/O và File Systems</h2>
-<div class="os-review-columns"><div><p><strong>File system</strong> nối tên tệp với metadata và dữ liệu. Một lần đọc có thể lấy byte từ <strong>page cache</strong> hoặc gửi yêu cầu xuống thiết bị.</p>
-<p><strong>Blocking</strong> mô tả caller có phải chờ. Khi chưa có dữ liệu, <code>read</code> non-blocking có thể trả <code>EAGAIN</code> để caller làm việc khác. <strong>Asynchronous I/O</strong> cho phép gửi yêu cầu rồi nhận kết quả hoàn tất ở một bước sau.</p>
+<div class="os-review-columns"><div><p><strong>File system</strong> tổ chức file, metadata và dữ liệu. Khi đọc file, kernel có thể trả dữ liệu từ <strong>page cache</strong>. Nếu cache miss, kernel có thể phải đọc từ thiết bị lưu trữ.</p>
+<p>Với <strong>blocking I/O</strong>, thread có thể phải chờ dữ liệu. Khi socket chưa có dữ liệu, non-blocking <code>read</code> có thể trả <code>EAGAIN</code> ngay. Với <strong>asynchronous I/O</strong>, ứng dụng gửi yêu cầu rồi nhận thông báo hoàn tất sau.</p>
 <p><a href="06-file-systems.html">Đọc Chương 9 · File Systems</a> · <a href="os/10-io-management.html">Chương 10 · I/O Management</a></p>
 </div><div><pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     accTitle: Đường đọc qua page cache
@@ -108,9 +108,9 @@
     C --&gt;|"cache miss"| D["Có thể đọc từ storage"]
 </code></pre>
 </div></div><details>
-<summary>Tự kiểm · Đọc thấy nội dung mới ngay sau write. Điều đó xác nhận được gì?</summary><p>Nó cho thấy nội dung mới đã nhìn thấy qua đường đọc. Để xác nhận lưu bền, theo hợp đồng đồng bộ của filesystem và kiểm kết quả.</p>
+<summary>Tự kiểm · Đọc thấy nội dung mới ngay sau write. Điều đó xác nhận được gì?</summary><p>Lần đọc xác nhận nội dung mới đã có thể đọc được. Dữ liệu vẫn có thể nằm trong page cache. Nếu cần giữ dữ liệu sau khi mất điện, dùng thao tác đồng bộ mà file system yêu cầu, chẳng hạn <code>fsync</code>, và kiểm tra lỗi trả về.</p>
 </details></div><div class="os-review-card"><h2 id="7--virtualization-và-containers">7 · Virtualization và Containers</h2>
-<div class="os-review-columns"><div><p>Một <strong>VM</strong> chạy kernel khách trên phần cứng ảo do hypervisor cung cấp. Các <strong>Linux container</strong> chạy với kernel của môi trường chủ. <strong>Namespace</strong> thay đổi tài nguyên mà tiến trình nhìn thấy. <strong>Cgroup</strong> theo dõi và giới hạn tài nguyên như CPU và bộ nhớ.</p>
+<div class="os-review-columns"><div><p>Một <strong>VM</strong> chạy guest kernel trên virtual hardware do hypervisor cung cấp. <strong>Linux container</strong> dùng chung Linux kernel của host. <strong>Namespace</strong> quyết định process nhìn thấy những tài nguyên nào. <strong>Cgroup</strong> theo dõi và giới hạn CPU hoặc bộ nhớ cho một nhóm process.</p>
 <p><a href="os/12-linux-internals.html#m%E1%BB%A5c-22--containers-namespaces-cgroups-and-vms">Đọc Chương 12 · Containers, namespaces, cgroups and VMs</a></p>
 </div><div><div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -121,9 +121,9 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>Kernel xử lý syscall</td>
-<td>Kernel khách</td>
-<td>Kernel của môi trường chủ</td>
+<td>Kernel xử lý system call</td>
+<td>Guest kernel</td>
+<td>Linux kernel của host</td>
 </tr>
 <tr>
 <td>Ranh giới chính</td>
@@ -132,9 +132,9 @@
 </tr>
 </tbody></table></div>
 </div></div><details>
-<summary>Tự kiểm · Cần cho hai dịch vụ nhìn thấy cây tiến trình riêng nhưng dùng chung Linux. Dùng gì?</summary><p>Dùng PID namespace cho góc nhìn tiến trình. Nếu cần giới hạn CPU của từng nhóm, thêm cgroup cho phần ngân sách.</p>
+<summary>Tự kiểm · Cần cho hai dịch vụ nhìn thấy cây tiến trình riêng nhưng dùng chung Linux. Dùng gì?</summary><p>Dùng PID namespace để mỗi dịch vụ thấy cây process riêng. Dùng thêm cgroup nếu cần giới hạn CPU cho từng nhóm.</p>
 </details></div><div class="os-review-card"><h2 id="8--security-và-reliability">8 · Security và Reliability</h2>
-<div class="os-review-columns"><div><p><strong>Authentication</strong> xác định ai đang yêu cầu. <strong>Authorization</strong> kiểm người đó được làm gì. <strong>Reliability</strong> xét hệ thống còn phục vụ được hay phục hồi ra sao khi có lỗi. Quyền tối thiểu và kiểm thử phục hồi giải quyết hai bài toán khác nhau.</p>
+<div class="os-review-columns"><div><p><strong>Authentication</strong> xác minh danh tính. <strong>Authorization</strong> kiểm tra danh tính đó có quyền thực hiện thao tác hay không. <strong>Reliability</strong> là khả năng hệ thống tiếp tục hoạt động đúng theo yêu cầu. Khi có lỗi, kiểm tra dịch vụ có bị gián đoạn, mất dữ liệu hay không, và mất bao lâu để khôi phục.</p>
 <p><a href="os/11-security-protection.html">Đọc Chương 11 · OS Security and Protection</a> · <a href="43-delivery-observability.html">Khôi phục và vận hành</a></p>
 </div><div><div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -153,9 +153,9 @@
 </tr>
 </tbody></table></div>
 </div></div><details>
-<summary>Tự kiểm · Đã xác thực service account. Còn phải kiểm gì trước khi đọc tệp?</summary><p>Kiểm tài khoản đó có quyền đi qua đường dẫn và được đọc tệp theo chính sách đang áp dụng. Xác thực cung cấp danh tính để thực hiện bước kiểm quyền.</p>
+<summary>Tự kiểm · Đã xác thực service account. Còn phải kiểm gì trước khi đọc tệp?</summary><p>Kiểm tra service account có quyền truy cập từng directory trên đường dẫn và có quyền đọc file hay không.</p>
 </details></div></div><h2 id="nối-các-chủ-đề-qua-một-lần-đọc">Nối các chủ đề qua một lần đọc</h2>
-<p>Scheduler cho luồng chạy. Luồng gọi <code>read</code>. Kernel kiểm quyền rồi tìm dữ liệu đã cache. Nếu cần chờ thiết bị, luồng có thể block. Khi dữ liệu tới, luồng trở về runnable và chờ được cấp CPU. <a href="08-system-connections.html">Theo cả đường đi trong bài nối hệ thống</a></p>
+<p>Scheduler cấp CPU cho thread. Thread gọi <code>read</code> trên file descriptor đã mở để đọc. Nếu dữ liệu chưa có trong page cache, kernel có thể phải đọc từ thiết bị và thread chuyển sang blocked. Khi dữ liệu đến, kernel đánh thức thread. Thread trở lại runnable và chờ CPU để tiếp tục lệnh đọc. <a href="08-system-connections.html">Theo một request qua các thành phần của hệ điều hành</a></p>
 <h2 id="so-nhanh-theo-tình-huống">So nhanh theo tình huống</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -202,8 +202,8 @@
 </section><section class="lesson-panel" id="phong-van"><h2 id="câu-trả-lời-60-giây">Câu trả lời 60 giây</h2>
 <ol>
 <li>Định nghĩa bằng một câu và nêu giả định.</li>
-<li>Kể cơ chế theo thứ tự. Gọi tên thread, tài nguyên và điều kiện chuyển bước.</li>
-<li>Nói một trade-off, ví dụ production và một tín hiệu có thể kiểm tra.</li>
+<li>Mô tả từng bước. Nêu thread nào đang chạy, đang dùng tài nguyên gì và khi nào trạng thái thay đổi.</li>
+<li>Nêu một trade-off và số liệu dùng để kiểm tra trong thực tế.</li>
 </ol>
 <div class="table-scroll" tabindex="0"><table>
 <thead>

@@ -52,7 +52,7 @@
 </code></pre>
 <p><strong>Điều quyết định.</strong> Mốc 480 ms là lúc hệ thống ghi xong đơn. Mốc 500 ms là lúc giao diện dừng chờ. Vì hai mốc thuộc hai phía, giao diện cần xác nhận lại kết quả với API trước khi hiện thành công. <a href="14-networking.html#v%C3%AC-sao-tcp-g%E1%BB%ADi-l%E1%BA%A1i-v%C3%A0-api-th%E1%BB%AD-l%E1%BA%A1i-l%C3%A0-hai-chuy%E1%BB%87n-kh%C3%A1c-nhau">Đọc tiếp phần timeout ở Networking</a></p>
 <details>
-<summary>Tự kiểm · Nếu ở 500 ms chỉ thấy trình duyệt báo timeout, có kết luận được đơn đã lưu chưa?</summary><p>Chưa. Ta biết chắc mốc 480 ms trong ví dụ vì đã xem bằng chứng từ hệ thống. Người dùng chỉ thấy mốc 500 ms. Ứng dụng có thể tra mã thao tác qua API đã xác thực, hoặc thử lại bằng cùng mã và nội dung nếu hợp đồng API hỗ trợ. <a href="19-backend-rehearsal.html#ca-2--client-timeout-order-v%E1%BA%ABn-c%C3%B3">Ca timeout phía backend</a></p>
+<summary>Tự kiểm · Nếu ở 500 ms chỉ thấy trình duyệt báo timeout, có kết luận được đơn đã lưu chưa?</summary><p>Chưa. Trace cho thấy đơn đã được lưu tại 480 ms. Người dùng chỉ thấy giao diện hết thời gian chờ tại 500 ms. Client có thể tra operation ID qua API yêu cầu xác thực hoặc gửi lại cùng key và payload nếu API hỗ trợ idempotency. <a href="19-backend-rehearsal.html#ca-2--client-timeout-order-v%E1%BA%ABn-c%C3%B3">Ca timeout phía backend</a></p>
 </details><h2 id="2--cùng-món-hàng-vì-sao-có-ba-loại-mã">2 · Cùng món hàng, vì sao có ba loại mã?</h2>
 <p>Đọc từng dòng như một lần đổi dữ kiện. Hệ thống giả lập quy định mỗi checkout chỉ tạo tối đa một đơn. Hai checkout độc lập vẫn có thể mua cùng SKU nếu còn đủ hàng.</p>
 <div class="table-scroll" tabindex="0"><table>

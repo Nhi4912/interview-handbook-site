@@ -20,13 +20,13 @@
     C --&gt;|"gửi SQL khi được phép"| D["PostgreSQL xử lý"]
     D --&gt;|"trả dữ liệu hoặc kết quả ghi"| E["API trả phản hồi"]
 </code></pre>
-<p><strong>Bằng chữ.</strong> Trình duyệt kết nối và gửi HTTP. Runtime cần chạy được mã xử lý để handler kiểm quyền. Nếu cần đọc hoặc ghi dữ liệu, handler gửi SQL và đợi kết quả từ PostgreSQL. Ở đường ghi, API có thể trả sau khi DB commit. Nếu tab đã hết thời gian chờ, tab cần xác nhận lại kết quả. <a href="49-checkout-evidence.html">Theo một lần đặt hàng qua ba tầng</a></p>
+<p>Browser gửi HTTP request. Handler kiểm tra quyền trước khi gửi SQL đến PostgreSQL. Với thao tác ghi, API có thể gửi response sau khi database commit. Nếu browser đã hết thời gian chờ, client cần xác nhận kết quả trước khi hiển thị trạng thái đơn. <a href="49-checkout-evidence.html">Theo một lần đặt hàng qua ba tầng</a></p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th scope="col">Mắt xích</th>
-<th scope="col">Cơ chế đủ để kể</th>
-<th scope="col">Vấn đề nâng cao</th>
+<th scope="col">Bước</th>
+<th scope="col">Cơ chế</th>
+<th scope="col">Câu hỏi đi sâu</th>
 </tr>
 </thead>
 <tbody><tr>

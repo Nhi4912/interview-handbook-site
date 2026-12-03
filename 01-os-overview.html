@@ -24,16 +24,11 @@
 <p><a id="phần-1--hệ-điều-hành-quản-lý-việc-gì"></a></p>
 <p><a id="phần-1--hệ-điều-hành-và-quyền-truy-cập"></a></p>
 <h2 id="phần-1--the-os-and-the-privilege-boundary">Phần 1 · The OS and the privilege boundary</h2>
-<p>Phần này có ba khái niệm. Hệ điều hành giải quyết việc chung. Kernel giữ quyền thực hiện các việc nhạy cảm. Các chế độ CPU giúp thực thi ranh giới đó.</p>
 <p><a id="hệ-điều-hành-là-gì"></a></p>
 <p><a id="mục-11--hệ-điều-hành-là-gì"></a></p>
 <h3 id="mục-11--what-does-an-operating-system-do">Mục 1.1 · What does an operating system do?</h3>
-<p lang="en">An operating system allocates CPU time, memory and devices, and exposes abstractions such as processes, files and sockets. Its protection rules let independent applications share hardware without granting them unrestricted access.</p><ul>
-<li><strong>Là gì.</strong> Hệ điều hành là lớp phần mềm quản lý CPU, bộ nhớ và thiết bị để nhiều chương trình sử dụng được máy.</li>
-<li><strong>Dùng ở đâu.</strong> Khi bạn vừa đọc tệp vừa nghe nhạc, OS chia thời gian CPU, quản lý bộ nhớ và phục vụ yêu cầu đến thiết bị.</li>
-<li><strong>Vì sao cần.</strong> Các chương trình phải chia tài nguyên. OS cũng cung cấp cách gọi chung như <code>read</code> để chương trình đọc tệp, terminal hoặc pipe mà không phải hiểu từng thiết bị.</li>
-</ul>
-<p>Từ đây nhớ ba vai trò bằng câu hỏi. <strong>Chia</strong> tài nguyên cho ai? <strong>Bảo vệ</strong> quyền truy cập nào? <strong>Cung cấp</strong> cách dùng tài nguyên nào cho chương trình?</p>
+<p lang="en">An operating system allocates CPU time, memory and devices, and exposes abstractions such as processes, files and sockets. Its protection rules let independent applications share hardware without granting them unrestricted access.</p><p><strong>Operating system (OS)</strong> quản lý CPU, bộ nhớ và thiết bị để nhiều chương trình có thể chạy và dùng chung phần cứng. Khi bạn mở file trong lúc nghe nhạc, OS chia thời gian CPU và xử lý yêu cầu đọc dữ liệu cho các ứng dụng.</p>
+<p>OS cũng kiểm soát quyền truy cập và cung cấp giao diện chung. Chẳng hạn, chương trình gọi <code>read</code> để đọc từ file, terminal hoặc pipe. Kernel xử lý yêu cầu theo đối tượng gắn với file descriptor.</p>
 <p><a id="kernel-là-gì"></a></p>
 <p><a id="mục-12--kernel-là-gì"></a></p>
 <h3 id="mục-12--what-is-the-kernel">Mục 1.2 · What is the kernel?</h3>
@@ -80,7 +75,7 @@
 child ── execve ──► kernel ── ELF mappings / stack ──► loader, runtime, main
 main  ── read   ──► kernel ── trả ngay hoặc chờ I/O ──► user code được chạy tiếp
 </code></pre>
-<p><strong>Ví dụ</strong>. <code>./orders-api &gt;service.log</code> mở file và gán FD 1 vào file trước khi executable mới chạy theo mô hình shell/child điển hình. Sau đó <code>printf</code> có thể chỉ thêm dữ liệu vào buffer của libc. <code>fflush</code> chuyển dữ liệu buffer tới lớp OS. Khi hợp đồng yêu cầu bền vững qua mất điện, ứng dụng còn cần cơ chế như <code>fsync</code> và kiểm tra lỗi. Đường ghi chi tiết nằm ở <a href="06-file-systems.html">bài 06</a>.</p>
+<p>Với lệnh <code>./orders-api &gt;service.log</code>, shell chuẩn bị FD 1 trỏ đến file log trước khi chạy executable. Khi chương trình gọi <code>printf</code>, libc có thể giữ dữ liệu trong buffer. <code>fflush</code> chuyển dữ liệu đó cho kernel. Nếu ứng dụng cần giữ log qua mất điện, có thể cần gọi thêm <code>fsync</code> và kiểm tra kết quả. <a href="06-file-systems.html">Các bước ghi file trong Chương 9</a></p>
 <p><a id="phần-3--khi-chương-trình-cần-dữ-liệu-từ-bên-ngoài"></a></p>
 <p><a id="phần-3--lời-gọi-hệ-thống-và-dữ-liệu-vào"></a></p>
 <h2 id="phần-3--system-calls-interrupts-and-blocking-io">Phần 3 · System calls, interrupts and blocking I/O</h2>

@@ -24,7 +24,7 @@
 <p><a id="vấn-đề-và-mô-hình"></a></p>
 <p><a id="mục-11--deadlock-starvation-và-livelock"></a></p>
 <h3 id="mục-11--deadlock-starvation-and-livelock">Mục 1.1 · Deadlock, starvation and livelock</h3>
-<p lang="en">In deadlock, a set of tasks cannot advance because each depends on another in that set. In starvation, other work advances while a task is repeatedly denied a resource. A livelock can keep reacting with no useful progress.</p><p>Concurrency cần <strong>safety</strong>, ví dụ queue luôn giữ đúng số phần tử, và <strong>liveness</strong>, ví dụ waiter đủ điều kiện sẽ có cơ hội tiến triển. Hai worker có thể bảo vệ từng tài nguyên đúng nhưng cùng chờ vòng tròn. Hãy lập sơ đồ ai giữ gì, ai đợi gì và sự kiện nào có thể phá vòng.</p>
+<p lang="en">In deadlock, a set of tasks cannot advance because each depends on another in that set. In starvation, other work advances while a task is repeatedly denied a resource. A livelock can keep reacting with no useful progress.</p><p><strong>Safety</strong> yêu cầu hệ thống luôn giữ đúng quy tắc, chẳng hạn số phần tử trong queue không được âm. <strong>Liveness</strong> yêu cầu công việc có thể tiếp tục khi điều kiện phù hợp. Hai worker có thể dùng lock đúng với từng tài nguyên nhưng vẫn rơi vào deadlock nếu mỗi bên giữ một lock và chờ lock của bên kia.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -85,7 +85,7 @@
 T2 owns L2 and waits for L1
 wait-for graph: T1 → T2 → T1
 </code></pre>
-<p>Với mỗi resource một instance, chu trình trong resource allocation graph theo mô hình là tín hiệu đủ và cần để có deadlock. Khi có nhiều instances, một chu trình chỉ gợi ý khả năng, vì còn xét instances có sẵn và những tác nhân vẫn có thể hoàn tất.</p>
+<p>Trong mô hình <strong>resource allocation graph</strong> với mỗi loại tài nguyên chỉ có một instance, có cycle khi và chỉ khi có deadlock. Nếu một loại tài nguyên có nhiều instance, cycle mới cho biết khả năng deadlock. Vẫn cần kiểm tra instance nào đang rảnh và task nào có thể hoàn tất để nhả tài nguyên.</p>
 <p>Trong thực tế, thread dump cần có owner, loại lock và liên kết chờ trước khi khẳng định cycle. Trong DB, engine có thể giữ graph và abort một transaction khi thấy cycle. Ứng dụng retry toàn transaction theo giới hạn đã định và bảo vệ side effect bên ngoài.</p>
 <p><strong>Prevention</strong> có thể yêu cầu tổng thứ tự lock, hoặc lấy tất cả resource từ đầu để loại hold-and-wait. Canonical ordering theo ID hữu ích cho chuyển tiền nhiều tài khoản. Nếu cả hai IDs trùng, acquire cùng lock một lần và định nghĩa nghiệp vụ rõ. Giữ network I/O và callback không kiểm soát ngoài lock nếu invariant cho phép.</p>
 <p><strong>Avoidance</strong> với Banker’s algorithm hỏi “sau khi cấp yêu cầu này, có chuỗi hoàn tất nào cho mọi process không?”, giả định biết tối đa nhu cầu. Ví dụ 3 units, A giữ 1 cần thêm tối đa 2, B giữ 1 cần thêm tối đa 1. Với 1 đơn vị còn tự do, cấp cho B cho phép B xong rồi A xong. Cấp 1 cho A ngay tạo trạng thái không còn đơn vị tự do trong khi cả hai còn có thể cần thêm.</p>

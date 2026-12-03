@@ -20,7 +20,7 @@
     C --&gt;|"áp dụng policy tenant"| D["Query theo quyền"]
     D --&gt;|"planner chọn cách truy cập"| E["Database đọc hàng phù hợp"]
 </code></pre>
-<p><strong>Bằng chữ.</strong> Dữ liệu tới → worker có thể chạy → scheduler chọn worker → ứng dụng kiểm tra quyền → DB đọc theo plan. Network wait, runnable wait và database wait xảy ra ở các ranh giới khác nhau. <a href="14-networking.html">Mạng</a> · <a href="02-process-management.html">Process state</a> · <a href="03-cpu-scheduling.html">Scheduling và quota</a> · <a href="18-web-security.html">Web security</a> · <a href="20-postgresql-explain-walkthrough.html">Đọc EXPLAIN</a></p>
+<p>Khi dữ liệu đến, worker sẵn sàng chạy. Scheduler cấp CPU để ứng dụng kiểm tra quyền và gửi query đến database. Khi đo latency, tách thời gian chờ dữ liệu qua mạng, chờ CPU và chờ database. <a href="14-networking.html">Mạng</a> · <a href="02-process-management.html">Process state</a> · <a href="03-cpu-scheduling.html">Scheduling và quota</a> · <a href="18-web-security.html">Web security</a> · <a href="20-postgresql-explain-walkthrough.html">Đọc EXPLAIN</a></p>
 <p><strong>Che hình rồi thử.</strong> Nếu DNS, TLS và DB đều nhanh nhưng worker runnable lâu, hai tín hiệu nào đáng đo?</p>
 <details>
 <summary>Gợi ý</summary><p>Đo khoảng wakeup đến lúc được dispatch và CPU throttling theo cgroup hoặc tải theo từng core. Sau đó đối chiếu timestamp với độ trễ của request.</p>
@@ -34,7 +34,7 @@
     E --&gt;|"nếu giữ được quyền, kiểm tra rồi commit"| F["Ghi order và kết quả"]
     E --&gt;|"nếu request khác thắng"| B
 </code></pre>
-<p><strong>Bằng chữ.</strong> Retry không có kết quả đã lưu phải cạnh tranh quyền xử lý key. Sau khi thua, quay lại đọc kết quả theo hợp đồng. Phân biệt trạng thái chưa commit với “chưa thấy” khi đọc từ replica. <a href="15-database.html">Transactions</a> · <a href="21-postgresql-transactions-lab.html">Tranh món hàng cuối</a> · <a href="19-backend-rehearsal.html#ca-2--client-timeout-order-v%E1%BA%ABn-c%C3%B3">Timeout sau commit</a> · <a href="25-ai-agents-workflows.html#09--durable-workflow">Retry trong workflow</a></p>
+<p>Nếu lần retry chưa thấy kết quả, API phải xác định request nào được xử lý idempotency key. Request còn lại đọc kết quả theo quy tắc của API. Khi đọc từ replica, dữ liệu có thể chưa xuất hiện dù primary đã commit. <a href="15-database.html">Transactions</a> · <a href="21-postgresql-transactions-lab.html">Tranh món hàng cuối</a> · <a href="19-backend-rehearsal.html#ca-2--client-timeout-order-v%E1%BA%ABn-c%C3%B3">Timeout sau commit</a> · <a href="25-ai-agents-workflows.html#09--durable-workflow">Retry trong workflow</a></p>
 <p><strong>Che hình rồi thử.</strong> Hai request cùng key chạy song song. Tại sao chỉ “SELECT rồi INSERT” ở application vẫn có race? Nêu một ràng buộc giúp bảo toàn đúng một kết quả.</p>
 <details>
 <summary>Gợi ý</summary><p>Cả hai có thể đọc cùng trạng thái “chưa có”. Unique constraint dùng khóa đã scope theo tenant tạo một điểm phân xử ở DB. Kết quả và tác động nghiệp vụ cần commit cùng nhau khi chúng nằm trong cùng DB.</p>
@@ -48,7 +48,7 @@
     D --&gt;|"hỗ trợ claim và citation"| E["Câu trả lời đã kiểm tra"]
     D --&gt;|"thiếu căn cứ"| F["Báo thiếu evidence"]
 </code></pre>
-<p><strong>Bằng chữ.</strong> Kiểm tra lần lượt nguồn có tồn tại, có vào top K, có tới context và có hỗ trợ kết luận. Đo riêng retrieval và câu trả lời. <a href="24-rag-retrieval-grounding.html">RAG</a> · <a href="23-llm-application.html#01--llm-inference">Token và context</a> · <a href="26-ai-production.html#10--evaluation">Evaluation</a></p>
+<p>Kiểm tra lần lượt tài liệu có trong hệ thống, có nằm trong top K, có được đưa vào context và có hỗ trợ câu trả lời hay không. Đánh giá retrieval và chất lượng câu trả lời riêng. <a href="24-rag-retrieval-grounding.html">RAG</a> · <a href="23-llm-application.html#01--llm-inference">Token và context</a> · <a href="26-ai-production.html#10--evaluation">Evaluation</a></p>
 <p><strong>Che hình rồi thử.</strong> Evidence đúng ở hạng 4 nhưng chỉ top 3 được gửi. Chọn một metric và một thử nghiệm trước khi đổi model.</p>
 <details>
 <summary>Gợi ý</summary><p>Tính Recall@3 trên câu có source ID đã biết. So thêm K hoặc thử rerank khi evidence đã nằm trong candidate set. Sau thay đổi, kiểm tra bằng chứng có còn nguyên trong context và câu trả lời có dùng đúng nguồn.</p>

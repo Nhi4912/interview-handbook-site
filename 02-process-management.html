@@ -17,21 +17,21 @@
 <p lang="en">Launching a program twice gives it two process identities. Inside each process, one or more threads execute code and share selected resources.</p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--process-identity-and-thread-state">Phần 1 · Process identity and thread state</a><ul><li><a href="#mục-11--program-process-and-thread">Mục 1.1 · Program, process and thread</a></li><li><a href="#mục-12--ba-trạng-thái-cần-giữ-trong-đầu">Mục 1.2 · Ba trạng thái cần giữ trong đầu</a></li><li><a href="#mục-13--user-level-and-kernel-threads">Mục 1.3 · User-level and kernel threads</a></li></ul></li><li><a href="#phần-2--lifetime-and-context-switching">Phần 2 · Lifetime and context switching</a><ul><li><a href="#mục-21--what-a-context-switch-saves">Mục 2.1 · What a context switch saves</a></li><li><a href="#mục-22--fork-exec-and-wait">Mục 2.2 · Fork, exec and wait</a></li><li><a href="#mục-23--worked-example--split-one-wait-into-two">Mục 2.3 · Worked example · Split one wait into two</a></li></ul></li><li><a href="#phần-3--descriptors-and-the-bridge-to-ipc">Phần 3 · Descriptors and the bridge to IPC</a><ul><li><a href="#mục-31--sharing-resources-across-processes">Mục 3.1 · Sharing resources across processes</a></li><li><a href="#mục-32--worked-example--trace-a-pipe-to-eof">Mục 3.2 · Worked example · Trace a pipe to EOF</a></li></ul></li><li><a href="#ôn-tập-chương-2">Ôn tập chương 2</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li><li><a href="#câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</a></li><li><a href="#câu-hỏi-đào-sâu">Câu hỏi đào sâu</a></li><li><a href="#tình-huống-thực-tế">Tình huống thực tế</a></li></ul></li></ul></details></nav><p><a id="ly-thuyet"></a></p>
 <p><a id="tab-ly-thuyet"></a></p>
 <p><a id="trong-chương-này"></a></p>
-<p><strong>Câu hỏi của bài.</strong> Ở Chương 1, chương trình đang chờ nhập chữ có thể nhường CPU. Nếu đã có chữ mà chương trình vẫn chưa tiếp tục, nó còn đợi gì?</p>
+<p>Ở Chương 1, một thread nhường CPU khi chờ dữ liệu nhập. Nếu dữ liệu đã có mà thread vẫn chưa chạy tiếp, nó còn chờ gì?</p>
 <p><a href="10-cheat-sheet.html#1--process-v%C3%A0-thread">Ôn nhanh Process và Thread</a></p>
 <p><a id="phần-1--chương-trình-đang-chạy"></a></p>
 <h2 id="phần-1--process-identity-and-thread-state">Phần 1 · Process identity and thread state</h2>
 <p><a id="vấn-đề-và-mô-hình"></a></p>
 <p><a id="mục-11--phân-biệt-chương-trình-tiến-trình-và-luồng"></a></p>
 <h3 id="mục-11--program-process-and-thread">Mục 1.1 · Program, process and thread</h3>
-<p lang="en">A program is executable code and data. A process is an instance with an address space and resources. A thread is an execution flow, with register state and a stack of its own.</p><p>Bạn mở hai bản của cùng ứng dụng. Cả hai cùng dùng một chương trình, nhưng bạn có thể đóng một bản mà bản kia vẫn chạy. <strong>Chương trình</strong> là mã và dữ liệu để chạy. <strong>Tiến trình (process)</strong> là một lần chương trình được đưa vào chạy, có danh tính và tài nguyên do hệ điều hành quản lý. <strong>Luồng (thread)</strong> là một đường chạy của mã bên trong tiến trình.</p>
-<p>Ví dụ, một API có một luồng đọc request và một luồng ghi log. Hai luồng thường nhìn thấy cùng heap của tiến trình, nhưng mỗi luồng có thanh ghi và stack dùng cho lần thực thi của nó. Stack vẫn là bộ nhớ trong cùng address space. Vì có dữ liệu dùng chung, sửa một cấu trúc từ hai luồng cùng lúc cần đồng bộ. <a href="04-threads-concurrency.html">Bài về race condition</a></p>
+<p lang="en">A program is executable code and data. A process is an instance with an address space and resources. A thread is an execution flow, with register state and a stack of its own.</p><p><strong>Program</strong> là mã và dữ liệu dùng để chạy ứng dụng. Mỗi lần khởi chạy có thể tạo một <strong>process</strong> riêng, với PID, address space và tài nguyên do hệ điều hành quản lý. Ví dụ, hai process có thể chạy từ cùng một executable. Dừng process này thì process kia vẫn có thể chạy.</p>
+<p><strong>Thread</strong> là một luồng thực thi trong process. Ví dụ, một API có thread nhận request và thread ghi log. Mỗi thread có registers và stack riêng. Các stack vẫn nằm trong cùng address space, cùng với heap dùng chung. Nếu hai thread cùng sửa một cấu trúc dữ liệu trên heap, chúng cần cơ chế synchronization để kết quả đúng. <a href="04-threads-concurrency.html">Race condition và synchronization</a></p>
 <p><a id="ba-trạng-thái-cần-giữ-trong-đầu"></a></p>
 <h3 id="mục-12--ba-trạng-thái-cần-giữ-trong-đầu">Mục 1.2 · Ba trạng thái cần giữ trong đầu</h3>
 <p lang="en">A running thread owns execution time now. A runnable thread can execute as soon as the scheduler dispatches it. A blocked thread needs an event before it can be considered.</p><ul>
-<li><strong>Blocked · Đang đợi điều kiện.</strong> Socket chưa có dữ liệu. Dù CPU rảnh, lần đọc này chưa thể đi tiếp.</li>
-<li><strong>Runnable · Đã sẵn sàng chạy.</strong> Dữ liệu đã tới và luồng được đánh thức. Nó có thể chạy khi scheduler chọn.</li>
-<li><strong>Running · Đang chạy.</strong> CPU đang thực thi lệnh của luồng.</li>
+<li><strong>Blocked.</strong> Thread đang chờ một sự kiện. Ví dụ, thread gọi blocking <code>read</code> và socket chưa có dữ liệu để trả về.</li>
+<li><strong>Runnable.</strong> Thread đã sẵn sàng chạy và có thể được scheduler chọn.</li>
+<li><strong>Running.</strong> CPU đang thực thi lệnh của thread.</li>
 </ul>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     A["Đang chạy · running"] --&gt;|"đọc socket chưa có dữ liệu"| B["Đợi dữ liệu · blocked"]
@@ -39,10 +39,10 @@
     C --&gt;|"scheduler cấp CPU"| A
     A --&gt;|"bị ngắt và vẫn làm tiếp được"| C
 </code></pre>
-<p><strong>Bằng chữ.</strong> Có hai khoảng đợi khác nhau. Từ blocked đến runnable là đợi sự kiện. Từ runnable đến running là đợi CPU. <a href="03-cpu-scheduling.html">CPU Scheduling</a> giải thích ai được chọn ở bước sau.</p>
+<p>Từ <strong>blocked</strong> đến <strong>runnable</strong>, thread chờ dữ liệu. Từ <strong>runnable</strong> đến <strong>running</strong>, thread chờ CPU. <a href="03-cpu-scheduling.html">CPU Scheduling</a> giải thích cách scheduler chọn thread tiếp theo.</p>
 <details>
-<summary>Tự kiểm · Dữ liệu đã tới nhưng CPU vẫn bận</summary><p>Luồng đã được đánh thức có thể đang runnable. Để biết có tắc CPU hay chưa, đo khoảng từ lúc được đánh thức đến khi thực sự được chạy. Việc đọc socket cũng có thể phải kiểm lại nếu một luồng khác đã đọc dữ liệu trước.</p>
-</details><p><strong>Khi cần đọc tài liệu Linux.</strong> Kernel giữ metadata về task và tham chiếu tới các tài nguyên liên quan. Sách thường gọi phần thông tin điều khiển tiến trình là PCB. Trong Linux có thể bắt đầu đọc từ <code>task_struct</code>. Tên này hữu ích khi đọc code kernel hoặc công cụ chẩn đoán.</p>
+<summary>Tự kiểm · Dữ liệu đã tới nhưng CPU vẫn bận</summary><p>Thread đã được đánh thức có thể đang runnable. Đo thời gian từ lúc kernel đánh thức thread đến lúc scheduler cấp CPU. Khi chạy lại, thread có thể phải chờ lần nữa nếu thread khác đã đọc hết dữ liệu trên socket.</p>
+</details><p>Kernel lưu thông tin về từng task, như trạng thái chạy và các tài nguyên task dùng. <strong>Process Control Block (PCB)</strong> là tên thường dùng trong giáo trình. Khi đọc mã nguồn Linux, có thể bắt đầu từ <code>task_struct</code>.</p>
 <details>
 <summary>Tra cứu thuật ngữ về tiến trình và luồng</summary><div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -55,15 +55,15 @@
 </thead>
 <tbody><tr>
 <td>PCB/task metadata · P0</td>
-<td>Kernel cần biết thread là ai, đang ở đâu và chờ gì.</td>
-<td>Giữ trạng thái, lịch trình, quan hệ parent, và tham chiếu tới mappings/tài nguyên. PCB là khái niệm, cách bố trí tùy OS.</td>
-<td>Diagnostics như thread dump và trạng thái <code>ps</code> đọc các lát cắt khác nhau của vòng đời này.</td>
+<td>Kernel cần theo dõi danh tính và trạng thái của task.</td>
+<td>Kernel lưu trạng thái scheduling, quan hệ parent và tham chiếu đến memory mappings cùng các tài nguyên khác. Cấu trúc cụ thể tùy OS.</td>
+<td>Dùng <code>ps</code> để xem trạng thái ở một thời điểm. Dùng thread dump để xem thread đang thực thi hoặc đang chờ ở đâu nếu runtime hỗ trợ.</td>
 </tr>
 <tr>
 <td>Ready, running, blocked · P0</td>
-<td>Scheduler cần tách thread có thể chạy khỏi thread đang chờ.</td>
-<td>Ready → running khi được chọn. Running → ready khi preempt. Running → blocked khi chờ sự kiện. Wakeup đưa blocked → runnable.</td>
-<td>Wakeup latency gồm thời gian đến lúc thực sự được dispatch. Trong <code>ps</code> Linux, <code>R</code> bao gồm running và runnable.</td>
+<td>Scheduler chọn trong số các thread đã sẵn sàng.</td>
+<td>Dispatch đưa ready → running. Preemption có thể đưa running → ready. Chờ sự kiện đưa running → blocked. Khi kernel đánh thức thread, blocked → runnable.</td>
+<td>Đo riêng thời gian chờ sự kiện và thời gian từ wake-up đến dispatch. Trong <code>ps</code> trên Linux, <code>R</code> gồm cả running và runnable.</td>
 </tr>
 <tr>
 <td>Context switch · P0</td>
@@ -107,7 +107,7 @@
 <td>The runtime multiplexes user-level tasks over several kernel threads. Blocking and parallelism depend on how the runtime assigns that work.</td>
 </tr>
 </tbody></table></div>
-<p><strong>Ghi nhớ.</strong> User-level thread là đơn vị runtime quản lý. Kernel thread là đơn vị kernel có thể lập lịch. <a href="17-concurrency-runtime.html">Compare runtime execution models</a></p>
+<p>Runtime quản lý <strong>user-level thread</strong>. Kernel có thể lập lịch cho <strong>kernel thread</strong>. <a href="17-concurrency-runtime.html">So sánh các mô hình thực thi</a></p>
 <h2 id="phần-2--lifetime-and-context-switching">Phần 2 · Lifetime and context switching</h2>
 <p><a id="cơ-chế-context-switch-và-vòng-đời"></a></p>
 <p><a id="mục-21--chuyển-ngữ-cảnh-diễn-ra-thế-nào"></a></p>
@@ -117,21 +117,23 @@
             │   preempt│ waits on I/O/lock
             └──── wake ┴── blocked
 </code></pre>
-<p>Giả sử A đang chạy và gọi <code>read</code> trong khi socket chưa có dữ liệu. A đi vào kernel rồi ngủ để đợi. CPU có thể chạy B trong lúc đó. Khi chọn B, kernel lưu phần trạng thái cần để A tiếp tục về sau, rồi khôi phục trạng thái của B. Việc chuyển giữa hai đường thực thi đó là <strong>context switch</strong>.</p>
-<p>Khi dữ liệu tới, A được đánh thức. Nếu lúc đó B vẫn đang chạy và scheduler chưa chuyển sang A, A nằm trong nhóm runnable. Khi A được cấp CPU, nó tiếp tục từ phần việc kernel đã lưu. Kể bằng lời: <strong>A đợi dữ liệu → dữ liệu tới → A đợi CPU → A chạy lại</strong>.</p>
-<p><strong>Đi sâu khi đã vẽ được timeline.</strong> Lệnh syscall chuyển từ user mode vào kernel mode. Kernel có thể trả về cùng luồng nếu không cần đổi task. Khi chuyển sang task thuộc address space khác, có thể phải đổi thông tin dịch địa chỉ. Việc giữ lại mục TLB phụ thuộc kiến trúc và hệ điều hành. Thời gian khôi phục cache/TLB cũng phụ thuộc workload.</p>
+<p>Thread A gọi blocking <code>read</code> khi socket chưa có dữ liệu. Kernel đưa A vào trạng thái blocked và chọn B chạy. Kernel lưu trạng thái cần thiết để A chạy tiếp về sau, rồi khôi phục trạng thái của B. Lần chuyển từ A sang B là một <strong>context switch</strong>.</p>
+<p>Khi dữ liệu đến, kernel đánh thức A. A ở trạng thái runnable tới khi scheduler cấp CPU. Sau đó A tiếp tục xử lý lệnh đọc đang dở.</p>
+<p>Một <strong>system call</strong> chuyển CPU từ user mode sang kernel mode. Kernel có thể xử lý xong và trả về cùng thread. Nếu scheduler chọn task thuộc address space khác, kernel có thể phải đổi thông tin dịch địa chỉ. Việc giữ lại các mục TLB phụ thuộc kiến trúc và hệ điều hành. Chi phí nạp lại cache và TLB còn tùy workload.</p>
 <p><a id="sinh-ra-thay-image-và-thu-dọn"></a></p>
 <p><a id="mục-22--tạo-chạy-và-thu-dọn-một-tiến-trình"></a></p>
 <h3 id="mục-22--fork-exec-and-wait">Mục 2.2 · Fork, exec and wait</h3>
-<p lang="en">Create a child, load a program and collect an exit status are separate operations. Follow the PID through <code>fork</code>, <code>execve</code> and <code>wait</code> to see which operation affects which state.</p><p>Trong child của <code>fork</code>, return value bằng 0, còn parent nhận PID child nếu thành công. Hai tiến trình có thể trỏ cùng frame ban đầu. Ghi vào trang riêng dùng copy-on-write có thể fault và tách bản sao. FD table mới vẫn có thể tham chiếu cùng open file description, nên offset có thể được chia sẻ. <code>exec</code> không tự đóng mọi FD. Cờ close-on-exec tránh vô tình giữ đầu ghi pipe qua exec. Khi tất cả writer đóng và buffer đã cạn, reader thấy EOF.</p>
-<p>Zombie là process đã kết thúc và còn exit status để parent thu. Orphan là child còn tồn tại sau khi parent rời, được reparent theo cơ chế OS, trên Linux có thể đến subreaper hoặc PID 1 thích hợp. Zombie hàng loạt là dấu hiệu parent chưa reap đúng, không cần xử lý bằng cách signal zombie. Trong chương trình đa luồng, sau <code>fork</code> chỉ thread gọi tồn tại ở child. Đoạn child trước <code>exec</code> cần tuân theo giới hạn an toàn của POSIX vì lock có thể được thừa hưởng ở trạng thái đang giữ.</p>
+<p lang="en">Create a child, load a program and collect an exit status are separate operations. Follow the PID through <code>fork</code>, <code>execve</code> and <code>wait</code> to see which operation affects which state.</p><p>Khi <code>fork</code> thành công, child nhận giá trị trả về là 0. Parent nhận PID của child. Hai process có thể dùng chung các physical frame lúc đầu. Khi một process ghi vào page có copy-on-write, lần ghi có thể gây page fault để kernel tạo bản sao riêng.</p>
+<p>FD table của child có thể tham chiếu đến cùng open file description với parent, nên hai process có thể dùng chung file offset. File descriptor có cờ close-on-exec sẽ được đóng khi <code>exec</code> thành công. Cờ này giúp tránh giữ lại đầu ghi của pipe ngoài ý muốn. Reader chỉ nhận EOF khi mọi đầu ghi đã đóng và pipe đã hết dữ liệu.</p>
+<p><strong>Zombie process</strong> đã kết thúc nhưng parent chưa lấy exit status. Nếu có nhiều zombie, kiểm tra cách parent gọi <code>wait</code>. <strong>Orphan process</strong> vẫn tồn tại sau khi parent kết thúc. Trên Linux, parent mới có thể là subreaper hoặc PID 1 tương ứng.</p>
+<p>Nếu một process có nhiều thread gọi <code>fork</code>, chỉ thread gọi <code>fork</code> tồn tại trong child. Child vẫn có thể kế thừa lock đang bị giữ. Vì vậy, mã chạy trong child trước <code>exec</code> phải tuân thủ các giới hạn an toàn của POSIX.</p>
 <h3 id="mục-23--worked-example--split-one-wait-into-two">Mục 2.3 · Worked example · Split one wait into two</h3>
 <div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
 <p>At <code>0 ms</code>, a thread blocks while reading from a socket. Data arrives and the thread becomes runnable at <code>8 ms</code>. It starts running again at <code>11 ms</code>. In this simplified trace, the worker spends <strong>8 ms blocked</strong> and <strong>3 ms runnable off CPU</strong>.</p>
 <p>A wake-up makes the thread eligible to run. The dispatch at <code>11 ms</code> is the moment it actually gets CPU time. If a second trace shows a wake-up at <code>8 ms</code> and dispatch at <code>20 ms</code>, start by investigating the extra ready-queue delay.</p>
 </div><div lang="vi"><p><strong>Tiếng Việt</strong></p>
-<p>Tại <code>0 ms</code>, một thread phải chờ khi đọc socket. Đến <code>8 ms</code>, dữ liệu tới và thread chuyển sang runnable. Đến <code>11 ms</code>, nó mới được chạy tiếp. Theo trace đơn giản này, thread có <strong>8 ms blocked</strong> và <strong>3 ms runnable nhưng chưa có CPU</strong>.</p>
-<p>Wake-up đưa thread về trạng thái có thể chạy. Dispatch ở <code>11 ms</code> mới cấp CPU cho nó. Nếu trace thứ hai vẫn wake-up ở <code>8 ms</code> nhưng đến <code>20 ms</code> mới dispatch, hãy bắt đầu bằng đoạn chờ CPU vừa dài thêm.</p>
+<p>Tại <code>0 ms</code>, thread chờ dữ liệu trên socket. Tại <code>8 ms</code>, dữ liệu đến và kernel đánh thức thread. Tại <code>11 ms</code>, scheduler cấp CPU. Thread chờ dữ liệu <strong>8 ms</strong> và chờ CPU thêm <strong>3 ms</strong>.</p>
+<p>Nếu kernel vẫn đánh thức thread tại <code>8 ms</code> nhưng scheduler cấp CPU tại <code>20 ms</code>, thời gian chờ CPU tăng lên <strong>12 ms</strong>. Hai trace cho thấy thời gian chờ dữ liệu bằng nhau.</p>
 </div></div><p><a href="03-cpu-scheduling.html#ph%E1%BA%A7n-1--runnable-tasks-and-dispatch">Next · Queueing for the CPU</a></p>
 <p><a id="phần-3--trao-đổi-dữ-liệu-giữa-các-tiến-trình"></a></p>
 <h2 id="phần-3--descriptors-and-the-bridge-to-ipc">Phần 3 · Descriptors and the bridge to IPC</h2>
@@ -172,28 +174,28 @@
 <td>Delivery/mask, handler constraints và coalescing của signal thường</td>
 </tr>
 </tbody></table></div>
-<p>Ví dụ API dùng Unix socket để gửi event cho writer process. Khi writer chậm, socket buffer đầy và sender có thể block hoặc nhận <code>EAGAIN</code>. Xử lý bằng queue giới hạn, backpressure và timeout phù hợp. Nếu thay bằng ring buffer shared memory, vẫn cần giải quyết cách công bố slot đầy, wraparound và xử lý producer chết giữa chừng.</p>
+<p>Ví dụ API dùng Unix socket để gửi event cho process ghi dữ liệu. Khi process này đọc chậm, socket buffer có thể đầy. Nếu socket hoạt động ở chế độ blocking, bên gửi có thể phải chờ. Ở chế độ non-blocking, lệnh gửi có thể trả về <code>EAGAIN</code>. Giới hạn queue và dùng backpressure để giảm tốc bên gửi. Nếu thay socket bằng ring buffer trong shared memory, hai process cần thống nhất cách đánh dấu slot đã ghi, cách quay về đầu buffer và cách xử lý khi producer dừng giữa lần ghi.</p>
 <p><a id="bài-tập-vòng-đời-của-worker"></a></p>
 <p><a id="mục-32--theo-một-pipe-từ-lúc-mở-đến-khi-báo-hết-dữ-liệu"></a></p>
 <h3 id="mục-32--worked-example--trace-a-pipe-to-eof">Mục 3.2 · Worked example · Trace a pipe to EOF</h3>
-<p lang="en">Follow ownership of the read and write descriptors across both child processes and the shell. The next chapter on IPC compares pipes with message queues, sockets and shared memory.</p><p>Một shell chạy pipeline <code>producer | consumer</code>. Shell tạo pipe rồi chuẩn bị hai child. Producer chỉ giữ đầu ghi và trỏ FD 1 vào đó. Consumer chỉ giữ đầu đọc và trỏ FD 0 vào đó. Shell đóng cả hai đầu pipe sau khi đã sắp FD cho children.</p>
-<p>Trong lúc không có dữ liệu nhưng writer còn mở, consumer đọc blocking và ngủ. Khi producer exit, các FD của nó đóng. Consumer đọc hết dữ liệu đã buffer rồi nhận EOF và có thể exit, sau đó shell thu status của hai child.</p>
-<p>Nếu shell còn giữ một bản sao của đầu ghi, điều kiện EOF chưa đạt dù producer đã chết.</p>
-<p><strong>Tự kiểm tra.</strong> Nếu consumer chậm, burst ghi lớn có thể làm pipe đầy và khiến producer block. Backpressure xuất hiện ở ranh giới pipe. Lúc ấy, cả việc người đọc chậm và phụ thuộc I/O của người đọc đáng đo trước khi tăng buffer. Một buffer lớn chỉ hấp thụ burst tạm thời nếu tốc độ trung bình của producer vượt consumer.</p>
+<p lang="en">Follow ownership of the read and write descriptors across both child processes and the shell. The next chapter on IPC compares pipes with message queues, sockets and shared memory.</p><p>Để chạy <code>producer | consumer</code>, shell tạo một pipe và hai child process. Shell nối stdout (FD 1) của producer với đầu ghi. Shell nối stdin (FD 0) của consumer với đầu đọc. Mỗi child đóng đầu pipe mình không dùng. Sau khi thiết lập xong, shell đóng cả hai đầu pipe của mình.</p>
+<p>Khi pipe rỗng mà đầu ghi vẫn mở, blocking <code>read</code> của consumer phải chờ. Khi producer kết thúc, kernel đóng các file descriptor của nó. Consumer đọc hết dữ liệu còn trong pipe rồi nhận EOF. Sau khi hai child kết thúc, shell lấy exit status của chúng.</p>
+<p>Nếu shell vẫn giữ đầu ghi, consumer chưa nhận được EOF dù producer đã kết thúc.</p>
+<p><strong>Khi consumer đọc chậm.</strong> Một đợt ghi có thể làm đầy pipe. Producer phải chờ consumer đọc bớt dữ liệu. Đó là <strong>backpressure</strong>. Tăng buffer giúp chứa thêm dữ liệu trong đợt ghi ngắn. Nếu producer ghi nhanh hơn consumer trong thời gian dài, buffer lớn hơn cũng sẽ đầy.</p>
 <h2 id="ôn-tập-chương-2">Ôn tập chương 2</h2>
 <p><a id="thực-hành-và-tóm-tắt"></a></p>
 <h3 id="tóm-tắt-và-thực-hành">Tóm tắt và thực hành</h3>
-<p>Dự đoán process state trong <a href="12-hands-on-labs.html#lab-03--process-state">lab 03</a> và điều kiện EOF trong <a href="12-hands-on-labs.html#lab-04--ipc-v%C3%A0-eof">lab 04</a>. Tự vẽ lần lượt kernel entry, wait, wakeup, scheduling và return-to-user của chính worker. Với mỗi bước, nói thread nào đang chạy và dữ liệu nào chuyển chủ.</p>
-<p>Nhớ mô hình <strong>process giữ tài nguyên, thread giữ execution state</strong>. Runnable đủ điều kiện dùng CPU. Sleeping chờ một sự kiện hoặc điều kiện. Syscall và context switch là hai lớp khác nhau. <code>fork</code> sinh child, <code>exec</code> thay image và <code>wait</code> lấy exit state.</p>
+<p>Dự đoán trạng thái của process trong <a href="12-hands-on-labs.html#lab-03--process-state">lab 03</a> và thời điểm reader nhận EOF trong <a href="12-hands-on-labs.html#lab-04--ipc-v%C3%A0-eof">lab 04</a>. Vẽ lại lần gọi <code>read</code> ở đầu bài. Đánh dấu lúc thread vào kernel, chờ dữ liệu, được đánh thức, nhận CPU và quay về user mode.</p>
+<p>Process quản lý tài nguyên dùng chung. Mỗi thread có trạng thái thực thi riêng. System call chuyển quyền thực thi vào kernel. Context switch đổi task đang chạy. <code>fork</code> tạo child, <code>exec</code> thay chương trình đang chạy và <code>wait</code> lấy exit status của child.</p>
 <p><a id="interview-qa"></a></p>
 <p><a id="phong-van"></a></p>
 <p><a id="tab-phong-van"></a></p>
 <h3 id="câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</h3>
 <details>
-<summary><span lang="en">A thread woke up at 8 ms and ran at 20 ms. Where would you look?</span> · <span lang="vi">Thread đã wake-up ở 8 ms mà đến 20 ms mới chạy. Bạn kiểm tra đâu?</span></summary><div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
+<summary><span lang="en">A thread woke up at 8 ms and ran at 20 ms. Where would you look?</span> · <span lang="vi">Kernel đánh thức thread tại 8 ms. Đến 20 ms thread mới chạy. Bạn kiểm tra gì?</span></summary><div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
 <p>The trace shows 12 ms between wake-up and dispatch. I would look at CPU-side causes such as run-queue delay, CPU affinity, scheduling priority and cgroup throttling. I would measure time blocked before wake-up as a separate interval.</p>
 </div><div lang="vi"><p><strong>Tiếng Việt</strong></p>
-<p>Trace có 12 ms từ wake-up đến dispatch. Mình sẽ kiểm tra phía CPU, chẳng hạn thời gian chờ trong run queue, thread được chạy trên những core nào, độ ưu tiên và cgroup throttling. Thời gian bị blocked trước wake-up được đo thành một đoạn riêng.</p>
+<p>Thread chờ CPU 12 ms sau khi được đánh thức. Tôi sẽ kiểm tra run queue, CPU affinity, scheduling priority và cgroup throttling. Tôi đo riêng thời gian thread chờ sự kiện trước khi được đánh thức.</p>
 </div></div></details><ul class="interview-questions" role="list"><li><span class="question-meta">PR01</span><p class="interview-question" lang="en">What is a process?</p><details><summary>Xem đáp án PR01</summary><div lang="en">A process is a running program instance and a resource container. It has an address space, OS-managed resources, and at least one execution thread while running.</div></details></li><li><span class="question-meta">PR02</span><p class="interview-question" lang="en">Compare process and thread.</p><details><summary>Xem đáp án PR02</summary><div lang="en">A process provides a resource and isolation boundary. Threads are schedulable execution flows with separate registers and stacks, usually sharing the process address space and descriptors.</div></details></li><li><span class="question-meta">PR03</span><p class="interview-question" lang="en">What is stored in a PCB?</p><details><summary>Xem đáp án PR03</summary><div lang="en">It holds or points to execution and management information such as identity, scheduling state and memory metadata. The exact split between per-thread and shared process structures varies by operating system.</div></details></li><li><span class="question-meta">PR04</span><p class="interview-question" lang="en">What happens in a context switch?</p><details><summary>Xem đáp án PR04</summary><div lang="en">The kernel preserves the outgoing task's execution state and restores another task. Address space context may also change, and working-set disruption can add overhead.</div></details></li><li><span class="question-meta">PR05</span><p class="interview-question" lang="en">What happens on blocking I/O?</p><details><summary>Xem đáp án PR05</summary><div lang="en">The thread waits for the needed event and another task can run. A wakeup makes the waiting thread eligible to run. Dispatch is a separate scheduling decision.</div></details></li><li><span class="question-meta">PR06</span><p class="interview-question" lang="en">How do fork and exec differ?</p><details><summary>Xem đáp án PR06</summary><div lang="en">Fork creates a child. Exec replaces the program image of the caller and keeps its PID. A typical shell combines them for an external command.</div></details></li><li><span class="question-meta">PR07</span><p class="interview-question" lang="en">How does copy-on-write help fork?</p><details><summary>Xem đáp án PR07</summary><div lang="en">Parent and child can share physical pages until a private write needs a copy. This is useful when a child soon calls exec and never modifies most inherited pages.</div></details></li><li><span class="question-meta">PR08</span><p class="interview-question" lang="en">Compare a zombie and an orphan.</p><details><summary>Xem đáp án PR08</summary><div lang="en">A zombie has exited and keeps status for its parent to collect. An orphan loses its original parent and can continue running under a new parent.</div></details></li><li><span class="question-meta">PR09</span><p class="interview-question" lang="en">When would you choose shared memory over sockets?</p><details><summary>Xem đáp án PR09</summary><div lang="en">I would consider it for a local, measured data-copy bottleneck if I can manage the layout, synchronization and crash recovery. A socket keeps ownership and process failure boundaries simpler.</div></details></li><li><span class="question-meta">PR10</span><p class="interview-question" lang="en">Why does a pipe reader fail to see EOF?</p><details><summary>Xem đáp án PR10</summary><div lang="en">EOF requires every write end to close after buffered data is consumed. A duplicate or inherited write descriptor can keep the pipe open.</div></details></li></ul>
 <p><a id="follow-up"></a></p>
 <h3 id="câu-hỏi-đào-sâu">Câu hỏi đào sâu</h3>
@@ -204,14 +206,14 @@
 </ul>
 <details>
 <summary>Đối chiếu lời giải follow-up</summary><ul>
-<li><strong>PR04.</strong> Hai threads cùng process thường dùng chung address space; áp lực đổi address space có thể thấp hơn switch sang process khác. TLB/cache locality vẫn tùy working set, từng core, migration và tagging của phần cứng.</li>
-<li><strong>PR07.</strong> Private writable mappings có thể dùng copy-on-write sau fork. Shared mappings vẫn chia sẻ theo hợp đồng. Một read-only mapping có thể dùng chung mà không cần tạo bản copy ghi.</li>
+<li><strong>PR04.</strong> Hai thread trong cùng process thường dùng chung address space, nên context switch có thể giữ cấu hình dịch địa chỉ. TLB và cache còn phụ thuộc vào dữ liệu mỗi thread đang dùng, CPU core và cách phần cứng quản lý các mục TLB.</li>
+<li><strong>PR07.</strong> Private writable mapping có thể dùng copy-on-write sau <code>fork</code>. Với shared mapping, parent và child tiếp tục dùng chung vùng được ánh xạ. Read-only mapping có thể dùng chung vì hai bên chỉ đọc.</li>
 <li><strong>PR10.</strong> Close-on-exec tự đóng FD khi exec thành công. Nếu child không exec, FD vẫn mở. Đóng ngay đầu pipe thừa sau fork để reader có thể thấy EOF khi writers kết thúc.</li>
 </ul>
 </details><p><a id="production-và-lỗi-suy-luận"></a></p>
 <h3 id="tình-huống-thực-tế">Tình huống thực tế</h3>
-<p>Khi API không trả lời, kiểm tra các thread ở trạng thái nào và theo dõi theo thời gian. <code>ps -L -p PID -o pid,tid,stat,wchan:24,comm</code> cho snapshot. <code>wchan</code> có thể bị hạn chế và chỉ biểu thị điểm chờ tại thời điểm đó. Với worker block, liên hệ runtime/thread dump và span của dependency. Với nhiều runnable thread, kiểm tra run queue theo CPU/quota. Trạng thái <code>D</code> là uninterruptible sleep, thường liên quan I/O trong nhiều trường hợp và cũng có thể có nguyên nhân kernel khác.</p>
-<p>Context switch nhiều có thể là hệ quả của workload I/O lành mạnh. So với baseline, throughput và thời gian chờ. Fork tạo process mới nhưng private memory dùng COW ở nhiều mapping. Chi phí fork lớn vẫn có thể đến từ page tables và metadata. Hai process nhận cùng số FD có thể đang dùng các open file description khác nhau.</p>
+<p>Khi API chậm phản hồi, dùng <code>ps -L -p PID -o pid,tid,stat,wchan:24,comm</code> để xem trạng thái từng thread tại một thời điểm. <code>wchan</code> có thể cho biết thread đang chờ ở đâu trong kernel nếu hệ thống cho phép xem. Với thread đang blocked, đối chiếu thread dump và trace của dịch vụ mà API đang chờ. Nếu nhiều thread đang runnable, kiểm tra run queue theo CPU và CPU quota. Trạng thái <code>D</code> là uninterruptible sleep. I/O là một nguyên nhân thường gặp.</p>
+<p>Workload thường xuyên chờ I/O có thể tạo nhiều context switch dù hệ thống vẫn hoạt động bình thường. So tốc độ context switch, throughput và thời gian chờ với các số đo ở mức tải tương đương. Nếu <code>fork</code> chậm dù phần lớn page dùng copy-on-write, kiểm tra chi phí xử lý page table và metadata. Số FD chỉ có ý nghĩa trong FD table của từng process. Hai process có cùng số FD vẫn có thể trỏ đến hai open file description khác nhau.</p>
 <h2 id="đọc-thêm">Đọc thêm</h2>
 <ul>
 <li>Process abstraction, API và direct execution. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>

@@ -20,7 +20,7 @@
     O --&gt;|"một đơn có nhiều dòng"| I["Dòng sản phẩm · order_items"]
     O --&gt;|"tổng tiền đã chốt ở mức một đơn"| T["orders.total_cents"]
 </code></pre>
-<p><strong>Bằng chữ.</strong> Customer có nhiều orders, mỗi order có nhiều items. <code>orders.total_cents</code> thuộc đơn. Khi chuyển sang từng item, giá của đơn có thể xuất hiện lại trên nhiều hàng kết quả.</p>
+<p>Customer có nhiều orders, mỗi order có nhiều items. <code>orders.total_cents</code> thuộc đơn. Khi chuyển sang từng item, giá của đơn có thể xuất hiện lại trên nhiều hàng kết quả.</p>
 <h3 id="khóa-trả-lời-câu-hỏi-nào">Khóa trả lời câu hỏi nào?</h3>
 <p><code>orders.id</code> là <strong>primary key</strong> vì nó nhận diện một đơn và phải duy nhất, khác NULL. <code>orders.customer_id</code> là <strong>foreign key</strong> vì nó chỉ đến khách hàng đã tồn tại. <code>order_items</code> có thể dùng khóa hai cột <code>(order_id, line_no)</code>: hai đơn cùng có dòng số 1, nhưng một đơn chỉ có một dòng số 1. Dùng <code>CHECK</code> cho điều kiện ngay trên hàng, chẳng hạn giá không âm. Điều kiện dùng nhiều hàng cần một thiết kế bổ sung, như phần transaction bên dưới.</p>
 <p><strong>Vì sao lại cần DB kiểm?</strong> Hai phiên bản ứng dụng, một batch job và một request đều có thể ghi cùng bảng. Constraint đặt ở nơi cả ba cùng đi qua. Trong PostgreSQL, primary key tạo unique B-tree index hỗ trợ enforcement. Foreign key xác nhận quan hệ. Nếu truy vấn thường tìm đơn theo <code>customer_id</code>, xem workload rồi cân nhắc index ở phía order. <a href="https://www.postgresql.org/docs/18/ddl-constraints.html">PostgreSQL · Constraints</a></p>
@@ -146,14 +146,14 @@ RETURNING available;
 <p>Tạo unique constraint trên <code>(tenant_id, idempotency_key)</code> khi dùng key theo tenant. Ghi kết quả cùng transaction với order. Khi retry key cũ, đối chiếu payload phù hợp với policy và trả kết quả đã commit. Sau deadlock, retry toàn transaction. Nếu còn gửi thông báo ra ngoài, cân nhắc transactional outbox và xử lý duplicate ở consumer. <a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL Transaction Isolation</a> · <a href="https://www.postgresql.org/docs/18/explicit-locking.html">Explicit Locking</a></p>
 <p>Nếu đang phân vân nên giữ một đơn theo mã gửi lại hay theo mã checkout, thử ca hai tab và kho vẫn còn hàng. Dữ kiện này cho thấy vì sao kiểm tồn kho vẫn có thể để lọt hai đơn cho cùng checkout. <a href="49-checkout-evidence.html#2--c%C3%B9ng-m%C3%B3n-h%C3%A0ng-v%C3%AC-sao-c%C3%B3-ba-lo%E1%BA%A1i-m%C3%A3">So ba loại mã trong checkout</a></p>
 <h3 id="mvcc--vì-sao-hai-lần-đọc-có-thể-thấy-hai-số-tồn-kho">MVCC · Vì sao hai lần đọc có thể thấy hai số tồn kho?</h3>
-<p>Khi một giao dịch đổi tồn kho từ 1 xuống 0, PostgreSQL tạo một <strong>phiên bản hàng</strong> mới. Phiên bản chứa số 1 vẫn có thể phục vụ người đang đọc. Mỗi câu <code>SELECT</code> thông thường dùng một <strong>snapshot</strong> để xác định những thay đổi từ giao dịch khác mà nó được thấy. Vì vậy, người đọc có thể tiếp tục đọc số 1 trong khi người mua đang cập nhật đúng hàng đó. <a href="https://www.postgresql.org/docs/18/mvcc-intro.html">PostgreSQL về MVCC</a></p>
-<p>Giả sử tồn kho đã commit là 1. Phiên A chỉ đọc. Theo dõi cùng một lịch dưới hai mức cô lập của A và dự đoán kết quả ở bước 3.</p>
+<p>Khi một transaction đổi tồn kho từ 1 xuống 0, PostgreSQL tạo một <strong>row version</strong> mới. Row version cũ vẫn giữ giá trị 1. Mỗi lệnh <code>SELECT</code> dùng một <strong>snapshot</strong> để xác định row version nào nó được phép đọc. Vì vậy, một transaction có thể đọc giá trị cũ trong lúc transaction khác đang cập nhật cùng một row. <a href="https://www.postgresql.org/docs/18/mvcc-intro.html">PostgreSQL về MVCC</a></p>
+<p>Giả sử tồn kho ban đầu là 1 và đã được commit. Session A đọc hai lần. Giữa hai lần đọc, session B cập nhật tồn kho. Dự đoán kết quả ở bước 3 với hai isolation level của A.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th scope="col">Bước</th>
-<th scope="col">Phiên A</th>
-<th scope="col">Phiên B</th>
+<th scope="col">Session A</th>
+<th scope="col">Session B</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -172,8 +172,10 @@ RETURNING available;
 <td></td>
 </tr>
 </tbody></table></div>
-<p>Ở <strong>Read Committed</strong>, lần đọc thứ hai lấy snapshot mới sau khi B commit, nên A thấy <strong>0</strong>. Ở <strong>Repeatable Read</strong>, lần đọc đầu tiên ở bước 1 đã xác lập snapshot cho giao dịch. A vẫn thấy <strong>1</strong>. Nếu A chỉ mới <code>BEGIN</code> ở bước 1 và để đến sau khi B commit mới thực hiện lệnh đọc đầu tiên, cả hai mức đều thấy <strong>0</strong>. <a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL về transaction isolation</a></p>
-<p>Điều này giải thích công việc của <strong>VACUUM</strong>. Trong lượt Repeatable Read, snapshot của A còn có thể cần phiên bản chứa số 1 nên VACUUM phải giữ phiên bản ấy. Khi không còn giao dịch nào có thể thấy nó, VACUUM có thể thu hồi chỗ cho bảng dùng lại. Kích thước tệp trên đĩa thường vẫn giữ nguyên. Một truy vấn đọc lâu hoặc một giao dịch giữ snapshot cũ có thể khiến nhiều phiên bản trên bảng cập nhật thường xuyên phải chờ dọn. Khi chẩn đoán, cần xác định snapshot nào còn được giữ thay vì chỉ nhìn thời gian từ lúc mở giao dịch. <a href="https://www.postgresql.org/docs/18/routine-vacuuming.html#VACUUM-FOR-SPACE-RECOVERY">PostgreSQL về thu hồi dung lượng</a></p>
+<p>Với <strong>Read Committed</strong>, lần đọc thứ hai dùng snapshot mới sau khi B commit. A thấy <strong>0</strong>. Với <strong>Repeatable Read</strong>, A dùng lại snapshot đã lấy ở lần đọc đầu, nên vẫn thấy <strong>1</strong>.</p>
+<p>Nếu A chỉ gọi <code>BEGIN</code> ở bước 1 và đợi B commit mới chạy lệnh <code>SELECT</code> đầu tiên, A sẽ thấy <strong>0</strong> ở cả hai isolation level trong ví dụ này. <a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL về transaction isolation</a></p>
+<p><strong>VACUUM</strong> phải giữ phiên bản chứa giá trị 1 khi snapshot của A vẫn đọc được phiên bản đó. Sau khi không còn transaction nào có thể đọc phiên bản cũ, VACUUM có thể thu hồi phần dung lượng đó để bảng dùng lại. Kích thước file trên đĩa thường giữ nguyên.</p>
+<p>Bảng được cập nhật thường xuyên có thể tích lại nhiều row version cũ nếu một transaction giữ snapshot lâu. Khi điều tra, kiểm tra snapshot nào vẫn còn được dùng. Thời gian từ lúc gọi <code>BEGIN</code> chưa đủ để xác định nguyên nhân. <a href="https://www.postgresql.org/docs/18/routine-vacuuming.html#VACUUM-FOR-SPACE-RECOVERY">PostgreSQL về thu hồi dung lượng</a></p>
 <h3 id="wal--vì-sao-commit-có-thể-trả-trước-khi-ghi-trang-dữ-liệu">WAL · Vì sao COMMIT có thể trả trước khi ghi trang dữ liệu?</h3>
 <p><strong>Write-ahead log (WAL)</strong> ghi lại các thay đổi cần để khôi phục bảng và index. PostgreSQL có thể sửa trang trong bộ đệm trước. Trước khi ghi một trang đã sửa vào tệp dữ liệu, PostgreSQL phải đồng bộ bản ghi WAL mô tả thay đổi đó.</p>
 <p>Với một giao dịch ghi thông thường trên PostgreSQL, giả sử <code>fsync=on</code> và <code>synchronous_commit=on</code> trên một máy độc lập, đường xác nhận đi như sau.</p>

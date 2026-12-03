@@ -80,7 +80,8 @@
 <td>Cần bộ nhớ cho bảng trang. Phần dư trong đơn vị cấp phát vẫn có thể bị bỏ trống.</td>
 </tr>
 </tbody></table></div>
-<p><strong>Phân mảnh ngoài (external fragmentation)</strong> là chỗ trống bị tách thành nhiều khoảng rời. Nếu có hai khoảng trống 4 KiB, một yêu cầu cần 8 KiB <strong>liền nhau</strong> vẫn có thể thất bại. <strong>Phân mảnh trong (internal fragmentation)</strong> là chỗ bỏ trống bên trong khối đã cấp. Nếu mô hình cấp riêng một page 4 KiB cho dữ liệu 3 KiB, còn dư 1 KiB trong page. Allocator của ứng dụng có thể đặt nhiều đối tượng nhỏ trong cùng page. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-segmentation.pdf">OSTEP · Segmentation</a> · <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf">OSTEP · Free-Space Management</a></p>
+<p><strong>External fragmentation</strong> xảy ra khi vùng trống bị chia thành nhiều khoảng rời. Hai khoảng trống 4 KiB đủ tổng dung lượng nhưng không đáp ứng được yêu cầu 8 KiB liền nhau.</p>
+<p><strong>Internal fragmentation</strong> là phần trống bên trong khối đã cấp. Nếu hệ thống cấp riêng một page 4 KiB để giữ 3 KiB dữ liệu, còn dư 1 KiB trong page. Allocator của ứng dụng có thể đặt nhiều đối tượng nhỏ trong cùng page. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-segmentation.pdf">OSTEP · Segmentation</a> · <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf">OSTEP · Free-Space Management</a></p>
 <p><a id="phần-2--từ-địa-chỉ-đến-dữ-liệu"></a></p>
 <h2 id="phần-2--translation-from-virtual-to-physical">Phần 2 · Translation from virtual to physical</h2>
 <p><a id="từ-địa-chỉ-ảo-đến-fault-handler"></a></p>

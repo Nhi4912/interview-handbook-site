@@ -24,7 +24,7 @@
     C --&gt; D["API trả trạng thái"]
     D --&gt; E["Màn hình hiện kết quả"]
 </code></pre>
-<p><strong>Bằng chữ.</strong> Trình duyệt gửi yêu cầu. API quyết định có được xử lý rồi ghi kết quả. Cơ sở dữ liệu xác nhận lần ghi. Trình duyệt chỉ hiển thị được kết quả nó nhận hoặc kiểm lại.</p>
+<p>Browser gửi request. API kiểm tra quyền và lưu kết quả vào database. Browser hiển thị kết quả khi nhận response hoặc xác nhận lại bằng một request khác.</p>
 <details>
 <summary>Tự kiểm · Chỉ thấy lỗi timeout thì biết chắc điều gì?</summary><p>Trình duyệt đã hết thời gian chờ. Có thể yêu cầu chưa tới, đang chạy hoặc đã lưu mà phản hồi chưa về. Nếu API có hỗ trợ, dùng mã của lần đặt hàng để hỏi lại kết quả. <a href="14-networking.html">Đọc tiếp Networking</a></p>
 </details><h2 id="bước-2--đã-có-dữ-liệu-sao-mã-chưa-chạy">Bước 2 · Đã có dữ liệu, sao mã chưa chạy?</h2>

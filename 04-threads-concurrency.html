@@ -24,7 +24,8 @@
 <p><a id="vấn-đề-và-mô-hình"></a></p>
 <p><a id="mục-11--vì-sao-hai-lần-cập-nhật-có-thể-chỉ-còn-một"></a></p>
 <h3 id="mục-11--reconstruct-a-lost-update">Mục 1.1 · Reconstruct a lost update</h3>
-<p lang="en">Two threads can read the same old counter value, compute the same new value and overwrite one another. The critical section is the whole read–modify–write sequence when the invariant requires those steps to be indivisible.</p><p>Hai request có thể cùng sửa bộ đếm tồn kho. Nếu cả hai đọc 1 và đều ghi 0, hệ thống ghi nhận hai đơn trong khi chỉ có một món. Mục tiêu là bảo toàn invariant <strong>chỉ accept nếu tồn kho còn đủ và trừ tồn kho đúng một lần</strong>. Bắt đầu bằng invariant và ownership rồi chọn primitive bảo vệ đoạn kiểm tra-và-cập nhật.</p>
+<p lang="en">Two threads can read the same old counter value, compute the same new value and overwrite one another. The critical section is the whole read–modify–write sequence when the invariant requires those steps to be indivisible.</p><p>Hai request cùng mua món cuối. Cả hai có thể đọc tồn kho là 1 rồi cùng ghi 0. Nếu cả hai đều tạo đơn, hệ thống bán hai món dù chỉ có một.</p>
+<p><strong>Invariant</strong> là quy tắc phải luôn đúng. Ở đây, hệ thống chỉ được chấp nhận đơn khi còn đủ hàng và phải trừ tồn kho đúng một lần cho đơn đó. Chọn cơ chế synchronization để bảo vệ cả bước kiểm tra lẫn bước cập nhật.</p>
 <p>Concurrency cho nhiều việc tiến triển xen kẽ, ngay cả với một CPU. Parallelism thực thi nhiều việc đồng thời trên nhiều execution units. Thread có PC, registers, stack và TLS riêng, đồng thời có thể truy cập heap và FD chung của process. Scheduling ở runtime có thể ánh xạ nhiều coroutine lên ít OS threads. Một coroutine block bằng syscall có thể ảnh hưởng worker OS nếu runtime chưa có cơ chế phù hợp.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -73,7 +74,7 @@
 </tr>
 </tbody></table></div>
 <details>
-<summary>Đổi bài · Giữ tồn kho không âm và tạo đơn nếu còn hàng</summary><p>Atomic load rồi atomic store vẫn để hai người đọc cùng tồn kho trước khi ghi. Với một process, mutex có thể bảo vệ cả kiểm và trừ. Qua nhiều app replicas, đặt điều kiện ở DB và ghi order trong cùng transaction. Nếu cùng một request gửi lại, còn phải đối chiếu identity của thao tác. <a href="15-database.html">Database</a></p>
+<summary>Đổi bài · Giữ tồn kho không âm và tạo đơn nếu còn hàng</summary><p>Atomic load và atomic store bảo vệ từng thao tác riêng. Hai request vẫn có thể cùng đọc giá trị cũ trước khi bên nào cập nhật. Trong một process, mutex có thể bảo vệ cả bước kiểm tra và trừ tồn kho. Khi có nhiều app replica, đặt điều kiện tồn kho trong database và lưu đơn trong cùng transaction. Nếu client gửi lại cùng thao tác, kiểm tra thêm idempotency key. <a href="15-database.html">Database và transactions</a></p>
 </details><p><a id="phần-2--giữ-dữ-liệu-đúng-khi-nhiều-luồng-cùng-chạy"></a></p>
 <h2 id="phần-2--synchronization-primitives">Phần 2 · Synchronization primitives</h2>
 <p><a id="đi-sâu-vào-race-visibility-và-contention"></a></p>

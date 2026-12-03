@@ -26,7 +26,7 @@
   X --&gt; S["Đối chiếu tác động rồi cập nhật state"]
   H --&gt; G
 </code></pre>
-<p><strong>Bằng chữ.</strong> Request hợp lệ vào queue. Worker giữ ownership để chạy. Model đề xuất; policy xác định có cần duyệt. Kết quả được kiểm chứng và ghi vào state. Approval áp với đúng action và phiên bản nội dung.</p>
+<p>Request hợp lệ vào queue để một worker nhận xử lý. Model đề xuất action. Policy quyết định action có cần phê duyệt hay không. Worker kiểm tra kết quả trước khi ghi state. Một lượt phê duyệt chỉ có hiệu lực với đúng action và phiên bản nội dung đã duyệt.</p>
 <h2 id="2--ví-dụ--khi-kết-quả-của-tác-động-chưa-rõ">2 · Ví dụ · Khi kết quả của tác động chưa rõ</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -41,7 +41,7 @@
 </tr>
 <tr>
 <td>Tool chắc chắn trả từ chối trước side effect</td>
-<td>Ghi failure hợp đồng. Chỉ retry khi nguyên nhân có thể hồi phục và còn budget.</td>
+<td>Ghi lại lỗi mà tool trả về. Chỉ retry khi lỗi có thể tự hết và chưa vượt retry budget.</td>
 </tr>
 <tr>
 <td>Tool timeout, có thể đã commit</td>

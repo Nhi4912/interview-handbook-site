@@ -11,12 +11,12 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a data-section href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/applied-ai.html">Applied AI</a></p><h1 id="kv-cache-và-context-window--hiểu-inference-qua-một-ví-dụ">KV cache và context window · Hiểu inference qua một ví dụ</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p><strong>Câu 5 phút.</strong> Giữ nguyên model và độ dài trung bình, số request đang sinh tăng gấp đôi. Bộ nhớ KV cache cần cho các request đó thay đổi ra sao? Nêu giả định trước khi xem phép tính.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#lượt-1--một-token-đi-qua-hai-pha">Lượt 1 · Một token đi qua hai pha</a></li><li><a href="#lượt-2--tính-bộ-nhớ-từ-số-token-đang-giữ">Lượt 2 · Tính bộ nhớ từ số token đang giữ</a></li><li><a href="#lượt-3--context-window-prompt-caching-và-chẩn-đoán">Lượt 3 · Context window, prompt caching và chẩn đoán</a></li></ul></details></nav>
-<p><strong>Tách hai câu hỏi.</strong> Bạn thấy lâu tới chữ đầu và sau đó chữ ra đều. Hỏi mất thời gian ở hàng đợi hay xử lý prompt. Nếu chữ đầu ra sớm nhưng viết tiếp chậm, kiểm phần tạo token tiếp theo. Trước khi làm bài tính bộ nhớ, hãy vẽ hai đoạn này trên một trục thời gian.</p>
+<p><strong>Câu 5 phút.</strong> Giả sử số yêu cầu đang sinh câu trả lời tăng gấp đôi. Mô hình và số token trung bình đang giữ cho mỗi yêu cầu vẫn như cũ. Bộ nhớ dùng để lưu key và value (KV cache) sẽ thay đổi thế nào? Nêu giả định trước khi tính.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#lượt-1--một-token-đi-qua-hai-pha">Lượt 1 · Một token đi qua hai pha</a></li><li><a href="#lượt-2--tính-bộ-nhớ-từ-số-token-đang-giữ">Lượt 2 · Tính bộ nhớ từ số token đang giữ</a></li><li><a href="#lượt-3--context-window-prompt-caching-và-chẩn-đoán">Lượt 3 · Context window, prompt caching và chẩn đoán</a></li></ul></details></nav>
+<p>Nếu phải chờ lâu mới thấy phần đầu câu trả lời nhưng sau đó chữ xuất hiện đều, hãy kiểm tra thời gian xếp hàng và xử lý đầu vào. Nếu chữ đầu tiên xuất hiện sớm nhưng phần còn lại đến chậm, hãy đo thời gian sinh từng token tiếp theo. Vẽ hai khoảng này trên trục thời gian trước khi tính bộ nhớ.</p>
 <h2 id="lượt-1--một-token-đi-qua-hai-pha">Lượt 1 · Một token đi qua hai pha</h2>
-<p>Ở decoder-only Transformer với causal attention, mỗi token được xử lý thành query, key và value tại từng layer. <strong>Prefill</strong> xử lý prompt và tạo KV cho các vị trí đã thấy.</p>
-<p>Ở <strong>decode</strong>, model tính KV cho token mới rồi dùng query hiện tại với KV đã có trong phạm vi attention. Cache giúp tái sử dụng key và value của token cũ. Công việc attention với context dài vẫn có chi phí.</p>
-<p>Sau khi request kết thúc, lifetime và khả năng tái sử dụng prefix tùy serving engine. <a href="https://huggingface.co/docs/transformers/main/en/cache_explanation">Hugging Face cache explanation</a></p>
+<p>Trong Transformer chỉ có bộ giải mã, cơ chế causal attention cho phép mỗi vị trí xét chính nó và các vị trí trước đó. Ở mỗi tầng, mô hình tính các vector query, key và value cho mỗi token. Bước <strong>prefill</strong> xử lý đầu vào và tạo key, value (KV) cho những vị trí đó.</p>
+<p>Ở bước <strong>decode</strong>, mô hình tính KV cho token mới. Query của vị trí hiện tại dùng các key và value trong phạm vi attention. Bộ nhớ đệm giúp mô hình dùng lại KV của các token cũ. Khi phải xét nhiều vị trí hơn, phép tính attention vẫn tốn tài nguyên.</p>
+<p>Khi một yêu cầu kết thúc, hệ thống chạy mô hình quyết định giữ KV trong bao lâu và có cho yêu cầu sau dùng lại phần đầu chung (prefix) hay không. <a href="https://huggingface.co/docs/transformers/main/en/cache_explanation">Hugging Face cache explanation</a></p>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     P["Prompt đã token hóa"] --&gt;|"prefill tạo K và V theo layer"| K["KV của các vị trí đã thấy"]
     N["Token mới"] --&gt;|"tính query cùng K và V mới"| A["Attention của vị trí mới"]
@@ -25,10 +25,10 @@
 </code></pre>
 <p><strong>KV cache</strong> giữ key và value đã tính để model dùng lại ở bước decode sau. Chi phí còn phụ thuộc vào số token mà attention xét, cách compute kernel đọc bộ nhớ, batching và cách lưu cache.</p>
 <h2 id="lượt-2--tính-bộ-nhớ-từ-số-token-đang-giữ">Lượt 2 · Tính bộ nhớ từ số token đang giữ</h2>
-<p>Với decoder dense, full attention, không chia sẻ prefix hay nén cache, xấp xỉ bộ nhớ lưu KV logical cho các sequence đang hoạt động:</p>
+<p>Giả sử bộ giải mã dùng kiến trúc dense, mỗi vị trí xét được toàn bộ phần trước (full attention), không chia sẻ prefix và không nén KV. Có thể ước tính số byte chứa key và value của các chuỗi đang xử lý bằng công thức sau.</p>
 <pre tabindex="0"><code class="language-text">bytes ≈ 2 × layers × KV heads × head dimension × bytes per element × sum(cached tokens)
 </code></pre>
-<p>Hệ số 2 là key và value. Dùng số <strong>KV heads</strong>, có thể ít hơn query heads trong grouped-query attention. Ví dụ giả định có 32 layers, 8 KV heads, head dimension 128 và FP16/BF16 hai byte mỗi phần tử. Khi đó:</p>
+<p>Hệ số 2 tính cả key lẫn value. Công thức dùng số <strong>KV heads</strong>, tức số nhóm tạo key và value. Trong grouped-query attention, nhiều query head có thể dùng chung một KV head. Ví dụ dưới đây giả sử mô hình có 32 tầng, 8 KV heads, mỗi head có 128 chiều và mỗi phần tử FP16/BF16 chiếm hai byte.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -49,7 +49,7 @@
 <td align="right">4 GiB</td>
 </tr>
 </tbody></table></div>
-<p>Giá trị là tổng payload theo mô hình đơn giản. Bộ nhớ thực còn có weights, activations, allocator overhead, padding, cache metadata và ảnh hưởng của cách phân bố theo thiết bị. Sliding-window attention, KV quantization, chia sẻ prefix và các kiến trúc compressed KV có thể đổi cách tính. PagedAttention quản lý cache theo blocks để giảm lãng phí cấp phát và hỗ trợ chia sẻ trong một số trường hợp. <a href="https://arxiv.org/abs/2309.06180">PagedAttention</a></p>
+<p>Bảng chỉ tính phần dữ liệu KV. Bộ nhớ thực tế còn chứa trọng số, giá trị trung gian, phần đệm và thông tin quản lý cache. Cách cấp phát và phân dữ liệu giữa các thiết bị cũng ảnh hưởng kết quả. Phải điều chỉnh phép tính nếu mô hình chỉ xét một cửa sổ trượt, lượng tử hóa hoặc nén KV, hay chia sẻ prefix. PagedAttention quản lý cache theo khối để giảm phần cấp phát bị lãng phí và cho phép chia sẻ trong một số trường hợp. <a href="https://arxiv.org/abs/2309.06180">PagedAttention</a></p>
 <details>
 <summary>Tự thử · Giảm KV heads từ 8 xuống 4, giữ mọi giả định khác</summary><p>Bộ nhớ KV payload giảm một nửa. Một request 4.096 tokens còn khoảng 256 MiB. Đây là so sánh giả định giữa hai cấu hình, còn chất lượng và hiệu năng thực cần benchmark.</p>
 </details><h2 id="lượt-3--context-window-prompt-caching-và-chẩn-đoán">Lượt 3 · Context window, prompt caching và chẩn đoán</h2>
@@ -62,7 +62,7 @@
 </thead>
 <tbody><tr>
 <td>Context window và output limit</td>
-<td>Context là giới hạn sequence theo hợp đồng của model/API. Một API có thể đặt giới hạn output riêng và quy tắc riêng cho history, tools và reasoning. Kiểm tra contract cụ thể trước khi phân ngân sách.</td>
+<td>Context window giới hạn tổng độ dài chuỗi theo quy định của mô hình hoặc API. API có thể giới hạn riêng phần sinh ra và có quy tắc riêng cho lịch sử hội thoại, công cụ và token suy luận. Kiểm tra các quy tắc này trước khi chia ngân sách token.</td>
 </tr>
 <tr>
 <td>Context dài và dùng đúng bằng chứng</td>
@@ -70,15 +70,15 @@
 </tr>
 <tr>
 <td>KV cache theo request và prompt prefix caching</td>
-<td>KV của request phục vụ decode tiếp theo. Prefix caching dùng lại computation khi request khác có prefix đủ điều kiện trên một serving system. Scope tái sử dụng tùy implementation.</td>
+<td>Khi đang sinh tiếp câu trả lời, mô hình dùng lại KV của chính yêu cầu đó. Nếu yêu cầu khác có cùng phần đầu đủ điều kiện, hệ thống có thể dùng lại phần tính toán cho prefix. Điều kiện dùng lại tùy cách triển khai.</td>
 </tr>
 <tr>
 <td>TTFT và tốc độ decode</td>
-<td>TTFT gồm network, queue, prefill và đường trả token đầu. Decode chịu batch, bandwidth, attention và bước sinh. Tách TTFT, time per output token và total latency.</td>
+<td>Thời gian đến token đầu tiên (TTFT) gồm thời gian truyền qua mạng, xếp hàng, xử lý đầu vào và trả token đầu. Tốc độ sinh tiếp còn phụ thuộc cách gom yêu cầu thành lô, băng thông và chi phí attention mỗi bước. Đo riêng TTFT, thời gian cho mỗi token đầu ra và tổng độ trễ.</td>
 </tr>
 <tr>
 <td>Lịch sử hội thoại và bộ nhớ lâu dài</td>
-<td>Giữ bao nhiêu turn trong request là quyết định context. Lưu và truy xuất dữ liệu giữa các request là quyết định storage, scope, retention và freshness.</td>
+<td>Chọn số lượt hội thoại đưa vào yêu cầu hiện tại là quyết định về ngữ cảnh. Muốn sử dụng dữ liệu qua nhiều yêu cầu, cần xác định nơi lưu, phạm vi truy cập, thời hạn lưu và cách giữ dữ liệu cập nhật.</td>
 </tr>
 </tbody></table></div>
 <p><strong>Điểm dừng.</strong> Che bảng rồi nói lại hai yếu tố làm bộ nhớ tăng. Buổi sau thử câu về TTFT ở tab phỏng vấn. <a href="22-applied-ai-start.html">Lộ trình Applied AI</a></p>

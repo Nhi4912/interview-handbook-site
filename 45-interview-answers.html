@@ -15,7 +15,7 @@
 <h2 id="câu-1--what-happens-when-a-program-runs">Câu 1 · What happens when a program runs?</h2>
 <p>Một shell khởi chạy chương trình ngoài. Bước nào tạo PID? Vì sao syscall có thể kết thúc mà không có context switch sang task khác?</p>
 <details>
-<summary>Mở lời giải · Process, exec và syscall</summary><p>Shell có thể tạo child rồi child gọi <code>execve</code>. Process creation tạo PID mới, còn exec thay image của process hiện tại. Kernel map executable và bộ nhớ khởi tạo. Dynamic loader có thể nạp libraries trước khi runtime gọi <code>main</code>. Khi gọi syscall, cùng thread chuyển sang chạy mã kernel. Scheduler chỉ chọn task khác nếu hoàn cảnh cần, ví dụ thread block hoặc bị preempt.</p>
+<summary>Mở lời giải · Process, exec và syscall</summary><p>Shell có thể tạo child rồi child gọi <code>execve</code>. Process creation tạo PID mới, còn exec thay image của process hiện tại. Kernel ánh xạ executable vào bộ nhớ và chuẩn bị trạng thái ban đầu. Dynamic loader có thể nạp thư viện trước khi runtime gọi <code>main</code>. Khi gọi syscall, cùng thread chuyển sang chạy mã kernel. Scheduler chỉ chọn task khác nếu hoàn cảnh cần, ví dụ thread block hoặc bị preempt.</p>
 <blockquote lang="en">
 Process creation can create a new PID. Exec replaces the process image and preserves the process identity. A system call enters the kernel on the current thread and may return to that same thread without a task switch.
 </blockquote><p><strong>Đổi điều kiện.</strong> Pipe chưa có dữ liệu và read blocking. Thread có thể block, scheduler chạy task khác. Khi dữ liệu tới, thread trở lại runnable và còn phải được cấp CPU. <a href="02-process-management.html">Process management</a> · <a href="29-knowledge-map.html">Sơ đồ wakeup</a></p>
@@ -44,7 +44,7 @@ The join changed the grain from one row per order to one row per item. I would a
 <p>Hai khách cạnh tranh món cuối. Một request khác được gửi lại sau khi mất response. Cần bảo đảm gì ở từng trường hợp?</p>
 <p>Nếu câu hỏi còn khó, xem ba trường hợp đặt cạnh nhau rồi tự trả lời lại. <a href="49-checkout-evidence.html#2--c%C3%B9ng-m%C3%B3n-h%C3%A0ng-v%C3%AC-sao-c%C3%B3-ba-lo%E1%BA%A1i-m%C3%A3">So mã thao tác, mã checkout và SKU</a></p>
 <details>
-<summary>Mở lời giải · Invariant tồn kho và identity của thao tác</summary><p>Cạnh tranh món cuối cần conditional update trong cùng transaction với tạo order. Một lượt thay đổi hàng khi còn tồn, lượt kia chờ rồi kiểm lại điều kiện ở Read Committed. Retry cùng thao tác cần key theo tenant và kiểm payload. Khi order và kết quả của key đã commit, trả lại kết quả đó. Hai key khác nhau có thể vẫn chỉ một checkout nếu policy giới hạn theo checkout ID; cần business constraint riêng.</p>
+<summary>Mở lời giải · Invariant tồn kho và identity của thao tác</summary><p>Cạnh tranh món cuối cần conditional update trong cùng transaction với tạo order. Ở PostgreSQL Read Committed, request đến sau chờ giao dịch đang sửa hàng kết thúc rồi kiểm lại điều kiện trên phiên bản hàng mới. Retry cùng thao tác cần key theo tenant và kiểm payload. Khi order và kết quả của key đã commit, trả lại kết quả đó. Hai key khác nhau có thể vẫn chỉ một checkout nếu policy giới hạn theo checkout ID; cần business constraint riêng.</p>
 <blockquote lang="en">
 I would protect inventory with a conditional update and create the order in the same transaction. For a lost response, I would replay the committed outcome using a scoped idempotency key. A separate business constraint may protect two independently generated keys for the same checkout.
 </blockquote><p><a href="21-postgresql-transactions-lab.html">Transaction hai phiên</a> · <a href="practice/react-product/checkout.html">Case checkout</a></p>
@@ -58,7 +58,7 @@ An index is useful when it avoids enough work. If most rows qualify, following m
 </details><h2 id="câu-7--how-do-you-handle-stale-react-results">Câu 7 · How do you handle stale React results?</h2>
 <p>Request 17 cho “a”, request 18 cho “ab”. Request 18 về trước. Có thể chỉ thêm debounce để sửa lỗi không?</p>
 <details>
-<summary>Mở lời giải · Debounce, request identity và authority</summary><p>Debounce giảm số lần gửi khi người dùng đang gõ. Hai request đã được gửi vẫn có thể về sai thứ tự. Nơi commit state UI cần guard so request ID hoặc query identity với intent đang hiện hành. Scope còn phải gồm tenant hoặc các biến làm đổi kết quả. Cancel giúp giảm công việc. Sau mutation, kiểm trạng thái durably committed qua API nếu UI mất response.</p>
+<summary>Mở lời giải · Debounce, request identity và authority</summary><p>Debounce giảm số lần gửi khi người dùng đang gõ. Hai request đã được gửi vẫn có thể về sai thứ tự. Trước khi cập nhật giao diện, kiểm request ID hoặc query còn khớp với lần tìm hiện tại. So cả tenant và các bộ lọc làm đổi kết quả. Hủy request cũ khi có thể để giảm việc chờ. Với thao tác ghi mà giao diện mất phản hồi, xác nhận qua API xem server đã commit chưa.</p>
 <blockquote lang="en">
 I would reduce unnecessary requests with debounce, then ensure each response still matches the active query and tenant before accepting it. I would test by deliberately delivering the old response last.
 </blockquote><p><a href="35-frontend-advanced.html">Chương Frontend có timeline</a> · <a href="practice/react-product/checkout.html">Case retry và rollout</a></p>
@@ -79,7 +79,7 @@ I would measure retrieval, claim support, appropriate abstention, and the final 
 </details><h2 id="câu-10--tell-me-about-a-decision-you-owned">Câu 10 · Tell me about a decision you owned</h2>
 <p>Bạn có hai phản hồi về checkout chưa rõ kết quả, và đề xuất redesign toàn bộ form. Bạn làm gì trước? Câu behavioral cần kể dữ kiện thật nếu dùng trong phỏng vấn.</p>
 <details>
-<summary>Mở ví dụ · Chọn scope và đo điều đã thay đổi</summary><p>Trong ca mô phỏng, hai phản hồi xảy ra sau submit. Thu hẹp scope vào pending, timeout, retry và trạng thái xác nhận. Test hai tab và cùng key sau commit. Quan sát completion theo checkout ID cùng duplicate guardrail. Nếu duplicate tăng, tạm dừng rollout dù completion có vẻ tăng. Nêu phần bạn thực hiện và phần đồng đội giữ trách nhiệm.</p>
+<summary>Mở ví dụ · Chọn scope và đo điều đã thay đổi</summary><p>Trong ca mô phỏng, cả hai người đều không rõ kết quả sau khi gửi đơn. Thu hẹp phạm vi vào cách giao diện báo đang gửi, hết giờ chờ, thử lại và xác nhận kết quả. Test hai tab và cùng key sau commit. Quan sát completion theo checkout ID cùng duplicate guardrail. Nếu duplicate tăng, tạm dừng rollout dù completion có vẻ tăng. Nêu phần bạn thực hiện và phần đồng đội giữ trách nhiệm.</p>
 <blockquote lang="en">
 I narrowed the first release to the point where users were getting stuck: uncertainty after submitting. I agreed on an idempotency contract with the API owner, tested a lost response after commit, and set a duplicate-order guardrail before rollout.
 </blockquote><p><a href="41-international-interview.html#story-bank--k%E1%BB%83-vi%E1%BB%87c-m%C3%ACnh-%C4%91%C3%A3-l%C3%A0m">Story bank</a> · <a href="practice/react-product/checkout.html">Bài có dữ liệu và cách tự chấm</a></p>

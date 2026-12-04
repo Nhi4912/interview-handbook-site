@@ -14,9 +14,9 @@
 <p>Bạn bấm <strong>Đặt hàng</strong>. Màn hình báo hết thời gian chờ. <strong>Đơn có thể đã được lưu chưa?</strong> Lượt đầu chỉ cần đọc bước 1 rồi thử câu tự kiểm.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#bước-1--ai-làm-việc-gì">Bước 1 · Ai làm việc gì?</a></li><li><a href="#bước-2--đã-có-dữ-liệu-sao-mã-chưa-chạy">Bước 2 · Đã có dữ liệu, sao mã chưa chạy?</a></li><li><a href="#bước-3--bấm-hai-lần-có-tạo-hai-đơn-không">Bước 3 · Bấm hai lần có tạo hai đơn không?</a></li><li><a href="#bước-4--đổi-đề-để-kiểm-xem-đã-hiểu-chưa">Bước 4 · Đổi đề để kiểm xem đã hiểu chưa</a></li><li><a href="#chọn-một-câu-để-học-buổi-sau">Chọn một câu để học buổi sau</a></li></ul></details></nav>
 <h2 id="bước-1--ai-làm-việc-gì">Bước 1 · Ai làm việc gì?</h2>
 <ul>
-<li><strong>Trình duyệt</strong> đọc thao tác và gửi yêu cầu. Nó biết đã bấm, đã gửi và đã nhận phản hồi hay chưa.</li>
+<li><strong>Trình duyệt</strong> nhận thao tác bấm nút, gửi yêu cầu và chờ phản hồi. Nếu hết giờ chờ, nó chỉ biết mình chưa nhận được kết quả.</li>
 <li><strong>API</strong> nhận yêu cầu, kiểm người dùng được phép làm gì rồi gọi phần xử lý đơn.</li>
-<li><strong>Cơ sở dữ liệu</strong> lưu kết quả. Trong bài này, đơn và phần trừ tồn được lưu cùng transaction.</li>
+<li><strong>Cơ sở dữ liệu</strong> lưu đơn và số hàng đã trừ trong cùng một giao dịch. Khi giao dịch commit, hai thay đổi cùng có hiệu lực.</li>
 </ul>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     A["Bạn bấm Đặt hàng"] --&gt; B["API kiểm yêu cầu"]
@@ -24,22 +24,24 @@
     C --&gt; D["API trả trạng thái"]
     D --&gt; E["Màn hình hiện kết quả"]
 </code></pre>
-<p>Browser gửi request. API kiểm tra quyền và lưu kết quả vào database. Browser hiển thị kết quả khi nhận response hoặc xác nhận lại bằng một request khác.</p>
+<p>Sau khi trình duyệt gửi yêu cầu, API kiểm tra quyền rồi lưu kết quả vào cơ sở dữ liệu. Trình duyệt có thể báo thành công khi nhận được phản hồi xác nhận, hoặc khi một yêu cầu tra cứu sau đó cho thấy đơn đã tồn tại.</p>
 <details>
 <summary>Tự kiểm · Chỉ thấy lỗi timeout thì biết chắc điều gì?</summary><p>Trình duyệt đã hết thời gian chờ. Có thể yêu cầu chưa tới, đang chạy hoặc đã lưu mà phản hồi chưa về. Nếu API có hỗ trợ, dùng mã của lần đặt hàng để hỏi lại kết quả. <a href="14-networking.html">Đọc tiếp Networking</a></p>
 </details><h2 id="bước-2--đã-có-dữ-liệu-sao-mã-chưa-chạy">Bước 2 · Đã có dữ liệu, sao mã chưa chạy?</h2>
 <p>Giả sử request tới lúc 10 ms. Một luồng đang đợi socket nhận tín hiệu ở 11 ms nhưng chỉ được cấp CPU ở 26 ms. Mốc 11 là <strong>đã sẵn sàng</strong>. Mốc 26 là <strong>đã thực sự chạy</strong>. Có 15 ms chờ cấp CPU trong dữ kiện này.</p>
 <p>Nếu dữ liệu chỉ tới ở 25 ms và luồng chạy ở 26 ms, phần chờ cấp CPU chỉ còn 1 ms. Hai ca có cùng thời điểm bắt đầu chạy nhưng nguyên nhân khác. <a href="02-process-management.html">Process Management</a> · <a href="03-cpu-scheduling.html">CPU Scheduling</a></p>
 <details>
-<summary>Đổi dữ kiện · Nếu một callback JavaScript đang chiếm main thread?</summary><p>Trong browser, phản hồi I/O có thể đã sẵn sàng nhưng mã xử lý vẫn chờ lượt chạy sau đoạn đang giữ main thread. Ở app server, một luồng runnable có thể đang chờ scheduler. Hai ví dụ cùng phân biệt “việc đã sẵn sàng” và “đã được chạy”, còn hàng đợi nằm ở hai tầng khác nhau. <a href="17-concurrency-runtime.html">Runtime</a> · <a href="35-frontend-advanced.html">Frontend</a></p>
+<summary>Đổi dữ kiện · Nếu một callback JavaScript đang chiếm main thread?</summary><p>Trên trình duyệt, dữ liệu có thể đã về nhưng callback vẫn phải đợi đoạn mã trước chạy xong trên main thread. Trên máy chủ, một luồng đã sẵn sàng (<em>runnable</em>) có thể vẫn đang đợi bộ lập lịch cấp CPU. Trong cả hai trường hợp, cần tìm khoảng từ khi công việc sẵn sàng đến khi nó thật sự bắt đầu chạy. <a href="17-concurrency-runtime.html">Runtime</a> · <a href="35-frontend-advanced.html">Frontend</a></p>
 </details><h2 id="bước-3--bấm-hai-lần-có-tạo-hai-đơn-không">Bước 3 · Bấm hai lần có tạo hai đơn không?</h2>
-<p>Tách hai tình huống. <strong>Hai khách mua món cuối</strong> là hai thao tác khác nhau cùng tranh một tài nguyên. Database cần kiểm và trừ trên cùng điều kiện bảo vệ tồn kho. <strong>Một khách thử lại sau timeout</strong> có thể chỉ đang gửi lại cùng thao tác. API cần nhận ra identity cũ để trả kết quả đã lưu.</p>
+<p><strong>Hai khách tranh món cuối</strong> là hai lượt mua khác nhau. Cơ sở dữ liệu phải kiểm tra còn hàng và trừ tồn trong cùng một thao tác để chỉ một người mua được.</p>
+<p><strong>Một khách gửi lại sau khi hết giờ chờ</strong> có thể chỉ muốn biết kết quả của lần mua trước. API cần nhận ra mã thao tác cũ và trả về đơn đã lưu.</p>
 <details>
 <summary>Tự kiểm · Hai tab tạo hai key khác nhau</summary><p>Key xử lý lần gửi lại của một thao tác. Nếu hai tab có hai key nhưng sản phẩm quy định một checkout chỉ tạo một đơn, cần thêm ràng buộc theo checkout ID. Nếu hai checkout độc lập, cả hai có thể hợp lệ theo tồn kho và policy. Test riêng ba ca: retry cùng key, hai key cùng checkout và hai checkout độc lập. <a href="15-database.html">Database</a> · <a href="practice/react-product/checkout.html">Bài thực hành React</a></p>
 </details><h2 id="bước-4--đổi-đề-để-kiểm-xem-đã-hiểu-chưa">Bước 4 · Đổi đề để kiểm xem đã hiểu chưa</h2>
 <p><strong>Ca mới.</strong> Worker gửi email xác nhận tới nhà cung cấp nhưng hết thời gian chờ response. Bạn cần làm gì trước khi gửi lại?</p>
 <details>
-<summary>Đối chiếu · Cùng câu hỏi về kết quả ở một hệ thống khác</summary><p>Timeout chỉ cho biết worker hết thời gian chờ. Nhà cung cấp có thể đã gửi email. Đối chiếu theo operation ID hoặc dùng idempotency theo hợp đồng provider. Nếu chưa thể xác minh, giữ trạng thái chưa rõ và xử lý theo policy. Cơ chế chung là tách <strong>điều bên gọi biết</strong> khỏi <strong>tác động đã xảy ra ở nơi thực thi</strong>. <a href="37-system-design.html">System Design</a> · <a href="44-agent-control-plane.html">AI agent và recovery</a></p>
+<summary>Đối chiếu · Cùng câu hỏi về kết quả ở một hệ thống khác</summary><p>Worker đã hết giờ chờ, nhưng nhà cung cấp có thể đã gửi email. Hãy tra cứu bằng mã thao tác, hoặc dùng lại đúng mã đó nếu nhà cung cấp bảo đảm một thao tác chỉ gửi một lần.</p>
+<p>Nếu chưa có cách xác minh, giữ trạng thái chờ đối chiếu và làm theo quy tắc đã thống nhất. Trường hợp này giống lần đặt hàng ở điểm nào? Bên gửi có thể chưa biết kết quả dù bên nhận đã làm xong. <a href="37-system-design.html">System Design</a> · <a href="44-agent-control-plane.html">AI agent và recovery</a></p>
 </details><h2 id="chọn-một-câu-để-học-buổi-sau">Chọn một câu để học buổi sau</h2>
 <ul>
 <li><strong>“Tab đã hết giờ, khách nên bấm lại thế nào?”</strong> Dùng các mốc thời gian để tìm bằng chứng đã có đơn. Từ đó nối sang React, mã yêu cầu và transaction. <a href="49-checkout-evidence.html">Theo một lần retry</a></li>

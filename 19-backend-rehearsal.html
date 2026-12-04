@@ -11,8 +11,8 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="một-request-xuyên-hệ-thống">Một request xuyên hệ thống</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p><strong>Bài kiểm tra 5 phút:</strong> Dùng một tờ giấy vẽ browser, API và DB. Đặt năm nhãn vào đúng vị trí: TLS, quyền tenant, worker queue, PostgreSQL plan, commit. Sau đó chỉ chỗ gây duplicate nếu response bị mất.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#từ-nền-tảng-đến-production">Từ nền tảng đến production</a></li><li><a href="#ca-1--chỉ-tenant-lớn-bị-chậm">Ca 1 · Chỉ tenant lớn bị chậm</a></li><li><a href="#ca-2--client-timeout-order-vẫn-có">Ca 2 · Client timeout, order vẫn có</a></li><li><a href="#ca-3--có-session-đọc-nhầm-tenant">Ca 3 · Có session, đọc nhầm tenant</a></li></ul></details></nav>
-<p><strong>Cách dùng bài này.</strong> Với một case, viết ba dòng: người dùng thấy gì, một giả thuyết, một số đo có thể làm bạn đổi ý. Nếu thấy khó, chỉ theo một request từ browser đến DB theo <a href="47-transfer-practice.html">bài dẫn nhập</a>, rồi quay lại ca dưới.</p>
+<p>Vẽ ba ô cho trình duyệt, API và DB. Đặt TLS, quyền theo cửa hàng, hàng đợi của worker, kế hoạch truy vấn và thao tác commit vào đúng ô hoặc đường nối. Nếu phản hồi bị mất, lần gửi nào có thể tạo thêm đơn?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#từ-nền-tảng-đến-production">Từ nền tảng đến production</a></li><li><a href="#ca-1--chỉ-tenant-lớn-bị-chậm">Ca 1 · Chỉ tenant lớn bị chậm</a></li><li><a href="#ca-2--client-timeout-order-vẫn-có">Ca 2 · Client timeout, order vẫn có</a></li><li><a href="#ca-3--có-session-đọc-nhầm-tenant">Ca 3 · Có session, đọc nhầm tenant</a></li></ul></details></nav>
+<p>Với mỗi tình huống, viết ba dòng: người dùng thấy gì, bạn nghi nguyên nhân nào và số đo nào có thể khiến bạn đổi giả thuyết. Nếu chưa hình dung đường đi, theo một yêu cầu từ trình duyệt đến cơ sở dữ liệu trong <a href="47-transfer-practice.html">bài dẫn nhập</a> rồi quay lại.</p>
 <h2 id="từ-nền-tảng-đến-production">Từ nền tảng đến production</h2>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     A["Trình duyệt"] --&gt;|"gửi HTTP"| B["API nhận yêu cầu"]
@@ -35,45 +35,51 @@
 <td>Phân biệt connect time, TTFB và application timeout. <a href="14-networking.html">Networking</a></td>
 </tr>
 <tr>
-<td>Ranh giới quyền</td>
-<td>AuthN → AuthZ → scoped DB query</td>
-<td>Tenant isolation trong cache và stream. <a href="18-web-security.html">Security</a></td>
+<td>Quyền truy cập</td>
+<td>Xác thực người gọi, kiểm tra quyền rồi giới hạn truy vấn theo cửa hàng</td>
+<td>Khi trả dữ liệu từ cache hoặc qua luồng sự kiện, quyền được kiểm tra ở đâu? <a href="18-web-security.html">Security</a></td>
 </tr>
 <tr>
-<td>Chạy code</td>
-<td>Goroutine hoặc JS task dùng runtime/OS scheduling</td>
-<td>Tìm queue wait, lock contention, GC và quota. <a href="17-concurrency-runtime.html">Runtime</a> · <a href="03-cpu-scheduling.html">OS scheduler</a></td>
+<td>Thực thi</td>
+<td>Runtime và hệ điều hành phối hợp để goroutine hoặc tác vụ JavaScript có lượt chạy</td>
+<td>Phân biệt chờ trong hàng đợi, chờ khóa, GC và giới hạn CPU. <a href="17-concurrency-runtime.html">Runtime</a> · <a href="03-cpu-scheduling.html">OS scheduler</a></td>
 </tr>
 <tr>
 <td>Đọc</td>
-<td>Planner chọn scan, join, sort dựa trên estimates</td>
-<td>So selective vs broad query theo dữ liệu thật. <a href="16-postgresql-indexing.html">Indexing</a></td>
+<td>Planner dựa trên ước tính số hàng để chọn cách quét, nối và sắp xếp</td>
+<td>Kế hoạch thay đổi thế nào khi bộ lọc chỉ khớp vài hàng hoặc khớp gần cả bảng? <a href="16-postgresql-indexing.html">Indexing</a></td>
 </tr>
 <tr>
 <td>Ghi</td>
-<td>Transaction bảo vệ invariant, WAL/durability theo cấu hình</td>
-<td>Retry sau commit chưa nhận ACK, idempotency và replica lag. <a href="15-database.html">Transactions</a> · <a href="06-file-systems.html">File systems</a></td>
+<td>Giao dịch bảo vệ quy tắc nghiệp vụ. WAL giúp phục hồi theo chế độ lưu bền đã cấu hình.</td>
+<td>Sau khi commit, xử lý thế nào nếu client chưa nhận kết quả hoặc replica chưa thấy đơn? <a href="15-database.html">Transactions</a> · <a href="06-file-systems.html">File systems</a></td>
 </tr>
 </tbody></table></div>
 <h2 id="ca-1--chỉ-tenant-lớn-bị-chậm">Ca 1 · Chỉ tenant lớn bị chậm</h2>
-<p>Dữ liệu giả lập. Cùng API và cùng query shape, tenant S có p99 30 ms, tenant L 410 ms. DNS và TLS ổn định. App queue p99 ổn định. DB plan cho L có outer rows thực tế 15.000, ước tính 100, inner index lookups 15.000 lần. Có index đã tạo. Nêu một giả thuyết và một cách bác bỏ.</p>
+<p>Trong bộ số liệu giả lập, hai cửa hàng dùng cùng API và cùng dạng truy vấn. Độ trễ p99 ở cửa hàng nhỏ S là 30 ms, ở cửa hàng lớn L là 410 ms. Thời gian DNS, TLS và p99 chờ trong ứng dụng đều ổn định.</p>
+<p>Với L, PostgreSQL dự kiến nhánh ngoài trả 100 hàng nhưng thực tế có 15.000. Nhánh trong tra chỉ mục 15.000 lần. Điều gì có thể giải thích chênh lệch và số đo nào giúp bác bỏ giả thuyết đó?</p>
 <details>
-<summary>Mở lời giải ca 1</summary><p>Cardinality của tenant lớn bị ước tính thiếu có thể khuếch đại nested loop. So estimated/actual tại node đầu tiên lệch, <code>BUFFERS</code>, query plan theo nhiều tham số và waits trong DB. Kiểm tra stats, độ lệch và correlation. Nếu hai plan cùng làm ít công việc nhưng vẫn chậm, mở hướng lock wait, pool hoặc storage. Nếu điều chỉnh query/index, so cùng dữ liệu và nhiều workload shapes. <a href="16-postgresql-indexing.html#bu%E1%BB%95i-2--%C4%91%E1%BB%8Dc-explain-theo-th%E1%BB%A9-t%E1%BB%B1">Bài EXPLAIN</a></p>
+<summary>Mở lời giải ca 1</summary><p>Nếu ước tính nhánh ngoài quá ít hàng, PostgreSQL có thể chọn nested loop rồi phải lặp tra chỉ mục nhiều hơn dự kiến. Tìm bước đầu tiên mà số hàng thực khác xa ước tính. Đối chiếu số vòng lặp, <code>BUFFERS</code>, tham số, độ mới của thống kê và mức tương quan giữa các cột.</p>
+<p>Nếu cả hai kế hoạch đều đọc ít dữ liệu mà L vẫn chậm, kiểm tra thời gian chờ khóa, kết nối và thiết bị lưu trữ. Khi sửa truy vấn hoặc chỉ mục, chạy lại với cả cửa hàng nhỏ lẫn lớn trên cùng bộ dữ liệu. <a href="16-postgresql-indexing.html#bu%E1%BB%95i-2--%C4%91%E1%BB%8Dc-explain-theo-th%E1%BB%A9-t%E1%BB%B1">Bài EXPLAIN</a></p>
 </details><h2 id="ca-2--client-timeout-order-vẫn-có">Ca 2 · Client timeout, order vẫn có</h2>
-<p>Request <code>POST /orders</code> đã commit sau 480 ms. Client timeout ở 500 ms rồi gửi lại. Client nói “TCP đáng tin thì sao tạo hai đơn được?”. Vẽ thứ tự commit, response và retry. Đề xuất invariant ở DB.</p>
+<p>Ở mốc 480 ms, cơ sở dữ liệu đã commit đơn từ <code>POST /orders</code>. Đến 500 ms, trình duyệt vẫn chưa nhận phản hồi, hết thời gian chờ và gửi lại.</p>
+<p>Đồng nghiệp hỏi “TCP đã bảo đảm truyền dữ liệu, sao vẫn có thể tạo hai đơn?”. Vẽ các mốc commit, phản hồi và gửi lại. Cơ sở dữ liệu cần bảo vệ quy tắc nào?</p>
 <details>
-<summary>Mở lời giải ca 2</summary><p>TCP xác nhận vận chuyển bytes theo semantics transport. App cần quyết định kết quả nghiệp vụ khi response không tới client. Gắn idempotency key với tenant và request semantics, lưu order ID hoặc kết quả trong cùng transaction được commit, dùng unique constraint để xử lý requests trùng đồng thời. Retry lấy kết quả đã lưu, với payload không khớp thì xử lý theo policy. Nếu cần tác động ra ngoài, lưu outbox trong transaction và thiết kế consumer idempotent.</p>
+<summary>Mở lời giải ca 2</summary><p>ACK của TCP xác nhận việc nhận byte. Nếu chưa có phản hồi từ API, trình duyệt vẫn chưa biết đơn đã được tạo chưa.</p>
+<p>Máy chủ dùng mã thao tác (<em>idempotency key</em>) trong phạm vi cửa hàng, kiểm tra nội dung yêu cầu và lưu mã cùng kết quả trong giao dịch tạo đơn. Ràng buộc duy nhất phân xử khi hai bản của cùng yêu cầu đến đồng thời.</p>
+<p>Lần gửi lại với nội dung khớp nhận kết quả đã lưu. Nếu nội dung khác, API xử lý theo quy tắc đã công bố. Với tác động bên ngoài DB, lưu sự kiện vào outbox trong cùng giao dịch và thiết kế bên nhận xử lý được sự kiện lặp.</p>
 </details><h2 id="ca-3--có-session-đọc-nhầm-tenant">Ca 3 · Có session, đọc nhầm tenant</h2>
-<p>Hai tenants đều có local order ID 42. Cache dùng key <code>order:42</code>. Authorization được thực hiện trong DB query nhưng cache hit bỏ qua đường DB. Hãy vẽ nơi scope bị mất và nêu test cần bổ sung.</p>
+<p>Hai cửa hàng đều có đơn mang số 42. Máy chủ dùng khóa cache <code>order:42</code>. Khi đọc DB, nó chỉ tìm đơn trong cửa hàng của người dùng, nhưng khi tìm thấy dữ liệu trong cache thì trả ngay. Ở bước nào thông tin về cửa hàng bị mất? Bạn sẽ viết kiểm thử nào?</p>
 <details>
-<summary>Mở lời giải ca 3</summary><p>Đi qua authorization ở server trên mọi đường xử lý. Dùng key phản ánh tenant và scope cần thiết, đồng thời xác minh quyền trước khi đưa dữ liệu ra. Test cùng ID giữa hai tenants với cache warm, một principal không có quyền và quy tắc cập nhật/revocation. <a href="18-web-security.html">Web Security</a></p>
+<summary>Mở lời giải ca 3</summary><p>Máy chủ cần kiểm tra quyền trước khi trả dữ liệu cả khi đọc từ cache. Khóa cache phải phân biệt cửa hàng và các phạm vi quyền liên quan.</p>
+<p>Thử cho cửa hàng A mở đơn 42 để cache đã có dữ liệu, rồi cho người dùng ở B yêu cầu đơn cùng số. Kiểm tra thêm người thiếu quyền và trường hợp quyền đã thay đổi hoặc bị thu hồi. <a href="18-web-security.html">Web Security</a></p>
 </details>
 </section><section class="lesson-panel" id="phong-van"><h2 id="mock-12-phút">Mock 12 phút</h2>
 <ol>
 <li><strong>0–3 phút.</strong> Trả lời “What happens when you enter a URL?” rồi nối request vào API.</li>
 <li><strong>3–7 phút.</strong> Làm ca 1. Nói rõ một giả thuyết, một bằng chứng và điều sẽ thử tiếp.</li>
 <li><strong>7–10 phút.</strong> Làm ca 2 hoặc ca 3. Nói invariant bằng một câu tiếng Anh.</li>
-<li><strong>10–12 phút.</strong> Ghi hai chỗ đã làm được và một câu hẹn lần sau. Chấm cơ chế, biến thể và phép đo theo <a href="13-study-start.html#bi%E1%BA%BFt-khi-n%C3%A0o-%C4%91%C3%A3-%C4%91%E1%BB%A7-cho-ph%E1%BB%8Fng-v%E1%BA%A5n">thang 0–2</a>.</li>
+<li><strong>10–12 phút.</strong> Ghi hai điểm đã giải thích được và một câu muốn thử lại lần sau. Chấm phần giải thích cơ chế, xử lý biến thể và chọn phép đo theo <a href="13-study-start.html#bi%E1%BA%BFt-khi-n%C3%A0o-%C4%91%C3%A3-%C4%91%E1%BB%A7-cho-ph%E1%BB%8Fng-v%E1%BA%A5n">thang 0–2</a>.</li>
 </ol>
 <p>Mẫu mở đầu tiếng Anh cho ca 1: “I would first locate the latency in a single request trace. If it is in the database, I would compare plans for the small and large tenants, especially actual versus estimated rows, loops, and buffers. Then I would test one change under the same data and load.”</p>
 </section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="18-web-security.html">Web Security · Quyền đi qua từng ranh giới</a></li><li><span>Bài tiếp</span><a href="37-system-design.html">System Design · Từ yêu cầu đến hệ thống chịu lỗi</a></li></ul></nav>

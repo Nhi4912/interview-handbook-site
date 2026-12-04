@@ -11,15 +11,21 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="web-security--quyền-đi-qua-từng-ranh-giới">Web Security · Quyền đi qua từng ranh giới</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p><strong>Buổi ngắn:</strong> Một user đăng nhập hợp lệ muốn xem một order thuộc tenant khác. Route cần kiểm tra điều gì ngoài token? Thử nói trước khi đọc đáp án ở cuối bài. <a href="13-study-start.html">Cách chia buổi</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#identity-quyền-và-dữ-liệu">Identity, quyền và dữ liệu</a></li><li><a href="#nhìn-nơi-dữ-liệu-đổi-vai-trò">Nhìn nơi dữ liệu đổi vai trò</a></li><li><a href="#áp-dụng-vào-api-orders">Áp dụng vào API orders</a></li></ul></details></nav>
+<p>Một khách đã đăng nhập vào cửa hàng A xin xem đơn của cửa hàng B. Ngoài việc kiểm tra token, API cần biết thêm điều gì trước khi trả đơn? <a href="13-study-start.html">Cách chia buổi</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#identity-quyền-và-dữ-liệu">Identity, quyền và dữ liệu</a></li><li><a href="#nhìn-nơi-dữ-liệu-đổi-vai-trò">Nhìn nơi dữ liệu đổi vai trò</a></li><li><a href="#áp-dụng-vào-api-orders">Áp dụng vào API orders</a></li></ul></details></nav>
 <h2 id="identity-quyền-và-dữ-liệu">Identity, quyền và dữ liệu</h2>
 <h3 id="đăng-nhập-được-rồi-tại-sao-vẫn-không-được-đọc-đơn">Đăng nhập được rồi. Tại sao vẫn không được đọc đơn?</h3>
 <p>Mai đăng nhập vào cửa hàng A và yêu cầu xem đơn 42 của cửa hàng B. Session hợp lệ giúp API xác nhận người gửi request là Mai. Trước khi trả dữ liệu, API phải kiểm tra Mai có quyền đọc chính đơn 42 hay không. Đây là <strong>object-level authorization</strong>.</p>
-<p>Server lấy danh tính từ session đã xác minh, tra membership và chỉ đọc đơn trong tenant được phép. Kiểm thử ba trường hợp gồm đọc đơn trong tenant, đọc đơn tenant khác và gửi request khi chưa đăng nhập. Nếu dùng cache hoặc streaming cho response, kiểm thử quyền trên các đường trả dữ liệu đó. <a href="14-networking.html">Cơ chế HTTP</a></p>
+<p>Máy chủ lấy danh tính từ phiên đã xác minh, kiểm tra người dùng thuộc cửa hàng nào rồi tìm đơn trong phạm vi được phép.</p>
+<p>Thử cả ba trường hợp: thành viên xem đơn của cửa hàng mình, người cùng đăng nhập nhưng thuộc cửa hàng khác và người chưa đăng nhập. Nếu dữ liệu còn được trả qua cache hoặc qua luồng sự kiện, cũng cần kiểm thử các đường này. <a href="14-networking.html">Cơ chế HTTP</a></p>
 <ul>
-<li><strong>Authentication</strong> xác minh principal. <strong>Authorization</strong> xác định principal có được làm action với resource cụ thể hay không. API nên kiểm tra quyền server-side ở mỗi request và giới hạn truy vấn theo tenant/resource theo policy. Kiểm tra token và kiểm tra quyền của object là hai bước.</li>
-<li><strong>OAuth</strong> là framework ủy quyền truy cập. <strong>OpenID Connect</strong> xây trên OAuth để cung cấp lớp nhận dạng. <strong>JWT</strong> là một định dạng token. Token dùng cho API phải được xác minh theo profile của issuer: signature, thuật toán được phép, issuer, audience, expiry và các ràng buộc thích hợp. Token hợp lệ vẫn cần authorization.</li>
-<li><strong>Hashing</strong> dùng digest một chiều cho mục đích phù hợp. Mật khẩu cần password hashing với salt và cost theo hướng dẫn. <strong>Encryption</strong> bảo vệ bí mật và có thể giải mã với key. <strong>Signing</strong> xác minh nguồn và tính toàn vẹn theo hệ khóa thích hợp. Nội dung JWT chỉ được mã hóa khi cơ chế bảo mật sử dụng encryption phù hợp.</li>
+<li><p><strong>Authentication</strong> xác minh bên gọi là ai. <strong>Authorization</strong> kiểm tra người đó có quyền thực hiện hành động cụ thể trên tài nguyên đang yêu cầu hay không. Với mỗi yêu cầu xem đơn, máy chủ xác minh phiên hoặc token rồi giới hạn truy vấn theo cửa hàng và quyền của người gọi.</p>
+</li>
+<li><p><strong>OAuth</strong> cho phép ủy quyền truy cập. <strong>OpenID Connect</strong> bổ sung cơ chế xác nhận danh tính trên nền OAuth. <strong>JWT</strong> là một định dạng token.</p>
+<p>Khi API chấp nhận JWT có chữ ký, nó phải kiểm tra theo quy định của bên phát hành, gồm chữ ký, thuật toán được phép, bên phát hành (<em>issuer</em>), bên nhận (<em>audience</em>), thời hạn và các ràng buộc liên quan. Sau khi xác minh token, API vẫn phải kiểm tra quyền đối với đơn.</p>
+</li>
+<li><p><strong>Hashing</strong> tạo một giá trị băm một chiều. Khi lưu mật khẩu, dùng hàm băm dành cho mật khẩu với salt và mức chi phí tính toán phù hợp.</p>
+<p><strong>Encryption</strong> cho phép bên có khóa giải mã đọc nội dung bí mật. <strong>Signing</strong> cho bên nhận kiểm tra nguồn và tính toàn vẹn của dữ liệu. Muốn giữ bí mật nội dung JWT, cần dùng cơ chế mã hóa phù hợp.</p>
+</li>
 </ul>
 <p>Nguồn về giao thức và dữ liệu. <a href="https://www.rfc-editor.org/rfc/rfc6749.html">OAuth 2.0 RFC 6749</a> · <a href="https://www.rfc-editor.org/rfc/rfc9700.html">OAuth Security BCP RFC 9700</a> · <a href="https://openid.net/specs/openid-connect-core-1_0.html">OpenID Connect Core</a> · <a href="https://www.rfc-editor.org/rfc/rfc8725.html">JWT BCP RFC 8725</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage</a></p>
 <h2 id="nhìn-nơi-dữ-liệu-đổi-vai-trò">Nhìn nơi dữ liệu đổi vai trò</h2>
@@ -33,8 +39,8 @@
 </thead>
 <tbody><tr>
 <td>XSS</td>
-<td>Dữ liệu người dùng đi vào HTML, JS hoặc DOM</td>
-<td>Context-aware output encoding, template auto-escaping, safe DOM sinks. Nếu cần rich HTML, dùng sanitizer thích hợp. CSP hỗ trợ phòng vệ nhiều lớp</td>
+<td>Dữ liệu người dùng được đưa vào HTML, JavaScript hoặc DOM</td>
+<td>Mã hóa đầu ra theo ngữ cảnh, dùng cơ chế escape của template và API DOM an toàn. Nếu cho nhập rich HTML, làm sạch nội dung bằng sanitizer. CSP bổ sung một lớp bảo vệ.</td>
 </tr>
 <tr>
 <td>CSRF</td>
@@ -43,8 +49,8 @@
 </tr>
 <tr>
 <td>SQL injection</td>
-<td>Giá trị đi vào cấu trúc câu SQL</td>
-<td>Parameterized queries cho data. Allowlist cố định cho identifiers/sort keys cần chọn động</td>
+<td>Dữ liệu đầu vào có thể làm thay đổi cấu trúc câu SQL</td>
+<td>Truyền giá trị bằng tham số. Khi cần chọn tên cột hoặc khóa sắp xếp theo yêu cầu, chỉ cho chọn từ danh sách định trước.</td>
 </tr>
 <tr>
 <td>SSRF</td>
@@ -53,14 +59,16 @@
 </tr>
 <tr>
 <td>Broken access control</td>
-<td>User biết ID của resource thuộc principal khác</td>
-<td>Check theo subject, action và resource. Scope truy vấn, deny mặc định và test cả trường hợp cross-tenant</td>
+<td>Người dùng yêu cầu tài nguyên thuộc người khác</td>
+<td>Kiểm tra ai đang gọi, muốn làm gì và trên tài nguyên nào. Giới hạn truy vấn theo quyền, mặc định từ chối và kiểm thử trường hợp hai cửa hàng khác nhau.</td>
 </tr>
 </tbody></table></div>
 <p>Nguồn triển khai theo framework. <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP Authorization</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">XSS Prevention</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html">CSRF Prevention</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">SQL Injection Prevention</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html">SSRF Prevention</a></p>
 <h2 id="áp-dụng-vào-api-orders">Áp dụng vào API orders</h2>
-<p>Với <code>GET /orders/{id}</code>, server xác định tenant từ identity hoặc quan hệ membership đáng tin cậy, rồi tìm order trong phạm vi quyền. PostgreSQL index có thể hỗ trợ query có <code>tenant_id</code>. Authorization policy vẫn quyết định ai được phép. Khi cache, key chứa các thành phần phân vùng phù hợp với policy và lifecycle. Với SSE/WebSocket, áp authorization ở thời điểm subscribe và xử lý expiry/revocation theo contract.</p>
-<p><strong>Bài tập phòng vệ.</strong> Vẽ browser → API → DB. Đánh dấu actor, tài sản cần bảo vệ, và chỗ một input đổi từ dữ liệu thành HTML hoặc query condition. Liệt kê ba kiểm tra tự động cho hệ thống của mình: member được đọc order của tenant, nonmember bị từ chối, và lỗi không lộ order/tenant ngoài contract. Với route cập nhật dùng cookie, thêm một test request thiếu CSRF token bị từ chối theo cấu hình framework.</p>
+<p>Với <code>GET /orders/{id}</code>, máy chủ xác định cửa hàng từ danh tính đã xác minh hoặc hồ sơ thành viên đáng tin cậy rồi tìm đơn trong đúng phạm vi. Chỉ mục trên <code>tenant_id</code> giúp truy vấn chạy nhanh, còn chính sách phân quyền quyết định ai được đọc.</p>
+<p>Nếu dùng cache, chọn khóa tách đúng phạm vi quyền và quy định khi nào làm mới. Với SSE hoặc WebSocket, kiểm tra quyền lúc đăng ký nhận dữ liệu và xử lý khi quyền hết hạn hoặc bị thu hồi.</p>
+<p><strong>Bài tập phòng vệ.</strong> Vẽ đường từ trình duyệt qua API tới DB, ghi ai đang yêu cầu dữ liệu gì và ở đâu dữ liệu đầu vào được đưa vào HTML hay điều kiện truy vấn.</p>
+<p>Viết ba kiểm thử cho đơn hàng: thành viên đọc được đơn mình có quyền xem, người ngoài bị từ chối và phản hồi lỗi không tiết lộ dữ liệu ngoài phạm vi cho phép. Với thao tác cập nhật dùng cookie, kiểm tra framework có từ chối yêu cầu thiếu CSRF token theo cấu hình hay không.</p>
 <p>Nối TLS và cookie qua <a href="14-networking.html">Networking</a>, rồi luyện tình huống phân quyền và timeout ở <a href="19-backend-rehearsal.html">case xuyên hệ thống</a>.</p>
 </section><section class="lesson-panel" id="phong-van"><h2>Câu hỏi phỏng vấn</h2><details>
 <summary>Đáp án phỏng vấn · Authentication vs authorization?</summary><blockquote lang="en">

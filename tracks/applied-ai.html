@@ -11,28 +11,28 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="operating-systems.html">Hệ điều hành</a></li><li><a href="../14-networking.html">Networking</a></li><li><a aria-current="page" href="applied-ai.html">Applied AI</a></li><li><a href="react-product.html">React và Product</a></li><li><a href="backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="../42-study-program.html">Mục lục chương trình</a></li><li><a href="../46-science-of-learning.html">Cách học</a></li><li><a href="../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <h1 id="applied-ai-engineering">Applied AI Engineering</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p>Applied AI học cách dùng mô hình có sẵn trong một ứng dụng. Bắt đầu từ dữ liệu đưa vào và kết quả nhận về. Sau đó mới học cách tìm nguồn, gọi công cụ và đánh giá chất lượng.</p>
+<p>Trong môn Applied AI, bạn dùng một mô hình đã huấn luyện để xây dựng ứng dụng. Hãy bắt đầu bằng hai câu hỏi: ứng dụng gửi gì cho mô hình và cần kiểm tra gì khi nhận câu trả lời? Các bài sau đi tiếp đến việc tìm nguồn, gọi công cụ và đánh giá chất lượng.</p>
 <p><strong>Bài đầu tiên.</strong> <a href="../23-llm-application.html#01--llm-inference">LLM nhận gì và trả gì?</a></p>
 <p><a id="cơ-chế-theo-câu-hỏi"></a></p>
 <h2 id="mục-lục-môn">Mục lục môn</h2>
 <ol>
 <li><a href="../23-llm-application.html#01--llm-inference">LLM inference</a> · Model tạo câu trả lời như thế nào.</li>
-<li><a href="../23-llm-application.html#02--structured-outputs">Structured outputs</a> · Kiểm cú pháp, schema và bằng chứng trước khi dùng kết quả.</li>
-<li><a href="../23-llm-application.html#03--tool-calling-v%C3%A0-mcp">Tool calling</a> · Model đề xuất thao tác, ứng dụng kiểm và thực hiện.</li>
+<li><a href="../23-llm-application.html#02--structured-outputs">Structured outputs</a> · Kiểm tra cú pháp JSON, cấu trúc dữ liệu theo schema và bằng chứng cho từng nhận định.</li>
+<li><a href="../23-llm-application.html#03--tool-calling-v%C3%A0-mcp">Tool calling</a> · Mô hình đề xuất thao tác. Ứng dụng kiểm tra đối số và quyền trước khi gọi công cụ.</li>
 <li><a href="../23-llm-application.html#04--streaming-v%C3%A0-cancellation">Streaming</a> · Nhận kết quả dần và dừng khi cần.</li>
 <li><a href="../24-rag-retrieval-grounding.html#05--ingestion">Ingestion</a> · Chuẩn bị tài liệu vào kho tìm kiếm.</li>
 <li><a href="../24-rag-retrieval-grounding.html#06--retrieval">Retrieval</a> · Tìm đoạn phù hợp và gộp thứ hạng từ hai cách tìm.</li>
 <li><a href="../24-rag-retrieval-grounding.html#07--grounded-generation">Grounding</a> · Trả lời dựa trên nguồn và xử lý khi nguồn chưa đủ.</li>
 <li><a href="../25-ai-agents-workflows.html#08--agent-loop">Agent loop</a> · Thực hiện từng bước, giữ trạng thái và biết khi nào dừng.</li>
 <li><a href="../25-ai-agents-workflows.html#09--durable-workflow">Workflow</a> · Phê duyệt, phục hồi và tránh lặp tác động.</li>
-<li><a href="../26-ai-production.html#10--evaluation">Evaluation</a> · Kiểm xem bản mới sửa được gì và làm hỏng gì.</li>
+<li><a href="../26-ai-production.html#10--evaluation">Evaluation</a> · Kiểm tra bản mới sửa được lỗi nào và có làm hỏng trường hợp từng xử lý đúng hay không.</li>
 <li><a href="../26-ai-production.html#11--reliability-v%C3%A0-safety">Reliability và safety</a> · Giới hạn quyền và xử lý lỗi.</li>
-<li><a href="../26-ai-production.html#12--observability-v%C3%A0-cost">Observability và chi phí</a> · Theo dõi độ trễ, lỗi và chi phí mỗi việc hoàn tất đúng.</li>
+<li><a href="../26-ai-production.html#12--observability-v%C3%A0-cost">Observability và chi phí</a> · Theo dõi độ trễ, lỗi và chi phí cho mỗi tác vụ hoàn thành đúng yêu cầu.</li>
 </ol>
 <p><a href="../22-applied-ai-start.html">Thực hành qua một ứng dụng hỏi đáp</a> · <a href="../27-ai-retrieval-lab.py" download="">Lab tìm tài liệu</a> · <a href="../31-llm-kv-cache-context.html">Đọc sâu về KV cache</a> · <a href="../44-agent-control-plane.html">Đọc sâu về phục hồi workflow</a></p>
 
 </section><section class="lesson-panel" id="phong-van"><h2 id="luyện-phỏng-vấn-applied-ai">Luyện phỏng vấn Applied AI</h2>
-<p>Thử trả lời trong 30 giây. Nếu trợ lý đưa ra câu trả lời sai, bạn kiểm gì để biết lỗi ở bước tìm tài liệu hay ở bước dùng tài liệu? Sau đó đổi dữ kiện: tài liệu đúng đứng thứ tư và hệ thống chỉ gửi ba tài liệu cho model.</p>
+<p>Thử trả lời trong 30 giây. Trợ lý vừa trả lời sai một câu về chính sách. Làm sao biết ứng dụng đã tìm nhầm tài liệu hay mô hình đã đọc đúng tài liệu mà vẫn trả lời sai? Thử lại với một dữ kiện mới: nguồn đúng đứng thứ tư, còn ứng dụng chỉ gửi ba nguồn đầu.</p>
 <p><a href="../28-ai-interview-drills.html">Câu hỏi kèm lời giải</a> · <a href="../28-ai-interview-drills.html#mock-15-ph%C3%BAt">Mock 15 phút</a></p>
 </section>
 </main></div></body></html>

@@ -17,7 +17,7 @@
 <p lang="en">Two workers each own a lock the other needs. Draw the owner and the waiter before choosing prevention, avoidance, detection or recovery.</p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--wait-for-cycles-and-progress">Phần 1 · Wait-for cycles and progress</a><ul><li><a href="#mục-11--deadlock-starvation-and-livelock">Mục 1.1 · Deadlock, starvation and livelock</a></li><li><a href="#mục-12--the-coffman-conditions-and-wait-for-graph">Mục 1.2 · The Coffman conditions and wait-for graph</a></li></ul></li><li><a href="#phần-2--coordination-under-a-shared-lock">Phần 2 · Coordination under a shared lock</a><ul><li><a href="#mục-21--worked-example--a-bounded-producerconsumer-queue">Mục 2.1 · Worked example · A bounded producer–consumer queue</a></li></ul></li><li><a href="#phần-3--prevention-avoidance-and-recovery">Phần 3 · Prevention, avoidance and recovery</a><ul><li><a href="#mục-31--distinguish-a-slow-owner-from-a-cycle">Mục 3.1 · Distinguish a slow owner from a cycle</a></li><li><a href="#mục-32--change-lock-ordering-and-test-recovery">Mục 3.2 · Change lock ordering and test recovery</a></li><li><a href="#mục-33--worked-example--find-the-missing-edge">Mục 3.3 · Worked example · Find the missing edge</a></li></ul></li><li><a href="#ôn-tập-chương-6">Ôn tập chương 6</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li><li><a href="#câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</a></li><li><a href="#câu-hỏi-đào-sâu">Câu hỏi đào sâu</a></li></ul></li></ul></details></nav><p><a id="ly-thuyet"></a></p>
 <p><a id="tab-ly-thuyet"></a></p>
 <p><a id="trong-chương-này"></a></p>
-<p><strong>Câu hỏi trục</strong> — How do we guarantee progress across shared resources?</p>
+<p>Hai thread cần dùng cùng một nhóm tài nguyên. Sắp thứ tự lấy lock thế nào để chúng vẫn có thể chạy tiếp?</p>
 <p><strong>Vẽ hai mũi tên.</strong> A giữ khóa X, chờ khóa Y. B giữ Y, chờ X. Nếu không ai có thể nhả khóa trước khi lấy được khóa còn lại, hai tác vụ không tiến lên. Vẽ A → B và B → A, mỗi mũi tên có nghĩa “chờ tài nguyên bên kia đang giữ”.</p>
 <p><a id="phần-1--khi-nhiều-luồng-phải-chờ-nhau"></a></p>
 <h2 id="phần-1--wait-for-cycles-and-progress">Phần 1 · Wait-for cycles and progress</h2>
@@ -128,7 +128,8 @@ close():
   notify_all(not_full)
   release(mutex)
 </code></pre>
-<p>Wait nhả mutex và đi ngủ theo hợp đồng của primitive. Sau khi wake và reacquire, kiểm tra lại vì waiter khác có thể đã lấy item, hoặc về do spurious wakeup. Cập nhật predicate dưới cùng mutex. Closure protocol trên cho consumer xử lý phần còn lại và giúp producer đang chờ thoát. Production code cần dùng cơ chế scoped locking phù hợp, thêm cancellation hoặc timeout theo contract.</p>
+<p>Khi thread gọi <code>wait</code> trên condition variable, nó nhả mutex để thread khác có thể sửa queue. Sau khi thức dậy và lấy lại mutex, thread kiểm tra lại điều kiện. Một consumer khác có thể đã lấy item trước, hoặc <code>wait</code> có thể trả về dù chưa có tín hiệu (<strong>spurious wakeup</strong>).</p>
+<p>Kiểm tra và cập nhật điều kiện dùng cùng mutex. Khi queue đóng, consumer vẫn lấy được các item còn lại. Producer đang chờ được đánh thức để dừng ghi. Trong mã thực tế, dùng scoped locking và xử lý cancellation hoặc timeout theo quy tắc của queue.</p>
 <p><a id="phần-3--ngăn-bế-tắc-và-phục-hồi"></a></p>
 <h2 id="phần-3--prevention-avoidance-and-recovery">Phần 3 · Prevention, avoidance and recovery</h2>
 <p><a id="production-và-lỗi-suy-luận"></a></p>
@@ -155,7 +156,7 @@ close():
 <h2 id="ôn-tập-chương-6">Ôn tập chương 6</h2>
 <p><a id="thực-hành-và-tóm-tắt"></a></p>
 <h3 id="tóm-tắt-và-thực-hành">Tóm tắt và thực hành</h3>
-<p>Dùng <a href="12-hands-on-labs.html#lab-11--deadlock-v%C3%A0-lock-order">lab 11</a> để quan sát tình trạng kẹt có kiểm soát rồi sửa ordering. Che phần đáp án và vẽ vòng chờ. Tiếp theo, nghĩ một dependency cycle có queue hoặc worker pool. Ghi nhớ: theo dõi owner và predicate, chứng minh tiến triển bằng thứ tự hoặc protocol rõ, và luôn xác định exit path cho waiter.</p>
+<p>Dùng <a href="12-hands-on-labs.html#lab-11--deadlock-v%C3%A0-lock-order">lab 11</a> để tái hiện vòng chờ rồi sửa thứ tự lấy lock. Trước khi xem lời giải, vẽ mỗi thread đang giữ lock nào và chờ lock nào. Sau đó thử một vòng chờ trong worker pool và nêu điều kiện để mỗi worker có thể chạy tiếp hoặc thoát.</p>
 <p><a id="interview-qa"></a></p>
 <p><a id="phong-van"></a></p>
 <p><a id="tab-phong-van"></a></p>

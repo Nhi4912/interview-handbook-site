@@ -72,8 +72,8 @@
 <p>A writer sends <code>A\nBC\n</code>. The reader receives <code>A\nB</code> and <code>C\n</code> in two reads. A pipe delivers a byte stream. The application chooses where a message ends, here at each <code>\n</code>.</p>
 <p>The first read yields message <code>A</code> and leaves <code>B</code> in the parsing buffer. Append the next chunk and emit <code>BC</code>. If EOF arrives while the buffer still holds an unterminated message, treat it as truncated under this protocol.</p>
 </div><div lang="vi"><p><strong>Tiếng Việt</strong></p>
-<p>Đầu ghi gửi <code>A\nBC\n</code>. Đầu đọc nhận <code>A\nB</code> rồi <code>C\n</code> trong hai lần đọc. Pipe chỉ chuyển một luồng byte. Ứng dụng tự quy ước điểm kết thúc message, ở đây là mỗi dấu <code>\n</code>.</p>
-<p>Lần đầu lấy được message <code>A</code> và giữ <code>B</code> trong buffer để đọc tiếp. Ghép đoạn sau vào buffer rồi lấy ra <code>BC</code>. Nếu gặp EOF mà buffer vẫn còn message chưa có dấu xuống dòng, coi bản tin đó bị cắt theo quy ước của ví dụ.</p>
+<p>Writer gửi <code>A\nBC\n</code>. Reader nhận <code>A\nB</code> ở lần đọc đầu và <code>C\n</code> ở lần đọc sau. Pipe truyền byte theo thứ tự. Ứng dụng dùng dấu xuống dòng <code>\n</code> để nhận biết chỗ kết thúc mỗi message.</p>
+<p>Sau lần đọc đầu, parser lấy message <code>A</code> và giữ <code>B</code> trong buffer. Khi nhận thêm <code>C\n</code>, parser ghép với <code>B</code> để lấy message <code>BC</code>. Nếu gặp EOF mà message cuối chưa có dấu xuống dòng, parser coi message đó bị cắt.</p>
 </div></div><p><a href="https://man7.org/linux/man-pages/man7/pipe.7.html">Linux · Pipe I/O</a></p>
 <h2 id="ôn-tập-chương-4">Ôn tập chương 4</h2>
 <h3 id="interview-practice">Interview practice</h3>

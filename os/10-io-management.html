@@ -35,7 +35,7 @@
 <p><strong>Page cache</strong> giữ dữ liệu file trong RAM của host. Kernel có thể trả dữ liệu đọc từ RAM hoặc ghi các dirty page xuống thiết bị sau. Thiết bị cũng có thể có <strong>device write cache</strong> riêng. Nếu cache đó mất dữ liệu khi mất điện, lệnh ghi thông thường có thể báo thành công trong lúc dữ liệu vẫn chỉ nằm trong cache.</p>
 <p>Khi ứng dụng yêu cầu <strong>durability</strong>, file system và block layer gửi các lệnh ghi hoặc flush cần thiết để dữ liệu được giữ qua mất điện.</p>
 </div></div><details>
-<summary>Đọc sâu · Flush và FUA</summary><p>Flush ở tầng thiết bị yêu cầu đẩy dữ liệu đã được thiết bị nhận xuống nơi lưu giữ qua mất điện. <strong>Force Unit Access (FUA)</strong> yêu cầu xác nhận một lệnh ghi cụ thể sau khi dữ liệu của lệnh đã tới nơi lưu bền. Linux có thể dùng flush để thực hiện cam kết tương đương khi đường ghi thiếu hỗ trợ FUA trực tiếp. <a href="https://docs.kernel.org/block/writeback_cache_control.html">Linux kernel · Volatile write-back cache control</a></p>
+<summary>Đọc sâu · Flush và FUA</summary><p><strong>Device flush</strong> yêu cầu thiết bị ghi dữ liệu đã nhận từ cache xuống nơi giữ được dữ liệu qua mất điện. Với <strong>Force Unit Access (FUA)</strong>, thiết bị chỉ báo thành công cho một lệnh ghi cụ thể sau khi dữ liệu của lệnh đã được lưu bền. Nếu thiết bị không hỗ trợ FUA trực tiếp, Linux có thể cần thêm một flush sau lệnh ghi. <a href="https://docs.kernel.org/block/writeback_cache_control.html">Linux kernel · Volatile write-back cache control</a></p>
 </details><p><a href="../06-file-systems.html#m%E1%BB%A5c-21--buffer-write-and-durable-acknowledgement">Theo một lần ghi từ ứng dụng qua filesystem</a></p>
 <h2 id="phần-3--disk-scheduling">Phần 3 · Disk scheduling</h2>
 <h3 id="mục-31--worked-example--a-rotating-disk-model">Mục 3.1 · Worked example · A rotating-disk model</h3>
@@ -75,8 +75,8 @@
 <p>A measured interval covers enqueue to completion. In this model, an I/O request waits <code>20 ms</code> in the device queue and needs <code>2 ms</code> of service, for a total of <code>22 ms</code>. Cutting service to <code>1 ms</code> with the same queue makes the total <code>21 ms</code>. Cutting queue time to <code>5 ms</code> with the original service makes it <code>7 ms</code>.</p>
 <p>Treat these sums as hypotheses. On a real trace, timestamp enqueue, dispatch and completion at the same layer. Compare similar requests under the same workload before choosing which part to optimize.</p>
 </div><div lang="vi"><p><strong>Tiếng Việt</strong></p>
-<p>Đo từ lúc vào hàng đợi đến lúc hoàn tất. Trong mô hình này, một yêu cầu I/O xếp hàng <code>20 ms</code> và mất <code>2 ms</code> để thiết bị xử lý, tổng cộng <code>22 ms</code>. Nếu giảm xử lý xuống <code>1 ms</code> mà đoạn xếp hàng giữ nguyên, tổng còn <code>21 ms</code>. Nếu đoạn xếp hàng giảm xuống <code>5 ms</code> mà thiết bị vẫn xử lý trong <code>2 ms</code>, tổng còn <code>7 ms</code>.</p>
-<p>Dùng các con số này để đặt giả thuyết. Với trace thật, đánh dấu lúc vào hàng, lúc chuyển cho thiết bị và lúc hoàn tất ở cùng một tầng. So sánh các yêu cầu tương tự dưới cùng workload trước khi chọn phần cần tối ưu.</p>
+<p>Một yêu cầu I/O chờ trong queue <code>20 ms</code> và mất thêm <code>2 ms</code> để thiết bị xử lý. Tổng thời gian là <code>22 ms</code>. Nếu thiết bị xử lý nhanh hơn 1 ms, tổng còn <code>21 ms</code>. Nếu giảm thời gian trong queue xuống <code>5 ms</code> và giữ nguyên thời gian xử lý, tổng còn <code>7 ms</code>.</p>
+<p>Trong trace, ghi ba mốc ở cùng một tầng I/O gồm enqueue, dispatch và completion. Lấy dispatch trừ enqueue để tính thời gian chờ. Lấy completion trừ dispatch để tính thời gian còn lại. So các yêu cầu tương tự ở cùng mức tải trước khi quyết định tối ưu bước nào.</p>
 </div></div><p><a href="https://docs.kernel.org/block/blk-mq.html">Linux kernel · Block I/O queues</a></p>
 <h2 id="ôn-tập-chương-10">Ôn tập chương 10</h2>
 <details>

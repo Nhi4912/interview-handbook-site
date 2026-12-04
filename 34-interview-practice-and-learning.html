@@ -11,7 +11,7 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a data-section href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/react-product.html">React và Product</a></p><h1 id="ôn-sâu-và-apply--frontend-và-product-engineering">Ôn sâu và apply · Frontend và Product Engineering</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p><strong>Bắt đầu trong 5 phút.</strong> Che tài liệu và trả lời: “Vì sao tắt nút Submit trong React vẫn có thể tạo hai đơn?” Ghi hai ý: một cơ chế ở browser, một ràng buộc ở server. Đầu buổi sau, đổi tình huống thành hai tab hoặc mất response sau commit.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#từ-nghiên-cứu-học-tập-đến-thói-quen-có-thể-đo">Từ nghiên cứu học tập đến thói quen có thể đo</a></li><li><a href="#một-vòng-học-bằng-case-react">Một vòng học bằng case React</a></li><li><a href="#kinh-nghiệm-thật-và-cách-đọc-nguồn">Kinh nghiệm thật và cách đọc nguồn</a></li></ul></details></nav>
+<p><strong>Bắt đầu trong 5 phút.</strong> Đóng tài liệu và trả lời: “Vì sao khóa nút Submit trong React mà vẫn có thể tạo hai đơn?” Ghi một ý về hành vi của trình duyệt và một ý về quy tắc máy chủ phải giữ. Buổi sau, thử hai tình huống: khách mở hai tab, hoặc cơ sở dữ liệu đã lưu đơn nhưng trình duyệt không nhận được phản hồi.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#từ-nghiên-cứu-học-tập-đến-thói-quen-có-thể-đo">Từ nghiên cứu học tập đến thói quen có thể đo</a></li><li><a href="#một-vòng-học-bằng-case-react">Một vòng học bằng case React</a></li><li><a href="#kinh-nghiệm-thật-và-cách-đọc-nguồn">Kinh nghiệm thật và cách đọc nguồn</a></li></ul></details></nav>
 <h2 id="từ-nghiên-cứu-học-tập-đến-thói-quen-có-thể-đo">Từ nghiên cứu học tập đến thói quen có thể đo</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -22,11 +22,11 @@
 </thead>
 <tbody><tr>
 <td>Nhớ sau vài ngày</td>
-<td>Tự giải thích hoặc tự viết trước khi mở đáp án. Sau feedback, thử lại. Chấm ở ngày hôm sau và một lần cách vài ngày. So khả năng tự nhớ sau khoảng trễ với cảm giác trôi chảy lúc đọc.</td>
+<td>Tự nói hoặc viết trước khi mở đáp án. Sửa chỗ sai rồi thử lại. Ngày hôm sau và vài ngày sau nữa, thử trả lời khi đã đóng tài liệu. So kết quả đó với cảm giác quen bài lúc đọc.</td>
 </tr>
 <tr>
-<td>Hiểu sâu đủ để đặt giả thuyết</td>
-<td>Xem worked example có các bước trung gian. Che một bước rồi giải thích điều kiện dẫn đến bước đó. Nếu chưa tự làm được, giảm kích thước bài hoặc mở một gợi ý.</td>
+<td>Hiểu cơ chế để đặt giả thuyết</td>
+<td>Đọc bài giải mẫu có đủ các bước trung gian. Che một bước rồi nêu điều kiện khiến bước đó xảy ra. Nếu còn vướng, thử một phần nhỏ hơn hoặc mở một gợi ý.</td>
 </tr>
 <tr>
 <td>Nối qua các lớp</td>
@@ -41,15 +41,15 @@
 <td>Chuẩn bị một prompt và một điểm dừng bằng chữ. Một buổi khó tập trung có thể chỉ hoàn thành một câu. Ghi lại đúng bước tiếp theo.</td>
 </tr>
 </tbody></table></div>
-<p>Thử nghiệm retrieval phân biệt tác dụng của việc tự lấy lại thông tin với việc chỉ học lặp, và nghiên cứu về feedback cho thấy giá trị của việc sửa câu trả lời trong bối cảnh được nghiên cứu. Review về learning vs performance giải thích vì sao làm tốt ngay lúc có gợi ý có thể khác với nhớ hoặc vận dụng sau đó.</p>
-<p>Nghiên cứu trên retrieval với ví dụ thay đổi ủng hộ luyện chuyển giao trong các bài đã khảo sát.</p>
-<p>Áp dụng vào frontend ở đây là cách thiết kế bài tập và cần đo bằng chính bài kiểm tra của bạn. <a href="https://pubmed.ncbi.nlm.nih.gov/18276894/">Karpicke &amp; Roediger</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/18491500/">Butler &amp; Roediger</a> · <a href="https://journals.sagepub.com/doi/10.1177/1745691615569000">Soderstrom &amp; Bjork</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/29265856/">Butler và cộng sự</a></p>
+<p>Các thí nghiệm so sánh việc tự nhớ lại với đọc lặp lại, đồng thời cho thấy phản hồi giúp người học sửa câu trả lời trong các bài đã khảo sát. Tổng quan về học tập và kết quả tức thời giải thích một khác biệt thường gặp: người học có thể trả lời tốt lúc còn gợi ý nhưng lại gặp khó khi phải tự nhớ hoặc vận dụng sau đó.</p>
+<p>Trong các bài được nghiên cứu, luyện tự nhớ qua nhiều ví dụ có thể giúp người học vận dụng kiến thức khi gặp ví dụ mới.</p>
+<p>Với bài frontend dưới đây, hãy kiểm tra tác dụng của cách luyện này bằng việc tự giải một ca mới sau một khoảng thời gian. <a href="https://pubmed.ncbi.nlm.nih.gov/18276894/">Karpicke &amp; Roediger</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/18491500/">Butler &amp; Roediger</a> · <a href="https://journals.sagepub.com/doi/10.1177/1745691615569000">Soderstrom &amp; Bjork</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/29265856/">Butler và cộng sự</a></p>
 <h2 id="một-vòng-học-bằng-case-react">Một vòng học bằng case React</h2>
 <ol>
 <li><strong>Nhớ:</strong> kể từ click đến response, chưa nhìn tài liệu.</li>
-<li><strong>Hiểu:</strong> vẽ mốc pending, request đi, server commit và UI success. Giải thích hộp nào nắm dữ liệu nào.</li>
+<li><strong>Hiểu:</strong> vẽ các mốc giao diện chuyển sang trạng thái chờ, yêu cầu được gửi đi, máy chủ xác nhận đã ghi dữ liệu và giao diện báo thành công. Tại mỗi mốc, bên nào biết đơn đã được lưu?</li>
 <li><strong>Đổi điều kiện:</strong> giả sử request đã commit nhưng response không tới. Dự đoán hành vi của client và server khi retry. Ở lượt sau, đổi sang request tìm kiếm cũ về sau request mới.</li>
-<li><strong>Phản hồi:</strong> mở answer, đánh dấu một lỗi phân loại. Browser trạng thái pending khác với database đã commit. Race giữa kết quả search và duplicate order có hai invariant khác nhau.</li>
+<li><strong>Phản hồi:</strong> mở đáp án và tìm một chỗ bạn đã suy luận nhầm. Giao diện có thể vẫn báo đang chờ dù đơn đã được lưu. Với tìm kiếm, phải giữ kết quả của yêu cầu mới nhất trên màn hình. Với tạo đơn, phải giữ đúng một đơn cho cùng một thao tác mua.</li>
 <li><strong>Ôn lại:</strong> xem sau một buổi, khoảng 3 ngày và 7 ngày nếu hữu ích. Ở mỗi lần, dùng một câu khác có cùng cơ chế. Nếu khó, giảm số ý hoặc rút ngắn lịch ôn. <a href="30-learning-methods.html">Phương pháp học có nghiên cứu</a> · <a href="29-knowledge-map.html">Bản đồ backend</a></li>
 </ol>
 <details>
@@ -76,16 +76,16 @@
 <td>Dùng flashcard để nhớ cơ chế và thuật ngữ. Đặt một buổi khác để làm bài từ đầu, hỏi rõ yêu cầu và mô tả suy nghĩ.</td>
 </tr>
 <tr>
-<td><strong>Dan Abramov · phỏng vấn về quá trình vào Facebook.</strong> Tác giả kể một frontend loop thiên về JavaScript thực tế và architecture tại thời điểm của mình. <a href="https://www.software-engineering-unlocked.com/episode-13-bad-tests-dan-abramov/">Bản ghi podcast</a></td>
-<td>Luyện frontend coding và design riêng với bài thuật toán. Hỏi recruiter về loop theo vị trí hiện tại.</td>
+<td><strong>Dan Abramov · phỏng vấn về quá trình vào Facebook.</strong> Anh kể lại các vòng phỏng vấn frontend lúc đó, trong đó có bài JavaScript thực tế và thiết kế kiến trúc. <a href="https://www.software-engineering-unlocked.com/episode-13-bad-tests-dan-abramov/">Bản ghi podcast</a></td>
+<td>Dành buổi riêng để luyện viết mã và thiết kế frontend ngoài bài thuật toán. Hỏi người phụ trách tuyển dụng về các vòng cho vị trí hiện tại.</td>
 </tr>
 <tr>
 <td><strong>Amazon và Microsoft · hướng dẫn chính thức.</strong> Amazon FEE nói về chuẩn bị theo vòng và Leadership Principles. Microsoft mô tả problem solving, design, coding và testing. <a href="https://atoz.amazon/en-us/jobs/hiring-process/interview-prep/front-end-engineer">Amazon Front-End Engineer Prep</a> · <a href="https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing.html?gcsPageView=support">Microsoft Technical Interviewing</a></td>
 <td>Ghép bài luyện với format chính thức khi có. Chuẩn bị một câu chuyện 90 giây có vai trò, quyết định, kết quả và bài học.</td>
 </tr>
 </tbody></table></div>
-<p>Bài tự kể cung cấp ví dụ về cách chuẩn bị và điều người viết gặp. Format công ty, level và team có thể thay đổi. Xác nhận với recruiter vòng nào dùng JS/TS, có cần React hay framework nào, yêu cầu system design, take-home hoặc behavioral.</p>
-<p><strong>Buổi 5/15/25 phút:</strong> 5 phút làm một prompt và ghi điểm quay lại. 15 phút thêm worked example và một biến thể. 25 phút thêm một lượt code hoặc nói phỏng vấn có feedback. Bắt đầu từ <a href="33-react-product-engineer-roadmap.html">bài tập tạo đơn hàng</a>.</p>
+<p>Mỗi lời kể cho biết một người đã chuẩn bị gì và gặp tình huống nào ở thời điểm đó. Quy trình có thể khác theo công ty, cấp bậc và nhóm tuyển. Hỏi người phụ trách vòng nào dùng JS/TS, có yêu cầu React hay framework khác không, và có phần thiết kế hệ thống, bài mang về nhà hay câu hỏi về kinh nghiệm làm việc không.</p>
+<p><strong>Buổi 5/15/25 phút.</strong> Nếu có 5 phút, tự trả lời một câu rồi ghi chỗ sẽ học tiếp. Với 15 phút, đọc thêm một bài giải mẫu và thử một biến thể. Với 25 phút, thêm một lượt viết mã hoặc trả lời phỏng vấn rồi nhận phản hồi. Bắt đầu từ <a href="33-react-product-engineer-roadmap.html">bài tập tạo đơn hàng</a>.</p>
 <p><a href="41-international-interview.html">Mở mock quốc tế và story bank đầy đủ</a> · <a href="36-dsa-interview.html">Luyện coding theo 10 pattern</a> · <a href="40-ielts-engineering-english.html">Luyện tiếng Anh kỹ thuật</a></p>
 </section><section class="lesson-panel" id="phong-van"><h2 id="từ-apply-đến-hai-vòng-mock">Từ apply đến hai vòng mock</h2>
 <ul>

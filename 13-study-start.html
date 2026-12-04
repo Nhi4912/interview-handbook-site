@@ -41,7 +41,7 @@
 <p><strong>Index</strong> giúp PostgreSQL tìm một phần nhỏ của bảng. Khi cần đọc phần lớn bảng, <strong>sequential scan</strong> có thể ít tốn kém hơn vì tránh nhiều lần truy cập dữ liệu qua index. Thử giải thích với 20 đơn trên một triệu đơn, rồi dự đoán cách đọc khi cần lấy 900.000 đơn.</p>
 <details>
 <summary>Mở đáp án sau khi thử</summary><p>20 đơn dễ tìm bằng index phù hợp với điều kiện. Với 900.000 đơn, lượng truy cập heap có thể nhiều đến mức đọc bảng tuần tự rẻ hơn. Dữ liệu được cache, thứ tự cần trả về và index-only scan có thể đổi kết quả. Bước kiểm tra là đọc <code>EXPLAIN (ANALYZE, BUFFERS)</code> trên dữ liệu đại diện.</p>
-</details><p>Nếu còn sức, đọc <strong>chỉ một đoạn</strong> trong <a href="16-postgresql-indexing.html#bu%E1%BB%95i-1--v%C3%AC-sao-index-gi%C3%BAp-v%C3%A0-khi-n%C3%A0o-n%C3%B3-t%E1%BB%91n">bài Indexing</a>. Viết một dòng để lần sau mở đúng chỗ: “Quay lại: so <code>Index Cond</code> với <code>Filter</code>.”</p>
+</details><p>Nếu có thêm thời gian, đọc một đoạn trong <a href="16-postgresql-indexing.html#bu%E1%BB%95i-1--v%C3%AC-sao-index-gi%C3%BAp-v%C3%A0-khi-n%C3%A0o-n%C3%B3-t%E1%BB%91n">bài Indexing</a>. Ghi việc cần làm ở buổi sau, chẳng hạn “So sánh <code>Index Cond</code> với <code>Filter</code>.”</p>
 <h2 id="mỗi-buổi-tạo-một-câu-bạn-tự-trả-lời-được">Mỗi buổi tạo một câu bạn tự trả lời được</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -63,7 +63,7 @@
 <td>Làm buổi 15 phút, sau đó dành 7 phút cho một bài thực hành và 3 phút nói câu trả lời phỏng vấn bằng tiếng Anh.</td>
 </tr>
 </tbody></table></div>
-<p>Bắt đầu bằng lời của bạn, kể cả chỉ nhớ hai từ. Nếu đầu óc trống, mở <strong>một gợi ý</strong>, thử lại rồi mới xem đáp án. Nếu bị ngợp, giảm câu hỏi tới một sự kiện cụ thể, ví dụ “wakeup đổi worker sang trạng thái nào?”.</p>
+<p>Thử trả lời bằng lời của bạn. Nếu chưa nhớ, mở một gợi ý rồi thử lại trước khi xem đáp án. Nếu câu hỏi quá rộng, chọn một bước, chẳng hạn “Sau wake-up, thread chuyển sang trạng thái nào?”.</p>
 <p>Trong buổi học, tắt thông báo và chọn một việc cụ thể, chẳng hạn tự giải thích một query plan.</p>
 <p>Nếu lỡ vài hôm, bắt đầu lại bằng câu gần nhất còn nhớ một phần. Dừng sau một lần tự trả lời thành công. Buổi sau có thể học tiếp tại dòng đánh dấu.</p>
 <p>Nhớ lại định nghĩa, sau đó đổi một điều kiện và dự đoán kết quả. Ví dụ, sau khi ôn TCP retransmission, xét trường hợp server đã commit đơn hàng nhưng response bị mất. Nếu client retry, hệ thống có tạo thêm đơn không? Dùng kết quả trong database để kiểm tra dự đoán.</p>
@@ -137,7 +137,7 @@
 <p>Nếu có JD, gạch chân 2–3 chữ khóa rồi chọn bộ phù hợp. Với Backend, ưu tiên transaction, index, HTTP timeout, concurrency và authorization. Với Systems/SRE, ưu tiên CPU run queue, memory pressure, socket waits và I/O. Xem <a href="00-roadmap.html#b%E1%BA%B1ng-ch%E1%BB%A9ng-t%E1%BB%AB-c%C3%B4ng-ty-m%E1%BB%A5c-ti%C3%AAu">tín hiệu tuyển dụng đã đối chiếu</a> và dùng câu hỏi tự soạn để tập cơ chế. <a href="https://www.amazon.jobs/content/en-gb/how-we-hire/interview-prep/software-development-topics">Amazon SDE interview topics</a> · <a href="https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing.html">Microsoft technical interviewing</a></p>
 <p><a href="30-learning-methods.html">Đọc sâu phương pháp học</a> hoặc <a href="29-knowledge-map.html">chọn một sơ đồ và vẽ lại</a>.</p>
 <h2 id="vì-sao-cách-học-này-được-chọn">Vì sao cách học này được chọn</h2>
-<p>Tự truy xuất trước khi xem đáp án và ôn cách buổi có bằng chứng từ nghiên cứu học tập. Với khó tập trung, buổi ngắn, giảm phân tâm, nghỉ vận động và một chỉ dẫn viết sẵn là các điều chỉnh phù hợp để thử. Các mốc 5/15/25 phút là lựa chọn thiết kế của handbook. Có thể chỉnh theo sức tập trung từng buổi. <a href="https://pubmed.ncbi.nlm.nih.gov/16507066/">Roediger &amp; Karpicke</a> · <a href="https://escholarship.org/uc/item/3rr6q10c">Cepeda và cộng sự</a> · <a href="https://www.nice.org.uk/guidance/ng87/chapter/recommendations">NICE NG87</a></p>
+<p>Nghiên cứu về <strong>retrieval practice</strong> và <strong>spaced practice</strong> cho thấy tự nhớ lại và giãn cách các lượt ôn có thể giúp giữ kiến thức lâu hơn. Khi khó tập trung, thử chia nhỏ buổi học, tắt thông báo, nghỉ để vận động hoặc viết sẵn việc cần làm. Điều chỉnh các mốc 5, 15 và 25 phút theo buổi học của bạn. <a href="https://pubmed.ncbi.nlm.nih.gov/16507066/">Roediger &amp; Karpicke</a> · <a href="https://escholarship.org/uc/item/3rr6q10c">Cepeda và cộng sự</a> · <a href="https://www.nice.org.uk/guidance/ng87/chapter/recommendations">NICE NG87</a></p>
 <p>Dòng ghi chỗ quay lại có thể đơn giản như sau:</p>
 <pre tabindex="0"><code class="language-text">Đã tự giải thích được: vì sao quét bảng có thể rẻ.
 Còn vướng: actual rows × loops nghĩa là gì.

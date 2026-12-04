@@ -13,10 +13,10 @@
 <p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="đọc-explain-qua-một-lần-chạy-thật">Đọc EXPLAIN qua một lần chạy thật</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
 <p>Bạn muốn xem <strong>20 đơn đã thanh toán gần nhất</strong> của một cửa hàng. Truy vấn luôn trả 20 đơn, nhưng trước khi có chỉ mục, cơ sở dữ liệu đọc tới 150.000 dòng. <strong>Vì sao cùng một kết quả mà lượng việc lại khác xa?</strong></p>
 <p>Lượt đầu, theo <a href="#bu%E1%BB%95i-1--v%C3%AC-sao-c%C3%B9ng-20-h%C3%A0ng-m%C3%A0-l%C3%A0m-%C3%ADt-vi%E1%BB%87c-h%C6%A1n">đường lấy 20 đơn</a>. Lượt sau, dùng cùng cách đếm để hiểu vì sao một phép nối có thể lặp đến hàng nghìn lần.</p>
-<p>Các kết quả dưới đây lấy từ một lần chạy <a href="16-indexing-lab.sql" download="">lab 150.000 đơn hàng</a> trên PostgreSQL 18.3 qua PGlite 0.5.6. Mình rút gọn output để giữ các dòng cần đọc. Số liệu là ví dụ của môi trường thử nghiệm. Khi tự chạy trên PostgreSQL, plan còn tùy phiên bản, statistics, cài đặt và dữ liệu. <a href="https://www.postgresql.org/docs/18/using-explain.html">Cách PostgreSQL hiển thị EXPLAIN</a></p>
+<p>Các con số dưới đây lấy từ một lần chạy <a href="16-indexing-lab.sql" download="">lab 150.000 đơn hàng</a> trên PostgreSQL 18.3 qua PGlite 0.5.6. Phần trích giữ các dòng cần cho bài đọc. Kế hoạch trên máy của bạn có thể khác tùy phiên bản, cấu hình, thống kê và dữ liệu. <a href="https://www.postgresql.org/docs/18/using-explain.html">Cách PostgreSQL hiển thị EXPLAIN</a></p>
 <p><strong>Cách đọc hình bên dưới.</strong> Mỗi dòng thụt vào tạo dữ liệu cho dòng bên trên. Bắt đầu ở dòng trong cùng, hỏi nó đã xem bao nhiêu hàng để chuyển được kết quả lên bước sau. Nếu chưa hình dung chỉ mục trỏ vào đâu, xem <a href="16-postgresql-indexing.html">cách tìm dòng qua chỉ mục</a>.</p>
 <h2 id="buổi-1--vì-sao-cùng-20-hàng-mà-làm-ít-việc-hơn">Buổi 1 · Vì sao cùng 20 hàng mà làm ít việc hơn</h2>
-<p>Query lấy tối đa 20 paid orders mới nhất cho tenant 42. Có 25 hàng khớp trên tổng 150.000 hàng. Trước khi xem plan, đoán sau khi thêm index PostgreSQL có còn sort 25 hàng không.</p>
+<p>Truy vấn lấy tối đa 20 đơn đã thanh toán gần nhất của cửa hàng 42. Trong 150.000 hàng có 25 đơn thỏa điều kiện. Khi thêm chỉ mục, PostgreSQL còn phải sắp xếp cả 25 đơn trước khi trả kết quả không?</p>
 <p><strong>Trước khi có index ghép</strong></p>
 <pre tabindex="0"><code class="language-text">Limit (actual ... rows=20.00 loops=1)
   -&gt; Sort (actual ... rows=20.00 loops=1)
@@ -35,9 +35,9 @@
        Buffers: local hit=20 read=4
 </code></pre>
 <ul>
-<li>Trước khi thêm index, scan tạo 25 hàng cho sort và loại 149.975 hàng. Sort chỉ chuyển 20 hàng lên <code>Limit</code>, nên đọc cả input lẫn output của sort.</li>
-<li>Sau khi thêm index, <code>Index Cond</code> giúp tìm đúng tenant/status. Index cung cấp đúng thứ tự nên bỏ node sort và dừng sau 20 hàng. Trong lần này, số block access quan sát ở node scan giảm từ 1.250 xuống 24 nếu cộng riêng <code>hit + read</code> ở mỗi scan.</li>
-<li>Tên <strong>Index Only Scan</strong> mô tả access path. <code>Heap Fetches: 20</code> cho biết executor vẫn phải tham chiếu heap để kiểm tra visibility. <code>local</code> là buffer của bảng tạm. Một buffer read ở đây chưa cho biết mức truy cập thiết bị vật lý.</li>
+<li>Trước khi có chỉ mục ghép, PostgreSQL quét bảng, loại 149.975 hàng và chuyển 25 hàng cho <code>Sort</code>. Chỉ 20 hàng đi tiếp đến <code>Limit</code>. Vì thế phải phân biệt số hàng bước sắp xếp nhận vào với số hàng nó trả ra.</li>
+<li>Sau khi có chỉ mục ghép, PostgreSQL dùng <code>Index Cond</code> để tìm đúng cửa hàng và trạng thái. Các đơn đã nằm theo thứ tự cần đọc nên truy vấn dừng khi đủ 20 hàng. Cộng <code>hit + read</code> tại riêng bước quét của mỗi kế hoạch, số lượt truy cập khối giảm từ 1.250 xuống 24.</li>
+<li>Dù bước này mang tên <strong>Index Only Scan</strong>, <code>Heap Fetches: 20</code> cho biết PostgreSQL vẫn tới bảng 20 lần để kiểm tra phiên bản hàng có thể đọc. <code>local</code> là bộ đệm dùng cho bảng tạm. Một lượt <code>read</code> có thể lấy dữ liệu từ bộ nhớ đệm của hệ điều hành nên riêng con số này chưa đo được số lần đọc đĩa.</li>
 </ul>
 <details>
 <summary>Tự kiểm tra · Nếu đổi sang tenant chiếm 80% số hàng thì sao?</summary><p>Nếu bỏ LIMIT và cần 120.000 hàng của tenant 1, một lượt đọc tuần tự có thể rẻ hơn nhiều lượt truy cập index và heap. Lần chạy này PostgreSQL dùng <code>Seq Scan</code>, trả 120.000 hàng và loại 30.000. So sánh này đổi cả tenant, điều kiện status, thứ tự và LIMIT. Để tách ảnh hưởng của selectivity, dùng cùng một query rồi chỉ đổi tenant ID. Sau đó cố định tenant và thử thêm LIMIT với cùng ORDER BY.</p>
@@ -56,7 +56,8 @@
 <p>Ở nhánh trong, chỉ mục cho biết các dòng phù hợp nằm ở những khối nào. PostgreSQL sau đó đọc các khối đó để lấy dòng. Đó là hai việc hiện ở dòng <code>Bitmap Index Scan</code> và <code>Bitmap Heap Scan</code>.</p>
 <p>Với vùng north có 9.995 khách, lần chạy chọn cách khác. <code>Hash Join</code> lập bảng tra từ các khách rồi quét đơn để tìm dòng khớp. Hai vùng trả lượng dữ liệu khác nhau, nên dùng ví dụ để đọc cách plan làm việc. Muốn đo việc đổi thuật toán có lợi không, cần so cùng dữ liệu và cùng truy vấn.</p>
 <details>
-<summary>Tự kiểm tra · Ước tính outer 5 nhưng thực tế 5.000, đọc dòng nào trước?</summary><p>Tìm node đầu tiên có ước tính lệch đáng kể, thường là filter hoặc join ở phía outer. Xem thống kê còn mới, phân bố lệch, correlation và tham số app đã dùng. Kiểm tra <code>loops</code> và buffers của inner để xem lệch ước tính có thực sự khuếch đại công việc. Thử một thay đổi trên dữ liệu tương đương và so cả trường hợp nhỏ lẫn lớn.</p>
+<summary>Tự kiểm tra · Ước tính outer 5 nhưng thực tế 5.000, đọc dòng nào trước?</summary><p>Tìm bước đầu tiên mà số hàng thực khác xa ước tính, thường ở chỗ lọc hoặc nối phía nhánh ngoài. Kiểm tra thống kê có còn phản ánh dữ liệu, bộ lọc có liên quan với nhau và ứng dụng đã truyền tham số nào.</p>
+<p>Đọc <code>loops</code> và số lượt truy cập bộ đệm ở nhánh trong để biết chênh lệch đó khiến truy vấn làm thêm bao nhiêu việc. Thử một thay đổi rồi so lại cả hai nhóm khách.</p>
 </details><p><strong>Lần sau mở:</strong> <a href="21-postgresql-transactions-lab.html">Lab hai request tranh món cuối</a>. Bài này chuyển từ câu hỏi “DB đọc bao nhiêu?” sang “Hai request cùng ghi thì ai được bán?”.</p>
 </section><section class="lesson-panel" id="phong-van"><h2 id="một-câu-phỏng-vấn-trong-30-giây">Một câu phỏng vấn trong 30 giây</h2>
 <blockquote>

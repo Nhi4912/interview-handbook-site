@@ -74,7 +74,7 @@
 </div></div><details>
 <summary>Tự kiểm · Dữ liệu đã đến. Luồng có thể vẫn đang chờ gì?</summary><p>Thread có thể đang runnable và chờ scheduler cấp CPU. Tính riêng thời gian chờ dữ liệu trước wake-up và thời gian chờ CPU sau wake-up.</p>
 </details></div><div class="os-review-card"><h2 id="4--race-condition-và-deadlock">4 · Race condition và Deadlock</h2>
-<div class="os-review-columns"><div><p><strong>Race condition</strong> xảy ra khi kết quả có thể sai do thứ tự thực thi của các thao tác. <strong>Deadlock</strong> có thể xảy ra khi các thread giữ tài nguyên và chờ nhau theo vòng. Chỉ một thread giữ <strong>mutex</strong> tại một thời điểm, và thread giữ mutex phải nhả nó. <strong>Semaphore</strong> đếm số permit còn có thể lấy.</p>
+<div class="os-review-columns"><div><p><strong>Race condition</strong> xảy ra khi thứ tự thực thi có thể làm kết quả sai. <strong>Deadlock</strong> có thể xảy ra khi các thread giữ tài nguyên và chờ nhau theo vòng. Chỉ một thread giữ <strong>mutex</strong> tại một thời điểm. Thread giữ mutex cũng là thread phải nhả nó. <strong>Semaphore</strong> đếm số lượt được phép truy cập (<strong>permit</strong>) còn lại.</p>
 <p><a href="04-threads-concurrency.html">Đọc Chương 5 · Synchronization</a> · <a href="07-deadlocks-sync.html">Chương 6 · Deadlocks</a></p>
 </div><div><pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     accTitle: Hai thread chờ khóa của nhau
@@ -240,13 +240,13 @@
 </tr>
 <tr>
 <td>File system</td>
-<td>path → inode → FD. flush → writeback/sync → ACK theo contract</td>
-<td><code>write</code> thành công có thể chỉ ghi page cache. Unlink có thể giữ space vì open FD</td>
+<td>Tra path để tìm file, rồi đọc hoặc ghi qua file descriptor. Chỉ ACK ghi bền sau bước sync cần thiết.</td>
+<td><code>write</code> thành công có thể mới ghi vào page cache. File đã <code>unlink</code> vẫn có thể chiếm dung lượng khi còn file descriptor đang mở.</td>
 </tr>
 <tr>
 <td>Deadlock</td>
 <td>mutual exclusion, hold and wait, no preemption, circular wait</td>
-<td>Timeout cho đường thoát. Kiểm tra cycle, cleanup và progress</td>
+<td>Timeout giúp kết thúc lần chờ. Kiểm tra thread có nhả tài nguyên và công việc khác có chạy tiếp hay không.</td>
 </tr>
 </tbody></table></div>
 </section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="09-interview-question-bank.html">Interview question bank</a></li><li><span>Bài tiếp</span><a href="12-hands-on-labs.html">Hands-on labs</a></li></ul></nav>

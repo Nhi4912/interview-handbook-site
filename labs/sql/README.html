@@ -41,7 +41,7 @@
 <td>Đã trả 6.000 cent</td>
 </tr>
 </tbody></table></div>
-<p><code>paid</code> nghĩa là đã trả. <code>pending</code> nghĩa là đang chờ. Bắt đầu bằng cách tính cho An. Bạn có thể đọc và theo dõi kết quả trên trang. Khi muốn thử các lệnh SQL, xem phần <a href="#ch%E1%BA%A1y-b%C3%A0i-tr%C3%AAn-postgresql">Chạy bài trên PostgreSQL</a>.</p>
+<p><code>paid</code> là đơn đã thanh toán, còn <code>pending</code> là đơn đang chờ thanh toán. Cộng bốn đơn của An trước khi đọc truy vấn. Có thể theo dõi ví dụ ngay trên trang hoặc <a href="#ch%E1%BA%A1y-b%C3%A0i-tr%C3%AAn-postgresql">Chạy bài trên PostgreSQL</a>.</p>
 <h2 id="1--join-và-khách-có-tổng-bằng-0">1 · JOIN và khách có tổng bằng 0</h2>
 <p>Màn hình cần giữ đủ bốn khách. An có 4 đơn đã trả, tổng cộng 37.000 cent. Bình và Chi vẫn cần có một hàng, với 0 đơn đã trả.</p>
 <p><strong>JOIN</strong> nối dữ liệu từ hai bảng. Ở đây, ta ghép ID của khách với <code>customer_id</code> của đơn. <strong>LEFT JOIN</strong> giữ hàng bên trái, tức khách hàng, ngay cả khi phía đơn không có kết quả khớp.</p>
@@ -91,8 +91,8 @@ ORDER BY c.id;
 </tbody></table></div>
 <p>Nếu đem điều kiện <code>paid</code> xuống <code>WHERE</code>, câu lệnh lọc sau bước ghép. Hai hàng của Bình và Chi sẽ bị loại. Nếu dùng <code>COUNT(*)</code>, cả hàng được giữ với ID đơn bằng <code>NULL</code> cũng bị đếm.</p>
 </details><h2 id="2--join-với-items-làm-tổng-tăng-ở-đâu">2 · JOIN với items làm tổng tăng ở đâu?</h2>
-<p>Đơn <strong>101</strong> của An có giá <strong>10.000 cent</strong> và chứa <strong>ba dòng sản phẩm</strong>. Khi nối thẳng <code>orders</code> với <code>order_items</code>, đơn 101 xuất hiện ba lần, mỗi hàng mang cùng giá 10.000. Cộng cột giá lúc này tính riêng đơn 101 thành 30.000.</p>
-<p>Để tính cả hai chỉ số, đếm số dòng sản phẩm theo từng đơn trước. Sau bước này, đơn 101 có một hàng với giá 10.000 và số dòng là 3. Ta mới cộng tiền và số dòng theo khách.</p>
+<p>Đơn <strong>101</strong> của An có tổng tiền <strong>10.000 cent</strong> và gồm <strong>ba dòng sản phẩm</strong>. Khi nối trực tiếp <code>orders</code> với <code>order_items</code>, cả ba hàng kết quả đều mang tổng tiền 10.000 của đơn. Nếu cộng ngay lúc này, riêng đơn 101 đã bị tính thành 30.000 cent.</p>
+<p>Để tính tổng tiền và số dòng sản phẩm, trước hết đếm số dòng theo từng đơn. Kết quả đếm của đơn 101 là 3. Nối kết quả này với bảng đơn hàng, ta có một hàng cho đơn 101 gồm tổng tiền 10.000 và số dòng là 3. Lúc đó mới cộng hai chỉ số theo khách.</p>
 <details>
 <summary>Đối chiếu mức gom nhóm và tổng</summary><pre tabindex="0"><code class="language-sql">WITH items_per_order AS (
   SELECT order_id, COUNT(*) AS item_lines
@@ -184,7 +184,7 @@ WHERE EXISTS (
 )
 ORDER BY c.id;
 </code></pre>
-<p>Kết quả chỉ có <strong>1</strong>. Outer query xét mỗi khách một lần. Thử đổi SKU thành <code>cake</code> trước khi đọc lại dữ liệu. Kết quả cần có <strong>1</strong> và <strong>4</strong>.</p>
+<p>Kết quả chỉ có ID <strong>1</strong> vì truy vấn ngoài xét mỗi khách một lần. Nếu đổi SKU thành <code>cake</code>, bạn dự đoán khách nào xuất hiện? Chạy lại để kiểm tra hai ID <strong>1</strong> và <strong>4</strong>.</p>
 </details><h2 id="5--pagination-khi-danh-sách-đang-thay-đổi">5 · Pagination khi danh sách đang thay đổi</h2>
 <p>Màn hình tải hai đơn một lần. Phần này xếp giá cao trước và dùng ID <strong>lớn trước</strong> khi bằng giá. Trang đầu là <strong>102, 101</strong>. Ngay sau đó, đơn 105 có cùng giá được đưa lên đầu.</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -240,7 +240,7 @@ ROLLBACK;
 </code></pre>
 <p>Sau khi chèn, thứ tự là <strong>105, 102, 101, 103, 104</strong>. Offset bỏ hai hàng đầu theo thứ tự mới, nên trả lại <strong>101</strong>. Cursor giữ mốc <strong>(10000, 101)</strong> của trang trước. Điều kiện so cặp xét giá trước và xét ID khi giá bằng nhau. Nó tiếp tục ở <strong>103, 104</strong>. <a href="https://www.postgresql.org/docs/18/functions-comparisons.html#ROW-WISE-COMPARISON">PostgreSQL · Row comparisons</a></p>
 </details><details>
-<summary>Đổi một điều kiện · Trang chỉ có một hàng</summary><p>Giữ dữ liệu gốc, đổi sang <code>LIMIT 1</code>. Trang đầu trả <strong>102</strong>, cursor là <strong>(10000, 102)</strong>. Trang sau đúng ra trả <strong>101</strong>. Nếu chỉ dùng <code>total_cents &lt; 10000</code>, query bỏ qua 101 và nhảy tới 103. Đây là phép thử buộc cursor chứa cả khóa phá hòa.</p>
+<summary>Đổi một điều kiện · Trang chỉ có một hàng</summary><p>Giữ dữ liệu gốc và đổi sang <code>LIMIT 1</code>. Trang đầu trả đơn <strong>102</strong>, nên cursor là <strong>(10000, 102)</strong>. Trang kế tiếp phải trả đơn <strong>101</strong> vì hai đơn bằng giá và ID 101 đứng ngay sau 102. Nếu chỉ lọc <code>total_cents &lt; 10000</code>, truy vấn sẽ bỏ qua 101 và nhảy thẳng tới 103. Đó là lý do cursor cần cả giá lẫn ID.</p>
 </details><h2 id="chạy-bài-trên-postgresql">Chạy bài trên PostgreSQL</h2>
 <p>Từ thư mục gốc của repo, mở <code>psql</code> vào một database thực hành. <code>psql</code> là công cụ dòng lệnh của PostgreSQL. Trong phiên đó, nạp <a href="sql-fluency-fixtures.sql" download="">file dữ liệu mẫu</a>.</p>
 <pre tabindex="0"><code class="language-text">\i labs/sql/sql-fluency-fixtures.sql

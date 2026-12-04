@@ -14,8 +14,8 @@
 <p>Bạn vừa phát hành phiên bản mới. Người dùng đổi gói nhưng thấy lỗi. Câu đầu tiên là <strong>lỗi đang ảnh hưởng bao nhiêu người và ở phiên bản nào?</strong> Bài này đi từ lúc tạo bản chạy đến lúc tìm chỗ cần sửa.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--môi-trường-và-artifact">1 · Môi trường và artifact</a></li><li><a href="#2--cloud-iac-và-release">2 · Cloud, IaC và release</a></li><li><a href="#3--quan-sát-đúng-tín-hiệu">3 · Quan sát đúng tín hiệu</a></li><li><a href="#4--worked-example--incident-sau-deploy">4 · Worked example · Incident sau deploy</a></li></ul></details></nav>
 <h2 id="1--môi-trường-và-artifact">1 · Môi trường và artifact</h2>
 <h3 id="vì-sao-cần-biết-chính-xác-thứ-đã-triển-khai">Vì sao cần biết chính xác thứ đã triển khai?</h3>
-<p>Bạn chạy test ở staging, rồi build lại ở production. Nếu hai lần build lấy dependency khác nhau, việc staging chạy tốt chưa cho biết bản production sẽ hành xử thế nào.</p>
-<p>Cách dễ đối chiếu là build một lần và giữ <strong>digest</strong> để nhận diện đúng image. Staging và production chạy cùng image. Config và secret được cấp theo môi trường, còn migration phải được theo dõi cùng phiên bản chạy.</p>
+<p>Giả sử bản chạy ở staging đã vượt qua kiểm thử. Nếu build lại cho production và lấy phiên bản thư viện khác, hai môi trường sẽ chạy hai bản phần mềm khác nhau. Khi đó, kết quả ở staging chưa xác nhận được bản sắp phát hành.</p>
+<p>Build một lần rồi lưu <strong>digest</strong>, mã nhận diện nội dung của image, để đưa đúng image đã kiểm thử từ staging sang production. Mỗi môi trường cấp cấu hình và secrets riêng. Ghi lại cả phiên bản migration cơ sở dữ liệu đi cùng mỗi lần phát hành.</p>
 <h3 id="image-container-và-kubernetes-làm-những-việc-khác-nhau">Image, container và Kubernetes làm những việc khác nhau</h3>
 <p><strong>Image</strong> là gói để khởi chạy, gồm các tệp và thông tin cần thiết. <strong>Container</strong> là một lần chạy từ image. Hai container dùng cùng image có thể nhận config khác hoặc có trạng thái chạy khác. Multi-stage build có thể giữ compiler ở bước build và đưa ít thứ hơn vào image chạy. <a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/">Docker · Container basics</a></p>
 <p><strong>Kubernetes Deployment</strong> giữ số bản chạy mong muốn và thay từng bản khi rollout. <strong>Service</strong> cho các bên gọi một địa chỉ ổn định khi các bản chạy thay đổi. Kiểm tra readiness cho Kubernetes biết bản chạy đã sẵn sàng nhận yêu cầu hay chưa.</p>
@@ -41,11 +41,11 @@
 </tr>
 <tr>
 <td>Compute và storage</td>
-<td>EC2, ECS hoặc EKS tùy ownership. S3 phù hợp object, RDS cho relational managed DB. Nêu durability, backup, IAM và cách restore.</td>
+<td>Chọn EC2, ECS hoặc EKS dựa trên phần hạ tầng nhóm muốn tự quản lý. S3 lưu đối tượng, RDS cung cấp cơ sở dữ liệu quan hệ được quản lý. Xác định cam kết lưu bền, quyền IAM, cách sao lưu và phục hồi.</td>
 </tr>
 <tr>
 <td>Infrastructure as Code</td>
-<td>Terraform mô tả desired state. State liên hệ khai báo với tài nguyên hiện có. Remote backend cần quyền, bảo vệ state và locking nếu backend hỗ trợ. Review plan và phát hiện drift trước apply.</td>
+<td>Terraform mô tả trạng thái mong muốn. Tệp state nối khai báo trong mã với tài nguyên đang tồn tại. Khi lưu state từ xa, kiểm soát quyền và dùng khóa nếu backend hỗ trợ. Đọc plan để thấy thay đổi ngoài dự kiến trước khi apply.</td>
 </tr>
 <tr>
 <td>CI/CD</td>
@@ -53,13 +53,14 @@
 </tr>
 <tr>
 <td>Rollout</td>
-<td>Canary giới hạn exposure, so cohort cũ/mới. Chốt guardrail và rollback. Migration cần tương thích với phiên bản cũ trong cửa sổ rollout, có thể dùng expand → migrate → contract.</td>
+<td>Với canary, chỉ đưa bản mới tới một nhóm nhỏ rồi so kết quả với nhóm dùng bản cũ. Chọn trước ngưỡng dừng và cách quay lại. Khi hai phiên bản chạy song song, schema phải tương thích với cả hai. Có thể thêm cấu trúc mới, chuyển dữ liệu rồi mới bỏ cấu trúc cũ (<em>expand → migrate → contract</em>).</td>
 </tr>
 </tbody></table></div>
 <p><a href="https://developer.hashicorp.com/terraform/language/state">Terraform state</a> · <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html">AWS Well-Architected</a> · <a href="https://docs.github.com/en/actions">GitHub Actions</a></p>
 <h2 id="3--quan-sát-đúng-tín-hiệu">3 · Quan sát đúng tín hiệu</h2>
 <h3 id="metric-cho-biết-phạm-vi">Metric cho biết phạm vi</h3>
-<p>Nếu tỷ lệ lỗi toàn hệ là 1%, hãy tách theo route và phiên bản. Có thể lỗi đang tập trung vào một nhóm nhỏ chạy v2. Giữ bằng chứng theo chiều có ý nghĩa, như route hay release. Tránh đưa request ID vào nhãn metric vì sẽ tạo rất nhiều giá trị.</p>
+<p>Giả sử tỷ lệ lỗi toàn hệ thống là 1%. Khi tách theo route và phiên bản, bạn có thể phát hiện hầu hết lỗi nằm ở một nhóm nhỏ đang dùng v2.</p>
+<p>Các nhãn như route và phiên bản giúp so các nhóm này. Dùng request ID cho trace hoặc log. Nếu dùng nó làm nhãn metric, mỗi yêu cầu sẽ phát sinh một giá trị nhãn riêng.</p>
 <h3 id="trace-tìm-đoạn-tốn-thời-gian-log-cho-biết-chuyện-gì-xảy-ra">Trace tìm đoạn tốn thời gian, log cho biết chuyện gì xảy ra</h3>
 <p>Một <strong>trace</strong> theo cùng request qua các bước như chờ connection, chạy SQL và nhận response. Chọn một span đang chậm và mở <strong>log</strong> tương ứng để đọc lỗi hay trạng thái. Chỉ ghi dữ kiện cần thiết và lọc secrets. <a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry · Signals</a></p>
 <h3 id="sli-slo-và-ngân-sách-lỗi">SLI, SLO và ngân sách lỗi</h3>
@@ -71,7 +72,7 @@
 <details>
 <summary>Đối chiếu cách xử lý sự cố</summary><p>Dừng mở rộng canary nếu đã vượt ngưỡng an toàn. Nếu quyết định quay về bản cũ, kiểm khả năng tương thích schema.</p>
 <p>Một trace chỉ cho thấy lượt đó đợi lâu ở pool. So thời gian đợi kết nối và thời gian chạy SQL trên nhiều lượt tương đương ở cả hai bản. Nếu nhiều lượt v2 đợi lâu trong khi SQL vẫn nhanh, kiểm số kết nối đang mượn, giới hạn pool và chỗ trả kết nối. Nếu chính thời gian SQL tăng, xem query plan và thời gian chờ trong DB. <a href="20-postgresql-explain-walkthrough.html">Cách đọc một query plan</a> · <a href="19-backend-rehearsal.html#ca-1--ch%E1%BB%89-tenant-l%E1%BB%9Bn-b%E1%BB%8B-ch%E1%BA%ADm">Bài kiểm tra request chậm</a></p>
-</details><p><strong>Buổi sau.</strong> Đổi lỗi thành một worker xử lý notification bị queue backlog. Vẽ điều gì khác ở metric, trace và recovery. <a href="37-system-design.html">System Design</a></p>
+</details><p><strong>Biến thể.</strong> Lần này người dùng nhận thông báo muộn vì công việc tồn lại trong hàng đợi. Bạn sẽ đo tuổi của việc nào, tìm trace ở đâu và làm sao biết worker đã xử lý kịp trở lại? <a href="37-system-design.html">System Design</a></p>
 <p><strong>Đọc repository thật.</strong> Bắt đầu từ test hoặc entrypoint, theo dữ liệu đến side effect và tìm nơi xử lý lỗi. Với Rails, theo route → controller → model hoặc service → response, để ý authorization, transaction và lazy query. Với Go, theo handler → service → store. Chạy một test nhỏ để xác nhận. <a href="https://guides.rubyonrails.org/">Rails Guides</a> · <a href="30-learning-methods.html#6--m%E1%BA%ABu-m%E1%BB%99t-b%C3%A0i-gi%C3%A1o-khoa-v%C3%A0-l%C6%B0%E1%BB%A3t-%C3%B4n-online">Quy trình học một cơ chế</a></p>
 <nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="37-system-design.html">System Design · Từ yêu cầu đến hệ thống chịu lỗi</a></li><li><span>Bài tiếp</span><a href="labs/sql/README.html">SQL cho màn hình khách hàng</a></li></ul></nav>
 </main></div></body></html>

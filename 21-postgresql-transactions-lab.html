@@ -13,13 +13,13 @@
 <p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="postgresql-lab--hai-request-tranh-món-hàng-cuối">PostgreSQL lab · Hai request tranh món hàng cuối</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
 <p><strong>Nếu có 5 phút:</strong> Còn 1 món. A và B cùng đọc <code>available = 1</code>. Cả hai lần lượt ghi về 0, và cả hai tạo một đơn. Hãy nói ra điều sai trước khi mở đáp án: cột tồn kho vẫn hợp lệ, nhưng số đơn vượt số hàng có thể bán.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#chuẩn-bị-hai-phiên-psql">Chuẩn bị hai phiên psql</a></li><li><a href="#buổi-1--tái-hiện-lỗi-trong-10-phút">Buổi 1 · Tái hiện lỗi trong 10 phút</a></li><li><a href="#buổi-2--giữ-invariant-ngay-tại-thao-tác-ghi">Buổi 2 · Giữ invariant ngay tại thao tác ghi</a></li></ul></details></nav>
 <p><strong>Tiêu chí học xong.</strong> Tự vẽ được ba mốc <strong>đọc → chờ → kiểm tra lại</strong> và nói được vì sao request thua cần trả “hết hàng”. Nếu mới ôn transaction, xem <a href="15-database.html#transactions--gi%E1%BB%AF-invariant-khi-nhi%E1%BB%81u-request-c%C3%B9ng-ghi">snapshot và ACID</a>.</p>
-<p><strong>Đặt hai vai trước khi mở terminal.</strong> Phiên A và B đại diện cho hai người mua khác nhau đang tranh món cuối. Việc cần chứng minh là sau hai giao dịch hợp lệ chỉ có một đơn thành công. Nếu câu hỏi đổi thành một người gửi lại <strong>cùng thao tác</strong>, mục tiêu là đọc lại kết quả của lần trước. <a href="15-database.html#transactions--gi%E1%BB%AF-invariant-khi-nhi%E1%BB%81u-request-c%C3%B9ng-ghi">Ví dụ DB bằng lời</a></p>
+<p>Phiên A và B là hai khách khác nhau cùng mua món cuối. Sau hai lượt mua, kho chỉ có thể xác nhận một đơn. Nếu một khách gửi lại <strong>cùng thao tác</strong> sau khi mất phản hồi, API lại cần trả về đơn đã tạo cho người đó. <a href="15-database.html#transactions--gi%E1%BB%AF-invariant-khi-nhi%E1%BB%81u-request-c%C3%B9ng-ghi">Ví dụ DB bằng lời</a></p>
 <h2 id="chuẩn-bị-hai-phiên-psql">Chuẩn bị hai phiên psql</h2>
 <p>Dùng một database thực hành mới. Lệnh đầu tạo database. Sau đó mở <strong>hai terminal</strong>, chạy lệnh thứ hai trong mỗi terminal và đặt tên <strong>A</strong> và <strong>B</strong>. Hai tab phải kết nối cùng một database của cùng một server PostgreSQL.</p>
 <pre tabindex="0"><code class="language-bash">createdb handbook_tx_lab
 psql -X -d handbook_tx_lab
 </code></pre>
-<p>Chạy setup một lần trong A. Bảng log chỉ có ID để dễ đếm số lần bán. <code>CHECK (available &gt;= 0)</code> giữ số tồn không âm.</p>
+<p>Chạy các lệnh sau một lần trong phiên A. Mỗi hàng trong <code>confirmed_orders</code> ghi một mã yêu cầu và mã hàng đã bán. Đếm các hàng này để biết có bao nhiêu đơn được xác nhận. Ràng buộc <code>CHECK (available &gt;= 0)</code> giữ cho số tồn không âm.</p>
 <pre tabindex="0"><code class="language-sql">BEGIN;
 CREATE SCHEMA last_item;
 CREATE TABLE last_item.inventory (
@@ -81,7 +81,8 @@ FROM last_item.inventory
 WHERE sku = 'one';
 </code></pre>
 <details>
-<summary>Mở kết quả sau khi dự đoán</summary><p><code>available = 0</code>, <code>confirmed = 2</code>. Cả hai statements UPDATE đều ghi giá trị suy ra từ lần đọc cũ. PostgreSQL duy trì row lock trong khi ghi. Khi B ghi sau commit của A, điều kiện <code>sku = 'one'</code> vẫn khớp. Cơ sở dữ liệu cho phép UPDATE lại về 0 và xác nhận đơn thứ hai.</p>
+<summary>Mở kết quả sau khi dự đoán</summary><p><code>available = 0</code>, <code>confirmed = 2</code>. Cả A và B đều lấy số tồn đã đọc trước đó để quyết định ghi 0. PostgreSQL giữ khóa hàng trong lúc ghi.</p>
+<p>Khi đến lượt B, A đã commit nhưng hàng đó vẫn thỏa <code>sku = 'one'</code>. B ghi 0 thêm lần nữa rồi tạo đơn thứ hai. Chỉ nhìn cột tồn kho sẽ không phát hiện lần bán thừa.</p>
 </details><p><strong>Điểm dừng hôm nay:</strong> “Cả A và B có quyền ghi. Vì sao quyền ghi và tính đúng của nghiệp vụ là hai câu hỏi?” Buổi sau mở câu SQL ngay dưới đây.</p>
 <h2 id="buổi-2--giữ-invariant-ngay-tại-thao-tác-ghi">Buổi 2 · Giữ invariant ngay tại thao tác ghi</h2>
 <p>Sau khi các transaction cũ đã kết thúc, reset trong A. Nếu quay lại giữa bài và thấy prompt còn trong một transaction, chạy <code>ROLLBACK;</code> trong phiên đó trước khi reset.</p>
@@ -90,7 +91,7 @@ DELETE FROM last_item.confirmed_orders;
 UPDATE last_item.inventory SET available = 1 WHERE sku = 'one';
 COMMIT;
 </code></pre>
-<p>Mở transaction bằng <code>BEGIN ISOLATION LEVEL READ COMMITTED;</code> trong A và B. Chạy statement dưới <strong>trong A trước</strong>, để transaction mở. Chạy bản tương tự <strong>trong B</strong>, đổi literal <code>'A'</code> thành <code>'B'</code>. Khi B đang chờ, quay sang A và chạy <code>COMMIT;</code> để B tiếp tục. Chạy <code>COMMIT;</code> trong B sau khi quan sát kết quả.</p>
+<p>Trong cả A và B, mở giao dịch bằng <code>BEGIN ISOLATION LEVEL READ COMMITTED;</code>. Chạy câu lệnh dưới đây ở <strong>A</strong> và giữ giao dịch mở. Ở <strong>B</strong>, chạy lại câu đó sau khi đổi <code>'A'</code> thành <code>'B'</code>. Khi B dừng chờ, quay sang A chạy <code>COMMIT;</code>. Quan sát kết quả ở B rồi chạy <code>COMMIT;</code> trong B.</p>
 <pre tabindex="0"><code class="language-sql">WITH reserved AS (
   UPDATE last_item.inventory
   SET available = available - 1
@@ -103,13 +104,13 @@ RETURNING request_id;
 </code></pre>
 <p>Có thể đặt <code>SET LOCAL lock_timeout = '90s';</code> trong B trước khi chạy để giới hạn chờ trong lúc tự học. Nếu timeout, rollback B và chạy lại từ bước reset sau khi kết thúc A.</p>
 <details>
-<summary>Mở kết quả sau khi tự vẽ timeline</summary><p>A trả ID <code>A</code>. B chờ transaction A vì muốn cập nhật cùng hàng. Sau commit của A, PostgreSQL ở Read Committed kiểm tra lại predicate trên phiên bản hàng được cập nhật. <code>available &gt; 0</code> sai nên <code>reserved</code> rỗng và B không insert. Phép kiểm tra cuối cho <code>available = 0</code>, <code>confirmed = 1</code>.</p>
+<summary>Mở kết quả sau khi tự vẽ timeline</summary><p>A nhận được ID <code>A</code>. B phải chờ vì muốn cập nhật đúng hàng A đang giữ khóa. Khi A commit, PostgreSQL ở mức Read Committed kiểm tra lại điều kiện trên phiên bản hàng mới. Lúc này <code>available &gt; 0</code> sai. Phần <code>reserved</code> không trả hàng nào để B tạo đơn. Kết quả cuối là <code>available = 0</code>, <code>confirmed = 1</code>.</p>
 <p><strong>Biến thể:</strong> Nếu A chạy <code>ROLLBACK</code>, phần trừ tồn và đặt đơn của A bị hủy. B có thể lấy món còn lại và trả ID <code>B</code>. Cần đọc số hàng trả về và trạng thái commit trước khi server xác nhận đơn thành công.</p>
 </details><h3 id="follow-up-nâng-cao">Follow-up nâng cao</h3>
 <ul>
 <li><strong>Điều gì đổi ở Repeatable Read?</strong> Khi B đã thấy snapshot cũ và không thể cập nhật hàng do concurrent update, PostgreSQL có thể báo lỗi serialization. Retry toàn transaction nếu policy cho phép. Với một snapshot được tạo muộn hơn, B có thể thấy tồn kho 0 ngay.</li>
 <li><strong>Nếu invariant trải nhiều hàng?</strong> Ví dụ mỗi ca trực cần ít nhất một người trực. Hai transaction có thể đọc cùng snapshot rồi sửa hai hàng khác nhau. Xem Serializable và retry, hoặc khóa một hàng đại diện cho invariant và luôn đi qua nó.</li>
-<li><strong>Nếu response bị mất sau commit?</strong> Client gửi lại cùng idempotency key. Ghi key và kết quả đã tạo cùng transaction. Scope unique key theo tenant và đối chiếu nội dung request. Với một key trùng, không trừ kho lần nữa. <a href="19-backend-rehearsal.html#ca-2--client-timeout-order-v%E1%BA%ABn-c%C3%B3">Case retry</a></li>
+<li><strong>Nếu phản hồi mất sau commit?</strong> Trình duyệt gửi lại cùng mã thao tác (<em>idempotency key</em>). Máy chủ cần lưu mã và kết quả trong cùng giao dịch, bảo đảm mã là duy nhất trong từng cửa hàng. Khi gặp mã cũ, đối chiếu nội dung yêu cầu để trả đúng kết quả đã lưu và tránh trừ kho thêm lần nữa. <a href="19-backend-rehearsal.html#ca-2--client-timeout-order-v%E1%BA%ABn-c%C3%B3">Case retry</a></li>
 <li><strong>Khi nào chọn <code>SELECT … FOR UPDATE</code>?</strong> Khi cần đọc và xử lý một vài điều kiện trước khi quyết định ghi, giữ lock trong transaction và khóa nhiều rows theo thứ tự nhất quán. Đo lock wait và thời gian giữ lock. Đưa công việc bên ngoài DB khỏi lock nếu hợp đồng cho phép.</li>
 </ul>
 <p>Nguồn cơ chế và câu lệnh. <a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL Transaction Isolation</a> · <a href="https://www.postgresql.org/docs/18/explicit-locking.html">Explicit Locking</a> · <a href="https://www.postgresql.org/docs/18/queries-with.html#QUERIES-WITH-MODIFYING">Data-modifying statements in WITH</a></p>

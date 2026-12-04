@@ -11,7 +11,7 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a data-section href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/applied-ai.html">Applied AI</a></p><h1 id="applied-ai--luyện-trả-lời-phỏng-vấn">Applied AI · Luyện trả lời phỏng vấn</h1>
-<p><strong>Nếu chỉ có 5 phút:</strong> chọn đúng một câu. Nói 30 giây trước khi mở đáp án. Sau đó thử một câu hỏi “điều gì xảy ra nếu…”. Nếu có thời gian cho cả lượt, <a href="#mock-15-ph%C3%BAt">nhảy tới mock 15 phút</a>.</p>
+<p><strong>Nếu chỉ có 5 phút</strong>, chọn một câu và tự trả lời trong 30 giây trước khi mở đáp án. Sau đó đổi một điều kiện và thử giải thích câu trả lời sẽ thay đổi thế nào. Nếu muốn luyện trọn một lượt, hãy <a href="#mock-15-ph%C3%BAt">nhảy tới mock 15 phút</a>.</p>
 <details>
 <summary>1. What happens during an LLM request?</summary><p>The runtime tokenizes the input and performs prefill. The model then generates tokens incrementally during decode. Serving and application layers handle scheduling, limits, streaming, and output validation.</p>
 </details><details>
@@ -38,16 +38,16 @@
 <summary>12. Why use cost per successful task?</summary><p>It includes the cost of attempts that fail or need retries. I compare it alongside quality by cohort, latency, and operational limits.</p>
 </details><h2 id="ba-follow-up-cấp-senior">Ba follow-up cấp Senior</h2>
 <details>
-<summary>Thay embedding model thì search chậm và ít nguồn đúng hơn</summary><p>Đo hai vấn đề riêng. So Recall@K trên cùng corpus và split queries exact/paraphrase. Kiểm tra index/version, filters, latency từng span và candidate pool trước rerank. Nếu có thể, xây cả hai index, replay cùng requests đã được phép và đổi một yếu tố mỗi lần.</p>
+<summary>Thay embedding model thì search chậm và ít nguồn đúng hơn</summary><p>Đo riêng độ trễ và chất lượng. Trên cùng kho tài liệu, so Recall@K cho hai nhóm câu hỏi: nhóm dùng đúng từ trong tài liệu và nhóm diễn đạt lại. Kiểm tra phiên bản chỉ mục, bộ lọc, thời gian từng bước và tập tài liệu trước khi xếp hạng lại. Nếu có thể, xây cả hai chỉ mục và chạy lại cùng tập yêu cầu đã được cấp quyền. Mỗi lần chỉ đổi một yếu tố.</p>
 </details><details>
-<summary>Eval tăng điểm chung nhưng một tenant nhận nhầm tài liệu</summary><p>Chặn release theo tiêu chí isolation. Kiểm tra authorization trước khi lấy evidence, scope cache, metadata sau reindex và quyền ở bước cite. Tạo regression case cho hai tenants có cùng query và khác tập tài liệu. Tổng điểm không bù được lỗi về quyền.</p>
+<summary>Eval tăng điểm chung nhưng một tenant nhận nhầm tài liệu</summary><p>Chặn phát hành vì có dữ liệu lọt sang khách hàng khác. Kiểm tra quyền trước khi lấy tài liệu, phạm vi dữ liệu trong cache, thông tin quyền sau khi lập lại chỉ mục và quyền đọc nguồn được trích. Thêm một ca kiểm thử trong đó hai khách hàng gửi cùng câu hỏi nhưng được phép xem hai tập tài liệu khác nhau.</p>
 </details><details>
-<summary>Model nhẹ giảm TTFT nhưng chi phí mỗi task đúng tăng</summary><p>Tách tỷ lệ thành công theo route, số retries, token của chuỗi calls và tool/human overhead. Thiết kế rule routing dựa trên failure signal đo được, rồi so phương án trên cùng workload. Kiểm tra cả total latency và p95 theo cohort.</p>
+<summary>Model nhẹ giảm TTFT nhưng chi phí mỗi task đúng tăng</summary><p>Theo từng cách chọn mô hình, so tỷ lệ hoàn thành đúng, số lần thử lại, số token cho toàn bộ chuỗi lời gọi và chi phí công cụ hoặc người duyệt. Dựa vào dấu hiệu lỗi đo được để sửa quy tắc chọn mô hình. Chạy lại cùng khối lượng công việc rồi so cả tổng độ trễ lẫn p95 theo từng nhóm tác vụ.</p>
 </details><h2 id="mock-15-phút">Mock 15 phút</h2>
 <ol>
-<li><strong>3 phút:</strong> Vẽ một AI request từ HTTP đến kết quả. Nói ở đâu kiểm tra format và quyền.</li>
-<li><strong>5 phút:</strong> Sau reindex, RAG câu có mã sản phẩm chính xác bị sai nhiều. Chọn hai giả thuyết và một phép đo cho mỗi cái.</li>
-<li><strong>5 phút:</strong> Worker timeout sau khi gửi tool cập nhật. Vẽ replay và ba outcomes: done, chưa chạy, chưa biết.</li>
+<li><strong>3 phút:</strong> Vẽ đường đi từ yêu cầu HTTP đến câu trả lời của trợ lý. Chỉ ra bước kiểm tra định dạng và bước kiểm tra quyền.</li>
+<li><strong>5 phút:</strong> Sau khi lập lại chỉ mục, trợ lý hay trả lời sai các câu có mã sản phẩm chính xác. Nêu hai giả thuyết và chọn một phép đo để kiểm tra từng giả thuyết.</li>
+<li><strong>5 phút:</strong> Worker gửi lệnh cập nhật rồi hết thời gian chờ. Vẽ cách tiếp tục trong ba trường hợp: đã cập nhật, chưa thực hiện, hoặc chưa xác định được kết quả.</li>
 <li><strong>2 phút:</strong> Chấm riêng cơ chế, biến thể và phép đo. Cho 0 nếu chưa có lời giải, 1 nếu trả lời được với gợi ý, 2 nếu tự làm và giải thích điều kiện. Ghi một câu để lần sau ôn lại.</li>
 </ol>
 <p><strong>Dữ liệu để tự chấm bước 3.</strong> Bản nháp v3 đã được duyệt, worker gửi lệnh publish với operation ID P rồi timeout. Ở ca A, nơi nhận tra P thấy kết quả đã commit. Ở ca B, nơi nhận chưa xác định được kết quả và không cam kết chống lặp theo P. Ghi trạng thái mà worker lưu, hành động tiếp theo và số lần worker gửi thêm lệnh cho mỗi ca.</p>

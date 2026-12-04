@@ -32,14 +32,14 @@
 <p><a id="kernel-là-gì"></a></p>
 <p><a id="mục-12--kernel-là-gì"></a></p>
 <h3 id="mục-12--what-is-the-kernel">Mục 1.2 · What is the kernel?</h3>
-<p lang="en">The kernel is the privileged core that manages resources and enforces isolation. A shell and other user-space tools rely on the services the kernel exposes.</p><p>Kernel design choices change where services run. A <strong>monolithic kernel</strong> keeps many OS services in privileged code. A <strong>microkernel</strong> moves more services to separate user-space servers and uses IPC to reach them. A <strong>layered design</strong> organizes responsibilities behind interfaces. Layering describes how components depend on one another, so it can coexist with different kernel boundaries. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></p>
-<p><strong>Kernel</strong> là phần lõi có đặc quyền của hệ điều hành. Nó có thể kiểm quyền đọc tệp, tạo vùng địa chỉ cho tiến trình và chọn luồng chạy tiếp. Khi <code>echo-one</code> xin đọc chữ, kernel phụ trách việc lấy byte từ đầu vào đã mở.</p>
+<p lang="en">The kernel is the privileged core that manages resources and enforces isolation. A shell and other user-space tools rely on the services the kernel exposes.</p><p><strong>Kernel</strong> là phần lõi có đặc quyền của hệ điều hành. Nó có thể kiểm quyền đọc tệp, tạo vùng địa chỉ cho tiến trình và chọn luồng chạy tiếp. Khi <code>echo-one</code> xin đọc chữ, kernel phụ trách việc lấy byte từ đầu vào đã mở.</p>
+<p><strong>Monolithic kernel</strong> giữ nhiều dịch vụ hệ điều hành trong kernel mode. <strong>Microkernel</strong> đưa nhiều dịch vụ ra các server riêng trong user space và dùng IPC để trao đổi. <strong>Layered design</strong> tổ chức các thành phần theo lớp và giao diện. Một thiết kế theo lớp có thể dùng với nhiều cách phân chia công việc giữa kernel mode và user space. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></p>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     A["Ứng dụng cần dữ liệu"] --&gt;|"gửi yêu cầu"| B["Kernel"]
     B --&gt;|"kiểm quyền rồi xử lý"| C["Đầu vào đã mở"]
 </code></pre>
-<p>Đọc hình từ trên xuống. Ứng dụng yêu cầu dữ liệu. Kernel xác định đầu vào, kiểm quyền theo thao tác cần thực hiện và xử lý yêu cầu. Nếu đầu vào ở chế độ chờ và chưa có dữ liệu, lần đọc có thể phải đợi. <a href="#m%E1%BB%A5c-32--ch%E1%BB%9D-d%E1%BB%AF-li%E1%BB%87u-v%C3%A0-chuy%E1%BB%83n-ng%E1%BB%AF-c%E1%BA%A3nh">Xem diễn biến lúc chờ</a></p>
-<p>Shell cũng là phần của môi trường hệ điều hành. Nó nhận lệnh của bạn, nhưng để chạy chương trình hay đọc từ thiết bị, nó dùng những dịch vụ mà kernel cung cấp. Tên hai thành phần quan trọng khi chẩn đoán. Gõ sai cú pháp thì xem shell hiểu lệnh ra sao. Tệp có tên đúng mà không chạy được thì xem hệ thống trả lỗi gì.</p>
+<p>Khi ứng dụng gọi <code>read</code>, kernel tìm đối tượng được mở qua file descriptor và kiểm tra thao tác đọc có được phép hay không. Nếu ứng dụng dùng blocking I/O và chưa có dữ liệu, thread có thể phải chờ. <a href="#m%E1%BB%A5c-32--ch%E1%BB%9D-d%E1%BB%AF-li%E1%BB%87u-v%C3%A0-chuy%E1%BB%83n-ng%E1%BB%AF-c%E1%BA%A3nh">Thread chờ dữ liệu như thế nào?</a></p>
+<p><strong>Shell</strong> đọc và phân tích lệnh bạn nhập. Để chạy một executable hoặc thực hiện I/O, shell gọi các dịch vụ của kernel. Khi gõ sai cú pháp, shell có thể báo lỗi trước khi gọi kernel để chạy chương trình. Nếu shell gọi <code>execve</code> mà executable không chạy được, xem lỗi mà kernel trả về.</p>
 <p><a id="user-mode-và-kernel-mode-dùng-để-làm-gì"></a></p>
 <p><a id="mục-13--hai-chế-độ-quyền-của-cpu"></a></p>
 <h3 id="mục-13--user-mode-and-kernel-mode">Mục 1.3 · User mode and kernel mode</h3>
@@ -103,7 +103,7 @@ main  ── read   ──► kernel ── trả ngay hoặc chờ I/O ──�
 </tr>
 </tbody></table></div>
 <p>Trong terminal nhập theo dòng, bạn gõ chữ rồi nhấn Enter. Khi dữ liệu có thể đọc được, kernel có thể đánh thức luồng đang chờ. Luồng <strong>đã sẵn sàng chạy</strong> và sẽ tiếp tục phần xử lý khi được cấp CPU.</p>
-<p><strong>Điểm dễ lẫn.</strong> Vào kernel đổi <strong>quyền của mã đang chạy</strong>. Chuyển ngữ cảnh (<strong>context switch</strong>) đổi <strong>luồng đang chạy</strong>. Ở dòng đầu của bảng có thể xảy ra việc thứ nhất và luồng cũ vẫn tiếp tục. Ở dòng thứ hai, CPU có thể chuyển cho luồng khác. <a href="02-process-management.html#ba-tr%E1%BA%A1ng-th%C3%A1i-c%E1%BA%A7n-gi%E1%BB%AF-trong-%C4%91%E1%BA%A7u">Theo ba trạng thái của luồng</a></p>
+<p><strong>Mode switch</strong> đổi mức quyền của CPU. <strong>Context switch</strong> đổi thread đang chạy. Nếu <code>read</code> trả dữ liệu ngay, CPU có thể vào kernel mode rồi về user mode trong cùng thread. Nếu thread phải chờ, scheduler có thể chọn thread khác. <a href="02-process-management.html#ba-tr%E1%BA%A1ng-th%C3%A1i-c%E1%BA%A7n-gi%E1%BB%AF-trong-%C4%91%E1%BA%A7u">Ba trạng thái của thread</a></p>
 <details>
 <summary>Tự kiểm · Nếu ngay từ đầu dữ liệu đã có sẵn, còn mốc nào thay đổi?</summary><p><code>read</code> vẫn cần kernel để đọc từ đầu vào. Luồng có thể nhận byte và tiếp tục mà không cần ngủ đợi. Hãy chỉ đúng hai bước trên sơ đồ của bạn: một bước vào kernel để đọc và một bước chờ dữ liệu chỉ xuất hiện trong ca thiếu đầu vào.</p>
 </details><p><a id="còn-cách-nào-để-cpu-vào-kernel"></a></p>
@@ -187,7 +187,7 @@ printf A | ./echo-one   # Lấy A từ một chương trình khác
 <p><a id="phần-4--kernel-bắt-đầu-chạy-từ-đâu"></a></p>
 <p><a id="mục-41--từ-nút-nguồn-đến-tiến-trình-đầu-tiên"></a></p>
 <h3 id="mục-41--from-power-on-to-the-first-process">Mục 4.1 · From power-on to the first process</h3>
-<p lang="en">Firmware starts the boot path. A loader or another platform boot mechanism starts the kernel, which initializes the system and launches the first user-space process.</p><p>Khi bật máy, <strong>firmware</strong> khởi tạo phần cứng tối thiểu và tìm đường khởi động. Một bộ nạp hoặc cơ chế tương đương đưa kernel vào chạy. Kernel chuẩn bị các thành phần cần thiết rồi khởi động tiến trình đầu tiên ở user space. Tiến trình quản lý khởi động tiếp các dịch vụ để bạn dùng được máy.</p>
+<p lang="en">Firmware starts the boot path. A loader or another platform boot mechanism starts the kernel, which initializes the system and launches the first user-space process.</p><p>Khi bật máy, <strong>firmware</strong> khởi tạo phần cứng cần thiết và chọn mục khởi động. <strong>Bootloader</strong> hoặc cơ chế tương đương nạp kernel. Sau khi khởi tạo hệ thống, kernel chạy process đầu tiên trong user space. Process này khởi động các service theo cấu hình.</p>
 <p>Mốc cần phân biệt là <strong>máy đã có kernel chạy</strong> và <strong>chương trình của bạn đã vào <code>main</code></strong>. Nếu firmware chưa tìm được đường boot, chưa đến lúc tra lỗi của <code>echo-one</code>. Nếu terminal đã mở, bạn có thể theo từ shell, tệp thực thi và thư viện để chẩn đoán. <a href="#boot-t%E1%BB%AB-firmware-%C4%91%E1%BA%BFn-d%E1%BB%8Bch-v%E1%BB%A5">Đi sâu vào boot Linux</a></p>
 <p><a id="boot-từ-firmware-đến-dịch-vụ"></a></p>
 <p><a id="mục-42--theo-quá-trình-boot-trên-linux"></a></p>

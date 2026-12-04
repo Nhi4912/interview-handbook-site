@@ -35,7 +35,7 @@
 <p>A report worker needs to read <code>/reports/in/daily.csv</code> and write in <code>/reports/out</code>. Finance files under <code>/finance</code> are outside its duties. Give the worker's dedicated identity the directory traversal and file permissions needed for the report workflow.</p>
 <p>Test with that identity. Reading <code>daily.csv</code> and creating a report in <code>/reports/out</code> should succeed. Updating <code>daily.csv</code> and reading <code>/finance/payroll.csv</code> should fail under the intended policy. Together, these checks show whether the worker has enough access for its job and where that access ends.</p>
 </div><div lang="vi"><p><strong>Tiếng Việt</strong></p>
-<p>Worker tạo báo cáo cần đọc <code>/reports/in/daily.csv</code> và ghi vào <code>/reports/out</code>. Tệp tài chính trong <code>/finance</code> nằm ngoài phần việc đó. Với tài khoản dành riêng cho worker, cấp quyền đi qua các thư mục và quyền trên tệp vừa đủ để tạo báo cáo.</p>
+<p>Worker cần đọc <code>/reports/in/daily.csv</code> và tạo báo cáo trong <code>/reports/out</code>. Cấp cho tài khoản của worker quyền đi qua các directory cần thiết, đọc file đầu vào và tạo file trong output directory. Dữ liệu trong <code>/finance</code> nằm ngoài phạm vi của tài khoản này.</p>
 <p>Dùng đúng tài khoản này để kiểm thử. Worker phải đọc được <code>daily.csv</code> và tạo được báo cáo trong <code>/reports/out</code>. Hệ thống phải từ chối khi worker sửa <code>daily.csv</code> hoặc đọc <code>/finance/payroll.csv</code>.</p>
 </div></div><p><a href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">Linux · Permissions during path resolution</a></p>
 <h2 id="ôn-tập-chương-11">Ôn tập chương 11</h2>
@@ -43,7 +43,7 @@
 <summary><span lang="en">How would you verify least privilege for a report worker?</span> · <span lang="vi">Bạn xác minh worker tạo báo cáo chỉ có quyền cần dùng thế nào?</span></summary><div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
 <p>I would run policy tests under the worker's own identity. Reading input and creating a report should succeed. Updating the input and reading a finance file should fail. I would check the relevant path permissions and any additional policy layers with that same identity.</p>
 </div><div lang="vi"><p><strong>Tiếng Việt</strong></p>
-<p>Mình sẽ kiểm thử với đúng tài khoản của worker. Đọc đầu vào và tạo báo cáo phải thành công. Sửa đầu vào và đọc tệp tài chính phải bị từ chối. Mình kiểm tra quyền trên từng phần của đường dẫn và các lớp chính sách khác với chính tài khoản đó.</p>
+<p>Tôi sẽ chạy kiểm thử bằng đúng tài khoản của worker. Worker phải đọc được đầu vào và tạo được báo cáo. Hệ thống phải từ chối khi worker sửa file đầu vào hoặc đọc file tài chính. Nếu kết quả sai, tôi kiểm tra quyền trên từng phần của đường dẫn và các policy khác đang áp dụng.</p>
 </div></div></details><details>
 <summary>How does least privilege change the design of a background worker?</summary><p>I would list the files and operations it needs, choose a dedicated service identity, and grant those permissions. I would test both a permitted operation and a denied operation using the service's own credentials. I would also check that running it in a container does not grant unnecessary host access.</p>
 </details><p><strong>Bài tập.</strong> Worker được đọc báo cáo và chỉ được ghi vào một output directory. Đề xuất một thao tác phải thành công và một thao tác phải bị từ chối. Với mỗi thao tác, nêu quyền nào của hệ điều hành được kiểm tra.</p>

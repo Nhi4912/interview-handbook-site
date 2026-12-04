@@ -20,17 +20,21 @@
     O --&gt;|"một đơn có nhiều dòng"| I["Dòng sản phẩm · order_items"]
     O --&gt;|"tổng tiền đã chốt ở mức một đơn"| T["orders.total_cents"]
 </code></pre>
-<p>Customer có nhiều orders, mỗi order có nhiều items. <code>orders.total_cents</code> thuộc đơn. Khi chuyển sang từng item, giá của đơn có thể xuất hiện lại trên nhiều hàng kết quả.</p>
+<p>Một khách có thể đặt nhiều đơn, mỗi đơn lại có nhiều dòng sản phẩm. <code>orders.total_cents</code> là tổng tiền của cả đơn. Nếu kết quả truy vấn có một hàng cho mỗi dòng sản phẩm, tổng tiền ấy có thể xuất hiện nhiều lần.</p>
 <h3 id="khóa-trả-lời-câu-hỏi-nào">Khóa trả lời câu hỏi nào?</h3>
 <p><code>orders.id</code> là <strong>primary key</strong> vì nó nhận diện một đơn và phải duy nhất, khác NULL. <code>orders.customer_id</code> là <strong>foreign key</strong> vì nó chỉ đến khách hàng đã tồn tại. <code>order_items</code> có thể dùng khóa hai cột <code>(order_id, line_no)</code>: hai đơn cùng có dòng số 1, nhưng một đơn chỉ có một dòng số 1. Dùng <code>CHECK</code> cho điều kiện ngay trên hàng, chẳng hạn giá không âm. Điều kiện dùng nhiều hàng cần một thiết kế bổ sung, như phần transaction bên dưới.</p>
-<p><strong>Vì sao lại cần DB kiểm?</strong> Hai phiên bản ứng dụng, một batch job và một request đều có thể ghi cùng bảng. Constraint đặt ở nơi cả ba cùng đi qua. Trong PostgreSQL, primary key tạo unique B-tree index hỗ trợ enforcement. Foreign key xác nhận quan hệ. Nếu truy vấn thường tìm đơn theo <code>customer_id</code>, xem workload rồi cân nhắc index ở phía order. <a href="https://www.postgresql.org/docs/18/ddl-constraints.html">PostgreSQL · Constraints</a></p>
+<p><strong>Vì sao cơ sở dữ liệu cần kiểm tra khóa?</strong> Yêu cầu từ ứng dụng cũ, ứng dụng mới và tác vụ chạy theo lô đều có thể ghi vào cùng một bảng. Ràng buộc trong PostgreSQL áp dụng cho mọi đường ghi ấy.</p>
+<p>PostgreSQL tạo chỉ mục B-tree duy nhất để giữ khóa chính không trùng. Khóa ngoại bảo đảm đơn tham chiếu tới một khách hợp lệ. Việc thêm chỉ mục trên <code>orders.customer_id</code> còn tùy tần suất tìm đơn theo khách. <a href="https://www.postgresql.org/docs/18/ddl-constraints.html">PostgreSQL · Constraints</a></p>
 <h3 id="query-đi-qua-những-bước-nào">Query đi qua những bước nào?</h3>
 <p>SQL mô tả <strong>kết quả cần nhận</strong>. PostgreSQL kiểm tra cú pháp và đối tượng, tạo plan rồi thực thi. Plan có thể quét bảng, đi qua index, kết hợp hàng, gom nhóm và sắp. Hai plan có thể cho kết quả giống nhau mà làm lượng việc rất khác.</p>
-<p>Ở dưới cùng, dữ liệu PostgreSQL nằm trong các page của heap, còn index lưu thông tin giúp tìm hàng. Việc hàng có nhìn thấy được còn tùy snapshot. Do đó <strong>đúng kết quả → đúng plan cho workload → đúng khi ghi đồng thời</strong> là ba câu hỏi khác nhau. <a href="06-file-systems.html">Page cache và durability</a> · <a href="16-postgresql-indexing.html">Đọc plan với EXPLAIN</a></p>
+<p>PostgreSQL lưu các hàng trong những trang dữ liệu của bảng (<em>heap</em>). Chỉ mục giúp tìm vị trí hàng, còn snapshot quyết định truy vấn được đọc phiên bản nào.</p>
+<p>Một câu SQL có thể trả kết quả đúng khi chạy thử mà vẫn đọc quá nhiều trang, hoặc cho kết quả ngoài dự kiến khi hai người cùng ghi. <a href="06-file-systems.html">Page cache và durability</a> · <a href="16-postgresql-indexing.html">Đọc plan với EXPLAIN</a></p>
 <h2 id="từ-erd-đến-normalization">Từ ERD đến normalization</h2>
-<p><strong>Là gì.</strong> ERD mô tả thực thể, khóa và cardinality. Normalization dùng functional dependencies để giảm dữ liệu lặp và update anomalies. <strong>Vì sao.</strong> Nếu tên plan lặp trong mỗi subscription, một lần đổi tên có thể cập nhật thiếu hàng do nhiều bản sao.</p>
-<p><strong>Ví dụ.</strong> Tách <code>plan(id, name)</code>, <code>plan_price(id, plan_id, currency, amount_minor)</code>, <code>organization(id)</code> và <code>subscription(id, organization_id, plan_price_id)</code>. Một plan có nhiều price. Mỗi subscription tham chiếu giá hợp đồng. Giữ price revision giúp thay giá mới mà giữ đúng dữ liệu lịch sử. Dùng foreign keys cho quan hệ và constraints cho bất biến, sau đó tạo index theo query.</p>
-<p><strong>Tự kiểm.</strong> Có cần luôn chỉ giữ một bản dữ liệu? Khi snapshot hóa giá đã chốt trên hóa đơn, giá lúc giao dịch là dữ kiện nghiệp vụ riêng. Nếu denormalize để đọc nhanh, nêu nguồn chân lý, quy tắc cập nhật và rủi ro stale. <a href="39-subscription-saas.html">Mô hình Subscription SaaS</a></p>
+<p>Sơ đồ thực thể và quan hệ (ERD) cho thấy mỗi bảng đại diện cho đối tượng nào và một hàng ở bảng này có thể liên hệ với bao nhiêu hàng ở bảng kia.</p>
+<p>Khi chuẩn hóa, ta hỏi giá trị nào xác định giá trị nào (<em>functional dependency</em>). Chẳng hạn, mã gói xác định tên gói. Nếu mỗi thuê bao đều lưu tên gói, một lần đổi tên phải sửa nhiều hàng và dễ bỏ sót.</p>
+<p>Ví dụ, tách <code>plan(id, name)</code>, <code>plan_price(id, plan_id, currency, amount_minor)</code>, <code>organization(id)</code> và <code>subscription(id, organization_id, plan_price_id)</code>. Một gói có thể có nhiều mức giá. Mỗi thuê bao tham chiếu đến mức giá đã thỏa thuận.</p>
+<p>Khi thay giá, giữ lại phiên bản cũ để đọc đúng lịch sử. Khóa ngoại bảo vệ các mối liên hệ này. Sau đó mới chọn chỉ mục theo truy vấn cần phục vụ.</p>
+<p><strong>Tự kiểm.</strong> Vì sao hóa đơn vẫn nên ghi lại giá đã chốt? Giá tại thời điểm mua là một dữ kiện riêng. Nếu chủ động lưu thêm một bản sao chỉ để đọc nhanh (<em>denormalization</em>), hãy xác định bản nào là nguồn chính, khi nào cập nhật bản sao và người dùng có thể thấy giá cũ trong bao lâu. <a href="39-subscription-saas.html">Mô hình Subscription SaaS</a></p>
 <h2 id="sql--bắt-đầu-từ-một-hàng-đầu-ra">SQL · Bắt đầu từ một hàng đầu ra</h2>
 <p>Yêu cầu là “liệt kê khách đã chi ít nhất 10.000 cent”. Hãy chọn trước <strong>một hàng đầu ra đại diện cho một khách</strong>. Ta cần tên từ <code>customers</code>, trạng thái và tiền từ <code>orders</code>. Dữ liệu nhỏ dưới lấy từ <a href="labs/sql/README.html">lab SQL</a> và dùng cùng một đơn vị tiền.</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -100,12 +104,20 @@ FROM ranked
 WHERE position &lt;= 2
 ORDER BY customer_id, position;
 </code></pre>
-<p>Subquery <code>EXISTS</code> hợp khi chỉ cần kiểm tra có ít nhất một order thỏa điều kiện. Nó biểu diễn existence và tránh phải tự deduplicate kết quả join. CTE giúp đặt tên cho các bước đọc hoặc biến đổi. Planner có thể inline CTE phù hợp hoặc materialize tùy nội dung và cú pháp. <a href="https://www.postgresql.org/docs/18/queries-table-expressions.html">PostgreSQL Table Expressions</a> · <a href="https://www.postgresql.org/docs/18/tutorial-window.html">Window functions</a> · <a href="https://www.postgresql.org/docs/18/queries-with.html">WITH queries</a></p>
+<p>Khi chỉ cần biết khách có ít nhất một đơn thỏa điều kiện, dùng <code>EXISTS</code>. Truy vấn ngoài vẫn xét mỗi khách một lần dù có nhiều đơn khớp.</p>
+<p>CTE cho phép đặt tên một bước trong truy vấn để bước sau dùng lại. Tùy nội dung và cú pháp, PostgreSQL có thể ghép bước ấy vào truy vấn bên ngoài (<em>inline</em>) hoặc tính và lưu kết quả trung gian (<em>materialize</em>). <a href="https://www.postgresql.org/docs/18/queries-table-expressions.html">PostgreSQL Table Expressions</a> · <a href="https://www.postgresql.org/docs/18/tutorial-window.html">Window functions</a> · <a href="https://www.postgresql.org/docs/18/queries-with.html">WITH queries</a></p>
 <p>Thử lại ba cách xếp hạng và tự kiểm tra tổng tiền sau JOIN trong <a href="labs/sql/README.html">lab SQL có dữ liệu mẫu</a>.</p>
 <h2 id="transactions--giữ-invariant-khi-nhiều-request-cùng-ghi">Transactions · Giữ invariant khi nhiều request cùng ghi</h2>
 <h3 id="mua-món-cuối-là-bài-toán-gì">Mua món cuối là bài toán gì?</h3>
 <p>Khi chỉ còn 1 món, một lần mua gồm hai thay đổi phải đi cùng nhau: giảm tồn kho và tạo đơn. Nếu app ghi xong bước đầu rồi gặp lỗi trước bước sau, khách mất một đơn vị hàng mà không có order. Transaction tạo ranh giới <strong>cùng commit hoặc cùng rollback</strong>. Ranh giới này nằm trong database. Nếu gửi email qua một hệ khác, dùng outbox hoặc cơ chế phối hợp phù hợp.</p>
-<p><strong>ACID</strong> gồm atomicity (cùng thành công hoặc rollback), consistency (invariants được đảm bảo bởi constraints và logic phù hợp), isolation (giao dịch đồng thời quan sát nhau theo mức đã chọn) và durability (commit sống qua sự cố theo cấu hình và hợp đồng lưu trữ). MVCC dùng các phiên bản hàng và snapshot để quyết định hàng nào được thấy. Writers vẫn cần locks trong các tình huống cập nhật, constraints và DDL.</p>
+<p><strong>ACID</strong> mô tả bốn thuộc tính của giao dịch.</p>
+<ul>
+<li><em>Atomicity</em> giữ cho việc trừ kho và tạo đơn cùng thành công hoặc cùng bị hủy.</li>
+<li><em>Consistency</em> dựa vào các ràng buộc và logic đúng để bảo toàn quy tắc như tồn kho không âm.</li>
+<li><em>Isolation</em> quyết định giao dịch nào nhìn thấy thay đổi của giao dịch khác.</li>
+<li><em>Durability</em> cho biết thay đổi đã commit được bảo toàn qua sự cố theo cấu hình và cam kết của hệ lưu trữ.</li>
+</ul>
+<p>PostgreSQL dùng nhiều phiên bản hàng (MVCC) cho việc đọc và vẫn dùng khóa khi cập nhật, kiểm tra một số ràng buộc hoặc thay đổi cấu trúc bảng.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -130,7 +142,9 @@ ORDER BY customer_id, position;
 <td>Database phát hiện một số dependency nguy hiểm và có thể abort bằng lỗi serialization. Ứng dụng retry <strong>toàn bộ</strong> transaction theo giới hạn và có idempotency ở ranh giới side effects.</td>
 </tr>
 </tbody></table></div>
-<p>Dirty read là thấy dữ liệu chưa commit. Nonrepeatable read là đọc lại cùng hàng và thấy giá trị commit khác. Phantom là tập hàng thỏa predicate thay đổi khi đọc lại theo mô hình isolation. Write skew có thể vi phạm invariant nhiều hàng nếu hai giao dịch đọc cùng snapshot rồi mỗi giao dịch sửa một hàng khác.</p>
+<p><em>Dirty read</em> xảy ra khi đọc được thay đổi mà giao dịch khác chưa commit. Với <em>nonrepeatable read</em>, hai lần đọc cùng hàng cho hai giá trị khác nhau sau khi có giao dịch khác commit.</p>
+<p>Với <em>phantom read</em>, chạy lại cùng điều kiện tìm kiếm thấy tập hàng khác.</p>
+<p>Còn <em>write skew</em> có thể xảy ra khi hai giao dịch cùng đọc một snapshot rồi sửa hai hàng khác nhau, khiến một quy tắc chung bị vi phạm.</p>
 <p><strong>Một món cuối trong kho</strong>. Hai transaction cùng đọc stock=1 rồi tách riêng bước quyết định và ghi có thể nhận hai order. Với invariant nằm trên một hàng, dùng một statement dạng dưới, rồi tạo order cùng transaction khi <code>RETURNING</code> có hàng.</p>
 <pre tabindex="0"><code class="language-sql">UPDATE inventory
 SET available = available - 1
@@ -146,7 +160,7 @@ RETURNING available;
 <p>Tạo unique constraint trên <code>(tenant_id, idempotency_key)</code> khi dùng key theo tenant. Ghi kết quả cùng transaction với order. Khi retry key cũ, đối chiếu payload phù hợp với policy và trả kết quả đã commit. Sau deadlock, retry toàn transaction. Nếu còn gửi thông báo ra ngoài, cân nhắc transactional outbox và xử lý duplicate ở consumer. <a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL Transaction Isolation</a> · <a href="https://www.postgresql.org/docs/18/explicit-locking.html">Explicit Locking</a></p>
 <p>Nếu đang phân vân nên giữ một đơn theo mã gửi lại hay theo mã checkout, thử ca hai tab và kho vẫn còn hàng. Dữ kiện này cho thấy vì sao kiểm tồn kho vẫn có thể để lọt hai đơn cho cùng checkout. <a href="49-checkout-evidence.html#2--c%C3%B9ng-m%C3%B3n-h%C3%A0ng-v%C3%AC-sao-c%C3%B3-ba-lo%E1%BA%A1i-m%C3%A3">So ba loại mã trong checkout</a></p>
 <h3 id="mvcc--vì-sao-hai-lần-đọc-có-thể-thấy-hai-số-tồn-kho">MVCC · Vì sao hai lần đọc có thể thấy hai số tồn kho?</h3>
-<p>Khi một transaction đổi tồn kho từ 1 xuống 0, PostgreSQL tạo một <strong>row version</strong> mới. Row version cũ vẫn giữ giá trị 1. Mỗi lệnh <code>SELECT</code> dùng một <strong>snapshot</strong> để xác định row version nào nó được phép đọc. Vì vậy, một transaction có thể đọc giá trị cũ trong lúc transaction khác đang cập nhật cùng một row. <a href="https://www.postgresql.org/docs/18/mvcc-intro.html">PostgreSQL về MVCC</a></p>
+<p>Khi một giao dịch đổi tồn kho từ 1 xuống 0, PostgreSQL tạo một <strong>phiên bản hàng</strong> mới (<em>row version</em>). Phiên bản cũ vẫn chứa số 1. Một lệnh <code>SELECT</code> thông thường dùng <strong>snapshot</strong> để xác định phiên bản nào được thấy. Nhờ vậy, một phiên có thể tiếp tục đọc số tồn cũ trong lúc phiên khác đang sửa cùng hàng. <a href="https://www.postgresql.org/docs/18/mvcc-intro.html">PostgreSQL về MVCC</a></p>
 <p>Giả sử tồn kho ban đầu là 1 và đã được commit. Session A đọc hai lần. Giữa hai lần đọc, session B cập nhật tồn kho. Dự đoán kết quả ở bước 3 với hai isolation level của A.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -190,10 +204,16 @@ RETURNING available;
 <h2 id="scaling--hỏi-workload-trước">Scaling · Hỏi workload trước</h2>
 <p>Màn hình sau khi mua cần thấy đơn vừa tạo. Dashboard tháng trước có thể chấp nhận cập nhật chậm trong vài giây. Đặt hai yêu cầu này cạnh nhau trước khi chọn cách scale.</p>
 <ol>
-<li><strong>Một truy vấn đọc quá nhiều.</strong> Đọc <code>EXPLAIN</code> trước. Ví dụ lọc theo tenant và duyệt đơn mới nhất, composite index phù hợp có thể giảm số hàng cần xem. Nếu filter khớp phần lớn bảng, quét tuần tự có thể rẻ hơn. <a href="16-postgresql-indexing.html">Indexing và query plans</a></li>
-<li><strong>Nhiều người đọc cùng dữ liệu.</strong> Cache giảm lượt xuống DB khi key và độ tươi rõ. Replica tăng năng lực đọc, nhưng read ngay sau khi ghi có thể gặp replica lag. Đọc primary hoặc dùng cơ chế chờ mốc commit cho phần yêu cầu read-your-writes. <a href="https://www.postgresql.org/docs/18/hot-standby.html">PostgreSQL · Hot Standby</a></li>
-<li><strong>Bảng lớn theo thời gian.</strong> Partitioning giúp query và retention nếu khóa phân vùng khớp workload. Query theo ngày có thể bỏ qua phân vùng ngoài phạm vi. Một bảng partitioned vẫn có thể nằm trên cùng một node. <a href="https://www.postgresql.org/docs/18/ddl-partitioning.html">PostgreSQL · Partitioning</a></li>
-<li><strong>Một node đã chạm giới hạn.</strong> Sharding chia dữ liệu và tải theo một key giữa các nodes. Shard theo tenant giữ thao tác cùng tenant gần nhau, đổi lại tenant lớn có thể thành hot shard. Các join và transaction qua shard trở nên khó hơn. So throughput, độ trễ và công sức vận hành trước khi chọn.</li>
+<li><p><strong>Một truy vấn đọc quá nhiều.</strong> Đọc <code>EXPLAIN</code> trước. Ví dụ lọc theo tenant và duyệt đơn mới nhất, composite index phù hợp có thể giảm số hàng cần xem. Nếu filter khớp phần lớn bảng, quét tuần tự có thể rẻ hơn. <a href="16-postgresql-indexing.html">Indexing và query plans</a></p>
+</li>
+<li><p><strong>Nhiều người đọc cùng dữ liệu.</strong> Có thể lưu đệm nếu xác định được khóa tra cứu và dữ liệu cũ bao lâu thì còn dùng được. Bản sao chỉ đọc (<em>read replica</em>) giúp chia tải.</p>
+<p>Tuy nhiên, ngay sau khi tạo đơn, bản sao có thể chưa nhận thay đổi. Nếu khách cần thấy ngay đơn vừa tạo, hãy đọc từ bản chính hoặc chờ bản sao theo kịp mốc commit. <a href="https://www.postgresql.org/docs/18/hot-standby.html">PostgreSQL · Hot Standby</a></p>
+</li>
+<li><p><strong>Bảng lớn theo thời gian.</strong> Phân vùng (<em>partitioning</em>) giúp truy vấn bỏ qua những phần dữ liệu nằm ngoài phạm vi cần đọc. Chẳng hạn, chia theo ngày có thể giúp tìm đơn trong tháng và dọn dữ liệu hết hạn, nếu điều kiện truy vấn và chính sách lưu trữ cũng dựa trên ngày.</p>
+<p>Các phân vùng vẫn có thể nằm trên cùng một máy. <a href="https://www.postgresql.org/docs/18/ddl-partitioning.html">PostgreSQL · Partitioning</a></p>
+</li>
+<li><p><strong>Một node đã chạm giới hạn.</strong> Sharding chia dữ liệu và tải theo một key giữa các nodes. Shard theo tenant giữ thao tác cùng tenant gần nhau, đổi lại tenant lớn có thể thành hot shard. Các join và transaction qua shard trở nên khó hơn. So throughput, độ trễ và công sức vận hành trước khi chọn.</p>
+</li>
 </ol>
 <h3 id="pagination--cố-định-cách-đọc-tiếp">Pagination · Cố định cách đọc tiếp</h3>
 <p>API chỉ trả một nhóm hàng mỗi lần. Khi client xin trang sau, server cần diễn giải “đọc tiếp từ đâu?”. Hai cách phổ biến chọn hai loại mốc khác nhau.</p>

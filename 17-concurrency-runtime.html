@@ -23,7 +23,8 @@
 </code></pre>
 <p><strong>Concurrency</strong> cho phép nhiều request tiến triển trong cùng một khoảng thời gian. Một core có thể chạy luân phiên khi các request chờ I/O. <strong>Parallelism</strong> xảy ra khi hai phần việc thực thi cùng lúc, ví dụ trên hai CPU core.</p>
 <h3 id="go-và-browser-tổ-chức-lượt-chạy-ra-sao">Go và browser tổ chức lượt chạy ra sao?</h3>
-<p><strong>Go.</strong> Việc của ứng dụng thường chạy trong goroutine. Runtime bố trí nhiều goroutine lên OS threads. Khi goroutine đợi network I/O với cơ chế hỗ trợ của runtime, một thread có thể dùng để chạy goroutine khác. Khi đọc sâu tài liệu Go, <strong>G</strong> là goroutine, <strong>M</strong> là OS thread và <strong>P</strong> là phần tài nguyên runtime M cần để chạy Go code. Một số syscall blocking hoặc cgo vẫn có thể giữ OS thread. <a href="https://go.dev/src/runtime/HACKING.md">Go runtime</a> · <a href="02-process-management.html">Process và thread</a></p>
+<p><strong>Go.</strong> Runtime xếp lịch nhiều goroutine trên các luồng của hệ điều hành (OS thread). Khi một goroutine chờ network I/O qua cơ chế theo dõi socket của runtime, OS thread có thể chạy goroutine khác.</p>
+<p>Trong tài liệu Go, <strong>G</strong> là goroutine, <strong>M</strong> là luồng của hệ điều hành và <strong>P</strong> là tài nguyên mà M cần để chạy mã Go. Một blocking syscall hoặc lời gọi qua cgo vẫn có thể giữ OS thread trong lúc chờ. <a href="https://go.dev/src/runtime/HACKING.md">Go runtime</a> · <a href="02-process-management.html">Process và thread</a></p>
 <p><strong>Browser.</strong> JavaScript trên main thread chạy một lượt công việc tại một thời điểm. Browser có thể làm I/O rồi lên lịch công việc để mã JavaScript tiếp tục. Nếu một handler lọc dữ liệu quá lâu, công việc đã sẵn sàng cũng phải đợi handler xong. Gom nhiều request bất đồng bộ giúp chờ I/O có hiệu quả. Khối tính toán dài vẫn chiếm main thread. <a href="https://html.spec.whatwg.org/multipage/webappapis.html#event-loops">HTML Standard · Event loops</a> · <a href="35-frontend-advanced.html">Ví dụ giao diện tìm kiếm</a></p>
 <details>
 <summary>Tự kiểm · Đổi 500 lần chờ mạng thành 500 phép tính nặng</summary><p>Phần chờ có thể được xen kẽ. Phần thực sự cần tính vẫn phải dùng CPU. Thêm goroutine có thể làm hàng chờ hoặc overhead tăng khi CPU đã bão hòa. Trong browser, xem main-thread trace rồi cân nhắc chia nhỏ công việc hoặc dùng worker nếu thích hợp.</p>
@@ -34,12 +35,13 @@ Promise.resolve().then(() =&gt; console.log("microtask"));
 console.log("B");
 </code></pre>
 <details>
-<summary>Đáp án · Vì sao A và B in trước?</summary><p>Kết quả là A → B → microtask → timer. Lần chạy hiện tại tiếp tục đến B. Phản ứng Promise đã vào hàng microtask nên được xử lý ở checkpoint trước task timer tiếp theo. Timeout 0 không ngắt đoạn mã đang chạy.</p>
+<summary>Đáp án · Vì sao A và B in trước?</summary><p>Kết quả là A → B → microtask → timer. Đoạn mã đồng bộ chạy đến hết nên in B trước. Sau đó, trình duyệt xử lý callback của Promise đang chờ trong hàng microtask, rồi mới đến lượt callback của timer. Đặt thời gian chờ bằng 0 không làm timer ngắt mã đang chạy.</p>
 </details><h2 id="2--synchronization-và-bounded-concurrency">2 · Synchronization và bounded concurrency</h2>
-<p>Khi hai flows có thể sửa state, phát biểu invariant trước khi chọn công cụ. Atomic increment phù hợp counter độc lập. Mutex bảo vệ transition có nhiều thao tác. Semaphore giới hạn số tác vụ đang dùng tài nguyên. Queue có capacity và deadline giúp tạo backpressure. Một queue trong app, pool DB và runnable queue của OS là ba hàng chờ khác nhau. <a href="04-threads-concurrency.html">OS concurrency</a> · <a href="https://go.dev/ref/mem">Go Memory Model</a></p>
+<p>Khi nhiều tác vụ cùng sửa dữ liệu, trước hết hãy nói rõ điều gì phải luôn đúng (<em>invariant</em>). Với bộ đếm độc lập, một phép tăng nguyên tử (<em>atomic increment</em>) có thể đủ. Khi nhiều thao tác phải đi cùng nhau, mutex cho phép một luồng hoàn tất cả đoạn trước khi luồng khác vào.</p>
+<p>Semaphore giới hạn số lượt dùng tài nguyên cùng lúc. Hàng đợi hữu hạn cùng thời hạn chờ giúp bên nhận báo quá tải hoặc buộc bên gửi chậm lại (<em>backpressure</em>). <a href="04-threads-concurrency.html">OS concurrency</a> · <a href="https://go.dev/ref/mem">Go Memory Model</a></p>
 <h3 id="một-ví-dụ-để-phân-biệt-mutex-semaphore-và-queue">Một ví dụ để phân biệt mutex, semaphore và queue</h3>
 <p>Giả sử có 30 request đến, dịch vụ thanh toán cho phép tối đa 10 lượt gọi cùng lúc. <strong>Semaphore</strong> cấp tối đa 10 chỗ. Các request chưa có chỗ có thể đợi trong <strong>queue</strong> giới hạn. Chọn số chỗ đợi và deadline để request đến liên tục không làm hàng dài vô hạn. <strong>Mutex</strong> phục vụ việc khác: nếu hai luồng cùng sửa một trạng thái gồm vài bước, mutex cho một luồng thực hiện cả đoạn đó trước khi luồng kia vào.</p>
-<p>Tách hàng chờ ở app, chờ connection từ DB pool và thread đang runnable chờ CPU. Mỗi nơi có dấu hiệu khác nhau. Đừng suy từ một số “queue depth” chưa ghi rõ tên hàng đợi.</p>
+<p>Một yêu cầu có thể đợi worker trong ứng dụng, đợi mượn kết nối từ DB pool hoặc đã có OS thread nhưng thread đó còn chờ cấp CPU. Khi thấy số đo <code>queue depth</code>, hãy xác định nó đang đếm ai ở hàng đợi nào.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -50,13 +52,13 @@ console.log("B");
 </thead>
 <tbody><tr>
 <td>Cache chia sẻ</td>
-<td>Đồng bộ map và thứ tự eviction như một thay đổi</td>
-<td>Đo contention rồi thử sharding hoặc coalescing có giới hạn</td>
+<td>Khi thay một mục, cập nhật cả map lẫn thứ tự loại bỏ mục cũ trong cùng thao tác</td>
+<td>Đo thời gian chờ khóa rồi mới thử chia cache hoặc gom các lần tải cùng khóa.</td>
 </tr>
 <tr>
-<td>10 slot gọi dependency</td>
-<td>Semaphore hoặc bounded worker pool, luôn trả slot ở đường lỗi</td>
-<td>Deadline, cancellation, queue age và hành vi reject</td>
+<td>Tối đa 10 lượt gọi dịch vụ</td>
+<td>Dùng semaphore hoặc worker pool giới hạn. Trả chỗ kể cả khi gặp lỗi.</td>
+<td>Đặt deadline, xử lý yêu cầu bị hủy và quyết định lúc nào từ chối việc mới.</td>
 </tr>
 <tr>
 <td>Producer chạy nhanh hơn consumer</td>
@@ -64,16 +66,21 @@ console.log("B");
 <td>Shutdown đánh thức phía chờ và dọn công việc đang chạy</td>
 </tr>
 <tr>
-<td>Futures hoặc goroutines kẹt</td>
-<td>Vẽ quan hệ chờ và tài nguyên bị giữ</td>
-<td>Xem channel không có receiver, context bị bỏ qua hoặc pool chờ chính nó</td>
+<td>Future hoặc goroutine ngừng tiến triển</td>
+<td>Vẽ tác vụ đang đợi ai và còn giữ tài nguyên nào</td>
+<td>Kiểm tra channel thiếu bên nhận, tín hiệu hủy bị bỏ qua hoặc worker đang đợi việc trong chính pool của mình.</td>
 </tr>
 </tbody></table></div>
-<p><strong>Bài tập.</strong> Vẽ hai request cùng đọc stock=1 và ghi stock=0. Sau đó chọn ranh giới: mutex có thể sửa đơn trong một process, còn nhiều replicas cùng ghi DB cần cơ chế nhất quán tại DB. Nối sang <a href="15-database.html#transactions--gi%E1%BB%AF-invariant-khi-nhi%E1%BB%81u-request-c%C3%B9ng-ghi">transaction và atomic update</a>.</p>
+<p><strong>Bài tập.</strong> Vẽ hai yêu cầu cùng đọc tồn kho bằng 1 rồi cùng ghi về 0. Một mutex có thể bảo vệ đoạn kiểm tra và trừ kho nếu mọi người ghi đều đi qua cùng mutex trong một tiến trình.</p>
+<p>Nếu nhiều bản chạy của dịch vụ cùng ghi vào một DB, quy tắc bán hàng cần được bảo vệ tại điểm ghi chung. Xem <a href="15-database.html#transactions--gi%E1%BB%AF-invariant-khi-nhi%E1%BB%81u-request-c%C3%B9ng-ghi">transaction và atomic update</a>.</p>
 <h2 id="3--runtime-và-memory">3 · Runtime và memory</h2>
-<p>Từ mã nguồn đến CPU có thể qua compiler, interpreter và JIT, tùy implementation. Go toolchain thông thường compile trước thành executable. JS engines có thể parse, chạy qua interpreter/bytecode và tối ưu một số code bằng JIT. Runtime quản lý stack, goroutines hoặc event queues, allocation, GC và metadata.</p>
-<p><strong>Stack/heap.</strong> Call frames thường gắn với lifetime của lời gọi. Heap chứa allocations có thể sống lâu hơn. Compiler thực hiện escape analysis để quyết định nơi đặt object khi phù hợp. Trong Go, lấy địa chỉ một biến chưa tự quyết định allocation nằm ở heap. Có thể xem chẩn đoán compiler bằng <code>go build -gcflags=-m</code> trong project local. Đây là quyết định của compiler theo phiên bản và ngữ cảnh. <a href="https://go.dev/doc/gc-guide">Go GC Guide</a></p>
-<p><strong>GC.</strong> Mô hình tracing bắt đầu từ roots như stack và global state, đánh dấu objects reachable rồi thu lại phần không còn reachable, theo chiến lược của runtime. Giữ một object trong cache, listener hoặc goroutine còn sống vẫn làm nó reachable dù nghiệp vụ không cần nữa. Phân biệt allocation rate, live heap và RSS. Nếu tail latency tăng sau deploy, đối chiếu GC/heap metrics với queue, CPU limits và memory pressure trên cùng khoảng thời gian. <a href="https://go.dev/doc/diagnostics">Go diagnostic tools</a> · <a href="05-memory-management.html">OS memory</a></p>
+<p>Để chạy mã trên CPU, mỗi ngôn ngữ có thể kết hợp biên dịch, thông dịch và biên dịch ngay lúc chạy (JIT). Bộ công cụ Go thường biên dịch trước ra tệp thực thi.</p>
+<p>Bộ máy JavaScript có thể thông dịch bytecode rồi dùng JIT tối ưu những đoạn chạy thường xuyên. Runtime còn quản lý bộ nhớ, thu gom rác và điều phối goroutine hoặc hàng công việc tùy ngôn ngữ.</p>
+<p><strong>Stack và heap.</strong> Mỗi lời gọi hàm thường có một khung trên stack. Đối tượng trên heap có thể tồn tại sau khi hàm kết thúc. Trình biên dịch Go phân tích xem một giá trị có còn được dùng ngoài phạm vi hiện tại không (<em>escape analysis</em>) để chọn nơi cấp phát.</p>
+<p>Chỉ riêng việc lấy địa chỉ của biến chưa đủ để kết luận nó nằm trên heap. Có thể xem quyết định của phiên bản trình biên dịch đang dùng bằng <code>go build -gcflags=-m</code>. <a href="https://go.dev/doc/gc-guide">Go GC Guide</a></p>
+<p><strong>Thu gom rác (GC).</strong> Bộ thu gom lần theo các tham chiếu từ những điểm gốc như stack và biến toàn cục. Một đối tượng còn được cache, listener hoặc goroutine giữ tham chiếu vẫn có thể được đánh dấu, kể cả khi ứng dụng đã dùng xong.</p>
+<p>Cần phân biệt tốc độ cấp phát, dung lượng đối tượng còn sống trên heap và RSS, tổng dung lượng các trang trong không gian địa chỉ của tiến trình đang nằm trong RAM, kể cả trang dùng chung.</p>
+<p>Nếu các yêu cầu chậm nhất mất thêm thời gian sau khi triển khai, so số đo GC và heap với hàng đợi, giới hạn CPU và áp lực bộ nhớ trong cùng khoảng thời gian. <a href="https://go.dev/doc/diagnostics">Go diagnostic tools</a> · <a href="05-memory-management.html">OS memory</a></p>
 <h2 id="4--language-concepts-qua-một-api">4 · Language concepts qua một API</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -84,27 +91,27 @@ console.log("B");
 </thead>
 <tbody><tr>
 <td>Closures</td>
-<td>Handler capture config hoặc biến từ lexical scope. Lifetime có thể kéo dài nếu callback được giữ. Kiểm tra capture của dữ liệu lớn và ownership</td>
+<td>Handler có thể dùng biến từ phạm vi nơi nó được tạo. Nếu callback còn giữ tham chiếu đến một cấu trúc lớn, cấu trúc đó có thể tiếp tục chiếm bộ nhớ.</td>
 </tr>
 <tr>
 <td>Prototype trong JavaScript</td>
-<td>Tra cứu thuộc tính có thể đi qua prototype chain. Class syntax dùng mô hình object/prototype của JavaScript</td>
+<td>Khi đối tượng thiếu một thuộc tính, JavaScript có thể tìm tiếp thuộc tính đó qua prototype chain. Cú pháp class cũng dùng cơ chế này.</td>
 </tr>
 <tr>
 <td>Interfaces trong Go</td>
-<td>Type thỏa interface dựa vào method set. Dùng interface nhỏ ở ranh giới consumer để thay hay test dependency</td>
+<td>Một kiểu thỏa interface khi có tập phương thức mà interface yêu cầu. Đặt interface nhỏ ở phía sử dụng để dễ thay phần triển khai, chẳng hạn khi kiểm thử.</td>
 </tr>
 <tr>
 <td>Generics</td>
-<td>Go type parameters diễn đạt thuật toán tái dùng theo constraint. TypeScript generics kiểm tra type khi build. Validate input JSON tại runtime</td>
+<td>Trong Go, tham số kiểu và ràng buộc cho phép dùng cùng thuật toán với nhiều kiểu. Trong TypeScript, trình biên dịch kiểm tra kiểu khi build. Dữ liệu JSON bên ngoài vẫn cần được kiểm tra khi chạy.</td>
 </tr>
 <tr>
 <td>Immutability</td>
-<td>Giảm shared mutable state. JS <code>const</code> cố định binding. Cần quy ước hoặc cơ chế riêng cho object fields và nested state</td>
+<td>Hạn chế cùng sửa trạng thái dùng chung. Trong JavaScript, <code>const</code> ngăn gán lại biến. Muốn bảo vệ các thuộc tính của đối tượng và dữ liệu lồng bên trong, cần thêm quy ước hoặc cơ chế khác.</td>
 </tr>
 <tr>
 <td>Errors</td>
-<td>Go thường trả <code>error</code> cùng kết quả và caller kiểm tra. JS có <code>throw</code>, <code>try/catch</code> và rejection của promise. Thiết kế phân loại retryable và chuyển lỗi thành HTTP status tại boundary</td>
+<td>Go thường trả <code>error</code> cùng kết quả để bên gọi kiểm tra. JavaScript có <code>throw</code>, <code>try/catch</code> và Promise bị từ chối. Khi viết API, phân biệt lỗi nào có thể thử lại và chọn mã HTTP phù hợp khi trả về.</td>
 </tr>
 </tbody></table></div>
 <p>Nguồn ngôn ngữ và runtime. <a href="https://go.dev/ref/spec">Go specification</a> · <a href="https://go.dev/blog/go1.13-errors">Go errors</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures">MDN Closures</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain">MDN Prototype chain</a></p>
@@ -112,6 +119,6 @@ console.log("B");
 </section><section class="lesson-panel" id="phong-van"><h2>Câu hỏi phỏng vấn</h2><details>
 <summary>Đáp án phỏng vấn · Can a garbage-collected application leak memory?</summary><blockquote lang="en">
 Yes. The collector follows reachability, while the application cares about usefulness. A growing cache, registered handler, or unfinished goroutine can keep objects reachable after the business operation ends. I would compare retained heap profiles at similar load and inspect the references that keep those objects alive.
-</blockquote><p><strong>Follow-up:</strong> Nếu heap live ổn nhưng RSS tăng, xem native allocations, thread stacks, allocator behavior và file mappings.</p>
+</blockquote><p><strong>Follow-up:</strong> Nếu dung lượng đối tượng còn sống trên heap ổn định nhưng RSS tăng, hãy kiểm tra bộ nhớ cấp phát ngoài heap, stack của các luồng, cách bộ cấp phát giữ lại bộ nhớ và các vùng ánh xạ tệp.</p>
 </details></section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="21-postgresql-transactions-lab.html">PostgreSQL lab · Hai request tranh món hàng cuối</a></li><li><span>Bài tiếp</span><a href="18-web-security.html">Web Security · Quyền đi qua từng ranh giới</a></li></ul></nav>
 </main></div></body></html>

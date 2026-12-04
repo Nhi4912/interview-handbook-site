@@ -50,11 +50,11 @@
     C --&gt; D["Gửi lại mã K7"]
     D --&gt; E["API trả đơn O42"]
 </code></pre>
-<p><strong>Điều quyết định.</strong> Mốc 480 ms là lúc hệ thống ghi xong đơn. Mốc 500 ms là lúc giao diện dừng chờ. Vì hai mốc thuộc hai phía, giao diện cần xác nhận lại kết quả với API trước khi hiện thành công. <a href="14-networking.html#v%C3%AC-sao-tcp-g%E1%BB%ADi-l%E1%BA%A1i-v%C3%A0-api-th%E1%BB%AD-l%E1%BA%A1i-l%C3%A0-hai-chuy%E1%BB%87n-kh%C3%A1c-nhau">Đọc tiếp phần timeout ở Networking</a></p>
+<p>Database commit ở 480 ms, còn tab dừng chờ ở 500 ms mà chưa nhận kết quả. Để hiển thị thành công, giao diện cần nhận xác nhận từ API, chẳng hạn qua lần gửi lại cùng mã thao tác. <a href="14-networking.html#v%C3%AC-sao-tcp-g%E1%BB%ADi-l%E1%BA%A1i-v%C3%A0-api-th%E1%BB%AD-l%E1%BA%A1i-l%C3%A0-hai-chuy%E1%BB%87n-kh%C3%A1c-nhau">Đọc tiếp phần timeout ở Networking</a></p>
 <details>
 <summary>Tự kiểm · Nếu ở 500 ms chỉ thấy trình duyệt báo timeout, có kết luận được đơn đã lưu chưa?</summary><p>Chưa. Trace cho thấy đơn đã được lưu tại 480 ms. Người dùng chỉ thấy giao diện hết thời gian chờ tại 500 ms. Client có thể tra operation ID qua API yêu cầu xác thực hoặc gửi lại cùng key và payload nếu API hỗ trợ idempotency. <a href="19-backend-rehearsal.html#ca-2--client-timeout-order-v%E1%BA%ABn-c%C3%B3">Ca timeout phía backend</a></p>
 </details><h2 id="2--cùng-món-hàng-vì-sao-có-ba-loại-mã">2 · Cùng món hàng, vì sao có ba loại mã?</h2>
-<p>Đọc từng dòng như một lần đổi dữ kiện. Hệ thống giả lập quy định mỗi checkout chỉ tạo tối đa một đơn. Hai checkout độc lập vẫn có thể mua cùng SKU nếu còn đủ hàng.</p>
+<p>Trong hệ thống giả lập, mỗi checkout tạo tối đa một đơn. Hai checkout độc lập có thể mua cùng SKU nếu còn đủ hàng. Ba tình huống dưới đây cho thấy lúc nào cần so mã thao tác, mã checkout hoặc SKU.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -85,7 +85,7 @@
 <summary>Đổi dữ kiện · Hai tab dùng hai mã thao tác khác nhau và kho vẫn còn 20 món</summary><p>Vẫn chỉ nên có một đơn nếu hai tab thuộc cùng checkout <code>C17</code>. Điều kiện tồn kho có thể cho cả hai cùng qua nếu còn hàng. Test cần gửi hai yêu cầu song song với cùng checkout nhưng mã thao tác khác nhau. Sau đó kiểm số đơn và số lượng hàng bị trừ. <a href="practice/react-product/checkout.html#15-ph%C3%BAt--ch%E1%BB%8Dn-scope-v%C3%A0-vi%E1%BA%BFt-test">Tự viết bảng kiểm checkout</a></p>
 </details><h2 id="3--db-đã-lưu-vì-sao-email-hay-báo-cáo-còn-thiếu">3 · DB đã lưu, vì sao email hay báo cáo còn thiếu?</h2>
 <p>Sau khi đơn <code>O42</code> được lưu, nhóm muốn gửi email và phát sự kiện để tính tỷ lệ hoàn tất. Giả sử ứng dụng ghi đơn trước rồi phát sự kiện. Nếu nó dừng giữa hai bước, đơn vẫn có nhưng hệ thống báo cáo chưa nhận được gì.</p>
-<p>Một cách xử lý là ghi đơn và hàng cần phát trong cùng giao dịch. Hàng chờ phát đó nằm trong bảng <strong>outbox</strong>. Sau commit, một tiến trình riêng đọc bảng rồi gửi sự kiện. Tiến trình có thể gửi lặp nếu đã phát nhưng chưa kịp lưu xác nhận. Bên nhận dùng mã sự kiện ổn định để nhận ra bản phát lại. <a href="37-system-design.html#theo-m%E1%BB%99t-l%E1%BA%A7n-gia-h%E1%BA%A1n-qua-outbox">Theo từ outbox đến dịch vụ email</a></p>
+<p>Trong cùng giao dịch tạo đơn, ghi thêm một hàng ghi nhận sự kiện cần phát vào bảng <strong>outbox</strong>. Sau commit, một tiến trình riêng đọc bảng rồi gửi sự kiện. Tiến trình có thể gửi lặp nếu đã phát nhưng chưa kịp lưu xác nhận. Bên nhận dùng mã sự kiện ổn định để nhận ra bản phát lại. <a href="37-system-design.html#theo-m%E1%BB%99t-l%E1%BA%A7n-gia-h%E1%BA%A1n-qua-outbox">Theo từ outbox đến dịch vụ email</a></p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>

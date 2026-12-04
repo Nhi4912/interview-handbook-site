@@ -11,17 +11,18 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="system-design--từ-yêu-cầu-đến-hệ-thống-chịu-lỗi">System Design · Từ yêu cầu đến hệ thống chịu lỗi</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p><strong>Bắt đầu trong 5 phút.</strong> Người dùng nhận hai email cho cùng một lần gia hạn. Đi ngược từ email, qua worker, message và transaction. Viết nơi cần kiểm chứng chuyện gì đã xảy ra. Bài này nối <a href="14-networking.html">network</a>, <a href="21-postgresql-transactions-lab.html">transaction</a> và <a href="39-subscription-saas.html">Subscription SaaS</a>.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--yêu-cầu-quyết-định-thiết-kế">1 · Yêu cầu quyết định thiết kế</a></li><li><a href="#2--đường-đồng-bộ-cache-và-dữ-liệu">2 · Đường đồng bộ, cache và dữ liệu</a></li><li><a href="#3--queue-nhất-quán-và-quyền-sở-hữu-công-việc">3 · Queue, nhất quán và quyền sở hữu công việc</a></li><li><a href="#4--reliability-và-release">4 · Reliability và release</a></li></ul></details></nav>
+<p>Một khách nhận hai email cho cùng một lần gia hạn. Hãy lần ngược từ email về worker, thông điệp trong hàng đợi và giao dịch gia hạn. Ở mỗi bước, cần bằng chứng nào để biết việc gì đã xảy ra hai lần? Bài này nối <a href="14-networking.html">network</a>, <a href="21-postgresql-transactions-lab.html">transaction</a> và <a href="39-subscription-saas.html">Subscription SaaS</a>.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--yêu-cầu-quyết-định-thiết-kế">1 · Yêu cầu quyết định thiết kế</a></li><li><a href="#2--đường-đồng-bộ-cache-và-dữ-liệu">2 · Đường đồng bộ, cache và dữ liệu</a></li><li><a href="#3--queue-nhất-quán-và-quyền-sở-hữu-công-việc">3 · Queue, nhất quán và quyền sở hữu công việc</a></li><li><a href="#4--reliability-và-release">4 · Reliability và release</a></li></ul></details></nav>
 <h2 id="1--yêu-cầu-quyết-định-thiết-kế">1 · Yêu cầu quyết định thiết kế</h2>
 <p>Khi thiết kế hệ thống notification, xác định yêu cầu trước khi chọn API, queue hay database. OTP cần đến trước khi mã hết hạn. Weekly digest có thể chờ lâu hơn. Email marketing phải kiểm tra consent và unsubscribe. Mỗi loại thông báo cần quy tắc gửi, retry và lưu dữ liệu riêng.</p>
 <p>Ghi lại user flow trong phạm vi thiết kế, số request trung bình và lúc cao điểm, dung lượng dữ liệu, độ trễ chấp nhận được và cách hệ thống cần xử lý lỗi.</p>
 <p>Gửi cho 100.000 người trong 10 phút cần trung bình khoảng 167 lượt gửi mỗi giây. Lưu lượng tăng đột ngột hoặc nhiều lượt retry có thể làm tốc độ cần thiết cao hơn.</p>
-<p>Nếu hệ thống chỉ xử lý được 100 lần/giây, 60.000 lần gửi xong trong 10 phút, còn khoảng 40.000 pending nếu arrivals phân bố đều. Sau đó mới chọn queue, worker và tốc độ tăng capacity.</p>
+<p>Nếu hệ thống xử lý đều 100 lượt mỗi giây và luôn có việc chờ, trong 10 phút nó chỉ gửi được 60.000 thông báo. Khi 100.000 yêu cầu đến đều trong khoảng đó, cuối kỳ còn khoảng 40.000 lượt chờ. Từ con số này mới tính dung lượng hàng đợi, số worker và khi nào phải tăng công suất.</p>
 <h2 id="2--đường-đồng-bộ-cache-và-dữ-liệu">2 · Đường đồng bộ, cache và dữ liệu</h2>
 <h3 id="một-người-xem-trạng-thái-đổi-plan">Một người xem trạng thái đổi plan</h3>
-<p>Trang tài khoản gọi <code>GET /organizations/org-42/subscription</code>. Endpoint cần một <strong>contract</strong>, tức thỏa thuận về input, response và lỗi. Server lấy tổ chức từ tài nguyên đang truy cập, kiểm membership và trả subscription cùng revision. UI có thể dùng revision để phát hiện dữ liệu cũ. Nếu cần danh sách lịch sử, sắp theo <code>created_at</code> và ID làm tie-break, đưa cả hai vào cursor. Nêu quy tắc khi dữ liệu đổi giữa hai lần tải.</p>
-<p>Dữ liệu bên dưới có hai tính chất. Pricing plans là catalog nhiều người cùng đọc. Subscription và entitlement của từng tổ chức có ràng buộc quyền, nhất quán và lịch sử.</p>
-<p>Một relational DB phù hợp ở điểm xuất phát vì cùng transaction có thể ghi thay đổi plan, revision và event outbox.</p>
+<p>Trang tài khoản gọi <code>GET /organizations/org-42/subscription</code>. API cần quy định rõ nhận dữ liệu gì, trả kết quả gì và báo các lỗi nào. Máy chủ xác định tổ chức từ đường dẫn, kiểm tra người dùng có phải thành viên rồi trả thông tin thuê bao cùng số phiên bản (<em>revision</em>). Giao diện có thể dùng số phiên bản để nhận ra dữ liệu cũ.</p>
+<p>Nếu trả cả lịch sử theo trang, sắp xếp theo <code>created_at</code> rồi theo ID khi trùng thời điểm. Con trỏ sang trang sau cần chứa cả hai giá trị. Quy định cả cách đọc tiếp khi dữ liệu vừa thay đổi.</p>
+<p>Danh mục gói có thể dùng chung cho nhiều người. Còn gói đang dùng và các quyền đi kèm (<em>entitlements</em>) thuộc từng tổ chức, nên khi đọc hoặc sửa phải giữ đúng quyền truy cập, tính nhất quán và lịch sử của tổ chức đó.</p>
+<p>Cơ sở dữ liệu quan hệ phù hợp cho bước đầu. Trong cùng giao dịch, ứng dụng có thể ghi gói mới, số phiên bản và sự kiện cần chuyển đi vào bảng outbox.</p>
 <p>Catalog công khai có thể cache ở CDN theo version. Với trạng thái riêng, tính đúng key và chính sách truy cập trước khi dùng shared cache. Các store khác có thể phục vụ một access pattern cụ thể, chẳng hạn search index cho truy vấn văn bản. <a href="15-database.html">Database · từ ERD đến query</a></p>
 <h3 id="request-đi-qua-những-lớp-nào">Request đi qua những lớp nào?</h3>
 <ol>
@@ -29,14 +30,26 @@
 <li>Load balancer chọn backend đang sẵn sàng. Từng replica app có thể xử lý request vì trạng thái nghiệp vụ ở DB. Health check và draining bảo vệ lúc thay phiên bản. <a href="14-networking.html">Proxy, CDN và pool</a></li>
 <li>API truy cập DB theo truy vấn đã xác định. Trước khi tăng CPU/RAM cho node hiện tại (scale up) hoặc thêm replicas app (scale out), xem pool, số hàng query, network và các đường ghi. Tăng app replicas có thể làm DB quá tải nếu mỗi replica tạo thêm connections.</li>
 </ol>
-<p><strong>Cache-aside</strong> là cách ứng dụng tự đọc cache trước, rồi hỏi DB khi miss và lưu lại. TTL giới hạn lifetime của một cache entry. Nếu hai request cùng miss, có thể dồn nhiều việc về DB. Một lần ghi mới còn có thể đua với request cũ đang fill cache. Cân nhắc gom request theo key, dùng version hoặc thống nhất quy trình invalidation theo yêu cầu độ tươi.</p>
+<p>Với <strong>cache-aside</strong>, ứng dụng tra cache trước. Khi thiếu dữ liệu, nó đọc DB rồi lưu kết quả vào cache. TTL giới hạn thời gian giữ bản đã lưu.</p>
+<p>Nếu nhiều yêu cầu cùng hỏi một khóa chưa có, tất cả có thể dồn xuống DB. Nếu một yêu cầu đang đọc dữ liệu cũ trong lúc yêu cầu khác ghi dữ liệu mới, bản cũ có thể quay lại cache.</p>
+<p>Tùy mức độ cập nhật mà màn hình cần, hãy gom các lần đọc trùng khóa, kiểm phiên bản hoặc quy định lúc nào phải xóa bản lưu.</p>
 <p><strong>Ví dụ.</strong> Client vừa đổi plan, response thành công nhưng đọc lại từ replica còn thấy plan cũ. Câu hỏi đúng là “đọc nào yêu cầu read-your-writes?”. Đọc trạng thái ngay sau đổi plan từ primary hoặc chờ replica đạt mốc hợp đồng. Dashboard phân tích có thể chấp nhận dữ liệu cũ hơn nếu hiển thị thời điểm cập nhật. <a href="https://www.postgresql.org/docs/18/hot-standby.html">PostgreSQL Hot Standby</a> · <a href="https://www.rfc-editor.org/rfc/rfc9111.html">HTTP caching</a></p>
 <h2 id="3--queue-nhất-quán-và-quyền-sở-hữu-công-việc">3 · Queue, nhất quán và quyền sở hữu công việc</h2>
 <ul>
-<li><strong>Messaging.</strong> Queue tách lúc nhận việc khỏi lúc làm. Ghi order và outbox cùng transaction nếu cần bảo đảm event được ghi cùng business state. Producer hoặc consumer có thể gặp duplicate. Dedupe theo event ID hoặc business key phù hợp, kiểm thứ tự theo aggregate và giữ replay an toàn. Trong Kafka, thứ tự được bảo toàn trong phạm vi partition theo các điều kiện cấu hình; consumer group chia partitions. Với queue công việc, nói về ack, retry có giới hạn, dead-letter và tuổi job cũ nhất.</li>
-<li><strong>Consistency và CAP.</strong> Linearizable operation có thể được hiểu như một sự kiện có hiệu lực tại một điểm giữa lúc gọi và trả. Eventual consistency cần điều kiện về ghi mới và hội tụ. Khi network partition làm các phía không giao tiếp được, không thể đồng thời đảm bảo linearizability và yêu cầu availability của mô hình CAP cho mọi request. Nêu chọn gì cho một operation cụ thể, như ghi entitlement hoặc đọc feed.</li>
-<li><strong>Ordering.</strong> Hai node dùng wall clock có thể không đồng bộ. Correlation ID nối sự kiện, version hoặc sequence theo aggregate hỗ trợ quyết định state mới. Causality cần dữ kiện về quan hệ giữa sự kiện, ví dụ nhân quả từ message send đến receive.</li>
-<li><strong>Consensus và fencing.</strong> Cluster 5 node cần majority 3. Khi network chia 3/2, phía có 3 node có khả năng tiếp tục nếu còn điều kiện giao thức. Raft dùng term, bầu leader và replicated log với quy tắc commit nhằm bảo đảm safety. Lease hết hạn không dừng được worker đang pause. Nếu worker B có token 42 sau A có 41, storage hoặc sink hỗ trợ fencing phải từ chối ghi theo token 41 sau khi đã nhận epoch 42. <a href="https://raft.github.io/raft.pdf">Raft paper</a></li>
+<li><p><strong>Messaging.</strong> Hàng đợi tách thời điểm nhận việc khỏi thời điểm thực hiện. Khi mỗi đơn đã lưu phải phát sinh một sự kiện, ghi đơn và hàng outbox trong cùng giao dịch.</p>
+<p>Bên phát có thể gửi lặp và bên nhận có thể nhận lại, nên dùng mã sự kiện hoặc mã nghiệp vụ để nhận diện bản trùng. Nếu thứ tự quan trọng, xác định thứ tự cần giữ cho từng đối tượng.</p>
+<p>Kafka bảo toàn thứ tự trong từng partition theo cấu hình áp dụng. Các consumer trong một nhóm chia nhau đọc các partition.</p>
+<p>Với hàng đợi công việc, cần quy định lúc xác nhận hoàn tất, số lần thử lại và cách xử lý việc vẫn lỗi sau đó (<em>dead-letter</em>). Tuổi của việc cũ nhất cho biết có việc nào đã chờ quá lâu.</p>
+</li>
+<li><p><strong>Consistency và CAP.</strong> Với <em>linearizability</em>, mỗi thao tác có hiệu lực tại một thời điểm giữa lúc gọi và lúc nhận kết quả. Với <em>eventual consistency</em>, nếu ngừng ghi và các bản sao tiếp tục trao đổi được, chúng sẽ dần hội tụ.</p>
+<p>Khi mạng chia cắt các bản sao, hệ thống không thể vừa giữ linearizability vừa bảo đảm mọi yêu cầu đến một nút còn hoạt động đều nhận kết quả theo mô hình CAP. Hãy chọn theo từng thao tác, chẳng hạn cập nhật quyền dùng gói hay đọc bảng tin.</p>
+</li>
+<li><p><strong>Thứ tự sự kiện.</strong> Đồng hồ trên hai máy có thể lệch nhau. Correlation ID giúp tìm các sự kiện liên quan đến cùng yêu cầu. Số phiên bản hoặc số thứ tự theo đối tượng giúp xác định bản cập nhật nào mới hơn.</p>
+<p>Để kết luận sự kiện nào gây ra sự kiện nào, cần thêm quan hệ như một thông điệp phải được gửi trước khi phía kia nhận được.</p>
+</li>
+<li><p><strong>Đồng thuận và fencing.</strong> Cụm năm nút cần ít nhất ba nút để đạt đa số. Nếu mạng tách thành hai nhóm ba và hai, nhóm ba có khả năng tiếp tục khi còn thỏa các điều kiện của giao thức. Raft dùng nhiệm kỳ (<em>term</em>), bầu leader và quy tắc commit trên nhật ký nhân bản để các nút thống nhất.</p>
+<p>Một worker bị tạm dừng vẫn có thể chạy lại sau khi quyền giữ tài nguyên (<em>lease</em>) hết hạn. Nếu nơi nhận lệnh ghi đã chấp nhận token 42 của worker B, nó phải từ chối lệnh đến muộn mang token 41 của A. Đó là vai trò của <em>fencing</em>. <a href="https://raft.github.io/raft.pdf">Raft paper</a></p>
+</li>
 </ul>
 <h3 id="theo-một-lần-gia-hạn-qua-outbox">Theo một lần gia hạn qua outbox</h3>
 <p>Khi gia hạn hoàn tất, app ghi <code>subscription_change</code> và một hàng <code>outbox</code> trong cùng transaction. Relay đọc outbox, publish event và đánh dấu đã gửi. Nếu relay mất kết nối sau publish, lần chạy lại có thể gửi cùng event một lần nữa. Queue vì vậy mang công việc tới worker, còn database consumer giữ <strong>một kết quả nghiệp vụ cho một identity</strong>.</p>
@@ -49,13 +62,23 @@
 </code></pre>
 <p>DB giữ dữ kiện gốc và công việc phải gửi. Queue có thể chuyển lại thông điệp. Worker dùng identity ổn định để phân biệt một lần gia hạn với nhiều lượt retry. Provider cần một hợp đồng riêng để hạn chế tác động lặp.</p>
 <details>
-<summary>Đáp án · Vì sao ghi một inbox record chưa đủ chống gửi email hai lần?</summary><p>Inbox unique theo event ID chặn nhiều consumer bắt đầu cùng một event theo thiết kế phù hợp. Nếu worker ghi inbox trước rồi crash trước provider, email có thể chưa gửi. Nếu gọi provider trước rồi crash trước khi ghi kết quả, email có thể đã gửi. Ta cần state trung gian, operation ID, reconciliation hoặc idempotency do provider hỗ trợ. Nếu không tra được kết quả và provider không deduplicate, phải chọn rõ rủi ro gửi lặp, bỏ sót hoặc chờ người xử lý. <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">Transactional outbox</a></p>
+<summary>Đáp án · Vì sao ghi một inbox record chưa đủ chống gửi email hai lần?</summary><p>Ràng buộc duy nhất trên mã sự kiện trong bảng nhận (<em>inbox</em>) giúp phân xử khi nhiều worker nhận cùng việc. Nhưng nếu worker ghi nhận sự kiện rồi dừng trước khi gọi nhà cung cấp, thư có thể chưa gửi.</p>
+<p>Nếu worker đã gọi nhà cung cấp rồi dừng trước khi lưu kết quả, thư có thể đã gửi.</p>
+<p>Có thể lưu trạng thái đang xử lý và mã thao tác để tra lại, hoặc gửi lại cùng mã nếu nhà cung cấp hỗ trợ.</p>
+<p>Khi phía gửi không tra được kết quả và nhà cung cấp không nhận diện lần gửi trùng, cần quyết định chấp nhận rủi ro gửi hai lần, bỏ sót hay chuyển cho người xử lý. <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">Transactional outbox</a></p>
 </details><h2 id="4--reliability-và-release">4 · Reliability và release</h2>
 <ul>
-<li>Đặt timeout theo end-to-end deadline. Chọn một tầng retry, đặt giới hạn, backoff và jitter. Chỉ retry failure có thể hồi phục và phù hợp idempotency contract. Circuit breaker mở khi dependency lỗi kéo dài, giảm tải và thử lại có kiểm soát. Phân biệt lỗi chắc chắn thất bại với kết quả chưa biết sau timeout. <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS · Timeouts, retries and jitter</a></li>
-<li>So fixed window dễ triển khai nhưng có burst ở biên, sliding window kiểm sát hơn nhưng tốn state, token bucket cho phép burst có giới hạn, leaky bucket dùng để làm đều tốc độ theo mô hình triển khai. Với limiter chung nhiều server, update theo một key phải atomic. Quyết định fail open hay fail closed theo rủi ro và phạm vi.</li>
-<li>Modular monolith giảm chi phí vận hành khi một team sở hữu release. Tách service khi cần boundary về ownership, scale hoặc isolation và chấp nhận network partial failure. Saga dùng steps và hành động bù theo nghiệp vụ, có thể cần can thiệp nếu bù thất bại.</li>
-<li>Theo dõi success rate, latency, traffic và saturation. Truy sự cố từ signal → trace → log đã lọc dữ liệu. Tập restore backup để đối chiếu RPO (mất dữ liệu tối đa) và RTO (thời gian phục hồi mục tiêu). <a href="43-delivery-observability.html">Vận hành và incident</a></li>
+<li><p>Đặt timeout theo end-to-end deadline. Chọn một tầng retry, đặt giới hạn, backoff và jitter. Chỉ retry failure có thể hồi phục và phù hợp idempotency contract. Circuit breaker mở khi dependency lỗi kéo dài, giảm tải và thử lại có kiểm soát. Phân biệt lỗi chắc chắn thất bại với kết quả chưa biết sau timeout. <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS · Timeouts, retries and jitter</a></p>
+</li>
+<li><p>Giới hạn theo cửa sổ cố định dễ làm nhưng cho phép hai đợt yêu cầu sát nhau ở hai phía ranh giới thời gian. Cửa sổ trượt kiểm soát sát hơn và cần lưu thêm trạng thái.</p>
+<p>Token bucket cho phép một đợt tăng ngắn có giới hạn. Leaky bucket có thể dùng để làm đều tốc độ.</p>
+<p>Khi nhiều máy chủ cùng áp dụng giới hạn cho một khóa, cập nhật bộ đếm phải là một thao tác nguyên tử. Nếu bộ giới hạn gặp lỗi, chọn tiếp tục nhận hay tạm từ chối theo rủi ro của từng endpoint.</p>
+</li>
+<li><p>Khi một nhóm chịu trách nhiệm phát hành, một ứng dụng triển khai chung nhưng chia module rõ (<em>modular monolith</em>) thường dễ vận hành. Tách dịch vụ khi cần phân công sở hữu, mở rộng hoặc cô lập lỗi độc lập.</p>
+<p>Đổi lại, một lời gọi qua mạng có thể hỏng dù dịch vụ bên kia vẫn chạy. Với quy trình nhiều bước (<em>saga</em>), cần định nghĩa cách bù cho từng thay đổi và ai xử lý khi cả bước bù cũng thất bại.</p>
+</li>
+<li><p>Theo dõi success rate, latency, traffic và saturation. Truy sự cố từ signal → trace → log đã lọc dữ liệu. Tập restore backup để đối chiếu RPO (mất dữ liệu tối đa) và RTO (thời gian phục hồi mục tiêu). <a href="43-delivery-observability.html">Vận hành và incident</a></p>
+</li>
 </ul>
 <h3 id="rate-limiting--đọc-token-bucket-theo-thời-gian">Rate limiting · Đọc token bucket theo thời gian</h3>
 <p>Một API báo cáo cần giữ tốc độ tạo báo cáo trong khả năng xử lý nhưng vẫn cho phép khách gửi vài yêu cầu sát nhau. <strong>Token bucket</strong> diễn tả hai yêu cầu bằng hai con số độc lập.</p>
@@ -63,7 +86,7 @@
 <p>The refill rate determines how quickly the request budget recovers. The bucket capacity caps how much budget can accumulate during idle time. On arrival, refill up to the cap, check for a token, and spend one if the request is admitted. A rejected request spends nothing in this model.</p>
 <p>For a shared limit, do these steps atomically for the same key. Two servers reading the last token concurrently must agree on which request can spend it.</p>
 </div><div lang="vi"><p><strong>Tiếng Việt</strong></p>
-<p>Refill rate quyết định ngân sách phục hồi nhanh đến đâu. Bucket capacity giới hạn số token có thể tích lũy trong lúc rảnh. Khi có request, nạp đến mức trần, kiểm còn token rồi trừ một token nếu nhận request. Trong mô hình này, request bị từ chối không tiêu token.</p>
+<p>Tốc độ nạp (<em>refill rate</em>) cho biết mỗi giây có thêm bao nhiêu token. Sức chứa (<em>bucket capacity</em>) giới hạn số token có thể tích lại dù hệ thống rảnh lâu đến đâu. Khi yêu cầu tới, tính số token đã nạp tới thời điểm đó, giới hạn ở mức trần rồi kiểm tra còn đủ một token không. Chỉ trừ token nếu nhận yêu cầu.</p>
 <p>Nếu nhiều server dùng chung giới hạn, thực hiện các bước đó thành một thao tác atomic trên cùng key. Hai server cùng thấy token cuối phải có đúng một bên dùng được token.</p>
 </div></div><p><strong>Ví dụ.</strong> Bucket bắt đầu đầy với 3 token và nạp 2 token mỗi giây. Tại giây 0, bốn yêu cầu đến cùng lúc. Ba yêu cầu được nhận và một bị từ chối. Tới giây 0,5 đã nạp lại 1 token, nên thêm một yêu cầu được nhận. Nếu từ đó không có yêu cầu đến giây 2, bucket đầy trở lại.</p>
 <p><strong>Giới hạn.</strong> Limiter kiểm tốc độ nhận việc. Với tác vụ chạy lâu, vẫn có thể có quá nhiều việc đang chạy đồng thời. Khi đó thêm giới hạn concurrency hoặc hàng đợi hữu hạn và định nghĩa cách báo quá tải. <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html">AWS · Token bucket rate and burst</a></p>
@@ -81,28 +104,28 @@
 </thead>
 <tbody><tr>
 <td>URL shortener</td>
-<td>Mã tự sinh hay alias, hết hạn, số lần redirect, storage key</td>
-<td>Hai request tranh cùng alias. Đặt unique constraint, quyết định conflict và cache.</td>
+<td>Người dùng tự chọn alias hay hệ thống tạo mã? Khi nào hết hạn, cần chuyển hướng bao nhiêu lượt và lưu theo khóa nào?</td>
+<td>Hai yêu cầu cùng xin một alias. Đặt ràng buộc duy nhất, chọn cách trả lỗi xung đột và xử lý cache.</td>
 </tr>
 <tr>
 <td>Rate limiter</td>
-<td>Limit theo user/IP/tenant, tốc độ, burst, API status</td>
-<td>Nhiều server cùng nhận request cuối. Chọn update atomic, xử lý Redis lỗi.</td>
+<td>Giới hạn theo người dùng, IP hay tenant? Cho phép tốc độ trung bình và đợt tăng ngắn bao nhiêu? Trả mã HTTP nào?</td>
+<td>Nhiều máy chủ cùng thấy token cuối. Chọn phép cập nhật nguyên tử và cách xử lý khi Redis ngừng phục vụ.</td>
 </tr>
 <tr>
 <td>Notification</td>
-<td>Kênh gửi, preferences, deadline, retry, delivery receipt</td>
-<td>Worker chết sau gửi trước ack. Nêu dedupe và reconcile với provider.</td>
+<td>Chọn kênh, tùy chọn người nhận, hạn gửi, cách thử lại và bằng chứng đã gửi.</td>
+<td>Worker dừng sau khi gửi nhưng trước khi xác nhận xong việc. Làm sao nhận diện lần gửi trùng và đối chiếu với nhà cung cấp?</td>
 </tr>
 <tr>
 <td>Chat</td>
-<td>Private/group, offline, ordering theo conversation, presence</td>
-<td>Hai thiết bị reconnect. Vẽ cursor và đồng bộ missing messages.</td>
+<td>Tin riêng hay tin nhóm? Có cần dùng khi mất mạng, hiển thị trạng thái online và giữ thứ tự trong hội thoại không?</td>
+<td>Hai thiết bị kết nối lại. Vẽ cursor cho từng thiết bị và cách lấy bù tin còn thiếu.</td>
 </tr>
 <tr>
 <td>File storage</td>
-<td>Size, upload/download, metadata, quyền, retention</td>
-<td>Upload nửa chừng. Design multipart, cleanup và verify object key.</td>
+<td>Kích thước tệp, đường tải lên và tải xuống, metadata, quyền truy cập và thời hạn lưu.</td>
+<td>Tải lên đứt giữa chừng. Mô tả cách tải từng phần, kiểm tra object key và dọn phần chưa hoàn tất.</td>
 </tr>
 <tr>
 <td>News feed</td>
@@ -111,8 +134,8 @@
 </tr>
 <tr>
 <td>E-commerce</td>
-<td>Inventory, order, payment, oversell, retries</td>
-<td>Hai khách tranh món cuối và retry cùng key sau commit. Chọn hai bảo đảm khác nhau.</td>
+<td>Tồn kho, đơn hàng, thanh toán, nguy cơ bán thừa và cách xử lý gửi lại.</td>
+<td>Hai khách cùng mua món cuối và một khách gửi lại cùng key sau commit cần hai bảo đảm nào?</td>
 </tr>
 <tr>
 <td>Video platform</td>
@@ -133,11 +156,11 @@
 <h3 id="đối-chiếu-các-ca-đổi-điều-kiện">Đối chiếu các ca đổi điều kiện</h3>
 <p>Mỗi ca dưới đây chấm một quyết định và phép kiểm. Với câu hỏi thiết kế mở, một cấu hình hợp lý khác vẫn đạt nếu giữ invariant và nói rõ trade-off.</p>
 <details>
-<summary>Alias, rate limiting và reconnect</summary><p><strong>URL shortener.</strong> Hai request xin cùng alias, DB giữ <code>UNIQUE(alias)</code> và chỉ một insert thắng. Trả 409 cho người thua nếu đó là hai người hoặc hai ý định khác nhau. Nếu là retry cùng key, trả state cũ. Cache redirect theo alias, và chọn redirect/cache policy phù hợp việc alias có đổi hoặc hết hạn.</p>
+<summary>Alias, rate limiting và reconnect</summary><p><strong>URL shortener.</strong> Hai người xin cùng alias. DB dùng <code>UNIQUE(alias)</code> nên chỉ một người tạo được. API có thể trả 409 cho yêu cầu xung đột. Nếu đây là cùng thao tác gửi lại với cùng key, trả kết quả đã lưu. Khi cache đích chuyển hướng theo alias, tính đến khả năng đổi đích hoặc hết hạn.</p>
 <p><strong>Rate limiter.</strong> Hai server cùng thấy còn một token. Chuyển phép refill, kiểm và decrement thành một update atomic ở nơi sở hữu bucket. Kiểm burst trước/sau biên thời gian, cùng key từ nhiều replicas, rồi diễn tập store unavailable. Endpoint tốn tài nguyên hoặc nhạy cảm có thể trả lỗi khi không kiểm được giới hạn, endpoint ưu tiên availability có thể dùng mức dự phòng theo instance.</p>
-<p><strong>Chat.</strong> Hai thiết bị giữ cursor riêng theo conversation. Sau reconnect, mỗi thiết bị tải message sau sequence cuối đã xác nhận và hợp nhất live update theo message ID. Nếu buffer/history đã cắt, trả signal cần lấy snapshot hoặc đồng bộ lại. Kiểm với cùng message đến từ cả tải bù lẫn WebSocket.</p>
+<p><strong>Chat.</strong> Mỗi thiết bị giữ cursor riêng cho từng hội thoại. Khi kết nối lại, thiết bị lấy các tin sau số thứ tự cuối đã xác nhận và dùng mã tin nhắn để ghép với luồng tin đang nhận. Nếu lịch sử đã bị cắt, yêu cầu tải lại trạng thái hoặc đồng bộ lại. Kiểm thử khi cùng một tin đến qua cả lượt lấy bù lẫn WebSocket.</p>
 </details><details>
-<summary>File upload, news feed và video</summary><p><strong>File storage.</strong> Client xin một upload session đã scope, gửi part vào object store và gọi hoàn tất. Metadata chỉ trỏ tới object đã complete và được xác minh theo hợp đồng. Job dọn các session hết hạn và parts chưa hoàn tất. Test client dừng giữa part cuối và finalize.</p>
+<summary>File upload, news feed và video</summary><p><strong>File storage.</strong> Client xin một phiên tải lên đã giới hạn quyền, gửi từng phần vào object storage rồi báo hoàn tất. Chỉ sau khi ghép đủ các phần và kiểm tra đối tượng, ứng dụng mới lưu tham chiếu vào metadata. Dọn các phiên hết hạn và phần bỏ dở. Thử cho client dừng sau phần cuối nhưng trước lệnh hoàn tất.</p>
 <p><strong>News feed.</strong> Fan-out khi ghi cho nhóm bình thường để đọc nhanh. Với tài khoản có lượng người theo dõi rất lớn, đọc và hợp nhất nguồn đó theo lúc truy cập có thể giảm burst ghi. Chốt ordering/cursor, freshness chấp nhận được và giới hạn duplication. Kiểm chi phí đường ghi, độ trễ đọc và việc xóa một post.</p>
 <p><strong>Video.</strong> Upload raw vào object storage rồi tạo job cho từng rendition. CDN phục vụ segments qua manifest. Nếu một rendition lỗi, retry theo version và chọn phát hành một tập chất lượng tối thiểu hoặc giữ trạng thái chưa sẵn sàng. Kiểm manifest không trỏ vào segments chưa có.</p>
 </details><details>
@@ -146,16 +169,17 @@
 <p><strong>Subscription.</strong> Dedupe cùng webhook event ID. Với hai event khác nhau, cập nhật theo version/state hợp đồng chứ không dựa riêng vào thứ tự đến. Nếu provider thiếu version tin cậy, đối chiếu canonical state và giữ pending khi chưa rõ. <a href="39-subscription-saas.html">Subscription SaaS</a></p>
 </details><h2 id="mock-45-phút--notification-cho-saas">Mock 45 phút · Notification cho SaaS</h2>
 <ol>
-<li><strong>0–7 phút.</strong> Chốt yêu cầu ưu tiên, SLA, peaks và phạm vi.</li>
+<li><strong>0–7 phút.</strong> Chốt chức năng ưu tiên, cam kết dịch vụ (SLA), lưu lượng cao điểm và phạm vi thiết kế.</li>
 <li><strong>7–15 phút.</strong> Vẽ API và model <code>notification</code>, <code>delivery_attempt</code>, <code>outbox</code>. Chọn identity theo tenant.</li>
-<li><strong>15–27 phút.</strong> Giải từ API đến durable queue, worker, provider, trạng thái người dùng thấy.</li>
-<li><strong>27–38 phút.</strong> Đổi điều kiện thành provider timeout sau khi có thể đã gửi. Dùng retry có giới hạn, idempotency contract và trạng thái pending confirmation. Nêu DLQ hoặc reconcile.</li>
+<li><strong>15–27 phút.</strong> Theo một thông báo từ API qua hàng đợi lưu bền, worker và nhà cung cấp. Ở từng bước, nói rõ người dùng thấy trạng thái nào.</li>
+<li><strong>27–38 phút.</strong> Giả sử nhà cung cấp có thể đã gửi thư nhưng worker hết thời gian chờ. Đặt giới hạn thử lại và quy tắc nhận diện lần gửi trùng. Khi nào nên giữ trạng thái chờ xác nhận, chuyển việc vào DLQ hoặc tra lại kết quả?</li>
 <li><strong>38–45 phút.</strong> Chốt trade-off, SLO, bottleneck và thứ tự mở rộng. Nói đầu ra bằng tiếng Anh. <a href="41-international-interview.html">Mock quốc tế</a></li>
 </ol>
 <details>
 <summary>Đáp án để tự chấm</summary><p><strong>Yêu cầu đã chốt.</strong> Đổi plan tạo một email cần thử gửi trong 10 phút. Org admin khởi tạo thay đổi plan. Worker gửi đúng tenant, đúng người nhận đã được xác định bởi nghiệp vụ. Chọn 100.000 email trong 600 giây cho mock này, cần khoảng 167 sends/giây. Nếu provider chỉ cho 150 sends/giây, tối đa 90.000 lần gửi trong cửa sổ ngay cả khi worker rảnh. Thêm worker chỉ có ích đến khi chạm quota. Chọn xin quota, kéo dài deadline hoặc ưu tiên email theo yêu cầu.</p>
 <p><strong>Luồng.</strong> API ghi change và outbox, relay publish. Worker nhận event và upsert delivery record theo <code>(tenant_id, change_id, recipient_id, channel)</code>. Dùng một operation ID ổn định khi gọi provider. Đo queue age của job cũ nhất, tỷ lệ gửi xác nhận, retry và số ca chưa rõ. Client có thể thấy trạng thái đã xếp hàng.</p>
-<p><strong>Ca lỗi.</strong> Provider timeout. Worker ghi <code>pending_confirmation</code> nếu lần gửi có thể đã thành công. Sau restart, tra kết quả theo operation ID hoặc retry cùng ID nếu provider đảm bảo deduplication. Nếu không có hợp đồng đó, áp dụng policy đã chốt cho ambiguous outcome. Đừng dùng số lần cố gửi để báo số người đã nhận thư.</p>
+<p><strong>Ca lỗi.</strong> Worker hết thời gian chờ nhà cung cấp. Nếu thư có thể đã gửi, ghi <code>pending_confirmation</code>.</p>
+<p>Khi chạy lại, worker tra kết quả bằng mã thao tác hoặc thử lại cùng mã nếu nhà cung cấp cam kết nhận diện lần gửi trùng. Nếu nhà cung cấp không hỗ trợ hai cách này, áp dụng quy tắc đã chọn cho trường hợp chưa rõ kết quả. Đếm riêng số lần thử gửi và số người đã được xác nhận nhận thư.</p>
 <p><strong>Chấm sau mock.</strong> Đạt nếu nêu rõ một cam kết quan sát được, dùng một phép tính có đơn vị và giữ đúng trạng thái cuối qua cả duplicate message lẫn timeout của provider.</p>
 </details></section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="19-backend-rehearsal.html">Một request xuyên hệ thống</a></li><li><span>Bài tiếp</span><a href="43-delivery-observability.html">Delivery và observability · Từ commit đến phục hồi</a></li></ul></nav>
 </main></div></body></html>

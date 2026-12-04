@@ -86,28 +86,28 @@
 </tbody></table></div>
 </details><p><a id="phần-2--vòng-đời-và-chuyển-ngữ-cảnh"></a></p>
 <h3 id="mục-13--user-level-and-kernel-threads">Mục 1.3 · User-level and kernel threads</h3>
-<p>A <strong>kernel thread</strong>, in this scheduling model, is an execution context the kernel knows how to schedule. A language runtime may manage its own <strong>user-level threads</strong> and assign them to kernel threads. The mapping determines which operations can execute at the same time.</p>
+<p><strong>Kernel thread</strong> là một luồng thực thi mà kernel có thể lập lịch. Một runtime có thể quản lý các <strong>user-level thread</strong> riêng rồi phân chúng cho các kernel thread. Cách phân này quyết định các user-level thread có thể chạy song song hay phải luân phiên.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th scope="col">Mapping</th>
-<th scope="col">What the runtime can use</th>
+<th scope="col">Cách các thread chạy</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>Many-to-one</td>
-<td>Multiple user-level threads on one kernel thread. They can take turns, with one executing on that mapping at a time.</td>
+<td>Nhiều user-level thread dùng chung một kernel thread, nên chúng chạy luân phiên trên thread đó.</td>
 </tr>
 <tr>
 <td>One-to-one</td>
-<td>Each user thread has a kernel-scheduled counterpart. Multiple threads can run in parallel when hardware and scheduling allow.</td>
+<td>Mỗi user-level thread tương ứng với một kernel thread. Chúng có thể chạy song song khi có đủ CPU và scheduler cho phép.</td>
 </tr>
 <tr>
 <td>Many-to-many</td>
-<td>The runtime multiplexes user-level tasks over several kernel threads. Blocking and parallelism depend on how the runtime assigns that work.</td>
+<td>Runtime phân nhiều user-level thread lên nhiều kernel thread. Một thread phải chờ có ảnh hưởng đến các thread còn lại hay không còn tùy cách runtime phân việc.</td>
 </tr>
 </tbody></table></div>
-<p>Runtime quản lý <strong>user-level thread</strong>. Kernel có thể lập lịch cho <strong>kernel thread</strong>. <a href="17-concurrency-runtime.html">So sánh các mô hình thực thi</a></p>
+<p><a href="17-concurrency-runtime.html">So sánh cách Go runtime và browser tổ chức lượt chạy</a></p>
 <h2 id="phần-2--lifetime-and-context-switching">Phần 2 · Lifetime and context switching</h2>
 <p><a id="cơ-chế-context-switch-và-vòng-đời"></a></p>
 <p><a id="mục-21--chuyển-ngữ-cảnh-diễn-ra-thế-nào"></a></p>
@@ -186,7 +186,7 @@
 <p><a id="thực-hành-và-tóm-tắt"></a></p>
 <h3 id="tóm-tắt-và-thực-hành">Tóm tắt và thực hành</h3>
 <p>Dự đoán trạng thái của process trong <a href="12-hands-on-labs.html#lab-03--process-state">lab 03</a> và thời điểm reader nhận EOF trong <a href="12-hands-on-labs.html#lab-04--ipc-v%C3%A0-eof">lab 04</a>. Vẽ lại lần gọi <code>read</code> ở đầu bài. Đánh dấu lúc thread vào kernel, chờ dữ liệu, được đánh thức, nhận CPU và quay về user mode.</p>
-<p>Process quản lý tài nguyên dùng chung. Mỗi thread có trạng thái thực thi riêng. System call chuyển quyền thực thi vào kernel. Context switch đổi task đang chạy. <code>fork</code> tạo child, <code>exec</code> thay chương trình đang chạy và <code>wait</code> lấy exit status của child.</p>
+<p>Các thread trong cùng process dùng chung address space và có trạng thái thực thi riêng. System call đưa CPU vào kernel mode để xử lý yêu cầu của thread. Context switch đổi task đang chạy. <code>fork</code> tạo child, <code>exec</code> thay chương trình đang chạy trong process hiện tại và <code>wait</code> lấy exit status của child.</p>
 <p><a id="interview-qa"></a></p>
 <p><a id="phong-van"></a></p>
 <p><a id="tab-phong-van"></a></p>

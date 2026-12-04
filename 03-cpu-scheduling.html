@@ -42,11 +42,11 @@
 <p><a id="một-tình-huống-để-phân-biệt-bốn-chính-sách"></a></p>
 <p><a id="mục-21--bốn-cách-chọn-trên-cùng-ví-dụ-quán-ăn"></a></p>
 <h3 id="mục-21--four-policies-on-one-workload">Mục 2.1 · Four policies on one workload</h3>
-<p lang="en">Keep the same arrival times and CPU bursts. Compare FCFS, SJF, SRTF and Round Robin. A fixed workload makes each change in the trace attributable to the policy.</p><p>Giữ nguyên ba phiếu. <strong>A</strong> đến lúc 0, cần 7 ms CPU. <strong>B</strong> đến lúc 2, cần 4 ms. <strong>C</strong> đến lúc 3, cần 2 ms. Món chưa có nguyên liệu giống việc đang chờ I/O. Trong bài tính này, cả ba có thể chạy ngay khi đến. Ta dùng một CPU và bỏ qua thời gian đổi việc.</p>
-<p><strong>Đến trước làm trước (FCFS).</strong> A làm xong lúc 7. Khi bếp rảnh, B được chọn vì đã xếp hàng trước C.</p>
-<p><strong>Chọn việc ngắn nhất lúc bếp rảnh (SJF).</strong> A vẫn làm đến lúc 7. Lúc đó cả B và C đã đến. C được chọn vì cần 2 ms, ít hơn 4 ms của B.</p>
-<p><strong>Chọn việc còn ít thời gian nhất (SRTF).</strong> Lúc B đến, A còn 5 ms. B cần 4 ms, nên được chạy. Đến lúc 3, B còn 3 ms, C cần 2 ms, nên C được chạy. Sau khi C xong, xét lại phần việc còn lại của A và B.</p>
-<p><strong>Mỗi người một lượt (Round Robin).</strong> Cho mỗi việc tối đa 2 ms mỗi lượt. Hết lượt mà A chưa xong thì quay về cuối hàng. Nếu một việc đến đúng lúc hết lượt, ví dụ này xếp việc mới vào trước việc vừa chạy.</p>
+<p lang="en">Keep the same arrival times and CPU bursts. Compare FCFS, SJF, SRTF and Round Robin. A fixed workload makes each change in the trace attributable to the policy.</p><p>So sánh bốn policy trên cùng ba task. <strong>A</strong> đến tại 0 ms, cần 7 ms CPU. <strong>B</strong> đến tại 2 ms, cần 4 ms. <strong>C</strong> đến tại 3 ms, cần 2 ms. Cả ba đều runnable từ lúc đến. Bài tính dùng một CPU và bỏ qua chi phí context switch.</p>
+<p><strong>First Come, First Served (FCFS).</strong> A chạy xong tại 7 ms. Khi CPU rảnh, scheduler chọn B vì B vào run queue trước C.</p>
+<p><strong>Shortest Job First (SJF).</strong> A chạy đến mốc 7 ms. Khi CPU rảnh, cả B và C đã sẵn sàng. Scheduler chọn C vì C cần 2 ms, còn B cần 4 ms.</p>
+<p><strong>Shortest Remaining Time First (SRTF).</strong> Khi B đến, A còn 5 ms. Scheduler tạm dừng A và chạy B vì B chỉ cần 4 ms. Tại 3 ms, B còn 3 ms nhưng C chỉ cần 2 ms, nên scheduler chuyển sang C. Khi C xong, scheduler so thời gian còn lại của A và B.</p>
+<p><strong>Round Robin.</strong> Mỗi task chạy tối đa một quantum 2 ms. Nếu chưa xong khi hết lượt, task quay về cuối run queue. Trong ví dụ này, nếu một task mới đến đúng lúc quantum kết thúc, xếp task mới trước task vừa hết lượt.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -124,7 +124,8 @@
 <p><a id="cơ-chế-và-trade-off-trong-thực-tế"></a></p>
 <p><a id="mục-22--các-đánh-đổi-khi-chia-thời-gian-cpu"></a></p>
 <h3 id="mục-22--trade-offs-priority-and-queue-policy">Mục 2.2 · Trade-offs, priority and queue policy</h3>
-<p lang="en">Priority can favor urgent work. Short quanta can give more tasks early service and add switch overhead. Measure the objective you actually care about before selecting a rule.</p><p>A <strong>Multilevel Queue (MLQ)</strong> assigns tasks to class queues. For example, interactive jobs and background jobs can stay in separate queues with fixed rules between classes. A <strong>Multilevel Feedback Queue (MLFQ)</strong> changes a task's class based on observed behavior. In one design, tasks that repeatedly use their full CPU allotment move down, and a priority boost periodically gives long-waiting tasks another chance. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf">OSTEP · MLFQ</a></p>
+<p lang="en">Priority can favor urgent work. Short quanta can give more tasks early service and add switch overhead. Measure the objective you actually care about before selecting a rule.</p><p><strong>Multilevel Queue (MLQ)</strong> xếp task vào queue theo nhóm. Ví dụ, task tương tác và task chạy nền nằm ở hai queue riêng, với quy tắc cố định để chọn giữa hai queue.</p>
+<p><strong>Multilevel Feedback Queue (MLFQ)</strong> có thể chuyển task giữa các queue theo cách task dùng CPU. Một policy có thể hạ mức ưu tiên của task thường xuyên dùng hết phần CPU được cấp. Thỉnh thoảng, scheduler nâng lại priority để task đã chờ lâu có cơ hội chạy. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf">OSTEP · MLFQ</a></p>
 <ul>
 <li><strong>Preemption</strong> tạo cơ hội phục vụ task khác khi hết budget hoặc có task phù hợp hơn. Quyết định có thể xảy ra sau timer, wakeup hoặc điểm scheduler khác. Redispatch cần thỏa điều kiện tiến triển và bảo toàn state.</li>
 <li><strong>Fairness và tail latency</strong>. Fair CPU time giữa các task không trực tiếp đảm bảo fair latency giữa requests. Mỗi request có thể đi qua nhiều pool và dùng nhiều CPU. Chỉ số nên gồm p95/p99, throughput, queue depth và per-class wait khi có đa dạng request.</li>

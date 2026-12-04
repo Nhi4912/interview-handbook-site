@@ -11,11 +11,12 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a data-section href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/applied-ai.html">Applied AI</a></p><h1 id="ai-agent--từ-request-đến-recovery">AI agent · Từ request đến recovery</h1>
-<p><strong>5 phút.</strong> Worker giữ lượt xử lý bị pause và hết lease. Worker khác nhận việc. Worker cũ tỉnh lại và định cập nhật trạng thái. Điều gì ngăn lần ghi muộn? Bài nối <a href="25-ai-agents-workflows.html">durable workflow</a>, <a href="37-system-design.html">consensus và fencing</a> và <a href="26-ai-production.html">eval production</a>.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--tách-state-quyết-định-khỏi-text">1 · Tách state quyết định khỏi text</a></li><li><a href="#2--ví-dụ--khi-kết-quả-của-tác-động-chưa-rõ">2 · Ví dụ · Khi kết quả của tác động chưa rõ</a></li><li><a href="#3--giới-hạn-quan-sát-và-tự-chấm">3 · Giới hạn, quan sát và tự chấm</a></li></ul></details></nav>
-<p><strong>Giới hạn bài này.</strong> Đã có một worker soạn hoặc xuất bản bản nháp. Ta chỉ học cách nhận biết ai đang được phép xử lý và tác động nào đã xảy ra. Nếu mới bắt đầu, đọc <a href="22-applied-ai-start.html">trợ lý trả lời một câu chính sách</a> trước.</p>
+<p><strong>5 phút.</strong> Một tiến trình xử lý (worker) tạm dừng lâu đến mức hết thời hạn giữ việc (lease). Worker khác nhận việc. Khi worker cũ chạy lại, điều gì ngăn nó ghi đè trạng thái mới? Muốn trả lời, hãy nối ba phần: <a href="25-ai-agents-workflows.html">durable workflow</a>, <a href="37-system-design.html">consensus và fencing</a> và <a href="26-ai-production.html">eval production</a>.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--tách-state-quyết-định-khỏi-text">1 · Tách state quyết định khỏi text</a></li><li><a href="#2--ví-dụ--khi-kết-quả-của-tác-động-chưa-rõ">2 · Ví dụ · Khi kết quả của tác động chưa rõ</a></li><li><a href="#3--giới-hạn-quan-sát-và-tự-chấm">3 · Giới hạn, quan sát và tự chấm</a></li></ul></details></nav>
+<p>Giả sử đã có worker chuyên soạn hoặc xuất bản bản nháp. Bài này xét hai câu hỏi: worker nào còn quyền xử lý, và thao tác nào thực sự đã xảy ra? Nếu mới bắt đầu, hãy đọc <a href="22-applied-ai-start.html">trợ lý trả lời một câu chính sách</a> trước.</p>
 <h2 id="1--tách-state-quyết-định-khỏi-text">1 · Tách state quyết định khỏi text</h2>
-<p><strong>Là gì.</strong> Control plane theo dõi queue, quyền nhận việc, state, deadlines và kết quả của một lượt. Data plane làm công việc như retrieval, inference hoặc gọi tool. <strong>Vì sao.</strong> Text do model tạo có thể giúp con người hiểu diễn biến. Authority về việc gì đã xảy ra cần dựa trên state đã commit, kết quả từ tool đã xác thực hoặc lần đối chiếu hậu kiểm.</p>
-<p>Một lượt bắt đầu bằng actor, tenant, intent, budget và idempotency key. Admission kiểm quota, quyền và khả năng xếp hàng. Worker nhận ownership và lưu checkpoint theo từng bước. Tool executor validate schema, identity, resource scope, timeout và quyền theo workflow. Khi tool có side effect, dùng idempotency hoặc marker giao dịch ở nơi có thể cưỡng chế.</p>
+<p><strong>Control plane</strong> là phần điều phối. Nó theo dõi hàng đợi, quyền nhận việc, trạng thái, thời hạn và kết quả của mỗi lượt. <strong>Data plane</strong> thực hiện công việc như tìm tài liệu, chạy mô hình hoặc gọi công cụ. Lời mô hình kể giúp người đọc hiểu diễn biến. Muốn xác nhận việc đã xảy ra, hệ thống phải dựa vào trạng thái đã ghi bền vững, kết quả công cụ đã được xác minh hoặc kết quả đối soát sau đó.</p>
+<p>Mỗi yêu cầu ghi rõ người gửi, tổ chức (tenant), thao tác cần làm, ngân sách và khóa giúp nhận ra lần gửi lại (idempotency key). Trước khi xếp hàng, hệ thống kiểm tra quyền, hạn mức và khả năng tiếp nhận.</p>
+<p>Worker nhận việc rồi lưu tiến độ sau từng bước. Bộ phận thực thi công cụ kiểm tra cấu trúc yêu cầu, danh tính, phạm vi tài nguyên, thời hạn và quyền theo quy trình. Với thao tác làm thay đổi dữ liệu, nơi thực hiện phải nhận ra lệnh lặp hoặc ghi dấu đã xử lý trong giao dịch.</p>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
   Q["Request có tenant và intent"] --&gt; A["Admission kiểm quyền và quota"]
   A --&gt; C["Worker nhận lease và checkpoint"]
@@ -26,7 +27,7 @@
   X --&gt; S["Đối chiếu tác động rồi cập nhật state"]
   H --&gt; G
 </code></pre>
-<p>Request hợp lệ vào queue để một worker nhận xử lý. Model đề xuất action. Policy quyết định action có cần phê duyệt hay không. Worker kiểm tra kết quả trước khi ghi state. Một lượt phê duyệt chỉ có hiệu lực với đúng action và phiên bản nội dung đã duyệt.</p>
+<p>Yêu cầu hợp lệ được đưa vào hàng đợi. Worker nhận việc, còn mô hình đề xuất thao tác tiếp theo. Ứng dụng áp dụng quy định để cho phép thực hiện hoặc yêu cầu người duyệt. Quyết định duyệt chỉ có hiệu lực với thao tác và phiên bản nội dung đã xem. Worker kiểm tra kết quả trước khi lưu trạng thái.</p>
 <h2 id="2--ví-dụ--khi-kết-quả-của-tác-động-chưa-rõ">2 · Ví dụ · Khi kết quả của tác động chưa rõ</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -36,35 +37,36 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>Chưa gọi tool, mất lease</td>
-<td>Bỏ quyền xử lý. Worker mới lấy checkpoint và tiếp tục theo phiên bản.</td>
+<td>Worker mất lease trước khi gọi công cụ</td>
+<td>Worker cũ dừng xử lý. Worker mới đọc checkpoint và tiếp tục từ đúng phiên bản.</td>
 </tr>
 <tr>
-<td>Tool chắc chắn trả từ chối trước side effect</td>
-<td>Ghi lại lỗi mà tool trả về. Chỉ retry khi lỗi có thể tự hết và chưa vượt retry budget.</td>
+<td>Công cụ xác nhận đã từ chối trước khi thay đổi dữ liệu</td>
+<td>Ghi lại lỗi. Chỉ thử lại nếu lỗi có thể tự hết và vẫn còn lượt thử.</td>
 </tr>
 <tr>
-<td>Tool timeout, có thể đã commit</td>
-<td>Reconcile theo operation ID hoặc idempotency contract. Giữ trạng thái unresolved nếu chưa có căn cứ.</td>
+<td>Công cụ hết thời gian chờ và có thể đã ghi dữ liệu</td>
+<td>Dùng mã thao tác để đối soát, hoặc dựa vào cam kết xử lý lặp an toàn của bên nhận. Nếu chưa đủ căn cứ, giữ trạng thái chưa xác định.</td>
 </tr>
 <tr>
 <td>Worker cũ ghi sau worker mới</td>
-<td>Conditional write theo version/ownership. Nếu tác động ở sink khác, sink cũng cần hợp đồng fencing hoặc idempotency phù hợp.</td>
+<td>Chỉ chấp nhận lần ghi còn đúng phiên bản hoặc quyền xử lý. Nếu thao tác tác động đến hệ thống khác, nơi nhận cũng cần cơ chế chặn worker cũ (fencing) hoặc chống lặp phù hợp.</td>
 </tr>
 <tr>
-<td>Approval được duyệt v7, draft đã thành v8</td>
-<td>Xin duyệt lại bản v8. Giữ audit metadata và lý do.</td>
+<td>Người duyệt đã chấp thuận v7 nhưng bản nháp đã thành v8</td>
+<td>Xin duyệt lại v8. Lưu thông tin phê duyệt và lý do để có thể kiểm tra lại.</td>
 </tr>
 </tbody></table></div>
-<p><strong>Ví dụ cụ thể.</strong> Agent xin publish một bản nháp nội bộ. A có epoch 11, B nhận 12 sau khi A hết lease. Store kiểm update theo epoch. Nếu A đã gọi một provider trước lúc mất lease, fencing ở store chỉ chặn ghi state ở store; provider phải hỗ trợ idempotency hoặc hệ thống cần reconcile trước lần thực hiện khác. Trong đồ án, dùng mock tool phản hồi timeout sau khi tăng bộ đếm. Tuyệt đối không cần dùng hệ thống xuất bản thật để diễn tập.</p>
+<p>Giả sử worker A có quyền xuất bản bản nháp ở lượt 11 (epoch 11). Khi lease của A hết hạn, worker B nhận lượt 12. Kho trạng thái kiểm tra epoch và từ chối lần ghi muộn của A.</p>
+<p>Nếu A đã gửi lệnh xuất bản cho dịch vụ khác trước khi hết lease, kho trạng thái không thể thu hồi lệnh đó. Dịch vụ nhận phải hỗ trợ chống lặp (idempotency), hoặc hệ thống cần đối soát trước khi gửi thêm lệnh. Trong đồ án, hãy dùng công cụ giả lập tăng bộ đếm rồi báo hết thời gian chờ để quan sát tình huống này.</p>
 <h2 id="3--giới-hạn-quan-sát-và-tự-chấm">3 · Giới hạn, quan sát và tự chấm</h2>
 <ul>
-<li>Phân biệt prompt, tài liệu đầu vào và state hệ thống. Chỉ service có quyền quyết định action sau kiểm tra. Dùng schema, quyền tối thiểu, allowlist phạm vi, phê duyệt có điều kiện, timeout và output cap.</li>
-<li>Theo dõi trace ID, queue wait, số bước, status, token/cost và sai lệch workflow. Dữ kiện dùng cho debug phải lọc secrets và PII theo policy. Chấm retrieval, độ hỗ trợ của claim, tool/action đúng, side effect và cost riêng. <a href="26-ai-production.html">Applied AI production</a></li>
-<li>So các trace giả lập cùng một user prompt. Một ca phải chờ approval, một ca có timeout đã ghi, một ca phải từ chối resource ngoài tenant. Kiểm số lần side effect đã commit, state cuối và cách quay lại. <a href="28-ai-interview-drills.html">AI mock</a></li>
+<li>Phân biệt chỉ dẫn gửi mô hình (prompt), tài liệu đầu vào và trạng thái hệ thống. Dịch vụ được cấp quyền kiểm tra thao tác trước khi cho chạy. Kiểm cấu trúc dữ liệu, cấp quyền tối thiểu, giới hạn tài nguyên được phép, yêu cầu duyệt khi cần và giới hạn thời gian, kích thước đầu ra.</li>
+<li>Với mỗi lượt chạy, ghi mã theo dõi (trace ID), thời gian xếp hàng, số bước, trạng thái, số token, chi phí và bước nào lệch khỏi quy trình. Lọc thông tin bí mật và dữ liệu nhận dạng cá nhân (PII) theo quy định trước khi dùng bản ghi để tìm lỗi. Chấm riêng kết quả tìm tài liệu, căn cứ cho từng nhận định, công cụ đã gọi, tác động thực tế và chi phí. <a href="26-ai-production.html">Applied AI production</a></li>
+<li>Giữ nguyên yêu cầu của người dùng rồi so ba lượt chạy giả lập: một lượt phải chờ duyệt, một lượt hết thời gian chờ sau khi đã ghi dữ liệu và một lượt phải từ chối truy cập tài nguyên của khách hàng khác. Đếm số thay đổi đã ghi nhận, kiểm tra trạng thái cuối và chỉ ra bước có thể tiếp tục. <a href="28-ai-interview-drills.html">AI mock</a></li>
 </ul>
 <details>
-<summary>Nhớ lại · Timeout thành công hay thất bại?</summary><p>Timeout chỉ nói rằng caller hết thời gian chờ. Dùng ID để đối chiếu source of truth. Phân biệt kết quả được xác nhận với chuỗi text nói “xong”. Đạt khi giải thích vì sao idempotency và fencing giải quyết hai điểm khác nhau, rồi chọn test phát hiện stale worker.</p>
+<summary>Nhớ lại · Timeout thành công hay thất bại?</summary><p>Hết thời gian chờ chỉ cho biết bên gọi đã dừng chờ. Dùng mã thao tác để tra kết quả tại nơi thực thi. Bạn có thể tự kiểm bằng hai câu hỏi: điều gì ngăn cùng một lệnh gây tác động hai lần (idempotency), và điều gì ngăn worker đã mất quyền ghi đè trạng thái mới (fencing)? Chọn một phép thử để phát hiện lần ghi muộn đó.</p>
 </details><p><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">Transactional outbox</a> · <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Anthropic · Evaluating agent outcomes</a></p>
 <nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="31-llm-kv-cache-context.html">KV cache và context window · Hiểu inference qua một ví dụ</a></li></ul></nav>
 </main></div></body></html>

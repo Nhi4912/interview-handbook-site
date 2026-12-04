@@ -11,18 +11,35 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="database--từ-sql-đến-nhất-quán">Database · Từ SQL đến nhất quán</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p>Database lưu dữ liệu để ứng dụng có thể đọc và cập nhật về sau. Chương này bắt đầu từ bảng và khóa. Sau đó học SQL để đọc dữ liệu, transaction để ghi nhiều thay đổi cùng nhau và cách xử lý khi dữ liệu lớn lên.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#database-fundamentals">Database fundamentals</a></li><li><a href="#từ-erd-đến-normalization">Từ ERD đến normalization</a></li><li><a href="#sql--bắt-đầu-từ-một-hàng-đầu-ra">SQL · Bắt đầu từ một hàng đầu ra</a></li><li><a href="#transactions--giữ-invariant-khi-nhiều-request-cùng-ghi">Transactions · Giữ invariant khi nhiều request cùng ghi</a></li><li><a href="#scaling--hỏi-workload-trước">Scaling · Hỏi workload trước</a></li></ul></details></nav>
+<p>Khi An mở lại đơn 101, ứng dụng cần tìm được đơn, biết đơn thuộc khách nào và tính đúng tổng tiền dù một đơn có nhiều sản phẩm. Trong cơ sở dữ liệu quan hệ, cách chia dữ liệu thành bảng và nối các bảng bằng khóa quyết định cách trả lời cả ba câu hỏi.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#database-fundamentals">Database fundamentals</a></li><li><a href="#từ-erd-đến-normalization">Từ ERD đến normalization</a></li><li><a href="#sql--bắt-đầu-từ-một-hàng-đầu-ra">SQL · Bắt đầu từ một hàng đầu ra</a></li><li><a href="#transactions--giữ-invariant-khi-nhiều-request-cùng-ghi">Transactions · Giữ invariant khi nhiều request cùng ghi</a></li><li><a href="#scaling--hỏi-workload-trước">Scaling · Hỏi workload trước</a></li></ul></details></nav>
 <h2 id="database-fundamentals">Database fundamentals</h2>
 <h3 id="cơ-sở-dữ-liệu-giữ-điều-gì">Cơ sở dữ liệu giữ điều gì?</h3>
-<p>Một database lưu dữ kiện và cung cấp cách đọc, sửa, cùng các ràng buộc bảo vệ dữ kiện. Trong hệ quan hệ, <strong>bảng</strong> lưu các hàng cùng loại. <code>customers</code> có một hàng cho mỗi khách. <code>orders</code> có một hàng cho mỗi đơn. <code>order_items</code> có một hàng cho mỗi dòng sản phẩm trong đơn. Đọc theo chiều ngược lại sẽ thấy vì sao quan hệ từ đơn sang dòng sản phẩm là một-nhiều.</p>
+<p><strong>Database</strong> là nơi ứng dụng lưu và tra cứu dữ liệu. Trong một database quan hệ, mỗi <strong>bảng</strong> (<em>table</em>) đặt tên cho một tập dữ liệu cùng cấu trúc. Bảng <code>orders</code> có một <strong>hàng</strong> (<em>row</em>) cho mỗi đơn. Mỗi <strong>cột</strong> (<em>column</em>) mô tả một thuộc tính và có kiểu dữ liệu riêng. Đây là hàng của đơn 101 trong bộ dữ liệu thực hành.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th align="right" scope="col">id</th>
+<th align="right" scope="col">customer_id</th>
+<th align="right" scope="col">total_cents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">101</td>
+<td align="right">1</td>
+<td align="right">10000</td>
+</tr>
+</tbody></table></div>
+<p>Ở đây <code>total_cents</code> là tên cột, còn <code>10000</code> là giá trị của cột đó trên hàng 101. <strong>Schema</strong> theo nghĩa thiết kế mô tả bảng có những cột nào, kiểu gì và chịu ràng buộc nào. Thêm một đơn là thêm hàng. Thêm một cột cho các đơn là đổi cấu trúc. Trong cú pháp PostgreSQL, <em>schema</em> còn là không gian tên nhóm các đối tượng, chẳng hạn <code>public</code> trong <code>public.orders</code>. <a href="https://www.postgresql.org/docs/18/tutorial-concepts.html">PostgreSQL · Tables and rows</a> · <a href="https://www.postgresql.org/docs/18/ddl-schemas.html">PostgreSQL · Schemas</a></p>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     C["Khách hàng · customers.id"] --&gt;|"một khách có nhiều đơn"| O["Đơn hàng · orders.id"]
     O --&gt;|"một đơn có nhiều dòng"| I["Dòng sản phẩm · order_items"]
     O --&gt;|"tổng tiền đã chốt ở mức một đơn"| T["orders.total_cents"]
 </code></pre>
-<p>Một khách có thể đặt nhiều đơn, mỗi đơn lại có nhiều dòng sản phẩm. <code>orders.total_cents</code> là tổng tiền của cả đơn. Nếu kết quả truy vấn có một hàng cho mỗi dòng sản phẩm, tổng tiền ấy có thể xuất hiện nhiều lần.</p>
+<p>Bảng <code>customers</code> giữ một hàng cho mỗi khách, còn <code>order_items</code> giữ một hàng cho mỗi dòng sản phẩm trong đơn. Vì đơn 101 có ba dòng sản phẩm, khi nối đơn với từng dòng, tổng tiền 10.000 cent có thể xuất hiện ba lần. Ở phần SQL, ta sẽ dùng chính trường hợp này để kiểm tra một phép cộng.</p>
 <h3 id="khóa-trả-lời-câu-hỏi-nào">Khóa trả lời câu hỏi nào?</h3>
-<p><code>orders.id</code> là <strong>primary key</strong> vì nó nhận diện một đơn và phải duy nhất, khác NULL. <code>orders.customer_id</code> là <strong>foreign key</strong> vì nó chỉ đến khách hàng đã tồn tại. <code>order_items</code> có thể dùng khóa hai cột <code>(order_id, line_no)</code>: hai đơn cùng có dòng số 1, nhưng một đơn chỉ có một dòng số 1. Dùng <code>CHECK</code> cho điều kiện ngay trên hàng, chẳng hạn giá không âm. Điều kiện dùng nhiều hàng cần một thiết kế bổ sung, như phần transaction bên dưới.</p>
+<p>Trong bảng <code>orders</code>, <strong>khóa chính</strong> (<em>primary key</em>) <code>id</code> nhận diện duy nhất mỗi đơn và không được NULL. Hai đơn của An có thể cùng giá 10.000 cent nhưng phải có ID khác nhau. <strong>Khóa ngoại</strong> (<em>foreign key</em>) <code>orders.customer_id</code> lại trả lời “đơn thuộc khách nào?”. Giá trị 1 tham chiếu đến <code>customers.id = 1</code>, tức An. Nhiều đơn có thể cùng tham chiếu đến khách 1.</p>
+<p>Nếu một lần nhập liệu ghi nhầm <code>customer_id = 999</code> khi chưa có khách 999, khóa ngoại khiến PostgreSQL từ chối thao tác. Nhờ mối liên hệ ấy, ứng dụng có thể đọc tên hiện tại của An từ bảng khách hàng qua ID đã lưu trong đơn. Khi An sửa tên, quan hệ giữa An và đơn 101 vẫn giữ nguyên.</p>
+<p>Một khóa có thể gồm nhiều cột. Trong <code>order_items</code>, cặp <code>(order_id, line_no)</code> phân biệt hai đơn cùng có dòng số 1. Với điều kiện trên một hàng như giá không âm, dùng <code>CHECK</code>. Quy tắc liên quan đến nhiều hàng cần cơ chế phối hợp như các ví dụ ở phần transaction.</p>
 <p><strong>Vì sao cơ sở dữ liệu cần kiểm tra khóa?</strong> Yêu cầu từ ứng dụng cũ, ứng dụng mới và tác vụ chạy theo lô đều có thể ghi vào cùng một bảng. Ràng buộc trong PostgreSQL áp dụng cho mọi đường ghi ấy.</p>
 <p>PostgreSQL tạo chỉ mục B-tree duy nhất để giữ khóa chính không trùng. Khóa ngoại bảo đảm đơn tham chiếu tới một khách hợp lệ. Việc thêm chỉ mục trên <code>orders.customer_id</code> còn tùy tần suất tìm đơn theo khách. <a href="https://www.postgresql.org/docs/18/ddl-constraints.html">PostgreSQL · Constraints</a></p>
 <h3 id="query-đi-qua-những-bước-nào">Query đi qua những bước nào?</h3>

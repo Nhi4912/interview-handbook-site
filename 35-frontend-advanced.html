@@ -113,9 +113,31 @@ function describe&lt;T&gt;(state: Remote&lt;T&gt;): string {
 <details>
 <summary>English recap · Layout, paint and compositing</summary><p lang="en">Layout determines size and position. Paint determines what should be drawn and in what order. Compositing combines layers into a frame.</p></details><h2 id="04--react--từ-dữ-liệu-đến-giao-diện">04 · React · Từ dữ liệu đến giao diện</h2>
 <h3 id="react-làm-gì-khi-dữ-liệu-đổi">React làm gì khi dữ liệu đổi?</h3>
-<p><strong>Component</strong> là một phần giao diện do React quản lý. Component nhận <strong>props</strong> từ bên ngoài và có thể giữ <strong>state</strong>, tức dữ liệu nó cần nhớ giữa các lần render.</p>
-<p>Khi state được cập nhật, React lên lịch <strong>render</strong>, tức gọi component để tính giao diện cần có. Trong lần <strong>commit</strong>, React áp dụng các thay đổi cần thiết vào DOM. Trình duyệt dùng DOM đã cập nhật để vẽ màn hình. Nếu kết quả giống lần trước, React có thể giữ nguyên DOM. <a href="https://react.dev/learn/render-and-commit">React · Render and Commit</a></p>
-<h3 id="state-là-ảnh-chụp-của-một-lần-render">State là ảnh chụp của một lần render</h3>
+<p><strong>Component</strong> là một phần giao diện có thể dùng lại. Trong ví dụ dưới, <code>Quantity</code> là hàm mô tả nút tăng số lượng trong checkout. <code>Checkout</code> dùng nút đó và truyền tên món qua <strong>props</strong>. Props là đầu vào mà component nhận ở lần render hiện tại. <strong>State</strong> là dữ liệu React giữ cho component qua các lần render, chẳng hạn số lượng <code>count</code>. Component đọc props và state để tính nội dung cần hiển thị. <a href="https://react.dev/learn/passing-props-to-a-component">React · Passing Props</a> · <a href="https://react.dev/learn/state-as-a-snapshot">React · State as a Snapshot</a></p>
+<p><strong>JSX</strong> là cú pháp mở rộng của JavaScript, có dạng giống HTML. Biểu thức <code>&lt;Quantity itemName="Cà phê" /&gt;</code> tạo một <strong>React element</strong> có kiểu <code>Quantity</code> và prop <code>itemName</code>. Biểu thức <code>&lt;button …&gt;</code> tạo element mô tả nút HTML cần có. Cả hai element đều là giá trị JavaScript để React đọc khi tính giao diện. Nút trong <strong>DOM</strong> là đối tượng trình duyệt dùng để hiển thị và xử lý thao tác. <a href="https://react.dev/learn/writing-markup-with-jsx">React · Writing Markup with JSX</a> · <a href="https://react.dev/reference/react/createElement">React · Creating an Element</a></p>
+<pre tabindex="0"><code class="language-jsx">import { useState } from "react";
+
+export default function Checkout() {
+  return &lt;Quantity itemName="Cà phê" /&gt;;
+}
+
+function Quantity({ itemName }) {
+  const [count, setCount] = useState(1);
+  return (
+    &lt;button type="button" onClick={() =&gt; setCount(n =&gt; n + 1)}&gt;
+      {`Thêm ${itemName} (${count})`}
+    &lt;/button&gt;
+  );
+}
+</code></pre>
+<ol>
+<li><strong>Lần đầu.</strong> Trong <strong>render</strong>, React gọi <code>Checkout</code>, rồi gọi <code>Quantity</code> với <code>itemName</code> là <code>"Cà phê"</code>. <code>useState(1)</code> trả về số lượng ban đầu là <code>1</code>. <code>Quantity</code> trả về mô tả nút <code>Thêm Cà phê (1)</code>. Trong <strong>commit</strong>, React thêm nút vào DOM.</li>
+<li><strong>Khi bấm nút.</strong> Hàm <code>onClick</code> gọi <code>setCount(n =&gt; n + 1)</code> để yêu cầu cập nhật. React gọi lại <code>Quantity</code> với <code>count</code> mới là <code>2</code>. Kết quả render vẫn mô tả một nút ở cùng vị trí, lần này có chữ <code>Thêm Cà phê (2)</code>.</li>
+<li><strong>Khi hiện kết quả.</strong> Trong commit, React cập nhật chữ trên nút hiện có. Trình duyệt dùng DOM đã cập nhật để vẽ. Nếu React render lại và phần chữ vẫn giống trước, React có thể giữ nguyên phần DOM đó. <a href="https://react.dev/learn/render-and-commit">React · Render and Commit</a></li>
+</ol>
+<details>
+<summary>Tự kiểm · Đã bấm một lần rồi đổi tên món, nút hiển thị gì?</summary><p>Giả sử <code>Checkout</code> đổi <code>itemName</code> thành <code>"Trà"</code>, giữ <code>Quantity</code> ở cùng vị trí và giữ nguyên <code>key</code>. Lần render tiếp theo đọc prop mới và state <code>count = 2</code>, nên nút hiển thị <code>Thêm Trà (2)</code>. React giữ state vì component vẫn có cùng danh tính trong cây giao diện. <a href="#react-identity--v%C3%AC-sao-state-%C4%91%C6%B0%E1%BB%A3c-gi%E1%BB%AF-ho%E1%BA%B7c-%C4%91%E1%BA%B7t-l%E1%BA%A1i">Khi nào React đặt lại state?</a></p>
+</details><h3 id="state-là-ảnh-chụp-của-một-lần-render">State là ảnh chụp của một lần render</h3>
 <p><code>useState</code> là một <strong>Hook</strong> để component giữ state và yêu cầu cập nhật. Gọi <code>useState</code> ở cấp trên cùng của component để các lần gọi giữ thứ tự ổn định. Mỗi lần render nhận giá trị state tại lần đó. Hàm xử lý đang chạy vẫn đọc state của lần render đã tạo ra nó.</p>
 <p>Khi giá trị mới phụ thuộc vào giá trị trước đó, truyền hàm cập nhật, chẳng hạn <code>setCount(n =&gt; n + 1)</code>. React tính các hàm cập nhật lần lượt trên kết quả đang chờ. <a href="https://react.dev/learn/state-as-a-snapshot">React · State as a Snapshot</a> · <a href="https://react.dev/learn/queueing-a-series-of-state-updates">Queueing a Series of State Updates</a></p>
 <h3 id="react-identity--vì-sao-state-được-giữ-hoặc-đặt-lại">React identity · Vì sao state được giữ hoặc đặt lại?</h3>

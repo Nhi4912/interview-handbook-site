@@ -4,64 +4,134 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Networking · Từ URL tới API · Interview Handbook</title>
 <link rel="stylesheet" href="assets/style.css">
-<script src="assets/study.js" defer></script></head><body>
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a aria-current="page" href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <h1 id="networking--từ-url-tới-api">Networking · Từ URL tới API</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p>Khi bạn mở trang chi tiết đơn hàng, trình duyệt phải tìm địa chỉ máy chủ, kết nối tới đó và gửi yêu cầu HTTP. Gói tin đi qua những thiết bị nào, và trình duyệt biết việc lấy đơn đã thành công bằng cách nào?</p>
+<p>Bạn mở <code>https://orders.example.com/orders/42</code>. Browser đóng vai <strong>client</strong>, tức bên gửi yêu cầu. <strong>Server</strong> nhận yêu cầu đọc đơn 42 và trả kết quả. <strong>Networking</strong> giải thích cách hai bên tìm thấy nhau và chuyển dữ liệu qua mạng.</p>
+<p>Giả sử browser chưa có cache và dùng HTTPS qua TCP. Luồng cơ bản đi qua bốn bước. Phần 1 và 2 giải thích dữ liệu di chuyển thế nào. Phần 3 ghép các bước lại từ lúc browser nhận URL.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Từ URL đến HTTP response
+    accDescr: DNS tra hostname. Browser mở TCP rồi thiết lập TLS. Sau đó browser gửi HTTP request và đọc response.
+    D["DNS · Tra hostname"] --&gt; T["TCP · Mở kết nối"]
+    T --&gt; S["TLS · Xác thực server"]
+    S --&gt; H["HTTP · Gửi và nhận"]
+</code></pre>
 <p><strong>Bài đầu tiên.</strong> <a href="#1--network-basics">Địa chỉ mạng và đường đi của gói tin</a></p>
 <h2 id="mục-lục-môn">Mục lục môn</h2>
 <ol>
-<li><a href="#1--network-basics">Network basics</a> · LAN/WAN, IP, MAC, ARP và mạng con.</li>
-<li><a href="#2--transport">Transport</a> · Port, TCP, UDP và <a href="#tcp-windows--khi-n%C3%A0o-b%C3%AAn-g%E1%BB%ADi-ph%E1%BA%A3i-ch%E1%BB%9D">hai cửa sổ TCP</a>.</li>
-<li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Tìm địa chỉ, bảo vệ kết nối, gửi yêu cầu và dùng HTTP cache.</li>
-<li><a href="#4--web-communication">Web communication</a> · REST, GraphQL, WebSocket, SSE và gRPC.</li>
-<li><a href="#5--proxy-load-balancing-cdn-v%C3%A0-cors">Hạ tầng mạng</a> · Proxy, cân bằng tải, CDN và CORS.</li>
+<li><a href="#1--network-basics">Network basics</a> · IP và MAC giúp đi đến đích qua từng chặng như thế nào?</li>
+<li><a href="#2--transport">Transport</a> · Port đưa dữ liệu vào ứng dụng nào? TCP, UDP và QUIC khác nhau ở đâu?</li>
+<li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Browser tìm server, xác thực kết nối và đọc đơn 42 như thế nào?</li>
+<li><a href="#4--web-communication">Web communication</a> · Lấy dữ liệu một lần hay tiếp tục nhận cập nhật?</li>
+<li><a href="#5--proxy-load-balancing-cdn-v%C3%A0-cors">Hạ tầng mạng</a> · CDN, proxy và load balancer làm gì? CORS được kiểm tra ở đâu?</li>
 </ol>
 <h2 id="1--network-basics">1 · Network basics</h2>
-<p>Dữ liệu truyền qua mạng theo từng đơn vị. Một <strong>IP packet</strong> là gói tin có địa chỉ nguồn và đích. Thiết bị gửi dùng <strong>địa chỉ IP đích</strong> để chọn đường đi.</p>
-<p><strong>Mạng con</strong> (subnet) là một dải địa chỉ IP được nhận biết qua <strong>prefix</strong>, tức phần đầu chung của địa chỉ. Thiết bị gửi tra <strong>routing table</strong> để biết gói tin có thể gửi trực tiếp hay cần đưa cho một router.</p>
-<p>Trên một kết nối Ethernet, dữ liệu đi đến thiết bị ở chặng kế tiếp bằng <strong>địa chỉ MAC</strong>. Khi dùng IPv4, thiết bị gửi có thể hỏi <strong>ARP</strong> để tìm MAC ứng với IP ở chặng đó. IPv6 dùng Neighbor Discovery cho việc này.</p>
-<p><strong>Tách hai địa chỉ.</strong> IP chỉ đích của gói tin. MAC trên một Ethernet frame chỉ đích của chặng hiện tại. Qua router, frame có thể đổi vì chặng kế tiếp đã đổi. <strong>LAN</strong> là mạng trong phạm vi cục bộ. <strong>WAN</strong> nối các mạng qua phạm vi rộng hơn.</p>
+<p>Khi đã có địa chỉ IP của server, máy gửi vẫn phải chọn thiết bị nào nhận dữ liệu ở chặng đầu tiên.</p>
+<h3 id="packet-đến-đích-qua-từng-chặng">Packet đến đích qua từng chặng</h3>
+<p><strong>Host</strong> là thiết bị tham gia mạng, chẳng hạn máy người dùng hoặc server. Các thiết bị gần nhau thường dùng chung một <strong>LAN</strong>. Một <strong>router</strong> chuyển IP packet giữa các mạng. <strong>WAN</strong> kết nối thiết bị hoặc mạng qua phạm vi rộng hơn.</p>
+<p>Giả sử browser đã biết server của đơn 42 có IP <code>198.51.100.42</code>. Hệ điều hành đặt <strong>địa chỉ IP đích</strong> đó vào <strong>IP packet</strong>. Packet cũng có địa chỉ IP nguồn. Để biết phải đưa packet đi đâu trước, hệ điều hành tra <strong>routing table</strong>, tức bảng các đường đi theo dải địa chỉ.</p>
+<p><strong>Subnet</strong> là một dải địa chỉ có chung <strong>prefix</strong>. Trong <code>192.0.2.0/26</code>, <code>/26</code> nghĩa là 26 bit đầu xác định dải, còn 6 bit cuối thay đổi. Dải này gồm các địa chỉ từ <code>192.0.2.0</code> đến <code>192.0.2.63</code>. Giả sử máy có IP <code>192.0.2.12/26</code> và default gateway <code>192.0.2.1</code>.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th scope="col">Lớp TCP/IP</th>
-<th scope="col">Đơn vị và ví dụ</th>
-<th scope="col">Câu tự hỏi</th>
+<th scope="col">Địa chỉ đích</th>
+<th scope="col">Chặng đầu tiên theo bảng route ví dụ</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Link</td>
-<td>Frame, Ethernet/Wi-Fi, MAC</td>
-<td>Thiết bị nào nhận frame ở chặng kế tiếp?</td>
+<td><code>192.0.2.60</code></td>
+<td>Cùng subnet. Gửi trực tiếp đến thiết bị đó.</td>
+</tr>
+<tr>
+<td><code>192.0.2.70</code> hoặc <code>198.51.100.42</code></td>
+<td>Ngoài subnet. Gửi cho default gateway nếu không có route cụ thể hơn.</td>
+</tr>
+</tbody></table></div>
+<h3 id="ip-address-và-mac-address-trả-lời-hai-câu-hỏi">IP address và MAC address trả lời hai câu hỏi</h3>
+<p><strong>IP address</strong> cho biết packet hướng đến đích nào. Trên Ethernet, <strong>MAC address</strong> cho biết thiết bị nào phải nhận frame ở chặng hiện tại. Với đích <code>198.51.100.42</code>, Ethernet frame đầu tiên được gửi đến MAC của gateway <code>192.0.2.1</code>. Máy có thể dùng <strong>ARP</strong> để tìm MAC của gateway trên mạng IPv4 cục bộ. IPv6 dùng <strong>Neighbor Discovery</strong>.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: IP đích và MAC ở chặng đầu
+    accDescr: Máy gửi packet có IP đích là server. Frame đầu dùng MAC của gateway. Router đóng packet vào frame phù hợp cho chặng kế tiếp.
+    C["Máy gửi"] --&gt;|"MAC của gateway"| G["Default gateway"]
+    G --&gt;|"Frame mới"| N["Next hop"]
+    N --&gt; S["IP đích · Server"]
+</code></pre>
+<p>Ở mỗi router, chặng kế tiếp có thể đổi nên frame được tạo lại cho liên kết đi ra. Trong ví dụ bỏ qua NAT, IP đích vẫn là IP server. Khi nhiều route cùng khớp, router chọn prefix khớp dài nhất trước khi xét quy tắc giữa các route tương đương. <a href="https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2.4.3">RFC 1812 · Next hop</a> · <a href="https://www.rfc-editor.org/rfc/rfc4632.html">RFC 4632 · CIDR</a></p>
+<details>
+<summary>Tự kiểm · Máy cần ARP cho IP server hay IP gateway?</summary><p>Máy cần MAC của gateway vì gateway nhận frame đầu tiên. IP đích trong packet vẫn là <code>198.51.100.42</code>. Nếu đích là <code>192.0.2.60</code> trên cùng subnet, máy mới cần MAC của chính thiết bị đích.</p>
+</details><h3 id="bốn-lớp-tcpip-làm-gì">Bốn lớp TCP/IP làm gì?</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Lớp</th>
+<th scope="col">Khái niệm</th>
+<th scope="col">Vai trò trong lần đọc đơn</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Application</td>
+<td>HTTP, DNS</td>
+<td>HTTP yêu cầu đọc đơn. DNS giúp tìm địa chỉ của tên server.</td>
+</tr>
+<tr>
+<td>Transport</td>
+<td>TCP, UDP, port</td>
+<td>Chuyển dữ liệu đến đúng socket ở đầu nhận. TCP cung cấp byte stream.</td>
 </tr>
 <tr>
 <td>Internet</td>
 <td>IP packet, routing</td>
-<td>Prefix nào khớp và đường nào được chọn?</td>
+<td>Chuyển packet qua các mạng dựa trên IP đích.</td>
 </tr>
 <tr>
-<td>Transport</td>
-<td>Luồng byte TCP hoặc datagram UDP, cổng mạng</td>
-<td>Ứng dụng cần các byte đến đủ và đúng thứ tự hay có thể tự xử lý mất gói?</td>
-</tr>
-<tr>
-<td>Application</td>
-<td>DNS, HTTP, API</td>
-<td>Request nói gì và được hiểu ra sao?</td>
+<td>Link</td>
+<td>Ethernet hoặc Wi‑Fi, frame</td>
+<td>Chuyển dữ liệu trên một liên kết đến thiết bị ở chặng tiếp theo.</td>
 </tr>
 </tbody></table></div>
-<p>OSI là mô hình tham chiếu bảy lớp. Mô hình TCP/IP nhóm các chức năng theo cách các giao thức phối hợp trong thực tế. Chẳng hạn, <code>192.0.2.12/26</code> và <code>192.0.2.60/26</code> cùng thuộc mạng <code>192.0.2.0/26</code>, còn <code>192.0.2.70/26</code> thuộc mạng <code>192.0.2.64/26</code>. Khi giải bài về chặng kế tiếp, nêu rõ giả định về bảng định tuyến. <a href="https://www.rfc-editor.org/rfc/rfc4632.html">IETF IPv4 addressing và CIDR</a></p>
+<p>Khi gửi, hệ thống gói dữ liệu của lớp trên vào đơn vị của lớp dưới. Ví dụ, TCP segment nằm trong IP packet, rồi IP packet nằm trong Ethernet frame. Bên nhận đọc các lớp theo thứ tự ngược lại. <strong>OSI</strong> là mô hình tham chiếu bảy lớp. Bài này dùng mô hình TCP/IP để theo đường đi thực tế của dữ liệu. <a href="https://www.rfc-editor.org/rfc/rfc1122.html">RFC 1122 · Communication layers</a></p>
 <h2 id="2--transport">2 · Transport</h2>
-<p><strong>TCP</strong> chuyển một luồng byte có thứ tự. Trong quá trình bắt tay SYN → SYN-ACK → ACK, hai bên thiết lập kết nối và trao đổi số thứ tự ban đầu. Bên gửi theo dõi các byte đã được xác nhận bằng ACK và có thể gửi lại dữ liệu bị mất.</p>
-<p><strong>Flow control</strong> giới hạn lượng gửi theo khả năng tiếp nhận của bên kia. <strong>Congestion control</strong> điều chỉnh lượng gửi theo tình trạng đường truyền.</p>
-<p>FIN báo một phía đã gửi hết dữ liệu. RST có thể kết thúc kết nối đột ngột. Giao thức ứng dụng quy định cách phân tách thông điệp, thời hạn chờ và phản hồi nào xác nhận thao tác đã thành công.</p>
-<p><strong>UDP</strong> gửi từng datagram riêng lẻ. Ứng dụng có thể tự xác nhận và gửi lại dữ liệu khi cần, hoặc bỏ qua dữ liệu cũ để ưu tiên bản mới. QUIC dùng UDP làm nền và bổ sung cơ chế bảo mật, kiểm soát truyền dữ liệu. HTTP/3 chạy trên QUIC. <a href="https://www.rfc-editor.org/rfc/rfc9293.html">TCP RFC 9293</a> · <a href="https://www.rfc-editor.org/rfc/rfc9000.html">QUIC RFC 9000</a></p>
-<p>Ví dụ server đọc hai lần từ TCP socket, lần đầu 14 byte, lần sau 380 byte. Hai lần đọc có thể thuộc cùng một HTTP request. Lớp HTTP xác định ranh giới bản tin theo phiên bản giao thức.</p>
+<h3 id="socket-và-port--dữ-liệu-vào-ứng-dụng-nào">Socket và port · Dữ liệu vào ứng dụng nào?</h3>
+<p>IP đưa packet tới một host. Host có thể chạy nhiều chương trình nhận dữ liệu. <strong>Port</strong> là một số mà TCP hoặc UDP dùng để chuyển dữ liệu tới socket phù hợp. <strong>Socket</strong> là đầu mối mà ứng dụng dùng để gửi hoặc nhận dữ liệu qua hệ điều hành.</p>
+<p>Trong ví dụ HTTPS qua TCP, browser kết nối tới <code>198.51.100.42:443</code>. Hệ điều hành cấp một <strong>source port</strong> cho browser, giả sử <code>51514</code>. Server có thể nhận nhiều kết nối trên cùng port 443. TCP phân biệt chúng bằng bộ địa chỉ và port của cả hai đầu.</p>
+<h3 id="tcp-udp-và-quic-cung-cấp-gì">TCP, UDP và QUIC cung cấp gì?</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Cơ chế</th>
+<th scope="col">Ứng dụng nhận gì?</th>
+<th scope="col">Vai trò</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>TCP</strong></td>
+<td>Một byte stream có thứ tự</td>
+<td>Theo dõi byte đã nhận và truyền lại khi mất dữ liệu. HTTP/1.1 hoặc HTTP/2 có thể dùng TCP.</td>
+</tr>
+<tr>
+<td><strong>UDP</strong></td>
+<td>Từng datagram riêng</td>
+<td>Giữ ranh giới datagram. Ứng dụng tự quyết định cách xử lý mất gói, đến trễ hoặc sai thứ tự.</td>
+</tr>
+<tr>
+<td><strong>QUIC</strong></td>
+<td>Các stream được bảo vệ trên UDP</td>
+<td>QUIC cung cấp stream tin cậy và tích hợp bảo mật. HTTP/3 dùng QUIC.</td>
+</tr>
+</tbody></table></div>
+<p>Với TCP, hai bên thiết lập kết nối bằng <strong>SYN → SYN-ACK → ACK</strong> và trao đổi số thứ tự ban đầu. Khi truyền dữ liệu, <strong>ACK</strong> xác nhận các byte đã nhận ở mức TCP. Server vẫn cần đọc request, chạy nghiệp vụ và trả HTTP response. Khi kết thúc, <strong>FIN</strong> báo một đầu đã gửi hết dữ liệu. <strong>RST</strong> có thể hủy kết nối đột ngột. <a href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293 · TCP</a> · <a href="https://www.rfc-editor.org/rfc/rfc9000.html">RFC 9000 · QUIC</a></p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Ba bước mở kết nối TCP
+    accDescr: Client gửi SYN. Server trả SYN-ACK. Client trả ACK. Trong ví dụ HTTPS qua TCP, browser có thể bắt đầu TLS sau bước này.
+    A["Client"] --&gt;|"1 · SYN"| B["Server"]
+    B --&gt;|"2 · SYN-ACK"| C["Client"]
+    C --&gt;|"3 · ACK"| D["Server"]
+</code></pre>
+<p>TCP giữ thứ tự byte. Nó giao một stream cho ứng dụng. Ví dụ, server đọc lần đầu 14 byte và lần sau 380 byte, cả hai có thể thuộc cùng một HTTP request. <strong>HTTP parser</strong> phải xác định chỗ kết thúc của từng request theo quy tắc của HTTP.</p>
 <h3 id="tcp-windows--khi-nào-bên-gửi-phải-chờ">TCP windows · Khi nào bên gửi phải chờ?</h3>
 <p lang="en">The receive window limits outstanding data according to what the receiver advertises. The congestion window is maintained by the sender using feedback about the network path. The smaller window bounds the amount of unacknowledged data in this model.</p><p>TCP có thể gửi thêm dữ liệu trước khi nhận ACK. <strong>Receive window</strong> và <strong>congestion window</strong> giới hạn lượng dữ liệu đã gửi mà bên nhận chưa xác nhận.</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -89,14 +159,26 @@
 <p><strong>Ở đường truyền.</strong> Nếu một đoạn dữ liệu mất trên đường đi, TCP có thể gửi lại đoạn đó. Bên nhận ghép các byte theo thứ tự. Ứng dụng vẫn đọc một luồng byte.</p>
 <p><strong>Ở ứng dụng.</strong> Nếu hết thời gian chờ rồi gửi lại <code>POST /orders</code>, trình duyệt đã tạo một yêu cầu HTTP khác. Database có thể đã lưu đơn từ yêu cầu đầu. Lúc này API cần nhận ra <strong>cùng một thao tác</strong> để trả kết quả cũ, chẳng hạn dùng mã thao tác đã lưu cùng đơn. <a href="49-checkout-evidence.html#1--v%C3%AC-sao-giao-di%E1%BB%87n-ch%E1%BB%9D-h%E1%BA%BFt-gi%E1%BB%9D-d%C3%B9-%C4%91%C6%A1n-%C4%91%C3%A3-c%C3%B3">Xem timeline chờ phản hồi và thử lại</a></p>
 <h2 id="3--dns-tls-và-http">3 · DNS, TLS và HTTP</h2>
-<p>Với URL <code>https://orders.example.com/orders/42</code>, trình duyệt tách giao thức <code>https</code>, tên máy chủ và đường dẫn <code>/orders/42</code>. Khi cần địa chỉ IP và chưa có kết quả lưu sẵn, trình duyệt nhờ bộ phân giải DNS tra tên. Hệ điều hành chọn đường truyền theo bảng định tuyến. Trình duyệt mở kết nối mới hoặc dùng lại kết nối phù hợp.</p>
-<p>Với HTTP/1.1 hoặc HTTP/2 qua HTTPS, TLS chạy trên TCP. HTTP/3 chạy trên QUIC, tích hợp TLS 1.3 vào handshake. Cả hai đường đều xác thực server theo tên máy chủ.</p>
-<p>Trình duyệt gửi yêu cầu gồm phương thức, đường dẫn, các header và phần nội dung nếu cần. Reverse proxy có thể chuyển tiếp yêu cầu tới ứng dụng. Máy chủ trả mã trạng thái, các header và phần nội dung tùy loại phản hồi.</p>
-<p>Trình duyệt lưu cookie và quyết định gửi cookie theo tên miền, đường dẫn cùng các thuộc tính như <code>Secure</code> và <code>SameSite</code>. Với cookie có thuộc tính <code>HttpOnly</code>, JavaScript trên trang không thể đọc giá trị cookie. <a href="https://www.rfc-editor.org/rfc/rfc9110.html">HTTP Semantics RFC 9110</a> · <a href="https://www.rfc-editor.org/rfc/rfc8446.html">TLS 1.3 RFC 8446</a> · <a href="https://www.rfc-editor.org/rfc/rfc9001.html#section-3">QUIC và TLS RFC 9001</a> · <a href="https://www.rfc-editor.org/rfc/rfc9114.html#section-3.2">HTTP/3 RFC 9114</a></p>
-<p><strong>Khi phỏng vấn về HTTP.</strong> Gắn mỗi mã trạng thái với một tình huống. <code>401</code> cho biết yêu cầu thiếu thông tin xác thực hợp lệ, <code>403</code> cho biết máy chủ từ chối thực hiện, còn <code>429</code> báo gửi quá nhiều yêu cầu.</p>
+<h3 id="dns--tên-server-và-địa-chỉ-ip">DNS · Tên server và địa chỉ IP</h3>
+<p>Trong <code>https://orders.example.com/orders/42</code>, <code>https</code> là <strong>scheme</strong>, <code>orders.example.com</code> là <strong>hostname</strong> và <code>/orders/42</code> là <strong>path</strong>. Scheme cho browser biết cách kết nối. Hostname cho biết tên server cần liên hệ. Path cho server biết tài nguyên cần xử lý. Nếu URL không ghi port, HTTPS mặc định dùng 443.</p>
+<p><strong>DNS</strong> là hệ thống tra thông tin theo tên. Browser cần địa chỉ cho hostname, nên dùng kết quả đã cache hoặc nhờ <strong>DNS resolver</strong> tra record. Record <strong>A</strong> trả địa chỉ IPv4. Record <strong>AAAA</strong> trả địa chỉ IPv6. Nếu chưa có kết quả phù hợp, resolver tìm tới DNS server có thẩm quyền trả lời cho tên đó (<strong>authoritative DNS server</strong>). DNS tra hostname. Path <code>/orders/42</code> sẽ được gửi sau trong HTTP request. <a href="https://www.rfc-editor.org/rfc/rfc1034.html">RFC 1034 · DNS concepts</a> · <a href="https://www.rfc-editor.org/rfc/rfc3596.html">RFC 3596 · AAAA</a></p>
+<h3 id="tls--kết-nối-đúng-server-và-bảo-vệ-dữ-liệu">TLS · Kết nối đúng server và bảo vệ dữ liệu</h3>
+<p>Sau khi có IP, browser mở hoặc dùng lại một kết nối phù hợp. <strong>TLS</strong> giúp browser xác thực server và bảo vệ dữ liệu khỏi bị đọc hoặc sửa giữa hai đầu của TLS. Trong một handshake mới điển hình, browser xác minh certificate hợp lệ và khớp với hostname <code>orders.example.com</code>. Hai bên thiết lập khóa dùng cho kết nối.</p>
+<p>HTTP/1.1 và HTTP/2 qua HTTPS dùng TLS trên TCP. HTTP/3 dùng QUIC, nơi TLS 1.3 tham gia vào quá trình thiết lập kết nối. <a href="https://www.rfc-editor.org/rfc/rfc8446.html">RFC 8446 · TLS 1.3</a> · <a href="https://www.rfc-editor.org/rfc/rfc9001.html#section-3">RFC 9001 · QUIC và TLS</a> · <a href="https://www.rfc-editor.org/rfc/rfc9114.html#section-3.2">RFC 9114 · HTTP/3</a></p>
+<p>Nếu CDN hoặc reverse proxy kết thúc TLS, browser thiết lập TLS với thành phần đó. Kết nối từ proxy tới origin là một chặng riêng. <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-4.3.3">RFC 9110 · HTTPS</a></p>
+<h3 id="http--browser-nói-gì-với-ứng-dụng">HTTP · Browser nói gì với ứng dụng?</h3>
+<p><strong>HTTP</strong> là giao thức request–response. Client dùng <strong>method</strong> và đích của request để nói muốn làm gì. Các <strong>header</strong> bổ sung thông tin, ví dụ định dạng dữ liệu mà client muốn nhận. <strong>Body</strong> chứa dữ liệu gửi đi hoặc nội dung trả về, tùy loại message.</p>
+<p>Ví dụ sau minh họa nội dung HTTP/1.1 trước khi TLS mã hóa. Dòng đầu là <strong>request line</strong>. Hai dòng tiếp theo là header. Một dòng trống kết thúc phần header.</p>
+<pre tabindex="0"><code class="language-http">GET /orders/42 HTTP/1.1
+Host: orders.example.com
+Accept: application/json
+</code></pre>
+<p>Ứng dụng kiểm tra quyền đọc đơn 42. Nếu tìm thấy đơn và người dùng có quyền, response có thể gồm status <code>200 OK</code>, header <code>Content-Type: application/json</code> và body <code>{"id":42,"status":"shipped"}</code>. <code>401</code> cho biết request thiếu thông tin xác thực hợp lệ, <code>403</code> cho biết server từ chối thực hiện, còn <code>429</code> báo vượt rate limit. <a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110 · HTTP Semantics</a> · <a href="https://www.rfc-editor.org/rfc/rfc6585.html#section-4">RFC 6585 · 429 Too Many Requests</a></p>
 <p>GET có ngữ nghĩa đọc an toàn (<em>safe</em>). PUT có tính <em>idempotent</em>, tức gửi cùng yêu cầu nhiều lần có cùng tác động dự kiến như gửi một lần. Với POST tạo đơn, API có thể đạt tính chất này bằng cách nhận diện những lần gửi lại của cùng một thao tác.</p>
-<p>Tách thời gian DNS, connect/TLS, thời gian đến byte đầu và tải body. TTFB có thể gồm proxy, mạng và thời gian xử lý app. <a href="https://www.rfc-editor.org/rfc/rfc9110.html">HTTP Semantics RFC 9110</a></p>
-<h3 id="http-cache--freshness-và-xác-nhận-lại">HTTP cache · Freshness và xác nhận lại</h3>
+<p>HTTP trao đổi theo từng request. Để server nhận ra người dùng qua nhiều request, browser có thể lưu <strong>cookie</strong> từ <code>Set-Cookie</code> và gửi lại trong header <code>Cookie</code> khi request phù hợp. Browser xét domain, path và các thuộc tính như <code>Secure</code> hay <code>SameSite</code>. <strong>HttpOnly</strong> hạn chế JavaScript đọc cookie. Browser vẫn có thể gửi cookie đó theo quy tắc của nó. <a href="https://www.rfc-editor.org/rfc/rfc6265.html">RFC 6265 · HTTP cookies</a> · <a href="https://fetch.spec.whatwg.org/#cookies">WHATWG Fetch · Cookies</a></p>
+<details>
+<summary>Tự kiểm · Chứng chỉ hợp lệ rồi. Server đã tìm thấy đơn 42 chưa?</summary><p>TLS xác thực server và bảo vệ kết nối. Browser còn phải gửi HTTP request. Status và body của response mới cho biết ứng dụng đã xử lý việc đọc đơn thế nào.</p>
+</details><h3 id="http-cache--freshness-và-xác-nhận-lại">HTTP cache · Freshness và xác nhận lại</h3>
 <p>Phản hồi còn <strong>fresh</strong> khi tuổi của nó nhỏ hơn thời hạn sử dụng lại. Khi đó, cache có thể dùng lại bản phù hợp mà chưa cần hỏi server. <strong>Revalidation</strong> là hỏi server xem bản đã lưu còn dùng được không. Server có thể đính kèm <strong>ETag</strong>, một giá trị để xác nhận phiên bản đang có.</p>
 <ol>
 <li>Lần đầu tải <code>/catalog</code>, server trả <code>200 OK</code>, nội dung, <code>Cache-Control: max-age=60</code> và <code>ETag: "catalog-v1"</code>.</li>
@@ -105,60 +187,85 @@
 </ol>
 <p><code>no-cache</code> cho phép lưu nhưng yêu cầu xác nhận trước khi dùng lại. <code>no-store</code> yêu cầu cache không lưu phản hồi. <a href="https://github.com/Nhi4912/interview-2025/blob/a630ea6111981453c98df76510492ad2cc5f698b/docs/fe-track/10-networking/01-http-fundamentals.md">interview-2025 · HTTP headers</a> · <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-4.3">RFC 9111 · Validation</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.5">RFC 9110 · 304 Not Modified</a></p>
 <h2 id="4--web-communication">4 · Web communication</h2>
+<h3 id="đọc-dữ-liệu-ở-thời-điểm-hiện-tại">Đọc dữ liệu ở thời điểm hiện tại</h3>
+<p>Với <strong>REST-style HTTP API</strong>, server tổ chức dữ liệu thành các <strong>resource</strong> như <code>/orders/42</code>. Client dùng HTTP method để diễn đạt thao tác. Ví dụ, <code>GET /orders/42</code> đọc trạng thái hiện tại của đơn và trả response theo quy ước của API.</p>
+<p>Với <strong>GraphQL</strong>, client gửi một query nêu các field muốn nhận, chẳng hạn chỉ lấy mã đơn và trạng thái giao. <strong>Resolver</strong> là phần server tính hoặc đọc dữ liệu cho từng field. Một query có thể đi qua nhiều resolver, nên server cần kiểm soát chi phí và áp dụng quyền truy cập. <a href="https://spec.graphql.org/October2021/#sec-Executing-Requests">GraphQL Specification</a></p>
+<h3 id="nhận-thay-đổi-sau-lần-đọc-đầu-tiên">Nhận thay đổi sau lần đọc đầu tiên</h3>
+<p>Trang theo dõi đơn có thể lấy trạng thái hiện tại bằng GET, rồi nhận mốc mới khi đơn chuyển từ <code>shipped</code> sang <code>delivered</code>. Chọn cách gửi cập nhật theo chiều dữ liệu cần đi.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th scope="col">Cơ chế</th>
-<th scope="col">Chọn khi</th>
+<th scope="col">Dữ liệu đi theo chiều nào?</th>
 <th scope="col">Điều cần xử lý</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>REST-style HTTP</td>
-<td>Client đọc hoặc cập nhật tài nguyên qua HTTP</td>
-<td>Chọn phương thức, mã trạng thái, cách lưu đệm và phân trang theo quy ước API.</td>
+<td><strong>Long polling</strong></td>
+<td>Browser gửi request. Server đợi có sự kiện hoặc hết thời gian rồi trả response. Browser gửi request mới để chờ tiếp.</td>
+<td>Timeout, reconnect và số request phải mở.</td>
 </tr>
 <tr>
-<td>GraphQL</td>
-<td>Client cần chọn trường và quan hệ muốn đọc</td>
-<td>Kiểm soát chi phí của resolver, gom các lần đọc, giới hạn truy vấn và kiểm quyền theo trường hoặc đối tượng.</td>
+<td><strong>SSE</strong>, Server-Sent Events</td>
+<td>Server gửi nhiều event về browser trong một HTTP response mở lâu.</td>
+<td>Khi nối lại, dùng event ID để tiếp tục nếu server còn lịch sử. Kiểm tra proxy buffering và heartbeat.</td>
 </tr>
 <tr>
-<td>SSE</td>
-<td>Trình duyệt cần nhận luồng sự kiện một chiều từ máy chủ</td>
-<td>Khi mất kết nối, đọc tiếp theo mã sự kiện. Kiểm tra heartbeat và việc proxy giữ dữ liệu trong bộ đệm.</td>
-</tr>
-<tr>
-<td>WebSocket</td>
-<td>Hai phía cần trao đổi thường xuyên trên cùng kết nối</td>
-<td>Kiểm quyền khi đăng ký nhận tin, xử lý khi một phía đọc chậm và thiết lập lại sau khi mất kết nối.</td>
-</tr>
-<tr>
-<td>Long polling</td>
-<td>Hạ tầng hỗ trợ yêu cầu–phản hồi HTTP và sự kiện đến thưa</td>
-<td>Chọn thời gian chờ và tính chi phí gửi yêu cầu mới sau mỗi lượt.</td>
-</tr>
-<tr>
-<td>gRPC</td>
-<td>Các dịch vụ cần giao diện có kiểu rõ ràng hoặc cần truyền dữ liệu theo luồng</td>
-<td>Thống nhất deadline và phiên bản giao diện. Kiểm tra bộ cân bằng tải có hỗ trợ HTTP/2 dùng cho gRPC hay không.</td>
+<td><strong>WebSocket</strong></td>
+<td>Hai bên có thể chủ động gửi message trên cùng một kết nối.</td>
+<td>Quyền đăng ký nhận dữ liệu, reconnect và backpressure khi một bên đọc chậm.</td>
 </tr>
 </tbody></table></div>
-<p>Trang theo dõi đơn hàng có thể dùng GET để lấy trạng thái hiện tại rồi nhận thay đổi qua SSE. Khi kết nối lại, trình duyệt tải lại trạng thái hoặc gửi mã sự kiện cuối để đọc tiếp nếu máy chủ còn giữ lịch sử.</p>
-<p>WebSocket phù hợp khi hai phía đều cần gửi dữ liệu thường xuyên trên cùng kết nối. Máy chủ cần giới hạn bộ đệm để một trình duyệt đọc chậm không làm bộ nhớ tăng mãi. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events">MDN Server-sent events</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API">MDN WebSocket</a> · <a href="https://grpc.io/docs/what-is-grpc/core-concepts/">gRPC core concepts</a></p>
+<p>Với trang chỉ nhận mốc giao hàng, SSE có thể đủ. Nếu cả browser và server cần gửi message thường xuyên, xem xét WebSocket. Hai cách đều cần cơ chế để client biết mình đã bỏ lỡ sự kiện nào khi kết nối bị gián đoạn. <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#server-sent-events">HTML Standard · Server-Sent Events</a> · <a href="https://www.rfc-editor.org/rfc/rfc6455.html">RFC 6455 · WebSocket</a></p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Trang theo dõi đơn đọc rồi theo dõi thay đổi qua SSE
+    accDescr: Browser gửi GET để lấy trạng thái hiện tại. Browser mở một HTTP request khác để nhận nhiều event SSE trên cùng response.
+    B["Browser"] --&gt;|"GET đơn 42"| A["API trả shipped"]
+    A --&gt;|"Browser mở SSE"| S["API giữ response mở"]
+    S --&gt; D["Event · out for delivery"]
+    D --&gt; E["Event · delivered"]
+</code></pre>
+<p><strong>gRPC</strong> thường dùng giữa các service. Client gọi một method từ interface đã định nghĩa trước, ví dụ <code>GetOrder</code>. Mỗi method có kiểu request và response. Giao diện có thể dùng cho một lần gọi hoặc streaming. Khi triển khai, kiểm tra deadline, phiên bản interface và hỗ trợ HTTP/2 trên đường kết nối. <a href="https://grpc.io/docs/what-is-grpc/core-concepts/">gRPC · Core concepts</a></p>
 <h2 id="5--proxy-load-balancing-cdn-và-cors">5 · Proxy, load balancing, CDN và CORS</h2>
-<p>Reverse proxy nhận yêu cầu thay cho máy chủ gốc (<em>origin</em>). Bộ cân bằng tải chọn máy chủ ứng dụng sẽ xử lý yêu cầu. CDN có thể trả nội dung từ một điểm gần người dùng nếu chính sách lưu đệm cho phép. Một dịch vụ có thể đảm nhiệm nhiều vai trò trong số này.</p>
-<ol>
-<li>Browser kiểm HTTP cache, tìm địa chỉ và tái dùng hoặc mở kết nối.</li>
-<li>Nếu tìm thấy bản phù hợp trong bộ đệm, CDN có thể trả ngay. Nếu thiếu, CDN hỏi máy chủ gốc theo quy tắc đã cấu hình. Với dữ liệu riêng tư, kiểm tra phạm vi người được đọc và chỉ dẫn cache trước khi cho lưu vào shared cache.</li>
-<li>Bộ cân bằng tải chọn một máy chủ đã sẵn sàng. Proxy có thể giữ kết nối tới máy chủ đó để dùng cho yêu cầu sau (<em>keep-alive</em>). Ở tầng ứng dụng, nhóm kết nối cơ sở dữ liệu (<em>connection pool</em>) cho phép nhiều yêu cầu luân phiên mượn một số kết nối giới hạn.</li>
-<li>App kiểm quyền, xử lý nghiệp vụ và trả response. Browser áp dụng quy tắc same-origin khi JS cần đọc response.</li>
-</ol>
-<p><strong>CORS.</strong> Origin do scheme, host và port xác định. Với một số cross-origin requests, browser gửi preflight <code>OPTIONS</code> trước để hỏi server có chấp nhận method và headers dự kiến không. Server trả hướng dẫn qua headers. CORS điều khiển việc browser cho JavaScript truy cập response, còn server vẫn phải xác thực và phân quyền. <a href="https://fetch.spec.whatwg.org/#http-cors-protocol">WHATWG Fetch · CORS protocol</a> · <a href="https://www.rfc-editor.org/rfc/rfc9111.html">HTTP caching</a> · <a href="18-web-security.html">Web security</a></p>
+<h3 id="http-request-có-thể-đi-qua-những-thành-phần-nào">HTTP request có thể đi qua những thành phần nào?</h3>
+<p>Một hệ thống có thể dùng nhiều <strong>app instance</strong> chạy cùng ứng dụng. Browser kết nối tới một địa chỉ public. Thành phần đứng trước app có thể nhận request, chọn instance hoặc trả response từ cache.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Thành phần</th>
+<th scope="col">Nhiệm vụ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Reverse proxy</strong></td>
+<td>Nhận request thay cho server phía sau. Có thể chuyển tiếp HTTP, kết thúc TLS hoặc thêm header theo cấu hình.</td>
+</tr>
+<tr>
+<td><strong>Load balancer</strong></td>
+<td>Phân lượt truy cập giữa các instance. Chẳng hạn, tránh chuyển request mới tới instance chưa sẵn sàng.</td>
+</tr>
+<tr>
+<td><strong>CDN</strong>, Content Delivery Network</td>
+<td>Có thể trả bản cache từ một điểm gần người dùng. Nếu cache miss, CDN có thể hỏi <strong>origin server</strong>, tức server cung cấp bản gốc.</td>
+</tr>
+</tbody></table></div>
+<p>Một thành phần có thể đảm nhiệm nhiều vai trò. Ví dụ, reverse proxy vừa nhận HTTPS từ browser vừa thực hiện load balancing cho các app instance.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: HTTP request đi qua các lớp dịch vụ
+    accDescr: Browser gửi HTTPS. CDN có thể trả từ cache. Khi cần tới origin, proxy hoặc load balancer chuyển request tới app instance đã chọn.
+    B["Browser"] --&gt;|"HTTPS"| C["CDN · Kiểm tra cache"]
+    C --&gt;|"Cần đến origin"| P["Proxy hoặc load balancer"]
+    P --&gt;|"Chọn instance"| A["API xử lý request"]
+</code></pre>
+<p>Một CDN có thể trả ngay file công khai như ảnh sản phẩm. Với response riêng của đơn 42, xác định chính sách cache và quyền đọc trước khi cho lưu ở <strong>shared cache</strong>. Khi request đi đến API, app vẫn phải kiểm tra quyền đọc đơn.</p>
+<p>Proxy có thể tái sử dụng kết nối tới app, trong khi app có thể mượn kết nối tới database từ một <strong>connection pool</strong>. Đây là hai kết nối ở hai chặng khác nhau. <a href="https://www.rfc-editor.org/rfc/rfc9111.html">RFC 9111 · HTTP caching</a> · <a href="https://sre.google/sre-book/load-balancing-datacenter/">Google SRE · Load balancing</a></p>
+<h3 id="cors--trang-nào-được-đọc-response">CORS · Trang nào được đọc response?</h3>
+<p>Trong browser, <strong>origin</strong> được xác định bằng scheme, host và port. Trang ở <code>https://shop.example.com</code> gọi <code>https://orders.example.com/orders/42</code> là <strong>cross-origin</strong> vì hostname khác.</p>
+<p><strong>CORS</strong> là quy tắc để server báo browser có được cho JavaScript của origin khác đọc response hay không. Với một số cross-origin request, browser gửi <strong>preflight</strong> <code>OPTIONS</code> để hỏi trước về method và headers. Nếu preflight thất bại, browser có thể dừng trước khi gửi request chính. Nếu request chính đã tới server, browser vẫn có thể chặn JavaScript đọc response. Server phải kiểm tra authentication và authorization khi xử lý request. <a href="https://fetch.spec.whatwg.org/#http-cors-protocol">WHATWG Fetch · CORS protocol</a> · <a href="18-web-security.html">Web security</a></p>
 <details>
 <summary>Nhớ lại · Browser báo CORS, server đã nhận POST chưa?</summary><p>Nếu preflight thất bại, trình duyệt có thể dừng trước khi gửi POST. Nếu POST đã tới máy chủ, ứng dụng có thể đã tạo đơn dù CORS chặn JavaScript đọc phản hồi. Xem thẻ Network và trace của cùng request ID, rồi kiểm tra đơn đã tồn tại chưa trước khi gửi lại.</p>
 </details><h2 id="thử-một-biến-thể">Thử một biến thể</h2>
-<p>Dùng <code>curl</code> với endpoint học tập công khai để ghi bốn mốc. Lặp hai lần để xem số đo có thay đổi.</p>
+<p>Dùng <code>curl</code> với endpoint học tập công khai để ghi bốn mốc từ đầu lần gọi. Với một kết nối HTTPS qua TCP trực tiếp, bốn mốc lần lượt đo thời điểm tra tên xong, kết nối TCP xong, thiết lập TLS xong và nhận byte đầu tiên (<strong>Time to First Byte</strong>, TTFB).</p>
 <pre tabindex="0"><code class="language-bash">curl -fsS -o /dev/null \
   -w 'DNS=%{time_namelookup}s connect=%{time_connect}s TLS=%{time_appconnect}s TTFB=%{time_starttransfer}s\n' \
   https://example.com/
@@ -168,7 +275,7 @@
 <details>
 <summary>Mở lời giải ca TTFB</summary><p>Khoảng từ khi bắt tay TLS xong đến khi nhận byte đầu tăng từ 60 lên 360 ms. Khoảng đó gồm thời gian gửi yêu cầu, xử lý ở proxy hoặc ứng dụng và truyền byte đầu về.</p>
 <p>So sánh các mốc ở proxy với trace phía máy chủ theo cùng request ID. Nếu có proxy hoặc có kết nối được dùng lại, kiểm tra từng mốc đang đo đoạn nào trước khi lấy hiệu.</p>
-</details><p>Tiếp nối OS qua <a href="02-process-management.html">blocking socket và wakeup</a>, rồi theo <a href="19-backend-rehearsal.html">một request xuyên hệ thống</a>.</p>
+</details><p>Khi request đã đến server, <a href="38-backend-go.html#01--go-v%C3%A0-%C4%91%C6%B0%E1%BB%9Dng-%C4%91i-c%E1%BB%A7a-m%E1%BB%99t-y%C3%AAu-c%E1%BA%A7u">chương Backend Go</a> giải thích router chuyển request tới handler nào. Nếu dữ liệu chưa tới socket, xem <a href="02-process-management.html">lúc thread chờ và được đánh thức</a>, rồi theo <a href="19-backend-rehearsal.html">một request xuyên hệ thống</a>.</p>
 </section><section class="lesson-panel" id="phong-van"><h2>Câu hỏi phỏng vấn</h2><details>
 <summary>Đáp án mẫu · What happens when you enter a URL?</summary><blockquote lang="en">
 The browser parses the URL, resolves the hostname when needed, and opens or reuses a connection. For HTTPS it uses an authenticated encrypted channel. It sends an HTTP request, receives a response, and processes its body. A cache, proxy, redirect, or existing connection can change the actual sequence.

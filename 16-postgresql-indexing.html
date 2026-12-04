@@ -15,7 +15,12 @@
 <p>Giữ nguyên bảng và xét màn hình thứ hai cần xuất gần như toàn bộ đơn hàng. Ở màn hình đầu, PostgreSQL có thể lần theo chỉ mục đã sắp đúng thứ tự và dừng ngay khi đủ 20 đơn.</p>
 <p>Khi xuất gần cả bảng, tra chỉ mục rồi đi lấy từng hàng ở nhiều trang dữ liệu có thể tốn hơn đọc các trang theo thứ tự. Hiệu quả của chỉ mục phụ thuộc vào yêu cầu đang xét.</p>
 <h2 id="buổi-1--vì-sao-index-giúp-và-khi-nào-nó-tốn">Buổi 1 · Vì sao index giúp và khi nào nó tốn</h2>
-<p>Chỉ mục (<em>index</em>) cho phép tìm hàng theo khóa. Với B-tree, PostgreSQL đi từ gốc xuống các trang lá rồi đọc dải khóa cần tìm. Sau khi tra chỉ mục, nó có thể vẫn phải tới trang dữ liệu của bảng (<em>heap</em>) để lấy cột còn thiếu hoặc kiểm tra phiên bản hàng nào truy vấn được thấy.</p>
+<p>Giả sử nhân viên cần biết số tiền của đơn 101 và trên bảng chỉ có chỉ mục B-tree của khóa chính <code>id</code>. Câu hỏi là <code>SELECT total_cents FROM orders WHERE id = 101</code>. Nếu đọc bảng theo thứ tự, PostgreSQL có thể phải kiểm tra nhiều hàng chỉ để tìm một mã đơn. Nếu chọn <em>Index Scan</em>, nó tìm qua hai cấu trúc.</p>
+<ol>
+<li><strong>Trong B-tree</strong>, các trang nhánh chứa những mốc khóa để thu hẹp dần phạm vi tìm kiếm. PostgreSQL đi từ gốc xuống trang lá chứa khóa 101. Mục ở lá cho biết vị trí phiên bản hàng tương ứng trong bảng.</li>
+<li><strong>Trong heap</strong>, PostgreSQL đến trang dữ liệu ở vị trí vừa tìm, kiểm tra phiên bản hàng có được thấy theo snapshot của truy vấn hay không rồi lấy <code>total_cents</code>. Bước này cần thiết vì chỉ mục trong ví dụ chỉ chứa mã đơn và vị trí hàng.</li>
+</ol>
+<p>Chỉ mục và bảng là hai cấu trúc riêng. Một dải khóa nằm cạnh nhau trong B-tree có thể dẫn đến nhiều trang heap khác nhau. Các trang ấy cũng có thể đã có trong bộ đệm, nên số lần tra bảng chưa cho biết số lần đọc đĩa. <a href="https://www.postgresql.org/docs/18/indexes-index-only-scans.html">PostgreSQL · Index-only scans and covering indexes</a></p>
 <p>Chỉ mục có lợi khi truy vấn cần ít hàng hoặc có thể đọc đúng thứ tự rồi dừng sớm. Nếu cần phần lớn bảng, quét tuần tự từng trang thường ít tốn công hơn. Mỗi chỉ mục cũng chiếm dung lượng và phải được duy trì khi dữ liệu thay đổi. <a href="https://www.postgresql.org/docs/18/btree.html">PostgreSQL B-tree</a></p>
 <pre tabindex="0"><code class="language-sql">SELECT id, created_at, total_cents
 FROM orders

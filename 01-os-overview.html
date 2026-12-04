@@ -27,8 +27,29 @@
 <p><a id="hệ-điều-hành-là-gì"></a></p>
 <p><a id="mục-11--hệ-điều-hành-là-gì"></a></p>
 <h3 id="mục-11--what-does-an-operating-system-do">Mục 1.1 · What does an operating system do?</h3>
-<p lang="en">An operating system allocates CPU time, memory and devices, and exposes abstractions such as processes, files and sockets. Its protection rules let independent applications share hardware without granting them unrestricted access.</p><p><strong>Operating system (OS)</strong> quản lý CPU, bộ nhớ và thiết bị để nhiều chương trình có thể chạy và dùng chung phần cứng. Khi bạn mở file trong lúc nghe nhạc, OS chia thời gian CPU và xử lý yêu cầu đọc dữ liệu cho các ứng dụng.</p>
-<p>OS cũng kiểm soát quyền truy cập và cung cấp giao diện chung. Chẳng hạn, chương trình gọi <code>read</code> để đọc từ file, terminal hoặc pipe. Kernel xử lý yêu cầu theo đối tượng gắn với file descriptor.</p>
+<p lang="en">An operating system allocates CPU time, memory and devices, and exposes abstractions such as processes, files and sockets. Its protection rules let independent applications share hardware without granting them unrestricted access.</p><p><strong>Operating system (OS)</strong> quản lý CPU, bộ nhớ và thiết bị để nhiều chương trình có thể chạy trên cùng một máy. Khi bạn mở một file văn bản trong lúc nghe nhạc, cả hai ứng dụng cần CPU, RAM và thiết bị. Mỗi tài nguyên làm một việc khác nhau.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Tài nguyên</th>
+<th scope="col">Việc thực hiện khi mở file văn bản</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CPU</strong></td>
+<td>Thực thi lệnh của ứng dụng và của kernel, chẳng hạn xử lý ký tự vừa nhập.</td>
+</tr>
+<tr>
+<td><strong>RAM</strong></td>
+<td>Giữ mã và dữ liệu đang dùng, chẳng hạn nội dung chưa lưu của bản đang sửa.</td>
+</tr>
+<tr>
+<td><strong>Storage</strong></td>
+<td>Giữ file đã ghi trên thiết bị lưu trữ như SSD để có thể đọc lại sau khi đóng ứng dụng.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Scheduler</strong> quyết định thread nào được dùng CPU tiếp theo. Mỗi thread là một luồng thực thi mà hệ điều hành có thể cho chạy hoặc tạm dừng. Kernel quản lý vùng nhớ được truy cập và xử lý yêu cầu đọc, ghi file. Một ứng dụng dùng ít CPU vẫn có thể chậm nếu đang chờ dữ liệu. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf">OSTEP · Introduction to Operating Systems</a></p>
+<p>OS cung cấp giao diện chung để ứng dụng dùng tài nguyên. Chẳng hạn, chương trình gọi <code>read</code> để đọc từ file, terminal hoặc pipe. Kernel xử lý yêu cầu theo đối tượng được mở. <a href="02-process-management.html#m%E1%BB%A5c-31--sharing-resources-across-processes">Vì sao file descriptor có thể dùng cho cả ba trường hợp?</a></p>
 <p><a id="kernel-là-gì"></a></p>
 <p><a id="mục-12--kernel-là-gì"></a></p>
 <h3 id="mục-12--what-is-the-kernel">Mục 1.2 · What is the kernel?</h3>

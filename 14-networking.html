@@ -265,6 +265,29 @@ Accept: application/json
 <details>
 <summary>Nhớ lại · Browser báo CORS, server đã nhận POST chưa?</summary><p>Nếu preflight thất bại, trình duyệt có thể dừng trước khi gửi POST. Nếu POST đã tới máy chủ, ứng dụng có thể đã tạo đơn dù CORS chặn JavaScript đọc phản hồi. Xem thẻ Network và trace của cùng request ID, rồi kiểm tra đơn đã tồn tại chưa trước khi gửi lại.</p>
 </details><h2 id="thử-một-biến-thể">Thử một biến thể</h2>
+<h3 id="rtt-bandwidth-và-throughput-đo-gì">RTT, bandwidth và throughput đo gì?</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Số đo</th>
+<th scope="col">Ý nghĩa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>RTT</strong>, Round-Trip Time</td>
+<td>Thời gian cho một lượt đi và về. Với TCP, có thể ước tính từ lúc gửi segment đến lúc nhận ACK tương ứng.</td>
+</tr>
+<tr>
+<td><strong>Bandwidth</strong></td>
+<td>Khả năng truyền dữ liệu của liên kết trong một giây, thường tính bằng bit/s. Khi đi qua nhiều liên kết, chặng hẹp nhất giới hạn khả năng truyền của đường đi.</td>
+</tr>
+<tr>
+<td><strong>Throughput</strong></td>
+<td>Lượng dữ liệu thực tế truyền được trong một giây ở phép đo đang xét. Nếu chỉ đếm dữ liệu hữu ích của ứng dụng, số đo đó gọi là <strong>goodput</strong>.</td>
+</tr>
+</tbody></table></div>
+<p>Giả sử hai đường mạng cùng truyền dữ liệu ứng dụng ở <strong>8 MiB/s</strong> sau khi response bắt đầu. Tải phần body <strong>1 MiB</strong> mất khoảng <strong>125 ms</strong> ở cả hai đường nếu tốc độ đó giữ ổn định. Một đường có RTT cao hơn vẫn có thể làm bước thiết lập kết nối hoặc thời gian chờ byte đầu dài hơn. <a href="https://www.rfc-editor.org/rfc/rfc6349.html#section-3.2">RFC 6349 · RTT và bottleneck bandwidth</a></p>
+<h3 id="đọc-các-mốc-của-một-https-request">Đọc các mốc của một HTTPS request</h3>
 <p>Dùng <code>curl</code> với endpoint học tập công khai để ghi bốn mốc từ đầu lần gọi. Với một kết nối HTTPS qua TCP trực tiếp, bốn mốc lần lượt đo thời điểm tra tên xong, kết nối TCP xong, thiết lập TLS xong và nhận byte đầu tiên (<strong>Time to First Byte</strong>, TTFB).</p>
 <pre tabindex="0"><code class="language-bash">curl -fsS -o /dev/null \
   -w 'DNS=%{time_namelookup}s connect=%{time_connect}s TLS=%{time_appconnect}s TTFB=%{time_starttransfer}s\n' \

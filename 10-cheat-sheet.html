@@ -153,7 +153,7 @@
 </tr>
 </tbody></table></div>
 </div></div><details>
-<summary>Tự kiểm · Đã xác thực service account. Còn phải kiểm gì trước khi đọc tệp?</summary><p>Kiểm tra service account có quyền truy cập từng directory trên đường dẫn và có quyền đọc file hay không.</p>
+<summary>Tự kiểm · Process chạy dưới một service account. Kernel kiểm tra gì khi mở file?</summary><p>Kernel dùng credentials của process để kiểm tra quyền đi qua từng directory trên đường dẫn và quyền đọc file đích.</p>
 </details></div></div><h2 id="nối-các-chủ-đề-qua-một-lần-đọc">Nối các chủ đề qua một lần đọc</h2>
 <p>Scheduler cấp CPU cho thread. Thread gọi <code>read</code> trên file descriptor đã mở để đọc. Nếu dữ liệu chưa có trong page cache, kernel có thể phải đọc từ thiết bị và thread chuyển sang blocked. Khi dữ liệu đến, kernel đánh thức thread. Thread trở lại runnable và chờ CPU để tiếp tục lệnh đọc. <a href="08-system-connections.html">Theo một request qua các thành phần của hệ điều hành</a></p>
 <h2 id="so-nhanh-theo-tình-huống">So nhanh theo tình huống</h2>

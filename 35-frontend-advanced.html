@@ -109,7 +109,8 @@ function describe&lt;T&gt;(state: Remote&lt;T&gt;): string {
     L --&gt; P["Paint"]
     P --&gt; M["Compositing"]
 </code></pre>
-<p>Khi đổi kích thước một phần tử, vị trí các phần tử xung quanh có thể phải tính lại. Khi trình duyệt còn dùng được kết quả của một bước, nó có thể bỏ qua việc tính lại bước đó. <a href="https://developer.chrome.com/docs/chromium/renderingng-architecture">Chromium · RenderingNG architecture</a></p>
+<p>Trình duyệt có thể dùng lại kết quả của các bước còn hợp lệ. Khi con trỏ đi qua nút, CSS <code>:hover</code> có thể làm trình duyệt vẽ lại màu nền mà vẫn giữ kích thước và vị trí cũ.</p>
+<p>Nếu CSS đổi chiều rộng nút và đẩy phần tử bên cạnh sang phải, trình duyệt phải tính lại phần layout bị ảnh hưởng. Cả hai thay đổi bằng CSS có thể xảy ra ngay cả khi React không render lại. <a href="https://developer.chrome.com/docs/chromium/renderingng-architecture">Chromium · RenderingNG architecture</a> · <a href="https://web.dev/articles/rendering-performance">Các bước hiển thị của trình duyệt</a></p>
 <details>
 <summary>English recap · Layout, paint and compositing</summary><p lang="en">Layout determines size and position. Paint determines what should be drawn and in what order. Compositing combines layers into a frame.</p></details><h2 id="04--react--từ-dữ-liệu-đến-giao-diện">04 · React · Từ dữ liệu đến giao diện</h2>
 <h3 id="react-làm-gì-khi-dữ-liệu-đổi">React làm gì khi dữ liệu đổi?</h3>
@@ -133,7 +134,8 @@ function Quantity({ itemName }) {
 <ol>
 <li><strong>Lần đầu.</strong> Trong <strong>render</strong>, React gọi <code>Checkout</code>, rồi gọi <code>Quantity</code> với <code>itemName</code> là <code>"Cà phê"</code>. <code>useState(1)</code> trả về số lượng ban đầu là <code>1</code>. <code>Quantity</code> trả về mô tả nút <code>Thêm Cà phê (1)</code>. Trong <strong>commit</strong>, React thêm nút vào DOM.</li>
 <li><strong>Khi bấm nút.</strong> Hàm <code>onClick</code> gọi <code>setCount(n =&gt; n + 1)</code> để yêu cầu cập nhật. React gọi lại <code>Quantity</code> với <code>count</code> mới là <code>2</code>. Kết quả render vẫn mô tả một nút ở cùng vị trí, lần này có chữ <code>Thêm Cà phê (2)</code>.</li>
-<li><strong>Khi hiện kết quả.</strong> Trong commit, React cập nhật chữ trên nút hiện có. Trình duyệt dùng DOM đã cập nhật để vẽ. Nếu React render lại và phần chữ vẫn giống trước, React có thể giữ nguyên phần DOM đó. <a href="https://react.dev/learn/render-and-commit">React · Render and Commit</a></li>
+<li><strong>Khi cập nhật DOM.</strong> Trong bước <em>commit</em>, React sửa phần chữ trên nút hiện có. Nếu component render lại mà vẫn mô tả đúng nội dung cũ, React có thể giữ nguyên phần DOM đó. <a href="https://react.dev/learn/render-and-commit">React · Render and Commit</a></li>
+<li><strong>Khi người dùng thấy số mới.</strong> Sau khi DOM đã đổi, trình duyệt còn phải tạo khung hình chứa chữ mới. Nếu chữ dài ra làm nút đổi kích thước, trình duyệt có thể phải tính lại layout rồi mới vẽ. Vì vậy, mốc React commit cho biết DOM đã được cập nhật, còn mốc hiển thị phải đọc ở phần xử lý khung hình của trình duyệt.</li>
 </ol>
 <details>
 <summary>Tự kiểm · Đã bấm một lần rồi đổi tên món, nút hiển thị gì?</summary><p>Giả sử <code>Checkout</code> đổi <code>itemName</code> thành <code>"Trà"</code>, giữ <code>Quantity</code> ở cùng vị trí và giữ nguyên <code>key</code>. Lần render tiếp theo đọc prop mới và state <code>count = 2</code>, nên nút hiển thị <code>Thêm Trà (2)</code>. React giữ state vì component vẫn có cùng danh tính trong cây giao diện. <a href="#react-identity--v%C3%AC-sao-state-%C4%91%C6%B0%E1%BB%A3c-gi%E1%BB%AF-ho%E1%BA%B7c-%C4%91%E1%BA%B7t-l%E1%BA%A1i">Khi nào React đặt lại state?</a></p>

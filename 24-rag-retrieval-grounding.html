@@ -26,6 +26,8 @@
 </ol>
 <p><strong>Dự đoán.</strong> Trong một bảng PDF, giá trị nằm ở hàng dữ liệu nhưng đơn vị nằm ở tiêu đề cột. Hãy thử hai cách chia đoạn rồi so tỷ lệ câu hỏi mà hệ thống tìm được cả giá trị lẫn đơn vị. <a href="https://arxiv.org/abs/2005.11401">RAG, Lewis và cộng sự</a></p>
 <h2 id="06--retrieval">06 · Retrieval</h2>
+<p>Khách có thể hỏi “Hạn trả hàng là bao lâu?” hoặc “Mua xong bao lâu thì còn được gửi lại?”. Tìm theo từ khóa ưu tiên đoạn chứa các từ trong câu hỏi. BM25 xét mức độ hiếm của từ trong kho, số lần từ xuất hiện trong đoạn và độ dài đoạn. Vì vậy một mã sản phẩm hiếm, nếu được giữ nguyên khi tách từ, có thể giúp tìm đúng đoạn. <a href="https://lucene.apache.org/core/9_12_2/core/org/apache/lucene/search/similarities/BM25Similarity.html">Apache Lucene · BM25Similarity</a></p>
+<p>Tìm theo nghĩa dùng bộ mã hóa (encoder) để biểu diễn câu hỏi và đoạn tài liệu bằng các vector gọi là <strong>embedding</strong>. Hệ thống so độ gần giữa các vector, chẳng hạn bằng cosine similarity. Hai cách hỏi trên có thể cho kết quả gần nhau dù dùng từ khác nhau. Đoạn quy định thời gian <strong>hoàn tiền</strong> cũng có thể đứng cao vì cùng nói về giao dịch trả hàng. Muốn xác nhận <strong>hạn trả hàng</strong>, vẫn phải đọc điều khoản trong đoạn tìm được. <a href="https://arxiv.org/abs/1908.10084">Sentence-BERT</a></p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -55,7 +57,8 @@
 <td>Chấm kỹ từng cặp câu hỏi và đoạn văn trên tập nhỏ sẽ tăng chi phí và độ trễ. Chỉ những nguồn đã vào tập này mới có thể được đẩy lên.</td>
 </tr>
 </tbody></table></div>
-<p>Lọc tài liệu theo quyền đọc và kiểm tra quyền lại ở nơi cung cấp dữ liệu. Với <strong>Approximate Nearest Neighbor (ANN)</strong>, recall phụ thuộc vào index, tham số tìm kiếm và filter. Đo recall với filter mà ứng dụng dùng cho từng tenant.</p>
+<p>Lọc tài liệu theo quyền đọc và kiểm tra quyền lại ở nơi cung cấp dữ liệu. <strong>Approximate Nearest Neighbor (ANN)</strong> tìm nhanh các vector gần câu hỏi nhưng có thể bỏ sót một số vector gần nhất. Muốn đo phần bị bỏ sót, so K kết quả ANN với K kết quả tính chính xác trên cùng tập tài liệu được phép đọc, cùng vector và cùng thước đo khoảng cách.</p>
+<p>Phép so đó kiểm tra <strong>chỉ mục</strong>. Muốn biết bước tìm kiếm có giúp trả lời câu hỏi hay không, hãy so kết quả với <strong>những đoạn thật sự chứa bằng chứng</strong>. Một đoạn có thể nằm trong K vector gần nhất mà vẫn trả lời nhầm câu hỏi.</p>
 <p>Nếu đổi embedding model, có thể tạo index mới bên cạnh index cũ. Nạp đủ dữ liệu, so kết quả trên cùng bộ câu hỏi, rồi mới chuyển traffic. <a href="https://arxiv.org/abs/1908.10084">Sentence-BERT</a> · <a href="https://github.com/pgvector/pgvector#filtering">pgvector và filtering</a></p>
 <p><strong>Tính tay.</strong> Đáp án cần hai nguồn A và B. Top 3 chứa A, X, Y. <code>Recall@3=1/2</code> và <code>Precision@3=1/3</code>. Nếu lấy thêm B ở vị trí 4, Recall@4 tăng thành 1 và Precision@4 thành 1/2. Tăng K có thể thêm bằng chứng, nhưng cũng tăng nhiễu, latency và context. Tập đánh giá có thể cần tách answerable, không đủ bằng chứng và không có quyền.</p>
 <h3 id="rrf--hợp-nhất-hai-danh-sách-tìm-kiếm">RRF · Hợp nhất hai danh sách tìm kiếm</h3>

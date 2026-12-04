@@ -11,10 +11,39 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a data-section href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/applied-ai.html">Applied AI</a></p><h1 id="applied-ai-trong-production--đánh-giá-độ-tin-cậy-và-chi-phí">Applied AI trong production · Đánh giá, độ tin cậy và chi phí</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p><strong>Buổi 5 phút.</strong> Hai hệ thống đều hoàn thành đúng 80% tác vụ. Hệ thống thứ nhất hay từ chối ngay cả khi có đủ bằng chứng. Hệ thống thứ hai hay trả lời khi thiếu căn cứ. Bạn sẽ chia câu hỏi thành những nhóm nào để so sánh?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#10--evaluation">10 · Evaluation</a></li><li><a href="#11--reliability-và-safety">11 · Reliability và safety</a></li><li><a href="#12--observability-và-cost">12 · Observability và cost</a></li></ul></details></nav>
-<p><strong>Ví dụ sáu câu.</strong> Giả sử có bốn câu có nguồn và hai câu thiếu nguồn. A trả đúng cả bốn câu có nguồn và dừng đúng một câu thiếu nguồn. B trả đúng ba câu có nguồn và dừng đúng cả hai câu thiếu nguồn. Cả hai đúng 5/6. A có một trả lời thiếu căn cứ. B có một lần dừng dù có câu trả lời.</p>
+<p>Hai hệ thống cùng xử lý đúng 5 trong 6 câu hỏi về chính sách. Bốn câu có đủ bằng chứng để trả lời. Hai câu thiếu bằng chứng và cần từ chối. A trả lời đúng cả bốn câu có nguồn nhưng đoán ở một câu thiếu nguồn. B từ chối đúng cả hai câu thiếu nguồn nhưng bỏ qua một câu có thể trả lời.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#10--evaluation">10 · Evaluation</a></li><li><a href="#11--reliability-và-safety">11 · Reliability và safety</a></li><li><a href="#12--observability-và-cost">12 · Observability và cost</a></li></ul></details></nav>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Câu hỏi đánh giá</th>
+<th align="right" scope="col">Mẫu số</th>
+<th align="right" scope="col">A</th>
+<th align="right" scope="col">B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Khi có đủ bằng chứng, hệ thống trả lời đúng bao nhiêu câu?</td>
+<td align="right">4 câu có nguồn</td>
+<td align="right">4/4</td>
+<td align="right">3/4</td>
+</tr>
+<tr>
+<td>Khi thiếu bằng chứng, hệ thống từ chối đúng bao nhiêu câu?</td>
+<td align="right">2 câu thiếu nguồn</td>
+<td align="right">1/2</td>
+<td align="right">2/2</td>
+</tr>
+<tr>
+<td>Bao nhiêu câu đạt yêu cầu của chính câu đó?</td>
+<td align="right">6 câu đã thử</td>
+<td align="right">5/6</td>
+<td align="right">5/6</td>
+</tr>
+</tbody></table></div>
 <p>Trước khi chọn, hãy cân nhắc hậu quả của mỗi lỗi. Với thông tin có ảnh hưởng lớn đến người dùng, một câu khẳng định sai có thể gây hại hơn việc chuyển câu hỏi cho nhân viên hỗ trợ. Nếu một ca để lộ tài liệu ngoài quyền đọc, hãy đánh giá riêng ca đó dù điểm trung bình cao. <a href="24-rag-retrieval-grounding.html">Lab nhỏ đo các lỗi riêng</a></p>
 <h2 id="10--evaluation">10 · Evaluation</h2>
+<p><strong>Groundedness</strong> đo mức độ các nhận định được nguồn hỗ trợ. Giả sử nguồn chỉ ghi “được trả hàng trong 30 ngày kể từ lúc giao”. Câu “Bạn có 30 ngày kể từ lúc giao và cửa hàng trả phí vận chuyển” chứa hai nhận định. Chỉ nhận định về thời hạn có căn cứ. Nếu hai nhận định có cùng trọng số, điểm groundedness là 1/2.</p>
+<p>Chấm riêng việc câu trả lời có giải quyết đúng câu hỏi hay không. Nếu khách hỏi ai trả phí vận chuyển, nhắc lại thời hạn 30 ngày có căn cứ nhưng chưa trả lời được điều khách hỏi. <a href="https://arxiv.org/abs/2309.15217">Ragas · Evaluating retrieval-augmented generation</a></p>
 <p>Với mỗi ca đánh giá, ghi câu hỏi, danh tính giả lập của người gửi, bằng chứng cần tìm và kết quả mong đợi. Nếu hệ thống trả lời sai, ghi lý do. Chọn cả câu thường gặp, câu thiếu căn cứ, yêu cầu vượt quyền và trường hợp người dùng gửi lại hoặc hủy yêu cầu.</p>
 <p>Lưu phiên bản kho tài liệu, chỉ mục, mô hình, chỉ dẫn và công cụ. Nếu một tác tử cho kết quả khác nhau qua các lượt chạy, hãy đo mức biến động và chấm theo kết quả thực sự đã lưu khi cần. <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Anthropic · Demystifying evals for AI agents</a></p>
 <div class="table-scroll" tabindex="0"><table>

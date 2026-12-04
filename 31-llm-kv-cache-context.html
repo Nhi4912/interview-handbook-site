@@ -15,7 +15,8 @@
 <p>Nếu phải chờ lâu mới thấy phần đầu câu trả lời nhưng sau đó chữ xuất hiện đều, hãy kiểm tra thời gian xếp hàng và xử lý đầu vào. Nếu chữ đầu tiên xuất hiện sớm nhưng phần còn lại đến chậm, hãy đo thời gian sinh từng token tiếp theo. Vẽ hai khoảng này trên trục thời gian trước khi tính bộ nhớ.</p>
 <h2 id="lượt-1--một-token-đi-qua-hai-pha">Lượt 1 · Một token đi qua hai pha</h2>
 <p>Trong Transformer chỉ có bộ giải mã, cơ chế causal attention cho phép mỗi vị trí xét chính nó và các vị trí trước đó. Ở mỗi tầng, mô hình tính các vector query, key và value cho mỗi token. Bước <strong>prefill</strong> xử lý đầu vào và tạo key, value (KV) cho những vị trí đó.</p>
-<p>Ở bước <strong>decode</strong>, mô hình tính KV cho token mới. Query của vị trí hiện tại dùng các key và value trong phạm vi attention. Bộ nhớ đệm giúp mô hình dùng lại KV của các token cũ. Khi phải xét nhiều vị trí hơn, phép tính attention vẫn tốn tài nguyên.</p>
+<p>Khi thêm token vào cuối chuỗi, các vị trí cũ không thể nhìn thấy token mới qua causal attention. Với cùng mô hình và phần đầu vào giữ nguyên, key và value ở những vị trí đó vẫn dùng được.</p>
+<p>Ở bước <strong>decode</strong>, mô hình tính query, key và value cho token mới. Query mới được so với các key để tính trọng số, rồi mô hình dùng các trọng số đó để kết hợp các value trong phạm vi attention. Vì mỗi query mới vẫn phải xét các key liên quan, chi phí attention còn phụ thuộc độ dài ngữ cảnh.</p>
 <p>Khi một yêu cầu kết thúc, hệ thống chạy mô hình quyết định giữ KV trong bao lâu và có cho yêu cầu sau dùng lại phần đầu chung (prefix) hay không. <a href="https://huggingface.co/docs/transformers/main/en/cache_explanation">Hugging Face cache explanation</a></p>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     P["Prompt đã token hóa"] --&gt;|"prefill tạo K và V theo layer"| K["KV của các vị trí đã thấy"]
@@ -49,6 +50,7 @@
 <td align="right">4 GiB</td>
 </tr>
 </tbody></table></div>
+<p>Vì sao công thức cộng số token đang giữ? Với các thông số trên, nếu hai yêu cầu đang giữ lần lượt 1.024 và 3.072 token thì tổng là 4.096 token, tương ứng <strong>512 MiB</strong> dữ liệu KV. Nếu mỗi yêu cầu có giới hạn 4.096 token, con số đó cho biết độ dài được phép. Lượng bộ nhớ hệ thống đã cấp phát còn tùy cách nó dành chỗ cho các token chưa sinh.</p>
 <p>Bảng chỉ tính phần dữ liệu KV. Bộ nhớ thực tế còn chứa trọng số, giá trị trung gian, phần đệm và thông tin quản lý cache. Cách cấp phát và phân dữ liệu giữa các thiết bị cũng ảnh hưởng kết quả. Phải điều chỉnh phép tính nếu mô hình chỉ xét một cửa sổ trượt, lượng tử hóa hoặc nén KV, hay chia sẻ prefix. PagedAttention quản lý cache theo khối để giảm phần cấp phát bị lãng phí và cho phép chia sẻ trong một số trường hợp. <a href="https://arxiv.org/abs/2309.06180">PagedAttention</a></p>
 <details>
 <summary>Tự thử · Giảm KV heads từ 8 xuống 4, giữ mọi giả định khác</summary><p>Bộ nhớ KV payload giảm một nửa. Một request 4.096 tokens còn khoảng 256 MiB. Đây là so sánh giả định giữa hai cấu hình, còn chất lượng và hiệu năng thực cần benchmark.</p>

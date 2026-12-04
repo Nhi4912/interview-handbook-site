@@ -17,17 +17,33 @@
 <p>Mai đăng nhập vào cửa hàng A và yêu cầu xem đơn 42 của cửa hàng B. Session hợp lệ giúp API xác nhận người gửi request là Mai. Trước khi trả dữ liệu, API phải kiểm tra Mai có quyền đọc chính đơn 42 hay không. Đây là <strong>object-level authorization</strong>.</p>
 <p>Máy chủ lấy danh tính từ phiên đã xác minh, kiểm tra người dùng thuộc cửa hàng nào rồi tìm đơn trong phạm vi được phép.</p>
 <p>Thử cả ba trường hợp: thành viên xem đơn của cửa hàng mình, người cùng đăng nhập nhưng thuộc cửa hàng khác và người chưa đăng nhập. Nếu dữ liệu còn được trả qua cache hoặc qua luồng sự kiện, cũng cần kiểm thử các đường này. <a href="14-networking.html">Cơ chế HTTP</a></p>
-<ul>
-<li><p><strong>Authentication</strong> xác minh bên gọi là ai. <strong>Authorization</strong> kiểm tra người đó có quyền thực hiện hành động cụ thể trên tài nguyên đang yêu cầu hay không. Với mỗi yêu cầu xem đơn, máy chủ xác minh phiên hoặc token rồi giới hạn truy vấn theo cửa hàng và quyền của người gọi.</p>
-</li>
-<li><p><strong>OAuth</strong> cho phép ủy quyền truy cập. <strong>OpenID Connect</strong> bổ sung cơ chế xác nhận danh tính trên nền OAuth. <strong>JWT</strong> là một định dạng token.</p>
-<p>Khi API chấp nhận JWT có chữ ký, nó phải kiểm tra theo quy định của bên phát hành, gồm chữ ký, thuật toán được phép, bên phát hành (<em>issuer</em>), bên nhận (<em>audience</em>), thời hạn và các ràng buộc liên quan. Sau khi xác minh token, API vẫn phải kiểm tra quyền đối với đơn.</p>
-</li>
-<li><p><strong>Hashing</strong> tạo một giá trị băm một chiều. Khi lưu mật khẩu, dùng hàm băm dành cho mật khẩu với salt và mức chi phí tính toán phù hợp.</p>
-<p><strong>Encryption</strong> cho phép bên có khóa giải mã đọc nội dung bí mật. <strong>Signing</strong> cho bên nhận kiểm tra nguồn và tính toàn vẹn của dữ liệu. Muốn giữ bí mật nội dung JWT, cần dùng cơ chế mã hóa phù hợp.</p>
-</li>
-</ul>
-<p>Nguồn về giao thức và dữ liệu. <a href="https://www.rfc-editor.org/rfc/rfc6749.html">OAuth 2.0 RFC 6749</a> · <a href="https://www.rfc-editor.org/rfc/rfc9700.html">OAuth Security BCP RFC 9700</a> · <a href="https://openid.net/specs/openid-connect-core-1_0.html">OpenID Connect Core</a> · <a href="https://www.rfc-editor.org/rfc/rfc8725.html">JWT BCP RFC 8725</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage</a></p>
+<h3 id="session-access-token-và-id-token-dùng-ở-đâu">Session, access token và ID token dùng ở đâu?</h3>
+<p><strong>Authentication</strong> xác minh bên gọi là ai. <strong>Authorization</strong> kiểm tra bên đó có quyền thực hiện một thao tác trên tài nguyên cụ thể hay không. Cookie, session và token xuất hiện ở các bước khác nhau.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Khái niệm</th>
+<th scope="col">Bên dùng và mục đích</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Session ID</strong></td>
+<td>Trong mô hình session lưu ở server, browser có thể gửi ID trong cookie. Server dùng ID để tìm phiên đăng nhập còn hiệu lực.</td>
+</tr>
+<tr>
+<td><strong>Access token</strong></td>
+<td>Client dùng token để gọi API được bảo vệ. API kiểm tra token và quyền áp dụng cho thao tác.</td>
+</tr>
+<tr>
+<td><strong>ID token</strong></td>
+<td>Trong OpenID Connect, client nhận thông tin về lần xác thực người dùng. API chỉ nên chấp nhận loại token được thiết kế cho API đó.</td>
+</tr>
+</tbody></table></div>
+<p><strong>OAuth</strong> cho phép ủy quyền truy cập. <strong>OpenID Connect</strong> bổ sung authentication trên nền OAuth. <strong>JWT</strong> là một định dạng mang dữ liệu. Access token có thể dùng JWT hoặc là một giá trị mà API cần tra cứu. <a href="https://www.rfc-editor.org/rfc/rfc6749.html#section-1.4">OAuth 2.0 RFC 6749</a> · <a href="https://www.rfc-editor.org/rfc/rfc9700.html">OAuth Security BCP RFC 9700</a> · <a href="https://openid.net/specs/openid-connect-core-1_0.html#IDToken">OpenID Connect Core</a></p>
+<p>Giả sử Orders API nhận access token hợp lệ cho Mai với quyền đọc đơn. Khi nhận <code>GET /orders/42</code>, API còn phải kiểm tra Mai có quyền đọc chính đơn 42.</p>
+<p>Khi API nhận JWT có chữ ký, nó cần kiểm tra chữ ký, thuật toán được phép, <strong>issuer</strong>, <strong>audience</strong>, thời hạn và các ràng buộc của loại token dự kiến. <a href="https://www.rfc-editor.org/rfc/rfc8725.html">JWT BCP RFC 8725</a></p>
+<h3 id="hashing-encryption-và-signing-bảo-vệ-điều-gì">Hashing, encryption và signing bảo vệ điều gì?</h3>
+<p><strong>Hashing</strong> tạo giá trị băm một chiều. Khi lưu mật khẩu, dùng hàm băm dành cho mật khẩu với salt và chi phí tính toán phù hợp. <strong>Encryption</strong> cho phép bên có khóa giải mã đọc nội dung bí mật. <strong>Signing</strong> giúp kiểm tra nguồn và tính toàn vẹn. Người nhận có thể đọc nội dung của JWT chỉ được ký. Muốn giữ nội dung bí mật, cần mã hóa. <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage</a> · <a href="https://www.rfc-editor.org/rfc/rfc7519.html">RFC 7519 · JWT</a></p>
 <h2 id="nhìn-nơi-dữ-liệu-đổi-vai-trò">Nhìn nơi dữ liệu đổi vai trò</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>

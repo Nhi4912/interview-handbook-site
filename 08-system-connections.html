@@ -85,7 +85,38 @@
 <td>Cho writer reopen theo cơ chế rotate rồi kiểm tra lại allocated space</td>
 </tr>
 </tbody></table></div>
-<p>Các percentile của từng bước có thể đến từ các requests khác nhau. Trace/span của cùng request giúp xác định critical path và bước nào cộng vào tail latency. Đo cùng tải và cùng cửa sổ khi so trước/sau.</p>
+<h3 id="vì-sao-không-cộng-p99-của-các-bước">Vì sao không cộng p99 của các bước?</h3>
+<p><strong>p99</strong> là một ngưỡng trong tập giá trị đã đo. Với 100 request, nếu dùng quy tắc <em>nearest rank</em>, sắp thời gian từ ngắn đến dài rồi lấy giá trị thứ 99. Trong ví dụ này, ít nhất 99 request hoàn thành trong thời gian bằng hoặc thấp hơn ngưỡng.</p>
+<p>Giả sử hai bước chạy nối tiếp trong 100 request. Mỗi dòng sau ghi một nhóm request có cùng thời gian.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th align="right" scope="col">Số request</th>
+<th align="right" scope="col">Chờ CPU</th>
+<th align="right" scope="col">Chờ storage</th>
+<th align="right" scope="col">Tổng hai bước</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">96</td>
+<td align="right">10 ms</td>
+<td align="right">10 ms</td>
+<td align="right">20 ms</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td align="right">100 ms</td>
+<td align="right">10 ms</td>
+<td align="right">110 ms</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td align="right">10 ms</td>
+<td align="right">100 ms</td>
+<td align="right">110 ms</td>
+</tr>
+</tbody></table></div>
+<p>p99 chờ CPU và p99 chờ storage đều là 100 ms. p99 của tổng là <strong>110 ms</strong> vì hai nhóm chậm là các request khác nhau. Dùng <strong>trace</strong> để theo một request và <strong>span</strong> để đo từng bước. Nếu các bước chạy song song, xem chuỗi phụ thuộc nào quyết định lúc request hoàn tất. Khi so trước và sau một thay đổi, dùng cùng loại tải và khoảng đo tương đương. <a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE · Latency and percentiles</a></p>
 <h2 id="bài-tập-senior">Bài tập Senior</h2>
 <ol>
 <li>Vẽ state machine cho order gồm receive, reserve, durable commit, ACK và recovery. Với từng cạnh, hỏi điều gì xảy ra khi process crash.</li>

@@ -14,9 +14,33 @@
 <p>Một khách nhận hai email cho cùng một lần gia hạn. Hãy lần ngược từ email về worker, thông điệp trong hàng đợi và giao dịch gia hạn. Ở mỗi bước, cần bằng chứng nào để biết việc gì đã xảy ra hai lần? Bài này nối <a href="14-networking.html">network</a>, <a href="21-postgresql-transactions-lab.html">transaction</a> và <a href="39-subscription-saas.html">Subscription SaaS</a>.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--yêu-cầu-quyết-định-thiết-kế">1 · Yêu cầu quyết định thiết kế</a></li><li><a href="#2--đường-đồng-bộ-cache-và-dữ-liệu">2 · Đường đồng bộ, cache và dữ liệu</a></li><li><a href="#3--queue-nhất-quán-và-quyền-sở-hữu-công-việc">3 · Queue, nhất quán và quyền sở hữu công việc</a></li><li><a href="#4--reliability-và-release">4 · Reliability và release</a></li></ul></details></nav>
 <h2 id="1--yêu-cầu-quyết-định-thiết-kế">1 · Yêu cầu quyết định thiết kế</h2>
 <p>Khi thiết kế hệ thống notification, xác định yêu cầu trước khi chọn API, queue hay database. OTP cần đến trước khi mã hết hạn. Weekly digest có thể chờ lâu hơn. Email marketing phải kiểm tra consent và unsubscribe. Mỗi loại thông báo cần quy tắc gửi, retry và lưu dữ liệu riêng.</p>
-<p>Ghi lại user flow trong phạm vi thiết kế, số request trung bình và lúc cao điểm, dung lượng dữ liệu, độ trễ chấp nhận được và cách hệ thống cần xử lý lỗi.</p>
-<p>Gửi cho 100.000 người trong 10 phút cần trung bình khoảng 167 lượt gửi mỗi giây. Lưu lượng tăng đột ngột hoặc nhiều lượt retry có thể làm tốc độ cần thiết cao hơn.</p>
-<p>Nếu hệ thống xử lý đều 100 lượt mỗi giây và luôn có việc chờ, trong 10 phút nó chỉ gửi được 60.000 thông báo. Khi 100.000 yêu cầu đến đều trong khoảng đó, cuối kỳ còn khoảng 40.000 lượt chờ. Từ con số này mới tính dung lượng hàng đợi, số worker và khi nào phải tăng công suất.</p>
+<p>Ghi lại luồng người dùng trong phạm vi thiết kế, tốc độ yêu cầu đến lúc bình thường và lúc cao điểm, lượng dữ liệu cần giữ, độ trễ chấp nhận được và cách xử lý lỗi. Khi tính cho hệ thống gửi thư, chốt trước mốc hoàn thành, chẳng hạn lúc nhà cung cấp xác nhận đã nhận yêu cầu gửi.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Đại lượng</th>
+<th scope="col">Câu hỏi cần trả lời</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Tốc độ đến (arrival rate)</strong></td>
+<td>Mỗi giây có bao nhiêu thông báo mới được đưa vào hàng đợi?</td>
+</tr>
+<tr>
+<td><strong>Throughput</strong></td>
+<td>Mỗi giây có bao nhiêu thông báo hoàn thành theo mốc đã chọn? Đếm riêng số lần thử để thấy retry tốn bao nhiêu công.</td>
+</tr>
+<tr>
+<td><strong>Latency</strong></td>
+<td>Một thông báo mất bao lâu từ lúc vào hàng đợi đến lúc đạt mốc hoàn thành? Thời gian này gồm cả phần chờ và phần xử lý.</td>
+</tr>
+<tr>
+<td><strong>Công suất (capacity)</strong></td>
+<td>Với cấu hình và loại tải đang xét, hệ thống chịu được tốc độ đến nào trong khi vẫn giữ mục tiêu về độ trễ và tỷ lệ lỗi?</td>
+</tr>
+</tbody></table></div>
+<p>Gửi cho 100.000 người trong 10 phút cần hoàn thành trung bình khoảng 167 thông báo mỗi giây. Giả sử việc đến đều trong 600 giây, hàng đợi giữ đủ việc và hệ thống hoàn thành đều 100 thông báo mỗi giây. Sau 10 phút, 60.000 thông báo đã hoàn thành và còn khoảng 40.000 thông báo chưa xong.</p>
+<p>Nếu tốc độ hoàn thành vẫn là 100 mỗi giây, việc đến cuối cửa sổ có thể phải đợi thêm nhiều phút. Throughput giữ nguyên trong khi latency tăng do việc dồn lại. Hàng đợi có thể chứa phần việc dư, còn để kịp hạn cần tăng công suất hoặc đổi yêu cầu. <a href="https://sre.google/sre-book/monitoring-distributed-systems/#the-four-golden-signals">Google SRE · The Four Golden Signals</a> · <a href="https://sre.google/sre-book/handling-overload/#the-pitfalls-of-queries-per-second">Google SRE · Handling Overload</a></p>
 <h2 id="2--đường-đồng-bộ-cache-và-dữ-liệu">2 · Đường đồng bộ, cache và dữ liệu</h2>
 <h3 id="một-người-xem-trạng-thái-đổi-plan">Một người xem trạng thái đổi plan</h3>
 <p>Trang tài khoản gọi <code>GET /organizations/org-42/subscription</code>. API cần quy định rõ nhận dữ liệu gì, trả kết quả gì và báo các lỗi nào. Máy chủ xác định tổ chức từ đường dẫn, kiểm tra người dùng có phải thành viên rồi trả thông tin thuê bao cùng số phiên bản (<em>revision</em>). Giao diện có thể dùng số phiên bản để nhận ra dữ liệu cũ.</p>
@@ -25,11 +49,14 @@
 <p>Cơ sở dữ liệu quan hệ phù hợp cho bước đầu. Trong cùng giao dịch, ứng dụng có thể ghi gói mới, số phiên bản và sự kiện cần chuyển đi vào bảng outbox.</p>
 <p>Catalog công khai có thể cache ở CDN theo version. Với trạng thái riêng, tính đúng key và chính sách truy cập trước khi dùng shared cache. Các store khác có thể phục vụ một access pattern cụ thể, chẳng hạn search index cho truy vấn văn bản. <a href="15-database.html">Database · từ ERD đến query</a></p>
 <h3 id="request-đi-qua-những-lớp-nào">Request đi qua những lớp nào?</h3>
+<p><strong>Service</strong> cung cấp một chức năng qua giao diện đã định, chẳng hạn API thuê bao. Một <strong>service instance</strong> là một bản đang chạy của ứng dụng phục vụ API đó. Nếu chạy nhiều bản để chia việc, mỗi bản là một <strong>app replica</strong>. Client gọi cùng một địa chỉ, còn <strong>load balancer</strong> chuyển từng yêu cầu đến một instance đủ điều kiện nhận việc. <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Kubernetes · Deployments</a> · <a href="https://kubernetes.io/docs/concepts/services-networking/service/">Kubernetes · Service</a></p>
+<p>Hai app replica có thể cùng dùng một DB. <strong>Database replica</strong> giữ bản sao dữ liệu và có thể chưa nhận kịp bản ghi mới nhất. Ví dụ sau phần cache cho thấy client có thể gặp gì khi đọc từ bản sao ngay sau khi ghi.</p>
 <ol>
 <li>Trình duyệt có thể đọc plan catalog từ CDN. Nếu cache miss, edge đi tới origin theo policy. Các dữ liệu áp dụng chung phải được phân biệt với dữ liệu theo tenant.</li>
-<li>Load balancer chọn backend đang sẵn sàng. Từng replica app có thể xử lý request vì trạng thái nghiệp vụ ở DB. Health check và draining bảo vệ lúc thay phiên bản. <a href="14-networking.html">Proxy, CDN và pool</a></li>
-<li>API truy cập DB theo truy vấn đã xác định. Trước khi tăng CPU/RAM cho node hiện tại (scale up) hoặc thêm replicas app (scale out), xem pool, số hàng query, network và các đường ghi. Tăng app replicas có thể làm DB quá tải nếu mỗi replica tạo thêm connections.</li>
+<li>Load balancer chọn một instance đang sẵn sàng. Trong thiết kế này, mỗi instance có thể xử lý cùng loại request vì chúng đọc trạng thái nghiệp vụ từ DB. Khi thay phiên bản, ngừng chuyển việc mới tới instance sắp tắt và cho việc đang chạy thời gian hoàn tất. Đó là <strong>draining</strong>. <a href="14-networking.html">Proxy, CDN và pool</a></li>
+<li>API truy vấn DB. <strong>Scale up</strong> tăng CPU hoặc RAM cho máy hiện tại. <strong>Scale out</strong> thêm app replica để chia việc. Tìm tầng đang giới hạn tốc độ trước khi chọn. Nếu mỗi replica mở thêm kết nối qua connection pool của mình, việc tăng app replica có thể làm DB quá tải.</li>
 </ol>
+<p>Trở lại ví dụ gửi thư. Nếu hai worker replica mỗi bản xử lý được 100 lượt thử mỗi giây, còn nhà cung cấp chỉ nhận 150 lượt mỗi giây, toàn luồng có giới hạn trên là 150 lượt được nhận mỗi giây. Thêm worker vẫn chưa đủ để đạt mục tiêu trung bình 167 thông báo mỗi giây. Kiểm quota nhà cung cấp trước khi tăng số worker.</p>
 <p>Với <strong>cache-aside</strong>, ứng dụng tra cache trước. Khi thiếu dữ liệu, nó đọc DB rồi lưu kết quả vào cache. TTL giới hạn thời gian giữ bản đã lưu.</p>
 <p>Nếu nhiều yêu cầu cùng hỏi một khóa chưa có, tất cả có thể dồn xuống DB. Nếu một yêu cầu đang đọc dữ liệu cũ trong lúc yêu cầu khác ghi dữ liệu mới, bản cũ có thể quay lại cache.</p>
 <p>Tùy mức độ cập nhật mà màn hình cần, hãy gom các lần đọc trùng khóa, kiểm phiên bản hoặc quy định lúc nào phải xóa bản lưu.</p>

@@ -8,7 +8,7 @@
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
-<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a aria-current="page" href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a aria-current="page" href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a href="36-dsa-interview.html">DSA</a></li><li><a href="37-system-design.html">System Design</a></li><li><a href="40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <h1 id="networking--từ-url-tới-api">Networking · Từ URL tới API</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
 <p>Bạn mở <code>https://orders.example.com/orders/42</code>. Browser đóng vai <strong>client</strong>, tức bên gửi yêu cầu. <strong>Server</strong> nhận yêu cầu đọc đơn 42 và trả kết quả. <strong>Networking</strong> giải thích cách hai bên tìm thấy nhau và chuyển dữ liệu qua mạng.</p>
@@ -24,11 +24,12 @@
 <h2 id="mục-lục-môn">Mục lục môn</h2>
 <ol>
 <li><a href="#1--network-basics">Network basics</a> · IP và MAC giúp đi đến đích qua từng chặng như thế nào?</li>
-<li><a href="#2--transport">Transport</a> · Port đưa dữ liệu vào ứng dụng nào? TCP, UDP và QUIC khác nhau ở đâu?</li>
+<li><a href="#2--transport">Transport</a> · Port đưa dữ liệu vào ứng dụng nào? TCP, UDP và QUIC khác nhau ở đâu? <a href="#rtt-bandwidth-v%C3%A0-throughput-%C4%91o-g%C3%AC">RTT, bandwidth và throughput</a>.</li>
 <li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Browser tìm server, xác thực kết nối và đọc đơn 42 như thế nào?</li>
 <li><a href="#4--web-communication">Web communication</a> · Lấy dữ liệu một lần hay tiếp tục nhận cập nhật?</li>
 <li><a href="#5--proxy-load-balancing-cdn-v%C3%A0-cors">Hạ tầng mạng</a> · CDN, proxy và load balancer làm gì? CORS được kiểm tra ở đâu?</li>
 </ol>
+<p><a href="#%C4%91%E1%BB%8Dc-c%C3%A1c-m%E1%BB%91c-c%E1%BB%A7a-m%E1%BB%99t-https-request">Bài thực hành đo DNS, TLS và TTFB</a></p>
 <h2 id="1--network-basics">1 · Network basics</h2>
 <p>Khi đã có địa chỉ IP của server, máy gửi vẫn phải chọn thiết bị nào nhận dữ liệu ở chặng đầu tiên.</p>
 <h3 id="packet-đến-đích-qua-từng-chặng">Packet đến đích qua từng chặng</h3>
@@ -155,6 +156,28 @@
 </tbody></table></div>
 <p>Trong mô hình này, bên gửi dùng giới hạn nhỏ hơn, tức <code>min(rwnd, cwnd)</code>. Giả sử <code>rwnd = 12 KiB</code>, <code>cwnd = 32 KiB</code> và có <code>8 KiB</code> đang chờ ACK. Bên gửi có thể gửi thêm <strong>4 KiB</strong>. Nếu <code>rwnd</code> tăng lên <code>48 KiB</code> còn <code>cwnd</code> giữ nguyên, <code>cwnd</code> trở thành giới hạn ở mức <code>32 KiB</code>.</p>
 <p>Nếu ứng dụng bên nhận đọc socket chậm, receive buffer có thể đầy dần và <code>rwnd</code> giảm. Nếu đường truyền có dấu hiệu nghẽn, thuật toán congestion control có thể giảm <code>cwnd</code>. Khi nghi TCP phải chờ, kiểm tra window nào đang giới hạn bên gửi. <a href="https://www.rfc-editor.org/rfc/rfc5681.html#section-2">RFC 5681 · Congestion control</a> · <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.8.6">RFC 9293 · Managing the Window</a> · <a href="https://github.com/Nhi4912/interview-2025/blob/a630ea6111981453c98df76510492ad2cc5f698b/docs/be-track/02-backend-knowledge/06-networking-go.md">interview-2025 · Networking và Go</a></p>
+<h3 id="rtt-bandwidth-và-throughput-đo-gì">RTT, bandwidth và throughput đo gì?</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Số đo</th>
+<th scope="col">Ý nghĩa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>RTT</strong>, Round-Trip Time</td>
+<td>Thời gian cho một lượt đi và về. Với TCP, có thể ước tính từ lúc gửi segment đến lúc nhận ACK tương ứng.</td>
+</tr>
+<tr>
+<td><strong>Bandwidth</strong></td>
+<td>Khả năng truyền dữ liệu của liên kết trong một giây, thường tính bằng bit/s. Khi đi qua nhiều liên kết, chặng hẹp nhất giới hạn khả năng truyền của đường đi.</td>
+</tr>
+<tr>
+<td><strong>Throughput</strong></td>
+<td>Lượng dữ liệu thực tế truyền được trong một giây ở phép đo đang xét. Nếu chỉ đếm dữ liệu hữu ích của ứng dụng, số đo đó gọi là <strong>goodput</strong>.</td>
+</tr>
+</tbody></table></div>
+<p>Giả sử hai đường mạng cùng truyền dữ liệu ứng dụng ở <strong>8 MiB/s</strong> sau khi response bắt đầu. Tải phần body <strong>1 MiB</strong> mất khoảng <strong>125 ms</strong> ở cả hai đường nếu tốc độ đó giữ ổn định. Một đường có RTT cao hơn vẫn có thể làm bước thiết lập kết nối hoặc thời gian chờ byte đầu dài hơn. <a href="https://www.rfc-editor.org/rfc/rfc6349.html#section-3.2">RFC 6349 · RTT và bottleneck bandwidth</a></p>
 <h3 id="vì-sao-tcp-gửi-lại-và-api-thử-lại-là-hai-chuyện-khác-nhau">Vì sao TCP gửi lại và API thử lại là hai chuyện khác nhau?</h3>
 <p><strong>Ở đường truyền.</strong> Nếu một đoạn dữ liệu mất trên đường đi, TCP có thể gửi lại đoạn đó. Bên nhận ghép các byte theo thứ tự. Ứng dụng vẫn đọc một luồng byte.</p>
 <p><strong>Ở ứng dụng.</strong> Nếu hết thời gian chờ rồi gửi lại <code>POST /orders</code>, trình duyệt đã tạo một yêu cầu HTTP khác. Database có thể đã lưu đơn từ yêu cầu đầu. Lúc này API cần nhận ra <strong>cùng một thao tác</strong> để trả kết quả cũ, chẳng hạn dùng mã thao tác đã lưu cùng đơn. <a href="49-checkout-evidence.html#1--v%C3%AC-sao-giao-di%E1%BB%87n-ch%E1%BB%9D-h%E1%BA%BFt-gi%E1%BB%9D-d%C3%B9-%C4%91%C6%A1n-%C4%91%C3%A3-c%C3%B3">Xem timeline chờ phản hồi và thử lại</a></p>
@@ -265,28 +288,6 @@ Accept: application/json
 <details>
 <summary>Nhớ lại · Browser báo CORS, server đã nhận POST chưa?</summary><p>Nếu preflight thất bại, trình duyệt có thể dừng trước khi gửi POST. Nếu POST đã tới máy chủ, ứng dụng có thể đã tạo đơn dù CORS chặn JavaScript đọc phản hồi. Xem thẻ Network và trace của cùng request ID, rồi kiểm tra đơn đã tồn tại chưa trước khi gửi lại.</p>
 </details><h2 id="thử-một-biến-thể">Thử một biến thể</h2>
-<h3 id="rtt-bandwidth-và-throughput-đo-gì">RTT, bandwidth và throughput đo gì?</h3>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Số đo</th>
-<th scope="col">Ý nghĩa</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><strong>RTT</strong>, Round-Trip Time</td>
-<td>Thời gian cho một lượt đi và về. Với TCP, có thể ước tính từ lúc gửi segment đến lúc nhận ACK tương ứng.</td>
-</tr>
-<tr>
-<td><strong>Bandwidth</strong></td>
-<td>Khả năng truyền dữ liệu của liên kết trong một giây, thường tính bằng bit/s. Khi đi qua nhiều liên kết, chặng hẹp nhất giới hạn khả năng truyền của đường đi.</td>
-</tr>
-<tr>
-<td><strong>Throughput</strong></td>
-<td>Lượng dữ liệu thực tế truyền được trong một giây ở phép đo đang xét. Nếu chỉ đếm dữ liệu hữu ích của ứng dụng, số đo đó gọi là <strong>goodput</strong>.</td>
-</tr>
-</tbody></table></div>
-<p>Giả sử hai đường mạng cùng truyền dữ liệu ứng dụng ở <strong>8 MiB/s</strong> sau khi response bắt đầu. Tải phần body <strong>1 MiB</strong> mất khoảng <strong>125 ms</strong> ở cả hai đường nếu tốc độ đó giữ ổn định. Một đường có RTT cao hơn vẫn có thể làm bước thiết lập kết nối hoặc thời gian chờ byte đầu dài hơn. <a href="https://www.rfc-editor.org/rfc/rfc6349.html#section-3.2">RFC 6349 · RTT và bottleneck bandwidth</a></p>
 <h3 id="đọc-các-mốc-của-một-https-request">Đọc các mốc của một HTTPS request</h3>
 <p>Dùng <code>curl</code> với endpoint học tập công khai để ghi bốn mốc từ đầu lần gọi. Với một kết nối HTTPS qua TCP trực tiếp, bốn mốc lần lượt đo thời điểm tra tên xong, kết nối TCP xong, thiết lập TLS xong và nhận byte đầu tiên (<strong>Time to First Byte</strong>, TTFB).</p>
 <pre tabindex="0"><code class="language-bash">curl -fsS -o /dev/null \

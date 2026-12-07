@@ -8,7 +8,7 @@
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="../index.html">Interview Handbook</a><a href="../search.html">Tìm bài</a></div></header>
 <div class="shell">
-<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="operating-systems.html">Hệ điều hành</a></li><li><a href="../14-networking.html">Networking</a></li><li><a aria-current="page" href="applied-ai.html">Applied AI</a></li><li><a href="react-product.html">React và Product</a></li><li><a href="backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="../42-study-program.html">Mục lục chương trình</a></li><li><a href="../46-science-of-learning.html">Cách học</a></li><li><a href="../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="operating-systems.html">Hệ điều hành</a></li><li><a href="../14-networking.html">Networking</a></li><li><a aria-current="page" href="applied-ai.html">Applied AI</a></li><li><a href="react-product.html">React và Product</a></li><li><a href="backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a href="../36-dsa-interview.html">DSA</a></li><li><a href="../37-system-design.html">System Design</a></li><li><a href="../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../42-study-program.html">Mục lục chương trình</a></li><li><a href="../46-science-of-learning.html">Cách học</a></li><li><a href="../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <h1 id="applied-ai-engineering">Applied AI Engineering</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
 <p>Trong môn Applied AI, bạn dùng một mô hình đã huấn luyện để xây dựng ứng dụng. Hãy bắt đầu bằng hai câu hỏi: ứng dụng gửi gì cho mô hình và cần kiểm tra gì khi nhận câu trả lời? Các bài sau đi tiếp đến việc tìm nguồn, gọi công cụ và đánh giá chất lượng.</p>
@@ -29,7 +29,12 @@
 <li><a href="../26-ai-production.html#11--reliability-v%C3%A0-safety">Reliability và safety</a> · Giới hạn quyền và xử lý lỗi.</li>
 <li><a href="../26-ai-production.html#12--observability-v%C3%A0-cost">Observability và chi phí</a> · Theo dõi độ trễ, lỗi và chi phí cho mỗi tác vụ hoàn thành đúng yêu cầu.</li>
 </ol>
-<p><a href="../22-applied-ai-start.html">Thực hành qua một ứng dụng hỏi đáp</a> · <a href="../27-ai-retrieval-lab.py" download="">Lab tìm tài liệu</a> · <a href="../31-llm-kv-cache-context.html">Đọc sâu về KV cache</a> · <a href="../44-agent-control-plane.html">Đọc sâu về phục hồi workflow</a></p>
+<h2 id="thực-hành-và-đọc-sâu">Thực hành và đọc sâu</h2>
+<ul>
+<li>Sau bài Retrieval, dùng <a href="../22-applied-ai-start.html">tình huống trợ lý trả lời chính sách</a> để lần theo lỗi rồi chạy <a href="../27-ai-retrieval-lab.py" download="">lab tìm tài liệu</a>.</li>
+<li>Sau bài LLM inference, xem <a href="../31-llm-kv-cache-context.html">KV cache</a> để tính bộ nhớ mà một lượt sinh dùng.</li>
+<li>Sau bài Workflow, đọc <a href="../44-agent-control-plane.html">cách khôi phục khi worker dừng</a> để phân biệt quyền xử lý với kết quả ở hệ thống đích.</li>
+</ul>
 
 </section><section class="lesson-panel" id="phong-van"><h2 id="luyện-phỏng-vấn-applied-ai">Luyện phỏng vấn Applied AI</h2>
 <p>Thử trả lời trong 30 giây. Trợ lý vừa trả lời sai một câu về chính sách. Làm sao biết ứng dụng đã tìm nhầm tài liệu hay mô hình đã đọc đúng tài liệu mà vẫn trả lời sai? Thử lại với một dữ kiện mới: nguồn đúng đứng thứ tư, còn ứng dụng chỉ gửi ba nguồn đầu.</p>

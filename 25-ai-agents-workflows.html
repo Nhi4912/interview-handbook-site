@@ -4,11 +4,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Agents và Durable Workflows · Interview Handbook</title>
 <link rel="stylesheet" href="assets/style.css">
-<script src="assets/study.js" defer></script></head><body>
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
-<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a data-section href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a data-section href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a href="36-dsa-interview.html">DSA</a></li><li><a href="37-system-design.html">System Design</a></li><li><a href="40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/applied-ai.html">Applied AI</a></p><h1 id="agents-và-durable-workflows">Agents và Durable Workflows</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
 <p><strong>Buổi 5 phút.</strong> Tiến trình xử lý (worker) gửi lệnh xuất bản rồi mất kết nối trước khi lưu mốc tiến độ (checkpoint). Khi chạy tiếp, worker cần kiểm tra điều gì đầu tiên? Thử trả lời rồi xem <a href="#09--durable-workflow">durable workflow</a>.</p>
@@ -48,7 +48,15 @@
 <pre tabindex="0"><code class="language-text">Draft → Validate evidence → Await review(v3) → Approved(v3) → Publish → Done
           └→ Need evidence                 └→ Rejected
 </code></pre>
-<p>Lưu đủ thông tin để một worker khác biết phải tiếp tục từ đâu. Quyết định duyệt gắn với <strong>phiên bản bản nháp, người duyệt, thao tác và phạm vi</strong>. Nếu bản nháp thay đổi, kiểm tra quy định và xin duyệt lại khi cần.</p>
+<p><strong>Checkpoint</strong> là trạng thái đã lưu để worker có thể tiếp tục sau khi dừng. Ví dụ, checkpoint ghi bản v3 đã được duyệt và lần xuất bản dùng operation ID <code>P42</code>. Quyết định duyệt gắn với <strong>phiên bản bản nháp, người duyệt, thao tác và phạm vi</strong>. Nếu bản nháp thay đổi, kiểm tra quy định và xin duyệt lại khi cần.</p>
+<p><strong>Side effect</strong> là thay đổi thực sự ở hệ thống đích, chẳng hạn bản v3 đã được xuất bản. Nếu worker dừng sau khi gửi lệnh nhưng trước khi lưu kết quả, hai hệ thống có thể đang ở hai trạng thái khác nhau. Worker mới dùng operation ID để đối chiếu với nơi thực thi rồi mới chọn bước tiếp theo. <a href="https://docs.temporal.io/workflow-execution">Temporal · Workflow execution và replay</a></p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Phục hồi sau khi gửi lệnh xuất bản
+    accDescr: Lưu checkpoint đã duyệt bản v3 và mã P42. Worker gửi lệnh rồi dừng trước khi ghi kết quả. Worker mới tra P42 tại nơi thực thi.
+    A["Checkpoint · v3 đã duyệt"] --&gt;|"Gửi lệnh P42"| B["Dịch vụ xuất bản"]
+    B --&gt;|"Worker dừng trước khi ghi kết quả"| C["Chưa có outcome trong workflow"]
+    C --&gt;|"Worker mới tra P42"| D["Đối chiếu kết quả tại đích"]
+</code></pre>
 <p>Nhà cung cấp hoặc worker có thể thử lại nhiều lần cho cùng một thao tác nghiệp vụ. Giữ nguyên mã thao tác (operation ID) qua các lần thử và kiểm soát tác động lặp ở nơi lưu trạng thái hoặc tại API nhận lệnh. <a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS Builders’ Library về idempotent APIs</a> · <a href="21-postgresql-transactions-lab.html">PostgreSQL transaction lab</a></p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>

@@ -12,9 +12,7 @@
 <main class="chapter book" id="noi-dung" tabindex="-1">
 <p><a id="operating-systems-và-systemssre"></a></p>
 <p><a id="hệ-điều-hành--từ-chương-trình-đang-chạy-đến-phỏng-vấn"></a></p>
-<h1 id="operating-systems--hệ-điều-hành">Operating Systems · Hệ điều hành</h1>
-<p><a id="ly-thuyet"></a></p>
-<p><a id="tab-ly-thuyet"></a></p>
+<h1 id="operating-systems--hệ-điều-hành">Operating Systems · Hệ điều hành</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
 <p>Hệ điều hành quản lý CPU, bộ nhớ và thiết bị để nhiều chương trình có thể chạy trên cùng một máy. Giáo trình có 12 chương. Chương 1 giải thích kernel làm gì và ứng dụng gọi kernel khi nào.</p>
 <p><strong>Bài đầu tiên.</strong> <a href="../01-os-overview.html#m%E1%BB%A5c-11--what-does-an-operating-system-do">Bắt đầu Chương 1 · OS Fundamentals</a></p>
 <p><a href="../10-cheat-sheet.html">Ôn nhanh 8 chủ đề bằng sơ đồ và câu tự kiểm</a></p>
@@ -99,7 +97,7 @@
 <li><a href="../os/12-linux-internals.html#ph%E1%BA%A7n-2--process-control-and-isolation">Phần 2 · Process control and isolation</a></li>
 </ul>
 <h2 id="cấu-trúc-giáo-trình">Cấu trúc giáo trình</h2>
-<p>Mỗi <strong>Chương</strong> có các <strong>Phần</strong>. Trong từng phần, đọc các <strong>Mục</strong> theo thứ tự. Cuối chương có phần ôn tập và câu hỏi phỏng vấn.</p>
+<p>Mỗi <strong>Chương</strong> có các <strong>Phần</strong>. Trong từng phần, đọc các <strong>Mục</strong> theo thứ tự. Cuối tab <strong>Lý thuyết</strong> có phần ôn tập hoặc bài vận dụng. Mở tab <strong>Câu hỏi phỏng vấn</strong> để luyện trả lời.</p>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     S["Operating Systems"] --&gt; A["12 chapters"]
     A --&gt; B["Chapter 1 · OS Fundamentals"]
@@ -127,9 +125,13 @@
     C --&gt;|"cache miss or writeback"| D["10 · I/O Management"]
 </code></pre>
 <p>Chương 11 giải thích cách kernel kiểm tra quyền truy cập. Chương 12 dùng các công cụ Linux để xem process state, file descriptors, namespaces và cgroups. <a href="../os/11-security-protection.html">OS Security and Protection</a> · <a href="../os/12-linux-internals.html">Linux Internals</a></p>
-<p><a id="phong-van"></a></p>
-<p><a id="tab-phong-van"></a></p>
-<h2 id="phỏng-vấn-hỏi-gì">Phỏng vấn hỏi gì?</h2>
+<h2 id="học-và-ôn-phỏng-vấn">Học và ôn phỏng vấn</h2>
+<ol>
+<li>Học Chương 1–3 và 5–8 trước. Tự vẽ sơ đồ trạng thái thread, Gantt chart, wait-for graph và một lần dịch địa chỉ.</li>
+<li>Dùng Chương 4, 9 và 10 để giải thích dữ liệu đi qua đâu và ứng dụng phải chờ ở bước nào. Ôn thêm Chương 11 và 12 nếu phỏng vấn Systems hoặc Infrastructure.</li>
+<li>Che sơ đồ, giải thích một mũi tên rồi dự đoán kết quả khi đổi một điều kiện. Thử trả lời bằng tiếng Anh và đối chiếu với lời giải. <a href="../00-roadmap.html#c%C3%A1ch-luy%E1%BB%87n-v%C3%A0-t%E1%BB%B1-ch%E1%BA%A5m">Cách luyện</a> · <a href="../11-active-recall.csv" download="">OS flashcards</a> · <a href="../12-hands-on-labs.html">Bài thực hành</a></li>
+</ol>
+</section><section class="lesson-panel" id="phong-van"><h2 id="phỏng-vấn-hỏi-gì">Phỏng vấn hỏi gì?</h2>
 <p>Hướng dẫn phỏng vấn của Amazon liệt kê Operating Systems là một chủ đề kỹ thuật. Hướng dẫn của Microsoft đề cập đến giải quyết vấn đề, kiểm thử và kỹ năng theo vị trí. <a href="https://www.amazon.jobs/content/en-gb/how-we-hire/interview-prep/software-development-topics">Amazon Jobs</a> · <a href="https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing.html">Microsoft Careers</a></p>
 <ul>
 <li><strong>Software Engineer hoặc Backend.</strong> “What happens when a program runs?” Giải thích từ shell đến <code>main</code> và điều gì xảy ra nếu lần đọc đầu tiên phải chờ. <a href="../01-os-overview.html">Chương 1</a></li>
@@ -138,11 +140,5 @@
 <li><strong>CoreOS hoặc systems software.</strong> “What happens on a page fault?” Giải thích kernel kiểm tra gì, khi nào CPU có thể chạy lại lệnh và khi nào ứng dụng nhận signal. <a href="../os/08-virtual-memory.html#ph%E1%BA%A7n-1--demand-paging-and-faults">Chương 8</a></li>
 </ul>
 <p><a href="../09-interview-question-bank.html">OS question bank</a> · <a href="../09-interview-question-bank.html#mock-interviews">Mock interviews</a></p>
-<h2 id="học-và-ôn-phỏng-vấn">Học và ôn phỏng vấn</h2>
-<ol>
-<li>Học Chương 1–3 và 5–8 trước. Tự vẽ sơ đồ trạng thái thread, Gantt chart, wait-for graph và một lần dịch địa chỉ.</li>
-<li>Dùng Chương 4, 9 và 10 để giải thích dữ liệu đi qua đâu và ứng dụng phải chờ ở bước nào. Ôn thêm Chương 11 và 12 nếu phỏng vấn Systems hoặc Infrastructure.</li>
-<li>Che sơ đồ, giải thích một mũi tên rồi dự đoán kết quả khi đổi một điều kiện. Thử trả lời bằng tiếng Anh và đối chiếu với lời giải. <a href="../00-roadmap.html#c%C3%A1ch-luy%E1%BB%87n-v%C3%A0-t%E1%BB%B1-ch%E1%BA%A5m">Cách luyện</a> · <a href="../11-active-recall.csv" download="">OS flashcards</a> · <a href="../12-hands-on-labs.html">Bài thực hành</a></li>
-</ol>
-
+</section>
 </main></div></body></html>

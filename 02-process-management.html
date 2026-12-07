@@ -13,10 +13,8 @@
 <p class="chapter-context"><a href="tracks/operating-systems.html">Hệ điều hành</a></p><p><a id="02--process-management"></a></p>
 <p><a id="02--tiến-trình-và-luồng-process-management"></a></p>
 <p><a id="chương-2--tiến-trình-và-luồng"></a></p>
-<h1 id="chương-2--processes-and-threads">Chương 2 · Processes and Threads</h1>
-<p lang="en">Launching a program twice gives it two process identities. Inside each process, one or more threads execute code and share selected resources.</p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--process-identity-and-thread-state">Phần 1 · Process identity and thread state</a><ul><li><a href="#mục-11--program-process-and-thread">Mục 1.1 · Program, process and thread</a></li><li><a href="#mục-12--ba-trạng-thái-cần-giữ-trong-đầu">Mục 1.2 · Ba trạng thái cần giữ trong đầu</a></li><li><a href="#mục-13--user-level-and-kernel-threads">Mục 1.3 · User-level and kernel threads</a></li></ul></li><li><a href="#phần-2--lifetime-and-context-switching">Phần 2 · Lifetime and context switching</a><ul><li><a href="#mục-21--what-a-context-switch-saves">Mục 2.1 · What a context switch saves</a></li><li><a href="#mục-22--fork-exec-and-wait">Mục 2.2 · Fork, exec and wait</a></li><li><a href="#mục-23--worked-example--split-one-wait-into-two">Mục 2.3 · Worked example · Split one wait into two</a></li></ul></li><li><a href="#phần-3--descriptors-and-the-bridge-to-ipc">Phần 3 · Descriptors and the bridge to IPC</a><ul><li><a href="#mục-31--sharing-resources-across-processes">Mục 3.1 · Sharing resources across processes</a></li><li><a href="#mục-32--worked-example--trace-a-pipe-to-eof">Mục 3.2 · Worked example · Trace a pipe to EOF</a></li></ul></li><li><a href="#ôn-tập-chương-2">Ôn tập chương 2</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li><li><a href="#câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</a></li><li><a href="#câu-hỏi-đào-sâu">Câu hỏi đào sâu</a></li><li><a href="#tình-huống-thực-tế">Tình huống thực tế</a></li></ul></li></ul></details></nav><p><a id="ly-thuyet"></a></p>
-<p><a id="tab-ly-thuyet"></a></p>
-<p><a id="trong-chương-này"></a></p>
+<h1 id="chương-2--processes-and-threads">Chương 2 · Processes and Threads</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet"><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--process-identity-and-thread-state">Phần 1 · Process identity and thread state</a><ul><li><a href="#mục-11--program-process-and-thread">Mục 1.1 · Program, process and thread</a></li><li><a href="#mục-12--ba-trạng-thái-cần-giữ-trong-đầu">Mục 1.2 · Ba trạng thái cần giữ trong đầu</a></li><li><a href="#mục-13--user-level-and-kernel-threads">Mục 1.3 · User-level and kernel threads</a></li></ul></li><li><a href="#phần-2--lifetime-and-context-switching">Phần 2 · Lifetime and context switching</a><ul><li><a href="#mục-21--what-a-context-switch-saves">Mục 2.1 · What a context switch saves</a></li><li><a href="#mục-22--fork-exec-and-wait">Mục 2.2 · Fork, exec and wait</a></li><li><a href="#mục-23--worked-example--split-one-wait-into-two">Mục 2.3 · Worked example · Split one wait into two</a></li></ul></li><li><a href="#phần-3--descriptors-and-the-bridge-to-ipc">Phần 3 · Descriptors and the bridge to IPC</a><ul><li><a href="#mục-31--sharing-resources-across-processes">Mục 3.1 · Sharing resources across processes</a></li><li><a href="#mục-32--worked-example--trace-a-pipe-to-eof">Mục 3.2 · Worked example · Trace a pipe to EOF</a></li></ul></li><li><a href="#ôn-tập-chương-2">Ôn tập chương 2</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li><li><a href="#tình-huống-thực-tế">Tình huống thực tế</a></li></ul></li></ul></details></nav>
+<p lang="en">Launching a program twice gives it two process identities. Inside each process, one or more threads execute code and share selected resources.</p><p><a id="trong-chương-này"></a></p>
 <p>Ở Chương 1, một thread nhường CPU khi chờ dữ liệu nhập. Nếu dữ liệu đã có mà thread vẫn chưa chạy tiếp, nó còn chờ gì?</p>
 <p><a href="10-cheat-sheet.html#1--process-v%C3%A0-thread">Ôn nhanh Process và Thread</a></p>
 <p><a id="phần-1--chương-trình-đang-chạy"></a></p>
@@ -187,10 +185,17 @@
 <h3 id="tóm-tắt-và-thực-hành">Tóm tắt và thực hành</h3>
 <p>Dự đoán trạng thái của process trong <a href="12-hands-on-labs.html#lab-03--process-state">lab 03</a> và thời điểm reader nhận EOF trong <a href="12-hands-on-labs.html#lab-04--ipc-v%C3%A0-eof">lab 04</a>. Vẽ lại lần gọi <code>read</code> ở đầu bài. Đánh dấu lúc thread vào kernel, chờ dữ liệu, được đánh thức, nhận CPU và quay về user mode.</p>
 <p>Các thread trong cùng process dùng chung address space và có trạng thái thực thi riêng. System call đưa CPU vào kernel mode để xử lý yêu cầu của thread. Context switch đổi task đang chạy. <code>fork</code> tạo child, <code>exec</code> thay chương trình đang chạy trong process hiện tại và <code>wait</code> lấy exit status của child.</p>
-<p><a id="interview-qa"></a></p>
-<p><a id="phong-van"></a></p>
-<p><a id="tab-phong-van"></a></p>
-<h3 id="câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</h3>
+<p><a id="production-và-lỗi-suy-luận"></a></p>
+<h3 id="tình-huống-thực-tế">Tình huống thực tế</h3>
+<p>Khi API chậm phản hồi, dùng <code>ps -L -p PID -o pid,tid,stat,wchan:24,comm</code> để xem trạng thái từng thread tại một thời điểm. <code>wchan</code> có thể cho biết thread đang chờ ở đâu trong kernel nếu hệ thống cho phép xem. Với thread đang blocked, đối chiếu thread dump và trace của dịch vụ mà API đang chờ. Nếu nhiều thread đang runnable, kiểm tra run queue theo CPU và CPU quota. Trạng thái <code>D</code> là uninterruptible sleep. I/O là một nguyên nhân thường gặp.</p>
+<p>Workload thường xuyên chờ I/O có thể tạo nhiều context switch dù hệ thống vẫn hoạt động bình thường. So tốc độ context switch, throughput và thời gian chờ với các số đo ở mức tải tương đương. Nếu <code>fork</code> chậm dù phần lớn page dùng copy-on-write, kiểm tra chi phí xử lý page table và metadata. Số FD chỉ có ý nghĩa trong FD table của từng process. Hai process có cùng số FD vẫn có thể trỏ đến hai open file description khác nhau.</p>
+<h2 id="đọc-thêm">Đọc thêm</h2>
+<ul>
+<li>Process abstraction, API và direct execution. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
+<li>Hành vi Linux của tiến trình và IPC. <a href="https://man7.org/linux/man-pages/man2/fork.2.html">fork(2)</a> · <a href="https://man7.org/linux/man-pages/man2/wait.2.html">wait(2)</a> · <a href="https://man7.org/linux/man-pages/man7/pipe.7.html">pipe(7)</a></li>
+</ul>
+</section><section class="lesson-panel" id="phong-van"><p><a id="interview-qa"></a></p>
+<h2 id="câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</h2>
 <details>
 <summary><span lang="en">A thread woke up at 8 ms and ran at 20 ms. Where would you look?</span> · <span lang="vi">Kernel đánh thức thread tại 8 ms. Đến 20 ms thread mới chạy. Bạn kiểm tra gì?</span></summary><div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
 <p>The trace shows 12 ms between wake-up and dispatch. I would look at CPU-side causes such as run-queue delay, CPU affinity, scheduling priority and cgroup throttling. I would measure time blocked before wake-up as a separate interval.</p>
@@ -210,14 +215,5 @@
 <li><strong>PR07.</strong> Private writable mapping có thể dùng copy-on-write sau <code>fork</code>. Với shared mapping, parent và child tiếp tục dùng chung vùng được ánh xạ. Read-only mapping có thể dùng chung vì hai bên chỉ đọc.</li>
 <li><strong>PR10.</strong> Close-on-exec tự đóng FD khi exec thành công. Nếu child không exec, FD vẫn mở. Đóng ngay đầu pipe thừa sau fork để reader có thể thấy EOF khi writers kết thúc.</li>
 </ul>
-</details><p><a id="production-và-lỗi-suy-luận"></a></p>
-<h3 id="tình-huống-thực-tế">Tình huống thực tế</h3>
-<p>Khi API chậm phản hồi, dùng <code>ps -L -p PID -o pid,tid,stat,wchan:24,comm</code> để xem trạng thái từng thread tại một thời điểm. <code>wchan</code> có thể cho biết thread đang chờ ở đâu trong kernel nếu hệ thống cho phép xem. Với thread đang blocked, đối chiếu thread dump và trace của dịch vụ mà API đang chờ. Nếu nhiều thread đang runnable, kiểm tra run queue theo CPU và CPU quota. Trạng thái <code>D</code> là uninterruptible sleep. I/O là một nguyên nhân thường gặp.</p>
-<p>Workload thường xuyên chờ I/O có thể tạo nhiều context switch dù hệ thống vẫn hoạt động bình thường. So tốc độ context switch, throughput và thời gian chờ với các số đo ở mức tải tương đương. Nếu <code>fork</code> chậm dù phần lớn page dùng copy-on-write, kiểm tra chi phí xử lý page table và metadata. Số FD chỉ có ý nghĩa trong FD table của từng process. Hai process có cùng số FD vẫn có thể trỏ đến hai open file description khác nhau.</p>
-<h2 id="đọc-thêm">Đọc thêm</h2>
-<ul>
-<li>Process abstraction, API và direct execution. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
-<li>Hành vi Linux của tiến trình và IPC. <a href="https://man7.org/linux/man-pages/man2/fork.2.html">fork(2)</a> · <a href="https://man7.org/linux/man-pages/man2/wait.2.html">wait(2)</a> · <a href="https://man7.org/linux/man-pages/man7/pipe.7.html">pipe(7)</a></li>
-</ul>
-<nav class="chapter-next" aria-label="Lật chương"><ul><li><span>Chương trước</span><a href="01-os-overview.html">Chương 1 · OS Fundamentals</a></li><li><span>Chương tiếp</span><a href="03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></li></ul></nav>
+</details></section><nav class="chapter-next" aria-label="Lật chương"><ul><li><span>Chương trước</span><a href="01-os-overview.html">Chương 1 · OS Fundamentals</a></li><li><span>Chương tiếp</span><a href="03-cpu-scheduling.html">Chương 3 · CPU Scheduling</a></li></ul></nav>
 </main></div></body></html>

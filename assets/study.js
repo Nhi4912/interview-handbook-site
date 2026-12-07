@@ -46,7 +46,7 @@ if (lessonTabs) {
       return;
     }
     const target = document.getElementById(id);
-    const tab = tabs.find(({panel}) => panel.contains(target));
+    const tab = tabs.find(({button, panel}) => button === target || panel.contains(target));
     if (!tab) return;
 
     const wasHidden = tab.panel.hidden;

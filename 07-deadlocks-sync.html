@@ -13,10 +13,8 @@
 <p class="chapter-context"><a href="tracks/operating-systems.html">Hệ điều hành</a></p><p><a id="07--deadlocks--synchronization"></a></p>
 <p><a id="07--đồng-bộ-và-deadlock-deadlocks--synchronization"></a></p>
 <p><a id="chương-7--đồng-bộ-và-bế-tắc"></a></p>
-<h1 id="chương-6--deadlocks">Chương 6 · Deadlocks</h1>
-<p lang="en">Two workers each own a lock the other needs. Draw the owner and the waiter before choosing prevention, avoidance, detection or recovery.</p><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--wait-for-cycles-and-progress">Phần 1 · Wait-for cycles and progress</a><ul><li><a href="#mục-11--deadlock-starvation-and-livelock">Mục 1.1 · Deadlock, starvation and livelock</a></li><li><a href="#mục-12--the-coffman-conditions-and-wait-for-graph">Mục 1.2 · The Coffman conditions and wait-for graph</a></li></ul></li><li><a href="#phần-2--coordination-under-a-shared-lock">Phần 2 · Coordination under a shared lock</a><ul><li><a href="#mục-21--worked-example--a-bounded-producerconsumer-queue">Mục 2.1 · Worked example · A bounded producer–consumer queue</a></li></ul></li><li><a href="#phần-3--prevention-avoidance-and-recovery">Phần 3 · Prevention, avoidance and recovery</a><ul><li><a href="#mục-31--distinguish-a-slow-owner-from-a-cycle">Mục 3.1 · Distinguish a slow owner from a cycle</a></li><li><a href="#mục-32--change-lock-ordering-and-test-recovery">Mục 3.2 · Change lock ordering and test recovery</a></li><li><a href="#mục-33--worked-example--find-the-missing-edge">Mục 3.3 · Worked example · Find the missing edge</a></li></ul></li><li><a href="#ôn-tập-chương-6">Ôn tập chương 6</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li><li><a href="#câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</a></li><li><a href="#câu-hỏi-đào-sâu">Câu hỏi đào sâu</a></li></ul></li></ul></details></nav><p><a id="ly-thuyet"></a></p>
-<p><a id="tab-ly-thuyet"></a></p>
-<p><a id="trong-chương-này"></a></p>
+<h1 id="chương-6--deadlocks">Chương 6 · Deadlocks</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet"><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--wait-for-cycles-and-progress">Phần 1 · Wait-for cycles and progress</a><ul><li><a href="#mục-11--deadlock-starvation-and-livelock">Mục 1.1 · Deadlock, starvation and livelock</a></li><li><a href="#mục-12--the-coffman-conditions-and-wait-for-graph">Mục 1.2 · The Coffman conditions and wait-for graph</a></li></ul></li><li><a href="#phần-2--coordination-under-a-shared-lock">Phần 2 · Coordination under a shared lock</a><ul><li><a href="#mục-21--worked-example--a-bounded-producerconsumer-queue">Mục 2.1 · Worked example · A bounded producer–consumer queue</a></li></ul></li><li><a href="#phần-3--prevention-avoidance-and-recovery">Phần 3 · Prevention, avoidance and recovery</a><ul><li><a href="#mục-31--distinguish-a-slow-owner-from-a-cycle">Mục 3.1 · Distinguish a slow owner from a cycle</a></li><li><a href="#mục-32--change-lock-ordering-and-test-recovery">Mục 3.2 · Change lock ordering and test recovery</a></li><li><a href="#mục-33--worked-example--find-the-missing-edge">Mục 3.3 · Worked example · Find the missing edge</a></li></ul></li><li><a href="#ôn-tập-chương-6">Ôn tập chương 6</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li></ul></li></ul></details></nav>
+<p lang="en">Two workers each own a lock the other needs. Draw the owner and the waiter before choosing prevention, avoidance, detection or recovery.</p><p><a id="trong-chương-này"></a></p>
 <p>Hai thread cần dùng cùng một nhóm tài nguyên. Sắp thứ tự lấy lock thế nào để chúng vẫn có thể chạy tiếp?</p>
 <p><strong>Vẽ hai mũi tên.</strong> A giữ khóa X, chờ khóa Y. B giữ Y, chờ X. Nếu không ai có thể nhả khóa trước khi lấy được khóa còn lại, hai tác vụ không tiến lên. Vẽ A → B và B → A, mỗi mũi tên có nghĩa “chờ tài nguyên bên kia đang giữ”.</p>
 <p><a id="phần-1--khi-nhiều-luồng-phải-chờ-nhau"></a></p>
@@ -157,10 +155,13 @@ close():
 <p><a id="thực-hành-và-tóm-tắt"></a></p>
 <h3 id="tóm-tắt-và-thực-hành">Tóm tắt và thực hành</h3>
 <p>Dùng <a href="12-hands-on-labs.html#lab-11--deadlock-v%C3%A0-lock-order">lab 11</a> để tái hiện vòng chờ rồi sửa thứ tự lấy lock. Trước khi xem lời giải, vẽ mỗi thread đang giữ lock nào và chờ lock nào. Sau đó thử một vòng chờ trong worker pool và nêu điều kiện để mỗi worker có thể chạy tiếp hoặc thoát.</p>
-<p><a id="interview-qa"></a></p>
-<p><a id="phong-van"></a></p>
-<p><a id="tab-phong-van"></a></p>
-<h3 id="câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</h3>
+<h2 id="đọc-thêm">Đọc thêm</h2>
+<ul>
+<li>Condition variables, semaphore và common concurrency bugs. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
+<li>Tham khảo API và ví dụ transaction lock. <a href="https://man7.org/linux/man-pages/man3/pthread_cond_wait.3p.html">POSIX pthread_cond_wait</a> · <a href="https://www.postgresql.org/docs/current/explicit-locking.html">PostgreSQL explicit locking</a></li>
+</ul>
+</section><section class="lesson-panel" id="phong-van"><p><a id="interview-qa"></a></p>
+<h2 id="câu-hỏi-phỏng-vấn">Câu hỏi phỏng vấn</h2>
 <details>
 <summary><span lang="en">What would you check before calling a long lock wait a deadlock?</span> · <span lang="vi">Trước khi gọi một lần chờ lock lâu là deadlock, bạn kiểm tra gì?</span></summary><div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
 <p>I would identify each held lock, its owner and what that owner is waiting for. A slow owner may still finish when an independent event arrives. A cycle of owners waiting for one another's exclusive locks has no normal path forward under the stated assumptions.</p>
@@ -180,10 +181,5 @@ close():
 <li><strong>DL04.</strong> Đổi cờ <code>closed</code> dưới mutex và đánh thức cả producer đợi chỗ lẫn consumer đợi việc. Mỗi waiter kiểm lại predicate sau khi lấy lại lock. Nêu policy drain hay hủy việc còn tồn.</li>
 <li><strong>DL08.</strong> Nếu bên ngoài đã gửi nhưng response mất, retry có thể gửi thêm. Ghi outbox cùng transaction nghiệp vụ, dùng identity cố định và tra hoặc dedupe theo hợp đồng của provider. Đếm side effects thực khi test.</li>
 </ul>
-</details><h2 id="đọc-thêm">Đọc thêm</h2>
-<ul>
-<li>Condition variables, semaphore và common concurrency bugs. <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">OSTEP</a></li>
-<li>Tham khảo API và ví dụ transaction lock. <a href="https://man7.org/linux/man-pages/man3/pthread_cond_wait.3p.html">POSIX pthread_cond_wait</a> · <a href="https://www.postgresql.org/docs/current/explicit-locking.html">PostgreSQL explicit locking</a></li>
-</ul>
-<nav class="chapter-next" aria-label="Lật chương"><ul><li><span>Chương trước</span><a href="04-threads-concurrency.html">Chương 5 · Synchronization</a></li><li><span>Chương tiếp</span><a href="05-memory-management.html">Chương 7 · Memory Management</a></li></ul></nav>
+</details></section><nav class="chapter-next" aria-label="Lật chương"><ul><li><span>Chương trước</span><a href="04-threads-concurrency.html">Chương 5 · Synchronization</a></li><li><span>Chương tiếp</span><a href="05-memory-management.html">Chương 7 · Memory Management</a></li></ul></nav>
 </main></div></body></html>

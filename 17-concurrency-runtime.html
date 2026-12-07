@@ -8,7 +8,7 @@
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
-<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a data-section href="tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a href="36-dsa-interview.html">DSA</a></li><li><a href="37-system-design.html">System Design</a></li><li><a href="40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="tracks/backend.html">Backend và Go</a></p><h1 id="concurrency-và-runtime--từ-task-đến-cpu">Concurrency và Runtime · Từ task đến CPU</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
 <p>Một API có 500 request đang chờ response qua mạng. Trong thời gian đó, CPU có thể xử lý request mới. Runtime tổ chức việc chờ và chạy lại như thế nào?</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--execution-models">1 · Execution models</a></li><li><a href="#2--synchronization-và-bounded-concurrency">2 · Synchronization và bounded concurrency</a></li><li><a href="#3--runtime-và-memory">3 · Runtime và memory</a></li><li><a href="#4--language-concepts-qua-một-api">4 · Language concepts qua một API</a></li></ul></details></nav>
@@ -41,7 +41,28 @@ console.log("B");
 <p>Semaphore giới hạn số lượt dùng tài nguyên cùng lúc. Hàng đợi hữu hạn cùng thời hạn chờ giúp bên nhận báo quá tải hoặc buộc bên gửi chậm lại (<em>backpressure</em>). <a href="04-threads-concurrency.html">OS concurrency</a> · <a href="https://go.dev/ref/mem">Go Memory Model</a></p>
 <h3 id="một-ví-dụ-để-phân-biệt-mutex-semaphore-và-queue">Một ví dụ để phân biệt mutex, semaphore và queue</h3>
 <p>Giả sử có 30 request đến, dịch vụ thanh toán cho phép tối đa 10 lượt gọi cùng lúc. <strong>Semaphore</strong> cấp tối đa 10 chỗ. Các request chưa có chỗ có thể đợi trong <strong>queue</strong> giới hạn. Chọn số chỗ đợi và deadline để request đến liên tục không làm hàng dài vô hạn. <strong>Mutex</strong> phục vụ việc khác: nếu hai luồng cùng sửa một trạng thái gồm vài bước, mutex cho một luồng thực hiện cả đoạn đó trước khi luồng kia vào.</p>
-<p>Một yêu cầu có thể đợi worker trong ứng dụng, đợi mượn kết nối từ DB pool hoặc đã có OS thread nhưng thread đó còn chờ cấp CPU. Khi thấy số đo <code>queue depth</code>, hãy xác định nó đang đếm ai ở hàng đợi nào.</p>
+<p>Theo một request gửi thanh toán. Request đến lúc 0 ms, nhận permit lúc 7 ms và gửi ngay sang dịch vụ thanh toán. Response tới lúc 20 ms, nhưng mã xử lý chỉ chạy tiếp lúc 23 ms.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Khoảng thời gian</th>
+<th scope="col">Request đang đợi gì?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0–7 ms</td>
+<td>Chưa được nhận vào nhóm đang xử lý. Đo thời gian từ lúc vào queue đến lúc nhận permit.</td>
+</tr>
+<tr>
+<td>7–20 ms</td>
+<td>Đã gửi request và chờ I/O. Đo từ lúc gửi đến lúc có response ở phía client.</td>
+</tr>
+<tr>
+<td>20–23 ms</td>
+<td>Kết quả đã sẵn sàng nhưng mã xử lý chưa chạy tiếp. Kiểm tra thời gian chờ trong runtime và run queue của OS nếu có dữ liệu tương ứng.</td>
+</tr>
+</tbody></table></div>
+<p><code>Queue depth</code> chỉ có nghĩa khi biết nó đang đếm ở hàng đợi nào. Thời gian chờ permit, chờ kết nối từ DB pool và chờ CPU dẫn đến các hướng kiểm tra khác nhau. <a href="02-process-management.html#m%E1%BB%A5c-23--worked-example--split-one-wait-into-two">Hai khoảng chờ của một thread</a></p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -120,5 +141,5 @@ console.log("B");
 <summary>Đáp án phỏng vấn · Can a garbage-collected application leak memory?</summary><blockquote lang="en">
 Yes. The collector follows reachability, while the application cares about usefulness. A growing cache, registered handler, or unfinished goroutine can keep objects reachable after the business operation ends. I would compare retained heap profiles at similar load and inspect the references that keep those objects alive.
 </blockquote><p><strong>Follow-up:</strong> Nếu dung lượng đối tượng còn sống trên heap ổn định nhưng RSS tăng, hãy kiểm tra bộ nhớ cấp phát ngoài heap, stack của các luồng, cách bộ cấp phát giữ lại bộ nhớ và các vùng ánh xạ tệp.</p>
-</details></section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="21-postgresql-transactions-lab.html">PostgreSQL lab · Hai request tranh món hàng cuối</a></li><li><span>Bài tiếp</span><a href="18-web-security.html">Web Security · Quyền đi qua từng ranh giới</a></li></ul></nav>
+</details></section><nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="38-backend-go.html">Backend Go · Từ ngôn ngữ đến service vận hành được</a></li><li><span>Bài tiếp</span><a href="18-web-security.html">Web Security · Quyền đi qua từng ranh giới</a></li></ul></nav>
 </main></div></body></html>

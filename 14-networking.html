@@ -98,7 +98,28 @@
 <h2 id="2--transport">2 · Transport</h2>
 <h3 id="socket-và-port--dữ-liệu-vào-ứng-dụng-nào">Socket và port · Dữ liệu vào ứng dụng nào?</h3>
 <p>IP đưa packet tới một host. Host có thể chạy nhiều chương trình nhận dữ liệu. <strong>Port</strong> là một số mà TCP hoặc UDP dùng để chuyển dữ liệu tới socket phù hợp. <strong>Socket</strong> là đầu mối mà ứng dụng dùng để gửi hoặc nhận dữ liệu qua hệ điều hành.</p>
-<p>Trong ví dụ HTTPS qua TCP, browser kết nối tới <code>198.51.100.42:443</code>. Hệ điều hành cấp một <strong>source port</strong> cho browser, giả sử <code>51514</code>. Server có thể nhận nhiều kết nối trên cùng port 443. TCP phân biệt chúng bằng bộ địa chỉ và port của cả hai đầu.</p>
+<p>Trong ví dụ HTTPS qua TCP, browser kết nối tới <code>198.51.100.42:443</code>. Hệ điều hành thường tự chọn một <strong>source port</strong>, giả sử <code>51514</code>. Khi server nhận kết nối, nó có một <strong>established socket</strong> để trao đổi dữ liệu riêng với client. <strong>Listening socket</strong> vẫn chờ kết nối mới trên port 443.</p>
+<p>Hai máy có thể tình cờ chọn cùng source port. TCP vẫn phân biệt được hai kết nối dưới đây nhờ IP phía client. Cặp IP và port của mỗi đầu tạo thành bốn giá trị nhận diện kết nối, gọi là <strong>4-tuple</strong>. Bảng bỏ qua NAT để thấy rõ cặp địa chỉ mà server nhận được. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2">RFC 9293 · TCP concepts</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Kết nối</th>
+<th scope="col">Source IP và port</th>
+<th scope="col">Destination IP và port</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td><code>192.0.2.12:51514</code></td>
+<td><code>198.51.100.42:443</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>192.0.2.13:51514</code></td>
+<td><code>198.51.100.42:443</code></td>
+</tr>
+</tbody></table></div>
+<p>Khi dữ liệu đến socket A, thread đang chờ đọc có thể được đánh thức. Việc thread chạy lại phụ thuộc vào CPU scheduler. <a href="01-os-overview.html#m%E1%BB%A5c-36--worked-example--who-is-running-during-read">Theo thread từ lúc chờ I/O đến lúc có CPU</a></p>
 <h3 id="tcp-udp-và-quic-cung-cấp-gì">TCP, UDP và QUIC cung cấp gì?</h3>
 <div class="table-scroll" tabindex="0"><table>
 <thead>

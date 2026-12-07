@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Backend Go · Từ ngôn ngữ đến service vận hành được · Interview Handbook</title>
 <link rel="stylesheet" href="assets/style.css">
-<script src="assets/study.js" defer></script></head><body>
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
@@ -35,6 +35,13 @@
 <td>Đọc dữ liệu theo phạm vi đã xác định. Ví dụ, truy vấn bảng <code>orders</code> với cả ID đơn lẫn ID khách rồi trả dữ liệu hoặc báo không tìm thấy.</td>
 </tr>
 </tbody></table></div>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Ai xử lý từng bước khi An đọc đơn 101?
+    accDescr: Handler chuyển mã đơn và danh tính An cho service. Service giới hạn truy vấn trong các đơn của An. Repository tìm đơn trong database theo cả hai giá trị.
+    H["Handler nhận GET /orders/101"] --&gt;|"Mã đơn và danh tính An"| S["Service áp dụng quy tắc xem đơn"]
+    S --&gt;|"Tìm đơn 101 của An"| R["Repository truy vấn database"]
+</code></pre>
+<p>Request cung cấp mã đơn <code>101</code>, còn danh tính An đến từ thông tin đã được server xác thực. Nếu Bình gửi cùng URL, tầng dữ liệu nhận điều kiện theo Bình. API này trả <code>404</code> nếu đơn không có trong phạm vi của người gọi. Hợp đồng đó cho phép viết hai bài test trên cùng một đơn: An nhận được dữ liệu, Bình không đọc được. <a href="18-web-security.html">Phân quyền theo đối tượng</a></p>
 <p><strong>Dữ liệu sống bao lâu?</strong> ID đọc từ URL và các biến cục bộ của handler phục vụ lượt gọi hiện tại. Đơn 101 đã được lưu trong cơ sở dữ liệu từ lúc giao dịch tạo đơn commit. Dù tiến trình Go khởi động lại, một request sau vẫn có thể đọc đơn đã lưu. <a href="15-database.html#database-fundamentals">Bảng và khóa của đơn hàng</a> · <a href="https://pkg.go.dev/net/http#Handler">Go net/http · Handler</a></p>
 <details>
 <summary>Nếu ngày mai API trả thêm tên khách trong JSON, có bắt buộc thêm cột tên vào bảng orders không?</summary><p>Không bắt buộc. API quy định dữ liệu trả về cho client. Nếu tên hiện có trong bảng khách hàng, repository có thể đọc qua ID khách của đơn, rồi handler đưa tên vào response.</p>

@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>LLM và Application Engineering · Interview Handbook</title>
 <link rel="stylesheet" href="assets/style.css">
-<script src="assets/study.js" defer></script></head><body>
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
 <div class="shell">
@@ -15,11 +15,17 @@
 <h2 id="01--llm-inference">01 · LLM inference</h2>
 <p><strong>Mô hình</strong> là một hàm nhận dữ liệu đầu vào và tính ra dự đoán. Các tham số bên trong hàm, thường gọi là <strong>trọng số</strong> (weights), quyết định đầu vào ảnh hưởng đến dự đoán như thế nào. Với mô hình ngôn ngữ lớn (<strong>LLM</strong>, large language model) sinh văn bản, mỗi bước dự đoán cho biết khả năng xuất hiện của từng <strong>token</strong> tiếp theo. Một token có thể là một từ, một phần của từ hoặc dấu câu.</p>
 <p>Khi <strong>huấn luyện</strong> (training), hệ thống dùng văn bản mẫu để điều chỉnh trọng số. Chẳng hạn, ở bài toán dự đoán token tiếp theo, hệ thống so dự đoán với token thực sự xuất hiện trong mẫu rồi điều chỉnh trọng số để giảm sai số. Khi <strong>suy luận</strong> (inference), mô hình dùng các trọng số đã học. Trong một lượt trả lời thông thường, câu hỏi và tài liệu có thể thay đổi còn trọng số giữ nguyên. <a href="https://arxiv.org/abs/2005.14165">Brown và cộng sự · Language Models are Few-Shot Learners</a></p>
-<p><strong>Context</strong> là nội dung model có thể dùng ở bước hiện tại. Ứng dụng gửi câu hỏi và điều khoản “được trả hàng trong 30 ngày kể từ lúc giao”. <strong>Context window</strong> giới hạn số token model có thể xét trong một lượt.</p>
+<p><strong>Context</strong> là nội dung model có thể xét ở bước hiện tại. Khi bắt đầu trả lời, context có thể chứa chỉ dẫn, câu hỏi và điều khoản do ứng dụng gửi. Khi model sinh tiếp, phần câu đã sinh cũng ảnh hưởng tới token kế tiếp. <strong>Context window</strong> giới hạn số token model có thể xét.</p>
 <p>Giả sử câu trả lời đã bắt đầu bằng “Bạn có thể trả hàng trong” và tokenizer biểu diễn “30” bằng một token. Nếu model chọn token “30”, ở bước sau model xét tiếp cụm “Bạn có thể trả hàng trong 30” cùng với nội dung đã gửi.</p>
 <h3 id="cho-model-đúng-việc-trước-khi-chọn-công-cụ">Cho model đúng việc trước khi chọn công cụ</h3>
-<p>Giả sử cửa hàng đổi thời hạn từ 30 thành 45 ngày. Bước <strong>retrieval</strong> tìm bản chính sách mới để ứng dụng gửi đúng điều khoản. Cùng một model có thể trả lời theo thời hạn mới mà vẫn giữ nguyên weights.</p>
-<p>Nếu model viết “45 ngày” dù chỉ nhận bản ghi “30 ngày”, ứng dụng chưa có căn cứ để dùng câu đó. Bước <strong>output validation</strong> đối chiếu câu trả lời với nguồn và kiểm tra định dạng trước khi hiển thị. <a href="24-rag-retrieval-grounding.html#06--retrieval">Bài Retrieval</a> · <a href="https://arxiv.org/abs/2005.11401">Lewis và cộng sự · Retrieval-Augmented Generation</a></p>
+<p>Giả sử cửa hàng đổi thời hạn từ 30 thành 45 ngày. Ứng dụng thực hiện <strong>retrieval</strong> để tìm bản chính sách mới, rồi đưa đoạn liên quan vào context cùng câu hỏi. Lượt inference dùng cùng weights và có thêm dữ kiện “45 ngày”. Khâu kiểm kết quả đối chiếu mốc trong câu trả lời với điều khoản ứng dụng vừa lấy.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Chính sách đi vào câu trả lời ở bước nào?
+    accDescr: Ứng dụng lấy bản chính sách hiện hành rồi gửi câu hỏi và điều khoản cho model. Model sinh câu trả lời. Ứng dụng đối chiếu với điều khoản trước khi hiển thị.
+    A["Ứng dụng lấy điều khoản"] --&gt;|"Câu hỏi và dữ kiện"| B["Model sinh câu trả lời"]
+    B --&gt; C["Ứng dụng kiểm kết quả"]
+</code></pre>
+<p>Nếu retrieval lấy nhầm bản 30 ngày, một câu trả lời khớp bản đó vẫn sai với chính sách hiện hành. Ứng dụng cần kiểm <strong>phiên bản nguồn</strong> ở bước lấy tài liệu và <strong>căn cứ của câu trả lời</strong> ở bước kiểm đầu ra. Ở <a href="24-rag-retrieval-grounding.html#06--retrieval">bài Retrieval</a>, ta sẽ xem cách tìm đúng đoạn tài liệu trước khi model bắt đầu trả lời. <a href="https://arxiv.org/abs/2005.11401">Lewis và cộng sự · Retrieval-Augmented Generation</a></p>
 <p>Ứng dụng gửi nội dung trao đổi và các tùy chọn cho dịch vụ chạy mô hình. Yêu cầu có thể kèm mô tả cấu trúc đầu ra (schema) hoặc danh sách công cụ mô hình có thể đề xuất. Dịch vụ dùng bộ tách token (tokenizer) của mô hình để chuyển đầu vào thành các token.</p>
 <p>Với một Transformer chỉ dùng bộ giải mã (decoder-only), bước <strong>prefill</strong> xử lý phần đầu vào. Mô hình tiếp tục sinh từng token ở bước <strong>decode</strong>. Cơ chế attention kết hợp thông tin từ những vị trí mô hình có thể xét. Bộ nhớ đệm <strong>KV cache</strong> giữ lại các vector key và value đã tính để dùng ở bước sinh tiếp theo.</p>
 <p>Cuối cùng, ứng dụng nhận nội dung hoặc sự kiện có cấu trúc rồi kiểm tra kết quả trước khi dùng.</p>
@@ -28,7 +34,7 @@
 <tr>
 <th scope="col">Khái niệm</th>
 <th scope="col">Bản chất</th>
-<th scope="col">Câu follow-up</th>
+<th scope="col">Câu tự kiểm</th>
 </tr>
 </thead>
 <tbody><tr>

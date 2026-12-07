@@ -16,7 +16,21 @@
 <h2 id="01--javascript-trên-trang-web">01 · JavaScript trên trang web</h2>
 <p><strong>HTML</strong> mô tả nội dung và cấu trúc trang. <strong>CSS</strong> quy định cách nội dung hiển thị. Mã <strong>JavaScript</strong> giúp trang phản hồi thao tác, chẳng hạn mở menu khi người dùng bấm nút.</p>
 <p>Một <strong>biến</strong> giữ giá trị mà chương trình cần dùng. Một <strong>hàm</strong> gom những bước cần thực hiện. Trình duyệt có thể gọi hàm khi nhận một <strong>sự kiện</strong> (event) như click. Hàm nhận sự kiện thường được gọi là <strong>event handler</strong>.</p>
-<p>Trình duyệt biểu diễn trang thành các node gọi chung là <strong>DOM</strong>. JavaScript có thể đọc hoặc đổi DOM. Với React, bạn mô tả giao diện cần có từ dữ liệu, rồi React cập nhật DOM khi cần. <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting">MDN · JavaScript first steps</a> · <a href="https://react.dev/learn/render-and-commit">React · Render and Commit</a></p>
+<p>Trình duyệt biểu diễn trang bằng <strong>DOM</strong>, một cây các node. Mỗi phần tử như nút bấm và đoạn văn có node tương ứng. Ví dụ này có một nút và một đoạn hiển thị số lượt bấm. Handler giữ <code>count</code> trong một biến, rồi cập nhật nội dung đoạn văn mỗi khi số thay đổi.</p>
+<pre tabindex="0"><code class="language-html">&lt;button id="increment" type="button"&gt;Tăng&lt;/button&gt;
+&lt;p id="total"&gt;0&lt;/p&gt;
+&lt;script&gt;
+  let count = 0;
+  const button = document.querySelector("#increment");
+  const total = document.querySelector("#total");
+  button.addEventListener("click", () =&gt; {
+    count += 1;
+    total.textContent = String(count);
+  });
+&lt;/script&gt;
+</code></pre>
+<p>Mỗi lần bấm, <code>count += 1</code> thay đổi giá trị trong chương trình. Dòng <code>total.textContent = ...</code> đưa giá trị mới lên trang. Nếu bỏ dòng thứ hai, sau hai lần bấm <code>count</code> là <code>2</code> và trang vẫn hiện <code>0</code>.</p>
+<p>Ở bài React, nút tăng số lượng cũng cần hai bước: đổi dữ liệu rồi cập nhật DOM. Hàm render mô tả nội dung cần hiển thị từ React state, và React cập nhật DOM ở bước commit. <a href="#react-l%C3%A0m-g%C3%AC-khi-d%E1%BB%AF-li%E1%BB%87u-%C4%91%E1%BB%95i">Từ dữ liệu đến giao diện React</a> · <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting">MDN · JavaScript first steps</a> · <a href="https://react.dev/learn/render-and-commit">React · Render and Commit</a></p>
 <h3 id="javascript--từ-scope-đến-event-loop">JavaScript · Từ scope đến event loop</h3>
 <p><strong>Scope</strong> xác định đoạn mã nào có thể dùng một tên biến. JavaScript tìm tên ở phạm vi hiện tại rồi tìm ra các phạm vi bao quanh nơi đoạn mã được viết. Cách tìm theo vị trí trong mã gọi là <strong>lexical scope</strong>.</p>
 <p><strong>Closure</strong> là hàm cùng khả năng truy cập các biến bao quanh lúc nó được tạo. Khi hàm ngoài chạy xong, hàm bên trong vẫn có thể dùng biến mà nó đã tham chiếu.</p>
@@ -58,8 +72,9 @@ Promise.resolve().then(() =&gt; console.log("promise"));
 queueMicrotask(() =&gt; console.log("microtask"));
 console.log("finish");
 </code></pre>
+<p><strong>Tự kiểm.</strong> Viết thứ tự các dòng log. Sau đó đổi chỗ hai dòng đưa callback vào hàng đợi microtask. Cặp nào đổi thứ tự?</p>
 <details>
-<summary>Tự kiểm tra thứ tự chạy và đổi điều kiện</summary><p>Thứ tự là <code>start, finish, promise, microtask, timer</code>. Hai lệnh <code>console.log</code> trực tiếp chạy trong task hiện tại. Hai microtask được xử lý theo thứ tự đưa vào hàng chờ. Callback timer thuộc một task sau đó, dù đối số delay là 0. <a href="https://html.spec.whatwg.org/multipage/webappapis.html#event-loops">HTML Standard · Event loops</a></p>
+<summary>Tự kiểm tra thứ tự chạy và đổi điều kiện</summary><p>Thứ tự là <code>start, finish, promise, microtask, timer</code>. Hai lệnh <code>console.log</code> trực tiếp chạy trong task hiện tại. Hai microtask được xử lý theo thứ tự đưa vào hàng chờ, nên chỉ <code>promise</code> và <code>microtask</code> đổi chỗ ở biến thể. Callback timer thuộc một task sau đó, dù đối số delay là 0. <a href="https://html.spec.whatwg.org/multipage/webappapis.html#event-loops">HTML Standard · Event loops</a></p>
 </details><h3 id="theo-một-lần-gõ-trong-ô-tìm-kiếm">Theo một lần gõ trong ô tìm kiếm</h3>
 <p>Hàm xử lý sự kiện chạy trên <strong>main thread</strong> của trang. Nếu hàm lọc một danh sách lớn ngay trong lúc gõ, công việc đó có thể làm chậm lần cập nhật màn hình. Khi cần phân biệt chậm vì xử lý JavaScript hay chờ server, đo thời gian chạy hàm và thời gian request riêng.</p>
 <details>

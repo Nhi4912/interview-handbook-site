@@ -11,8 +11,7 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a aria-current="page" href="36-dsa-interview.html">DSA</a></li><li><a href="37-system-design.html">System Design</a></li><li><a href="40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <h1 id="dsa-và-coding-interview--chọn-pattern-bằng-invariant">DSA và coding interview · Chọn pattern bằng invariant</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
-<p><strong>5 phút.</strong> Với <code>[3, 3]</code> và target 6, có thể trả cùng index hai lần không? Nêu contract. Viết cách kiểm phần bù trước khi thêm phần tử vào map. Buổi đầu chỉ cần giải thích vì sao hai số 3 vẫn tạo được cặp.</p>
-<p><strong>Mục tiêu.</strong> Xác định input/output và invariant, tìm giải pháp đơn giản rồi cải tiến, chứng minh correctness và test edge cases. <a href="https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing.html">Microsoft · Technical interviewing</a></p>
+<p><strong>Data Structures and Algorithms (DSA)</strong> học hai việc đi cùng nhau: lưu dữ liệu theo cách phù hợp và chọn các bước để giải bài toán. Bài đầu dùng Two Sum để thấy vì sao đổi cách lưu dữ liệu giúp bớt tìm kiếm. Sau buổi này, bạn có thể chạy tay lời giải với hai phần tử mang cùng giá trị.</p>
 <p><strong>Bài đầu tiên.</strong> <a href="#t%E1%BB%AB-%C4%91%E1%BB%81-b%C3%A0i-%C4%91%E1%BA%BFn-m%E1%BB%99t-invariant">Từ đề bài đến một invariant</a></p>
 <h2 id="mục-lục-môn">Mục lục môn</h2>
 <ol>
@@ -23,7 +22,8 @@
 </ol>
 <p><a href="practice/dsa/tracker.csv" download="">Tracker luyện tập</a> · <a href="#luy%E1%BB%87n-nh%C6%B0-ph%E1%BB%8Fng-v%E1%BA%A5n-v%C3%A0-%C3%B4n-l%E1%BA%A1i">Tự chấm coding interview</a></p>
 <h2 id="từ-đề-bài-đến-một-invariant">Từ đề bài đến một invariant</h2>
-<p>Với Two Sum, đầu vào là mảng số và một tổng đích. Kết quả hợp lệ là hai vị trí khác nhau có tổng bằng đích. Với <code>[3, 3]</code> và đích 6, cặp <code>[0, 1]</code> hợp lệ. Cần thống nhất thêm cách trả kết quả nếu không tìm thấy cặp.</p>
+<p>Với <strong>Two Sum</strong>, đầu vào là mảng số nguyên và một tổng đích. Tìm hai vị trí khác nhau sao cho <strong>hai giá trị tại hai vị trí đó</strong> cộng lại bằng đích. Ví dụ <code>[3, 3]</code> và đích <code>6</code> có kết quả <code>[0, 1]</code>. Trong bài này, nếu có nhiều cặp thì trả một cặp bất kỳ. Nếu tìm hết mà không có cặp, trả <code>null</code>.</p>
+<p>Cách đầu tiên là thử mọi cặp. Khi đến vị trí <code>i</code>, bạn có thể thử từng vị trí trước <code>i</code> để tìm phần bù <code>target - values[i]</code>. Ta có thể tránh quét lại các vị trí trước bằng cách lưu mỗi giá trị đã gặp vào hash map.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -44,8 +44,30 @@
 <td>Điều đúng ở mỗi lần bắt đầu vòng lặp. Trước khi xử lý vị trí <code>i</code>, map chứa một vị trí trước <code>i</code> cho mỗi giá trị đã duyệt.</td>
 </tr>
 </tbody></table></div>
-<p>Ban đầu chưa duyệt phần tử nào nên map rỗng. Ở vị trí 0, tra số 3, chưa thấy thì ghi <code>3 → 0</code>. Nhờ cập nhật này, bất biến vẫn giữ khi chuyển sang vị trí 1. Ở vị trí 1, tra số 3 và thấy vị trí 0. Quy tắc <strong>tra trước, ghi sau</strong> bảo đảm vị trí lấy từ map khác vị trí hiện tại. Nếu duyệt hết mà không tìm được, mọi cặp đã có cơ hội được xét khi ta đi đến vị trí đứng sau.</p>
-<p>Gọi <code>n</code> là số phần tử. Khi thử mọi cặp, có <code>n(n − 1)/2</code> cặp cần kiểm tra, nên thời gian xấu nhất là O(n²).</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Vị trí <code>i</code></th>
+<th scope="col">Phần bù cần tìm trong map</th>
+<th scope="col">Kết quả</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>0</code></td>
+<td><code>6 - 3 = 3</code></td>
+<td>Map rỗng. Ghi <code>3 → 0</code>.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td><code>6 - 3 = 3</code></td>
+<td>Tìm thấy ở vị trí <code>0</code>. Trả <code>[0, 1]</code>.</td>
+</tr>
+</tbody></table></div>
+<p>Quy tắc <strong>tra trước, ghi sau</strong> giữ cho các vị trí trong map luôn đứng trước <code>i</code> lúc tra. Nếu có một cặp hợp lệ, khi duyệt đến vị trí đứng sau, map sẽ có giá trị cần tìm từ một vị trí trước đó. Giữ một vị trí cho mỗi giá trị là đủ vì đề chỉ yêu cầu một cặp.</p>
+<p><strong>Tự kiểm.</strong> Với <code>[3, 1]</code> và đích <code>6</code>, kết quả đúng là gì? Nếu ghi <code>3 → 0</code> vào map trước khi tra phần bù ở vị trí <code>0</code>, có thể trả sai ra sao?</p>
+<details>
+<summary>Đối chiếu · Điều kiện hai vị trí khác nhau</summary><p>Kết quả đúng là <code>null</code>. Cách ghi trước có thể tìm thấy chính vị trí <code>0</code> và trả <code>[0, 0]</code>. Cách tra trước chỉ tìm trong phần đã duyệt, nên không thể lấy một phần tử hai lần.</p>
+</details><p>Gọi <code>n</code> là số phần tử. <strong>Big O</strong> mô tả một cận trên cho tốc độ tăng của chi phí khi <code>n</code> lớn dần. Khi thử mọi cặp, có <code>n(n − 1)/2</code> cặp. Với 10 phần tử, có 45 cặp. Với 100 phần tử, có 4.950 cặp. Số cặp tăng theo bậc hai, nên thời gian xấu nhất là O(n²) khi mỗi lần kiểm tra có chi phí cố định.</p>
 <p>Cách dùng hash map duyệt tối đa <code>n</code> phần tử, mỗi phần tử cần một lần tra và tối đa một lần ghi. Nếu mỗi phép tra và ghi tốn O(1) theo kỳ vọng, thời gian kỳ vọng là O(n). Map lưu tối đa <code>n</code> giá trị, nên bộ nhớ phụ là O(n). <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-1-algorithms-and-computation/">MIT 6.006 · Algorithms and Computation</a></p>
 <p>Khi đề hỏi đoạn liên tiếp dài nhất không có phần tử lặp, lưu vị trí xuất hiện cuối cùng của từng giá trị. Khi gặp giá trị trùng trong đoạn, dời biên trái qua vị trí cũ để đoạn lại hợp lệ.</p>
 <p>Khi đề hỏi đoạn có tổng đúng K và mảng có số âm, mở rộng đoạn có thể làm tổng tăng hoặc giảm. Dùng prefix sum để viết tổng đoạn thành hiệu của hai tổng tích lũy. Map tần suất cho biết có bao nhiêu đầu đoạn tạo đúng hiệu K. Sau khi đọc ví dụ bên dưới, thử nói điều kiện giúp từng cách giải hoạt động.</p>

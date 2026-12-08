@@ -17,7 +17,7 @@
 <h2 id="mục-lục-môn">Mục lục môn</h2>
 <ol>
 <li><a href="#1--y%C3%AAu-c%E1%BA%A7u-quy%E1%BA%BFt-%C4%91%E1%BB%8Bnh-thi%E1%BA%BFt-k%E1%BA%BF">Yêu cầu và tải</a> · Xác định mốc hoàn thành và ước lượng số việc.</li>
-<li><a href="#2--%C4%91%C6%B0%E1%BB%9Dng-%C4%91%E1%BB%93ng-b%E1%BB%99-cache-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u">Request, cache và dữ liệu</a> · Chọn các thành phần trên đường xử lý.</li>
+<li><a href="#2--%C4%91%C6%B0%E1%BB%9Dng-%C4%91%E1%BB%93ng-b%E1%BB%99-cache-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u">Request, cache và dữ liệu</a> · Chọn các thành phần trên đường xử lý. <a href="#v%C3%AC-sao-%C4%91%E1%BB%8Dc-l%E1%BA%A1i-v%E1%BA%ABn-th%E1%BA%A5y-plan-c%C5%A9">Tìm chỗ trả dữ liệu cũ sau khi ghi</a>.</li>
 <li><a href="#3--queue-nh%E1%BA%A5t-qu%C3%A1n-v%C3%A0-quy%E1%BB%81n-s%E1%BB%9F-h%E1%BB%AFu-c%C3%B4ng-vi%E1%BB%87c">Queue và nhất quán</a> · Theo một sự kiện từ transaction đến worker. <a href="#queue--khi-n%C3%A0o-h%E1%BB%87-th%E1%BB%91ng-%C4%91u%E1%BB%95i-k%E1%BB%8Bp-vi%E1%BB%87c-t%E1%BB%93n">Tính lúc hết việc tồn</a></li>
 <li><a href="#4--reliability-v%C3%A0-release">Reliability và release</a> · Giới hạn tải, retry và khôi phục.</li>
 </ol>
@@ -63,18 +63,47 @@
 <p>Catalog công khai có thể cache ở CDN theo version. Với trạng thái riêng, tính đúng key và chính sách truy cập trước khi dùng shared cache. Các store khác có thể phục vụ một access pattern cụ thể, chẳng hạn search index cho truy vấn văn bản. <a href="15-database.html">Database · từ ERD đến query</a></p>
 <h3 id="request-đi-qua-những-lớp-nào">Request đi qua những lớp nào?</h3>
 <p><strong>Service</strong> cung cấp một chức năng qua giao diện đã định, chẳng hạn API thuê bao. Một <strong>service instance</strong> là một bản đang chạy của ứng dụng phục vụ API đó. Nếu chạy nhiều bản để chia việc, mỗi bản là một <strong>app replica</strong>. Client gọi cùng một địa chỉ, còn <strong>load balancer</strong> chuyển từng yêu cầu đến một instance đủ điều kiện nhận việc. <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Kubernetes · Deployments</a> · <a href="https://kubernetes.io/docs/concepts/services-networking/service/">Kubernetes · Service</a></p>
-<p>Hai app replica có thể cùng dùng một DB. <strong>Database replica</strong> giữ bản sao dữ liệu và có thể chưa nhận kịp bản ghi mới nhất. Ví dụ sau phần cache cho thấy client có thể gặp gì khi đọc từ bản sao ngay sau khi ghi.</p>
+<p>Hai app replica có thể cùng dùng một DB. <strong>Database replica</strong> giữ bản sao dữ liệu và có thể chưa áp dụng thay đổi mới nhất. Ở mục kế tiếp, theo hai đường mà một lần đọc có thể nhận bản cũ.</p>
 <ol>
 <li>Trình duyệt có thể đọc plan catalog từ CDN. Nếu cache miss, edge đi tới origin theo policy. Các dữ liệu áp dụng chung phải được phân biệt với dữ liệu theo tenant.</li>
 <li>Load balancer chọn một instance đang sẵn sàng. Trong thiết kế này, mỗi instance có thể xử lý cùng loại request vì chúng đọc trạng thái nghiệp vụ từ DB. Khi thay phiên bản, ngừng chuyển việc mới tới instance sắp tắt và cho việc đang chạy thời gian hoàn tất. Đó là <strong>draining</strong>. <a href="14-networking.html">Proxy, CDN và pool</a></li>
 <li>API truy vấn DB. <strong>Scale up</strong> tăng CPU hoặc RAM cho máy hiện tại. <strong>Scale out</strong> thêm app replica để chia việc. Tìm tầng đang giới hạn tốc độ trước khi chọn. Nếu mỗi replica mở thêm kết nối qua connection pool của mình, việc tăng app replica có thể làm DB quá tải.</li>
 </ol>
 <p>Trở lại ví dụ gửi thư. Hai worker replica có thể cùng tạo 200 lượt thử mỗi giây, song cả hai vẫn dùng chung quota 150 của nhà cung cấp. Khi có retry, một thông báo có thể cần nhiều lượt thử. Vì vậy hãy đo riêng số lượt thử và số thông báo thực sự hoàn thành theo cùng mốc ở Phần 1.</p>
-<p>Với <strong>cache-aside</strong>, ứng dụng tra cache trước. Khi thiếu dữ liệu, nó đọc DB rồi lưu kết quả vào cache. TTL giới hạn thời gian giữ bản đã lưu.</p>
-<p>Nếu nhiều request cùng gặp cache miss cho một key, chúng có thể đồng loạt đọc DB. Gom các lần đọc trùng key có thể giảm tải. Một lỗi khác xảy ra dù chỉ có hai request. A đọc plan ở revision 7. B đổi sang revision 8 rồi xóa key trong cache. A chạy chậm và lưu revision 7 vào cache sau khi B đã xóa. Lần đọc sau gặp cache hit nhưng vẫn nhận dữ liệu cũ.</p>
-<p>Với luồng cần thấy plan mới ngay, trả bản đã commit trong response và chọn cách đọc bảo đảm đủ mới cho lần sau. Có thể kiểm cache đáp ứng version tối thiểu hoặc bỏ qua cache và đọc primary cho luồng đó. Với màn hình chấp nhận dữ liệu cũ, đặt TTL và hiển thị mốc cập nhật.</p>
-<p><strong>Ví dụ.</strong> Client vừa đổi plan, response thành công nhưng đọc lại từ replica còn thấy plan cũ. Câu hỏi đúng là “đọc nào yêu cầu read-your-writes?”. Đọc trạng thái ngay sau đổi plan từ primary hoặc chờ replica đạt mốc hợp đồng. Dashboard phân tích có thể chấp nhận dữ liệu cũ hơn nếu hiển thị thời điểm cập nhật. <a href="https://www.postgresql.org/docs/18/hot-standby.html">PostgreSQL Hot Standby</a> · <a href="https://www.rfc-editor.org/rfc/rfc9111.html">HTTP caching</a></p>
-<h2 id="3--queue-nhất-quán-và-quyền-sở-hữu-công-việc">3 · Queue, nhất quán và quyền sở hữu công việc</h2>
+<h3 id="vì-sao-đọc-lại-vẫn-thấy-plan-cũ">Vì sao đọc lại vẫn thấy plan cũ?</h3>
+<p>Admin đổi gói của <code>org-42</code>. API xác nhận primary đã commit <strong>revision 8</strong>. Ngay sau đó, màn hình gọi GET và nhận <strong>revision 7</strong>. Trong ví dụ này, request đã qua browser cache và đến API. Trước khi sửa, cần biết API lấy revision 7 ở đâu.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Hai đường trả plan cũ sau khi primary đã lưu bản mới
+    accDescr: API kiểm tra application cache. Khi cache hit có thể trả revision 7. Khi cache miss, API có thể đọc revision 7 từ replica chưa replay giao dịch. Một query với snapshot mới trên primary đã thấy revision 8.
+    G["GET plan của org-42"] --&gt; C{"Application cache có bản lưu?"}
+    C --&gt;|"Hit ở revision 7"| H["API có thể trả 7 từ cache"]
+    C --&gt;|"Miss · đọc DB"| D{"API đọc ở đâu?"}
+    D --&gt;|"Replica chưa replay COMMIT"| R["Replica trả 7"]
+    D --&gt;|"Primary · snapshot mới"| P["Primary trả 8"]
+</code></pre>
+<p>Với <strong>cache-aside</strong>, API tra cache trước. Khi cache miss, API đọc DB rồi lưu kết quả để dùng lần sau. Điều này tạo một race ngay cả khi chỉ đọc primary. Request A đọc revision 7 rồi dừng trước bước lưu cache. Request B commit revision 8 và xóa key. Sau đó A chạy tiếp và lưu lại revision 7. Key vừa được xóa đã có thể chứa bản cũ.</p>
+<p>Nếu nhiều request cùng gặp cache miss, chúng có thể đồng loạt đọc DB. Gom các lượt đọc cùng key có thể giảm tải. Vẫn cần giữ đúng yêu cầu về revision để tránh trả bản cũ.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Trace của chính GET vừa trả revision 7</th>
+<th scope="col">Kiểm tra điều gì trước?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cache <strong>hit</strong>, không gọi DB</td>
+<td>Xem bản cache được ghi lúc nào và từ lần đọc nào. Kiểm tra có request cũ lưu lại sau lần xóa key không.</td>
+</tr>
+<tr>
+<td>Cache <strong>miss</strong>, đọc từ replica</td>
+<td>Xem replica đã replay tới mốc commit cần đọc chưa và lần truy vấn lấy snapshot khi nào.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Read-your-writes</strong> nghĩa là sau khi một lần ghi của bạn được xác nhận, lần đọc tiếp theo của bạn thấy thay đổi đó hoặc một phiên bản mới hơn. API đổi plan có thể trả revision 8 để màn hình dùng ngay. Lần GET kế tiếp có thể yêu cầu tối thiểu revision 8. Nếu cache còn revision 7, bỏ qua cache rồi đọc primary bằng snapshot mới, hoặc chờ replica bắt kịp trong giới hạn thời gian của request. Dashboard chấp nhận trễ có thể dùng chính sách riêng. <a href="15-database.html#commit-xong-v%C3%AC-sao-replica-c%C3%B2n-tr%E1%BA%A3-b%E1%BA%A3n-c%C5%A9">Backend · Snapshot mới khác gì replica bắt kịp?</a> · <a href="14-networking.html#http-cache--freshness-v%C3%A0-x%C3%A1c-nh%E1%BA%ADn-l%E1%BA%A1i">Networking · Khi browser dùng response đã lưu</a></p>
+<p><strong>Tự kiểm.</strong> Trace cho thấy cache miss. API đọc từ replica và nhận revision 7. Đổi TTL của application cache có giúp lần GET đó thấy revision 8 không?</p>
+<details>
+<summary>Đối chiếu · Tín hiệu nào chỉ đúng tầng cần sửa?</summary><p>Lần GET đó đã đi tới database. Cần kiểm tra replica đã replay giao dịch chưa. Nếu cần thấy revision 8 ngay, dùng primary với snapshot mới hoặc chờ đúng replica bắt kịp, tùy thời hạn của request. TTL chi phối thời gian dùng lại bản trong cache.</p>
+</details><h2 id="3--queue-nhất-quán-và-quyền-sở-hữu-công-việc">3 · Queue, nhất quán và quyền sở hữu công việc</h2>
 <ul>
 <li><p><strong>Messaging.</strong> Hàng đợi tách thời điểm nhận việc khỏi thời điểm thực hiện. Khi mỗi đơn đã lưu phải phát sinh một sự kiện, ghi đơn và hàng outbox trong cùng giao dịch.</p>
 <p>Bên phát có thể gửi lặp và bên nhận có thể nhận lại, nên dùng mã sự kiện hoặc mã nghiệp vụ để nhận diện bản trùng. Nếu thứ tự quan trọng, xác định thứ tự cần giữ cho từng đối tượng.</p>

@@ -26,7 +26,7 @@
 <ol>
 <li><a href="#1--network-basics">Network basics</a> · IP và MAC giúp đi đến đích qua từng chặng như thế nào?</li>
 <li><a href="#2--transport">Transport</a> · Port đưa dữ liệu vào ứng dụng nào? TCP, UDP và QUIC khác nhau ở đâu? <a href="#rtt-bandwidth-v%C3%A0-throughput-%C4%91o-g%C3%AC">RTT, bandwidth và throughput</a>.</li>
-<li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Browser tìm server, xác thực kết nối và đọc đơn 42 như thế nào? <a href="#http11-http2-v%C3%A0-http3--nhi%E1%BB%81u-request-chia-s%E1%BA%BB-k%E1%BA%BFt-n%E1%BB%91i-th%E1%BA%BF-n%C3%A0o">Khi nào một response phải chờ response khác?</a></li>
+<li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Browser tìm server, xác thực kết nối và đọc đơn 42 như thế nào? <a href="#http11-http2-v%C3%A0-http3--nhi%E1%BB%81u-request-chia-s%E1%BA%BB-k%E1%BA%BFt-n%E1%BB%91i-th%E1%BA%BF-n%C3%A0o">Khi nào một response phải chờ response khác?</a> <a href="#http-cache--freshness-v%C3%A0-x%C3%A1c-nh%E1%BA%ADn-l%E1%BA%A1i">Khi nào browser dùng lại response đã lưu?</a></li>
 <li><a href="#4--web-communication">Web communication</a> · Lấy dữ liệu một lần hay tiếp tục nhận cập nhật?</li>
 <li><a href="#5--proxy-load-balancing-cdn-v%C3%A0-cors">Hạ tầng mạng</a> · CDN, proxy và load balancer làm gì? CORS được kiểm tra ở đâu?</li>
 </ol>
@@ -250,14 +250,38 @@ Accept: application/json
 <details>
 <summary>Đối chiếu · Byte đã về máy và byte đã giao cho HTTP</summary><p>TCP chưa giao đoạn sau cho HTTP/2 vì phải giữ thứ tự byte. Nếu đổi sang HTTP/3, giả sử gói mất chỉ mang dữ liệu của A, B đã đủ byte và không chờ dữ liệu điều khiển khác. Khi đó B có thể được đọc trong lúc A vẫn chờ truyền lại.</p>
 </details><h3 id="http-cache--freshness-và-xác-nhận-lại">HTTP cache · Freshness và xác nhận lại</h3>
-<p>Phản hồi còn <strong>fresh</strong> khi tuổi của nó nhỏ hơn thời hạn sử dụng lại. Khi đó, cache có thể dùng lại bản phù hợp mà chưa cần hỏi server. <strong>Revalidation</strong> là hỏi server xem bản đã lưu còn dùng được không. Server có thể đính kèm <strong>ETag</strong>, một giá trị để xác nhận phiên bản đang có.</p>
-<ol>
-<li>Lần đầu tải <code>/catalog</code>, server trả <code>200 OK</code>, nội dung, <code>Cache-Control: max-age=60</code> và <code>ETag: "catalog-v1"</code>.</li>
-<li>Khi tuổi phản hồi dưới 60 giây, trình duyệt có thể lấy lại bản đã lưu nếu yêu cầu khớp và chính sách cho phép.</li>
-<li>Khi bản đã lưu hết hạn, trình duyệt có thể gửi lại GET kèm <code>If-None-Match: "catalog-v1"</code>. Nếu phiên bản vẫn khớp, server trả <code>304 Not Modified</code> và trình duyệt dùng nội dung đã lưu. Nếu nội dung đã đổi, server trả <code>200 OK</code> cùng nội dung mới.</li>
-</ol>
-<p><code>no-cache</code> cho phép lưu nhưng yêu cầu xác nhận trước khi dùng lại. <code>no-store</code> yêu cầu cache không lưu phản hồi. <a href="https://github.com/Nhi4912/interview-2025/blob/a630ea6111981453c98df76510492ad2cc5f698b/docs/fe-track/10-networking/01-http-fundamentals.md">interview-2025 · HTTP headers</a> · <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-4.3">RFC 9111 · Validation</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.5">RFC 9110 · 304 Not Modified</a></p>
-<p><strong>Private cache</strong> phục vụ một người dùng, chẳng hạn cache của browser. <strong>Shared cache</strong> có thể phục vụ nhiều người dùng, chẳng hạn cache của CDN. <code>Cache-Control: private</code> cho phép cache riêng lưu nếu đáp ứng các điều kiện khác, đồng thời yêu cầu cache dùng chung không lưu response. <code>Vary</code> ghi tên header request mà cache cần so khi chọn response đã lưu. Ví dụ, nếu <code>/catalog</code> trả nội dung theo <code>Accept-Language</code>, <code>Vary: Accept-Language</code> giúp phân biệt hai request có ngôn ngữ khác nhau. <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-4.1">RFC 9111 · Vary</a> · <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.7">RFC 9111 · Private</a></p>
+<p>Khi trang mở lại danh mục, browser có thể dùng response cũ hoặc gửi request mới. <strong>Freshness</strong> quyết định cache được dùng lại response đã lưu trong bao lâu. Khi cần hỏi server xem nội dung đã lưu còn dùng được không, cache thực hiện <strong>revalidation</strong>. <code>ETag</code> là mã phiên bản của nội dung được trả về. Trong ví dụ, server dùng mã khác khi nội dung danh mục thay đổi.</p>
+<p>Lúc 0 giây, browser tải <code>/catalog</code> từ origin và lưu response <code>200 OK</code> với <code>Cache-Control: max-age=60</code> và <code>ETag: "catalog-v1"</code>. Xét từng lần đọc sau đây độc lập. Giả sử browser vẫn giữ cùng bản v1, request khớp với bản đã lưu và không có chính sách buộc xác nhận sớm.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Browser mở lại</th>
+<th scope="col">Browser và origin làm gì?</th>
+<th scope="col">Nội dung trang nhận được</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Giây 20</strong>, origin đã có v2</td>
+<td>Bản v1 vẫn fresh. Browser có thể dùng lại ngay, không gửi request lên origin.</td>
+<td>Nội dung v1 từ cache.</td>
+</tr>
+<tr>
+<td><strong>Giây 65</strong>, origin vẫn có v1</td>
+<td>Browser gửi <code>If-None-Match: "catalog-v1"</code>. Origin trả <code>304 Not Modified</code> không kèm body.</td>
+<td>Nội dung v1 đã lưu. Cache cập nhật thông tin của response từ các header của 304 theo quy tắc HTTP.</td>
+</tr>
+<tr>
+<td><strong>Giây 65</strong>, origin đã có v2</td>
+<td>Browser gửi cùng điều kiện. Mã phiên bản khác, origin trả <code>200 OK</code> cùng body v2.</td>
+<td>Nội dung v2 từ origin.</td>
+</tr>
+</tbody></table></div>
+<p><code>no-cache</code> cho phép lưu, nhưng cache phải xác nhận trước mỗi lần dùng lại. <code>no-store</code> yêu cầu cache không lưu response đó. <a href="https://github.com/Nhi4912/interview-2025/blob/a630ea6111981453c98df76510492ad2cc5f698b/docs/fe-track/10-networking/01-http-fundamentals.md">interview-2025 · HTTP headers</a> · <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2">RFC 9111 · Freshness và revalidation</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.5">RFC 9110 · 304 Not Modified</a></p>
+<p><strong>Tự kiểm.</strong> Nếu ngay từ response đầu tiên, origin dùng <code>no-cache</code> thay cho <code>max-age=60</code> và catalog đã đổi sang v2, ca ở giây 20 thay đổi thế nào?</p>
+<details>
+<summary>Đối chiếu · Dùng cache và xác nhận lại là hai bước nào?</summary><p>Browser có thể vẫn lưu v1 cùng ETag. Khi đọc lại, nó gửi request có điều kiện. Vì ETag hiện tại đã khác, origin trả <strong>200 với body v2</strong>. Nếu ETag vẫn khớp, origin có thể trả <strong>304</strong> và browser dùng body v1 đã lưu.</p>
+</details><p><strong>Private cache</strong> phục vụ một người dùng, chẳng hạn cache của browser. <strong>Shared cache</strong> có thể phục vụ nhiều người dùng, chẳng hạn cache của CDN. <code>Cache-Control: private</code> cho phép cache riêng lưu nếu đáp ứng các điều kiện khác, đồng thời yêu cầu cache dùng chung không lưu response. <code>Vary</code> ghi tên header request mà cache cần so khi chọn response đã lưu. Ví dụ, nếu <code>/catalog</code> trả nội dung theo <code>Accept-Language</code>, <code>Vary: Accept-Language</code> giúp phân biệt hai request có ngôn ngữ khác nhau. <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-4.1">RFC 9111 · Vary</a> · <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.7">RFC 9111 · Private</a></p>
+<p>Nếu lần đọc đã tới API mà vẫn thấy dữ liệu cũ, hãy theo tiếp hai chỗ dữ liệu có thể chậm hơn lần ghi. <a href="37-system-design.html#v%C3%AC-sao-%C4%91%E1%BB%8Dc-l%E1%BA%A1i-v%E1%BA%ABn-th%E1%BA%A5y-plan-c%C5%A9">Cache của ứng dụng và database replica</a></p>
 <h2 id="4--web-communication">4 · Web communication</h2>
 <h3 id="đọc-dữ-liệu-ở-thời-điểm-hiện-tại">Đọc dữ liệu ở thời điểm hiện tại</h3>
 <p>Với <strong>REST-style HTTP API</strong>, server tổ chức dữ liệu thành các <strong>resource</strong> như <code>/orders/42</code>. Client dùng HTTP method để diễn đạt thao tác. Ví dụ, <code>GET /orders/42</code> đọc trạng thái hiện tại của đơn và trả response theo quy ước của API.</p>

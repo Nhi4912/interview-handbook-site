@@ -249,7 +249,7 @@ RETURNING available;
 <li><p><strong>Một truy vấn đọc quá nhiều.</strong> Đọc <code>EXPLAIN</code> trước. Ví dụ lọc theo tenant và duyệt đơn mới nhất, composite index phù hợp có thể giảm số hàng cần xem. Nếu filter khớp phần lớn bảng, quét tuần tự có thể rẻ hơn. <a href="16-postgresql-indexing.html">Indexing và query plans</a></p>
 </li>
 <li><p><strong>Nhiều người đọc cùng dữ liệu.</strong> Có thể lưu đệm nếu xác định được khóa tra cứu và dữ liệu cũ bao lâu thì còn dùng được. Bản sao chỉ đọc (<em>read replica</em>) giúp chia tải.</p>
-<p>Tuy nhiên, ngay sau khi tạo đơn, bản sao có thể chưa nhận thay đổi. Nếu khách cần thấy ngay đơn vừa tạo, hãy đọc từ bản chính hoặc chờ bản sao theo kịp mốc commit. <a href="https://www.postgresql.org/docs/18/hot-standby.html">PostgreSQL · Hot Standby</a></p>
+<p>Bản sao cần áp dụng bản ghi commit trước khi một snapshot mới ở đó thấy thay đổi. <a href="#commit-xong-v%C3%AC-sao-replica-c%C3%B2n-tr%E1%BA%A3-b%E1%BA%A3n-c%C5%A9">Theo cùng một truy vấn trên primary và replica</a>.</p>
 </li>
 <li><p><strong>Bảng lớn theo thời gian.</strong> Phân vùng (<em>partitioning</em>) giúp truy vấn bỏ qua những phần dữ liệu nằm ngoài phạm vi cần đọc. Chẳng hạn, chia theo ngày có thể giúp tìm đơn trong tháng và dọn dữ liệu hết hạn, nếu điều kiện truy vấn và chính sách lưu trữ cũng dựa trên ngày.</p>
 <p>Các phân vùng vẫn có thể nằm trên cùng một máy. <a href="https://www.postgresql.org/docs/18/ddl-partitioning.html">PostgreSQL · Partitioning</a></p>
@@ -257,7 +257,34 @@ RETURNING available;
 <li><p><strong>Một node đã chạm giới hạn.</strong> Sharding chia dữ liệu và tải theo một key giữa các nodes. Shard theo tenant giữ thao tác cùng tenant gần nhau, đổi lại tenant lớn có thể thành hot shard. Các join và transaction qua shard trở nên khó hơn. So throughput, độ trễ và công sức vận hành trước khi chọn.</p>
 </li>
 </ol>
-<h3 id="pagination--cố-định-cách-đọc-tiếp">Pagination · Cố định cách đọc tiếp</h3>
+<h3 id="commit-xong-vì-sao-replica-còn-trả-bản-cũ">COMMIT xong, vì sao replica còn trả bản cũ?</h3>
+<p>Tiếp tục ca đổi plan của <code>org-42</code>. Ban đầu cả <strong>primary</strong> và <strong>replica</strong> đều thấy revision 7. Primary nhận lệnh đổi gói sang revision 8 và xác nhận <code>COMMIT</code>. Physical replica bất đồng bộ nhận các bản ghi WAL rồi áp dụng chúng (<em>replay</em>). Lần ghi thành công trên primary có thể xảy ra trước khi replica áp dụng bản ghi commit đó.</p>
+<p>Xét cùng câu <code>SELECT revision FROM subscriptions WHERE org_id = 'org-42';</code>. Giả sử không có giao dịch nào đổi gói sau revision 8.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Truy vấn bắt đầu với snapshot nào?</th>
+<th scope="col">Kết quả</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Primary, snapshot mới sau <code>COMMIT</code></td>
+<td><strong>8</strong>. Thay đổi đã commit có thể được truy vấn mới đọc.</td>
+</tr>
+<tr>
+<td>Replica, snapshot mới trước lúc replay bản ghi commit</td>
+<td><strong>7</strong>. Replica chưa áp dụng giao dịch đến mốc có thể đọc revision 8.</td>
+</tr>
+<tr>
+<td>Cùng replica, snapshot mới sau lúc replay bản ghi commit</td>
+<td><strong>8</strong>. Truy vấn thấy phiên bản đã được áp dụng.</td>
+</tr>
+</tbody></table></div>
+<p>Có hai mốc phải theo dõi. <strong>Replay</strong> quyết định replica đã áp dụng thay đổi đến đâu. <strong>Snapshot</strong> quyết định lần đọc cụ thể nhìn thấy những phiên bản nào. Ngay trên primary, một transaction <code>Repeatable Read</code> đã lấy snapshot trước lúc commit vẫn có thể đọc revision 7. <a href="https://www.postgresql.org/docs/18/hot-standby.html#HOT-STANDBY-USERS">PostgreSQL · Hot Standby</a> · <a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL · Transaction Isolation</a></p>
+<p><strong>Tự kiểm.</strong> Trước khi primary commit, báo cáo trên replica đã đọc revision 7 trong một transaction <code>Repeatable Read</code>. Sau đó replica replay bản ghi commit của revision 8. Báo cáo chạy lại đúng câu SELECT trong cùng transaction đang mở sẽ nhận gì? Nếu kết thúc transaction rồi chạy lại thì sao?</p>
+<details>
+<summary>Đối chiếu · Replay đã xong, snapshot đã đổi chưa?</summary><p>Nếu transaction vẫn chạy bình thường, nó dùng lại snapshot cũ và vẫn đọc <strong>7</strong>. Sau khi kết thúc transaction, truy vấn mới trên cùng replica lấy snapshot mới và thấy <strong>8</strong>. Khi chọn đường đọc cho thao tác vừa ghi, kiểm tra cả máy đang phục vụ truy vấn lẫn mốc snapshot. <a href="37-system-design.html#v%C3%AC-sao-%C4%91%E1%BB%8Dc-l%E1%BA%A1i-v%E1%BA%ABn-th%E1%BA%A5y-plan-c%C5%A9">System Design · Tách lỗi cache khỏi replica lag</a></p>
+</details><h3 id="pagination--cố-định-cách-đọc-tiếp">Pagination · Cố định cách đọc tiếp</h3>
 <p>API chỉ trả một nhóm hàng mỗi lần. Khi client xin trang sau, server cần diễn giải “đọc tiếp từ đâu?”. Hai cách phổ biến chọn hai loại mốc khác nhau.</p>
 <div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
 <p>Offset pagination skips a number of rows in the result as it exists now. Insert a row before the boundary and previously seen rows can move onto the next page. Large offsets can also make the database compute and skip many rows.</p>

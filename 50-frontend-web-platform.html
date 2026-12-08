@@ -1,0 +1,96 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Frontend · HTML, CSS và cách tải trang · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a data-section href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a href="36-dsa-interview.html">DSA</a></li><li><a href="37-system-design.html">System Design</a></li><li><a href="40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/react-product.html">React và Product</a></p><h1 id="frontend--html-css-và-cách-tải-trang">Frontend · HTML, CSS và cách tải trang</h1>
+<p>Khi người dùng mở trang tìm sản phẩm, browser cần hiển thị được ô nhập, cho phép gửi bằng bàn phím và bố trí kết quả theo màn hình. Sau đó JavaScript mới cần xử lý những tương tác như tìm trong lúc gõ. Chương này theo trang đó từ HTML, CSS và DOM events đến cách ứng dụng React cung cấp HTML và JavaScript.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--html-và-css">1 · HTML và CSS</a></li><li><a href="#2--dom-events-focus-và-bàn-phím">2 · DOM events, focus và bàn phím</a></li><li><a href="#3--javascript-modules-và-kích-thước-tải">3 · JavaScript modules và kích thước tải</a></li><li><a href="#4--react-cung-cấp-html-và-tương-tác">4 · React cung cấp HTML và tương tác</a></li></ul></details></nav>
+<h2 id="1--html-và-css">1 · HTML và CSS</h2>
+<h3 id="html-semantics--trình-duyệt-hiểu-gì-về-phần-tử">HTML semantics · Trình duyệt hiểu gì về phần tử?</h3>
+<p><strong>Semantic HTML</strong> dùng phần tử theo chức năng. <code>main</code> đánh dấu nội dung chính. <code>form</code> gom trường nhập và thao tác gửi. <code>label</code> đặt tên cho ô nhập, <code>button</code> biểu thị một thao tác, còn <code>a</code> dẫn tới một đích. Browser và công cụ hỗ trợ có thể lấy tên, vai trò và trạng thái từ các phần tử đó để trình bày giao diện cho người dùng.</p>
+<pre tabindex="0"><code class="language-html">&lt;form action="/products" method="get"&gt;
+  &lt;label for="query"&gt;Tìm sản phẩm&lt;/label&gt;
+  &lt;input id="query" name="q" type="search"&gt;
+  &lt;button type="submit"&gt;Tìm&lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+<p>Ở đây, <code>for="query"</code> nối label với input có <code>id="query"</code>. Khi gửi form với từ khóa <code>tea</code>, browser dùng <code>name="q"</code> cho URL <code>/products?q=tea</code>. <code>id</code> dùng để xác định phần tử trong trang, còn <code>name</code> xác định tên trường gửi đi. Nút và form có hành vi bàn phím mặc định. Ở trang tìm động, JavaScript có thể xử lý sự kiện <code>submit</code> để giữ người dùng trên cùng màn hình. <a href="https://html.spec.whatwg.org/multipage/forms.html">HTML Standard · Forms</a> · <a href="https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/">W3C · Accessible Names</a></p>
+<h3 id="cascade-và-box-model">Cascade và box model</h3>
+<p><strong>Selector</strong> chọn phần tử nhận một quy tắc. <strong>Cascade</strong> quyết định khai báo nào thắng khi nhiều khai báo cùng đặt một thuộc tính. Nó xét các yếu tố như nguồn, <code>!important</code>, layer và <strong>specificity</strong> trước khi dùng thứ tự xuất hiện để phân xử các khai báo còn ngang nhau. Ví dụ, trong cùng nguồn, layer và mức ưu tiên, <code>.result .title</code> cụ thể hơn <code>.title</code>. <strong>Inheritance</strong> cho phép một số thuộc tính, như <code>color</code>, nhận giá trị từ phần tử cha khi phần tử con không có giá trị riêng.</p>
+<p><strong>Box model</strong> chia một hộp thành nội dung, <code>padding</code>, <code>border</code> và <code>margin</code>. Với <code>width: 240px</code>, <code>padding: 12px</code> hai bên và <code>border: 1px</code> hai bên, hộp đo đến mép viền rộng 266 px khi dùng <code>content-box</code>. Với <code>border-box</code>, kích thước đó là 240 px và phần nội dung còn 214 px. <code>margin</code> nằm ngoài mép viền. <a href="https://www.w3.org/TR/css-cascade-5/">W3C · CSS Cascade</a> · <a href="https://www.w3.org/TR/css-sizing-3/#box-sizing">W3C · Box sizing</a></p>
+<h3 id="flexbox-grid-và-responsive-layout">Flexbox, Grid và responsive layout</h3>
+<p><strong>Normal flow</strong> là cách các phần tử được bố trí thông thường trong tài liệu. <strong>Flexbox</strong> sắp xếp các phần tử chủ yếu theo một trục, như hàng tìm kiếm gồm input và nút. <strong>Grid</strong> cho phép điều khiển hàng và cột cùng lúc, như lưới thẻ sản phẩm. <strong>Responsive layout</strong> đổi cách bố trí theo không gian có sẵn. Media query có thể đổi số cột dựa trên chiều rộng viewport.</p>
+<pre tabindex="0"><code class="language-css">.results {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .results {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+</code></pre>
+<p>Ở viewport 375 px, nếu <code>1rem</code> tương ứng 16 px trong media query, kết quả xếp một cột. Ở 1024 px, media query khớp và tạo ba cột. Cùng dữ liệu và cùng các node có thể được trình bày theo hai layout. Khi cần hiểu bước tính kích thước và vẽ lại, đọc <a href="35-frontend-advanced.html#tr%C3%ACnh-duy%E1%BB%87t-v%E1%BA%BD-trang-nh%C6%B0-th%E1%BA%BF-n%C3%A0o">Browser rendering</a>. <a href="https://www.w3.org/TR/css-flexbox-1/">W3C · Flexbox</a> · <a href="https://www.w3.org/TR/css-grid-2/">W3C · Grid</a></p>
+<h2 id="2--dom-events-focus-và-bàn-phím">2 · DOM events, focus và bàn phím</h2>
+<h3 id="event-đi-qua-cây-dom-như-thế-nào">Event đi qua cây DOM như thế nào?</h3>
+<p>Giả sử mỗi thẻ sản phẩm có một nút. Khi click nút, event đi từ các node cha xuống đích ở giai đoạn <strong>capture</strong>, chạy listener ở đích, rồi đi ngược lên ở giai đoạn <strong>bubble</strong> với sự kiện hỗ trợ bubbling. <code>event.target</code> là node phát sinh sự kiện trong ví dụ này. <code>event.currentTarget</code> là node có listener đang chạy. Khi một listener trên cả danh sách xử lý click của nhiều nút con, đó là <strong>event delegation</strong>.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Đường đi của click trong danh sách sản phẩm
+    accDescr: Event đi xuống qua danh sách ở pha capture, đến nút rồi đi ngược lên danh sách ở pha bubble. Listener đặt trên danh sách có currentTarget là danh sách.
+    A["Danh sách · Capture"] --&gt; B["Nút · Target"]
+    B --&gt; C["Danh sách · Bubble"]
+</code></pre>
+<p><code>preventDefault()</code> hủy hành vi mặc định của event có thể hủy, chẳng hạn điều hướng khi click link. <code>stopPropagation()</code> dừng event đi tiếp qua các node. Hủy hành vi mặc định vẫn cho phép listener khác nhận event theo đường đi bình thường. <a href="https://dom.spec.whatwg.org/#concept-event-dispatch">WHATWG · DOM event dispatch</a></p>
+<details>
+<summary>Tự kiểm · Bấm vào chữ bên trong nút</summary><p>Nếu nút chứa một <code>span</code>, click vào chữ có thể cho <code>target</code> là <code>span</code>, còn <code>currentTarget</code> vẫn là danh sách khi listener của danh sách chạy. Listener có thể dùng <code>target.closest("button")</code> sau khi xác nhận <code>target</code> là <code>Element</code>, rồi kiểm nút thuộc danh sách đang xử lý.</p>
+</details><h3 id="focus-và-thông-báo-thay-đổi">Focus và thông báo thay đổi</h3>
+<p><strong>Focus</strong> xác định phần tử nhận tương tác bàn phím. Kiểm từ lúc Tab vào ô tìm kiếm tới lúc chuyển qua nút rồi các kết quả. Khi mở một dialog, đưa focus vào vị trí phù hợp trong dialog. Sau khi đóng, thường trả focus về nút đã mở nó. Nếu kết quả tự cập nhật khi gõ, giữ focus ở ô nhập và dùng một vùng trạng thái như <code>role="status"</code> để báo số kết quả khi phù hợp. <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">W3C · Dialog pattern</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html">W3C · Status Messages</a></p>
+<h2 id="3--javascript-modules-và-kích-thước-tải">3 · JavaScript modules và kích thước tải</h2>
+<p><strong>ES module</strong> khai báo phần mã cung cấp ra ngoài bằng <code>export</code> và phần phụ thuộc bằng <code>import</code>. Browser hoặc công cụ build dùng các quan hệ đó để tìm mã cần chạy. <strong>Bundler</strong> tổ chức mã và phụ thuộc thành các tệp phát hành. <strong>Code splitting</strong> chia mã thành nhiều tệp để có thể tải theo nhu cầu. <strong>Tree shaking</strong> loại phần export không dùng khi công cụ build xác định được việc loại bỏ là an toàn.</p>
+<p>Ví dụ trang tìm kiếm có biểu đồ chỉ dùng khi bấm “Xem thống kê”. Đặt <code>import()</code> ở luồng mở biểu đồ để công cụ build có thể tách mã biểu đồ và tải sau. Lần mở đầu tiên có thể chờ tải mã. Đo số byte JavaScript ở lần tải trang và thời gian mở biểu đồ lần đầu để biết đánh đổi. <a href="https://html.spec.whatwg.org/multipage/webappapis.html#module-script">HTML Standard · Module scripts</a> · <a href="https://webpack.js.org/guides/code-splitting/">webpack · Code Splitting</a> · <a href="https://webpack.js.org/guides/tree-shaking/">webpack · Tree Shaking</a></p>
+<h2 id="4--react-cung-cấp-html-và-tương-tác">4 · React cung cấp HTML và tương tác</h2>
+<h3 id="csr-ssr-ssg-và-hydration">CSR, SSR, SSG và hydration</h3>
+<p>Chọn cách tải theo nhu cầu của trang. Danh mục công khai có thể dùng chung HTML cho nhiều người. Một trang chứa dữ liệu tài khoản cần đọc đúng dữ liệu được phép khi phục vụ người dùng.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Cơ chế</th>
+<th scope="col">HTML nội dung được tạo ở đâu và khi nào?</th>
+<th scope="col">Mốc cần kiểm tra</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CSR</strong> · Client-Side Rendering</td>
+<td>JavaScript trong browser tạo nội dung, thường sau khi nhận HTML khung và mã ứng dụng.</td>
+<td>Khi nào nội dung đầu tiên xuất hiện và nút dùng được?</td>
+</tr>
+<tr>
+<td><strong>SSR</strong> · Server-Side Rendering</td>
+<td>Server tạo HTML theo request trong ca SSR động.</td>
+<td>Server lấy dữ liệu và tạo HTML mất bao lâu?</td>
+</tr>
+<tr>
+<td><strong>SSG</strong> · Static Site Generation</td>
+<td>Hệ thống tạo HTML sẵn ở lần build và phục vụ bản đã tạo.</td>
+<td>Khi nội dung đổi, lúc nào người dùng nhận được bản mới?</td>
+</tr>
+</tbody></table></div>
+<p><strong>Hydration</strong> diễn ra khi React trong browser tiếp quản HTML được tạo trước để phần giao diện tương tác hoạt động. Một nút có thể đã nhìn thấy trước khi mã của nó sẵn sàng. HTML đầu vào và lần render đầu phía client phải khớp. Xem <a href="35-frontend-advanced.html#hydration--t%E1%BB%AB-html-c%C3%B3-s%E1%BA%B5n-%C4%91%E1%BA%BFn-giao-di%E1%BB%87n-c%C3%B3-react">ca theme light/dark</a> để biết cách giữ dữ liệu ban đầu đồng nhất. <a href="https://react.dev/reference/react-dom/client/hydrateRoot">React · hydrateRoot</a> · <a href="https://nextjs.org/docs/pages/building-your-application/rendering">Next.js · Rendering</a></p>
+<h3 id="server-components-và-client-components">Server Components và Client Components</h3>
+<p>Với <strong>Next.js App Router</strong>, file <code>page</code> định nghĩa giao diện của route, còn <code>layout</code> cung cấp bố cục dùng chung cho các route con. <strong>Server Component</strong> chạy ở phía server hoặc ở lúc build, có thể lấy dữ liệu từ nguồn phía server rồi chuyển kết quả cần thiết cho cây giao diện. JavaScript của Server Component không cần gửi xuống để browser chạy lại component đó.</p>
+<p><strong>Client Component</strong> phù hợp cho phần cần state, event handlers, Effect hoặc API của browser. Dùng <code>'use client'</code> để đánh dấu ranh giới module phía client. Trong lần tải trang đầu của Next.js, server vẫn có thể tạo HTML cho Client Component. Browser dùng JavaScript để hydrate phần tương tác đó. Bảng ở trên nói về <strong>cách tạo HTML</strong>. Ranh giới Server/Client Component nói về <strong>nơi mã component được thực thi và phần mã nào phải tải xuống</strong>. <a href="https://nextjs.org/docs/app/getting-started/layouts-and-pages">Next.js · Layouts and Pages</a> · <a href="https://nextjs.org/docs/app/getting-started/server-and-client-components">Next.js · Server and Client Components</a></p>
+<p><strong>Tự kiểm.</strong> Trang sản phẩm gồm mô tả lấy từ kho dữ liệu và bộ chọn số lượng. Phần nào cần mã React chạy phía browser? Nút có thể xuất hiện trong HTML đầu hay phải đợi tương tác sẵn sàng?</p>
+<details>
+<summary>Đối chiếu · HTML có trước, tương tác có sau</summary><p>Mô tả có thể được tạo bởi Server Component. Bộ chọn cần Client Component vì giữ số lượng và xử lý click. Với lần tải đầu có HTML dựng sẵn, nút có thể nhìn thấy trước. React vẫn cần hydrate phần tương tác để handler của nút hoạt động. Nếu dữ liệu ban đầu lệch, quay lại ca hydration rồi đối chiếu dữ liệu hai phía.</p>
+</details><p>Tiếp theo, theo <a href="35-frontend-advanced.html#thi%E1%BA%BFt-k%E1%BA%BF-search-nh%E1%BB%8F-tr%C6%B0%E1%BB%9Bc-khi-t%E1%BB%91i-%C6%B0u">một lần tìm sản phẩm qua state và API</a> hoặc dùng <a href="tracks/react-product.html#m%E1%BB%A5c-l%E1%BB%A5c-m%C3%B4n">mục lục lý thuyết Frontend</a> để chọn phần cần ôn.</p>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="35-frontend-advanced.html">Frontend · Từ JavaScript đến React</a></li><li><span>Bài tiếp</span><a href="33-react-product-engineer-roadmap.html">Lộ trình thực hành · React Frontend → Product Engineer</a></li></ul></nav>
+</main></div></body></html>

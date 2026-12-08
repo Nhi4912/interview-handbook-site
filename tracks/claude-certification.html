@@ -1,0 +1,128 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Claude Certified Architect – Foundations · Interview Handbook</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../index.html">Interview Handbook</a><a href="../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="operating-systems.html">Hệ điều hành</a></li><li><a href="../14-networking.html">Networking</a></li><li><a href="applied-ai.html">Applied AI</a></li><li><a href="react-product.html">React và Product</a></li><li><a href="backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a aria-current="page" href="claude-certification.html">Chứng chỉ Claude</a></li><li><a href="../36-dsa-interview.html">DSA</a></li><li><a href="../37-system-design.html">System Design</a></li><li><a href="../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../42-study-program.html">Mục lục chương trình</a></li><li><a href="../46-science-of-learning.html">Cách học</a></li><li><a href="../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<h1 id="claude-certified-architect--foundations">Claude Certified Architect – Foundations</h1>
+<p>Giáo trình lý thuyết Việt–Anh theo <strong>5 domain và 30 task statements</strong> của CCAR-F. Mỗi chương bắt đầu bằng một tình huống, giải thích cơ chế và nối quyết định thiết kế với tín hiệu có thể kiểm tra. Nếu mới bắt đầu, đọc <a href="../51-agentic-architecture.html#11--agentic-loops">1.1 · Agentic loops</a>.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#mục-lục-theo-domain">Mục lục theo domain</a></li><li><a href="#tra-cứu-30-mục-lý-thuyết">Tra cứu 30 mục lý thuyết</a></li><li><a href="#cách-đọc-theo-tình-huống">Cách đọc theo tình huống</a></li></ul></details></nav>
+<p lang="en">This theory guide follows all five CCAR-F domains. Each lesson explains a mechanism, shows where it applies, and works through a decision you can check against the evidence.</p><h2 id="mục-lục-theo-domain">Mục lục theo domain</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Domain</th>
+<th scope="col">Tỷ trọng</th>
+<th scope="col">Câu hỏi của chương</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../51-agentic-architecture.html">1 · Agentic Architecture &amp; Orchestration</a></td>
+<td>27%</td>
+<td>Ai chọn bước tiếp theo? Khi nào dừng, giao việc hoặc chuyển người duyệt?</td>
+</tr>
+<tr>
+<td><a href="../52-claude-tools-mcp.html">2 · Tool Design &amp; MCP Integration</a></td>
+<td>18%</td>
+<td>Tool nào phù hợp, gọi qua đâu, và lỗi trả về thay đổi quyết định thế nào?</td>
+</tr>
+<tr>
+<td><a href="../53-claude-code-workflows.html">3 · Claude Code Configuration &amp; Workflows</a></td>
+<td>20%</td>
+<td>Hướng dẫn dự án nạp khi nào? Khi nào dùng skill, plan mode hoặc CI?</td>
+</tr>
+<tr>
+<td><a href="../54-claude-prompt-structured-output.html">4 · Prompt Engineering &amp; Structured Output</a></td>
+<td>20%</td>
+<td>Làm sao để kết quả đúng tiêu chí, đúng schema và đúng với nguồn?</td>
+</tr>
+<tr>
+<td><a href="../55-claude-context-reliability.html">5 · Context Management &amp; Reliability</a></td>
+<td>15%</td>
+<td>Làm sao giữ đúng dữ kiện, phát hiện thiếu bằng chứng và chọn người kiểm?</td>
+</tr>
+</tbody></table></div>
+<p>Theo hướng dẫn thi, CCAR-F có 60 câu trong 120 phút, gồm câu chọn một hoặc nhiều đáp án. Đề dùng bốn trong sáu tình huống công bố. Điểm đạt là 720 theo thang chuẩn hóa 100–1.000. Tỷ lệ đúng trong bài luyện dùng để tìm domain cần ôn. <a href="https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf#page=3">Hướng dẫn thi chính thức</a> · <a href="https://weclaudecode.com/certifications/architect-foundations">weclaudecode · Study hub</a></p>
+<h2 id="tra-cứu-30-mục-lý-thuyết">Tra cứu 30 mục lý thuyết</h2>
+<h3 id="domain-1--agentic-architecture">Domain 1 · Agentic Architecture</h3>
+<ol>
+<li><a href="../51-agentic-architecture.html#11--agentic-loops">1.1 · Agentic loops</a></li>
+<li><a href="../51-agentic-architecture.html#12--coordinator-v%C3%A0-subagents">1.2 · Coordinator và subagents</a></li>
+<li><a href="../51-agentic-architecture.html#13--invocation-v%C3%A0-context">1.3 · Invocation và context</a></li>
+<li><a href="../51-agentic-architecture.html#14--enforcement-v%C3%A0-handoff">1.4 · Enforcement và handoff</a></li>
+<li><a href="../51-agentic-architecture.html#15--sdk-hooks">1.5 · SDK hooks</a></li>
+<li><a href="../51-agentic-architecture.html#16--task-decomposition">1.6 · Task decomposition</a></li>
+<li><a href="../51-agentic-architecture.html#17--sessions-v%C3%A0-forking">1.7 · Sessions và forking</a></li>
+</ol>
+<h3 id="domain-2--tool-design-và-mcp">Domain 2 · Tool Design và MCP</h3>
+<ol>
+<li><a href="../52-claude-tools-mcp.html#21--tool-interfaces">2.1 · Tool interfaces</a></li>
+<li><a href="../52-claude-tools-mcp.html#22--structured-errors">2.2 · Structured errors</a></li>
+<li><a href="../52-claude-tools-mcp.html#23--distribution-v%C3%A0-l%E1%BB%B1a-ch%E1%BB%8Dn-tool">2.3 · Distribution và lựa chọn tool</a></li>
+<li><a href="../52-claude-tools-mcp.html#24--mcp-servers-v%C3%A0-resources">2.4 · MCP servers và resources</a></li>
+<li><a href="../52-claude-tools-mcp.html#25--built-in-tools">2.5 · Built-in tools</a></li>
+</ol>
+<h3 id="domain-3--claude-code">Domain 3 · Claude Code</h3>
+<ol>
+<li><a href="../53-claude-code-workflows.html#31--claudemd-hierarchy">3.1 · CLAUDE.md hierarchy</a></li>
+<li><a href="../53-claude-code-workflows.html#32--commands-v%C3%A0-skills">3.2 · Commands và skills</a></li>
+<li><a href="../53-claude-code-workflows.html#33--path-specific-rules">3.3 · Path-specific rules</a></li>
+<li><a href="../53-claude-code-workflows.html#34--plan-mode-v%C3%A0-th%E1%BB%B1c-thi">3.4 · Plan mode và thực thi</a></li>
+<li><a href="../53-claude-code-workflows.html#35--iterative-refinement">3.5 · Iterative refinement</a></li>
+<li><a href="../53-claude-code-workflows.html#36--cicd-integration">3.6 · CI/CD integration</a></li>
+</ol>
+<h3 id="domain-4--prompt-engineering">Domain 4 · Prompt Engineering</h3>
+<ol>
+<li><a href="../54-claude-prompt-structured-output.html#41--explicit-criteria">4.1 · Explicit criteria</a></li>
+<li><a href="../54-claude-prompt-structured-output.html#42--few-shot-prompting">4.2 · Few-shot prompting</a></li>
+<li><a href="../54-claude-prompt-structured-output.html#43--tool-use-v%C3%A0-schemas">4.3 · Tool use và schemas</a></li>
+<li><a href="../54-claude-prompt-structured-output.html#44--validation-v%C3%A0-retry">4.4 · Validation và retry</a></li>
+<li><a href="../54-claude-prompt-structured-output.html#45--batch-processing">4.5 · Batch processing</a></li>
+<li><a href="../54-claude-prompt-structured-output.html#46--multi-pass-review">4.6 · Multi-pass review</a></li>
+</ol>
+<h3 id="domain-5--context-và-reliability">Domain 5 · Context và Reliability</h3>
+<ol>
+<li><a href="../55-claude-context-reliability.html#51--conversation-context">5.1 · Conversation context</a></li>
+<li><a href="../55-claude-context-reliability.html#52--escalation-v%C3%A0-ambiguity">5.2 · Escalation và ambiguity</a></li>
+<li><a href="../55-claude-context-reliability.html#53--error-propagation">5.3 · Error propagation</a></li>
+<li><a href="../55-claude-context-reliability.html#54--codebase-exploration">5.4 · Codebase exploration</a></li>
+<li><a href="../55-claude-context-reliability.html#55--human-review">5.5 · Human review</a></li>
+<li><a href="../55-claude-context-reliability.html#56--provenance">5.6 · Provenance</a></li>
+</ol>
+<h2 id="cách-đọc-theo-tình-huống">Cách đọc theo tình huống</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nếu đang học tình huống này</th>
+<th scope="col">Nối các bài theo thứ tự</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Trợ lý hỗ trợ khách hàng</td>
+<td><a href="../51-agentic-architecture.html#14--enforcement-v%C3%A0-handoff">Xác minh và chuyển ca</a> → <a href="../52-claude-tools-mcp.html#22--structured-errors">Lỗi tool và retry</a> → <a href="../55-claude-context-reliability.html#52--escalation-v%C3%A0-ambiguity">Chuyển người xử lý</a>.</td>
+</tr>
+<tr>
+<td>Nghiên cứu nhiều agent</td>
+<td><a href="../51-agentic-architecture.html#12--coordinator-v%C3%A0-subagents">Coordinator</a> → <a href="../51-agentic-architecture.html#13--invocation-v%C3%A0-context">Truyền context</a> → <a href="../55-claude-context-reliability.html#56--provenance">Truy nguồn từng nhận định</a>.</td>
+</tr>
+<tr>
+<td>Phát triển phần mềm với Claude Code</td>
+<td><a href="../53-claude-code-workflows.html#31--claudemd-hierarchy">Hướng dẫn theo phạm vi</a> → <a href="../53-claude-code-workflows.html#34--plan-mode-v%C3%A0-th%E1%BB%B1c-thi">Plan mode</a> → <a href="../55-claude-context-reliability.html#54--codebase-exploration">Ghi lại phát hiện qua các phiên</a>.</td>
+</tr>
+<tr>
+<td>Review pull request trong CI</td>
+<td><a href="../53-claude-code-workflows.html#36--cicd-integration">Luồng CI</a> → <a href="../54-claude-prompt-structured-output.html#41--explicit-criteria">Tiêu chí review</a> → <a href="../54-claude-prompt-structured-output.html#46--multi-pass-review">Review nhiều lượt</a>.</td>
+</tr>
+<tr>
+<td>Trích dữ liệu từ tài liệu</td>
+<td><a href="../54-claude-prompt-structured-output.html#43--tool-use-v%C3%A0-schemas">Schema</a> → <a href="../54-claude-prompt-structured-output.html#44--validation-v%C3%A0-retry">Kiểm giá trị và retry</a> → <a href="../55-claude-context-reliability.html#55--human-review">Hiệu chuẩn và human review</a>.</td>
+</tr>
+</tbody></table></div>
+<p>Hướng dẫn thi xác định phạm vi ôn. Tài liệu Claude và MCP mô tả hành vi của công cụ theo phiên bản. Các chương ghi rõ tên cũ trong đề thi ở những chỗ tài liệu triển khai đã cập nhật. <a href="https://weclaudecode.com/certifications/architect-foundations/sources">Nguồn và đính chính của weclaudecode</a></p>
+
+</main></div></body></html>

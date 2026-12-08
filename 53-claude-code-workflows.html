@@ -1,0 +1,100 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Domain 3 · Claude Code Configuration &amp; Workflows · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a data-section href="tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="36-dsa-interview.html">DSA</a></li><li><a href="37-system-design.html">System Design</a></li><li><a href="40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="tracks/claude-certification.html">Chứng chỉ Claude</a></p><h1 id="domain-3--claude-code-configuration--workflows">Domain 3 · Claude Code Configuration &amp; Workflows</h1>
+<p>Hai lập trình viên dùng cùng một commit. Một người có lệnh review và nhận đúng quy ước của nhóm. Người vừa clone repo lại thiếu cả hai. Để tìm nguyên nhân, trước hết xác định <strong>file nằm ở phạm vi nào</strong>, <strong>khi nào Claude đọc file đó</strong> và <strong>phiên hiện tại có nạp cấu hình không</strong>.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#31--claudemd-hierarchy">3.1 · CLAUDE.md hierarchy</a></li><li><a href="#32--commands-và-skills">3.2 · Commands và skills</a></li><li><a href="#33--path-specific-rules">3.3 · Path-specific rules</a></li><li><a href="#34--plan-mode-và-thực-thi">3.4 · Plan mode và thực thi</a></li><li><a href="#35--iterative-refinement">3.5 · Iterative refinement</a></li><li><a href="#36--cicd-integration">3.6 · CI/CD integration</a></li></ul></details></nav>
+<p><a href="tracks/claude-certification.html">Mục lục chứng chỉ Claude</a> · <a href="https://weclaudecode.com/certifications/architect-foundations/claude-code">Nguồn Domain 3</a></p>
+<h2 id="31--claudemd-hierarchy">3.1 · CLAUDE.md hierarchy</h2>
+<p><code>CLAUDE.md</code> đưa thông tin làm việc vào context, như cách chạy test, ranh giới module và quy ước review. File người dùng <code>~/.claude/CLAUDE.md</code> đi theo tài khoản trên máy đó. File ở repo root hoặc <code>.claude/CLAUDE.md</code> có thể đi cùng repo. File trong thư mục con đưa thêm hướng dẫn theo package khi Claude làm việc với phần tương ứng. Claude Code cũng hỗ trợ managed instructions và <code>CLAUDE.local.md</code> cho hướng dẫn riêng theo project. Xem thứ tự discovery và scope trong docs hiện tại.</p>
+<p>Ví dụ nhóm muốn mọi người chạy cùng lệnh kiểm API. Đưa quy ước dùng chung vào file đã commit ở repo. Nếu package API cần đọc chuẩn test riêng, dùng <code>@path/to/test-guide.md</code> từ file hướng dẫn của package. Đường dẫn tương đối được tính theo file chứa import. Khi cần kiểm lệch giữa hai máy, so commit và working directory, xem <code>/memory</code> để tìm các file hướng dẫn, rồi dùng <code>/context</code> để kiểm nội dung đã vào session. Khi cây file lớn, đưa các quy tắc theo loại file vào <code>.claude/rules/</code> để giảm phần context nạp sẵn.</p>
+<p lang="en">User instructions apply on one user's machine. Committed project instructions travel with the repo. Directory instructions give package-specific context as Claude works in that area. Diagnose loading and scope before rewriting a rule.</p><p><a href="https://weclaudecode.com/certifications/architect-foundations/claude-code/claude-md-hierarchy">Bài 3.1 · weclaudecode</a> · <a href="https://code.claude.com/docs/en/memory">Claude Code · Memory</a></p>
+<h2 id="32--commands-và-skills">3.2 · Commands và skills</h2>
+<p><strong>Slash command</strong> là thao tác gọi bằng <code>/tên</code> để dùng lại một prompt, có thể chia sẻ ở <code>.claude/commands/</code> hoặc dùng riêng ở <code>~/.claude/commands/</code>. <strong>Skill</strong> dùng <code>SKILL.md</code> cùng tài nguyên hỗ trợ khi cần. Một skill dự án ở <code>.claude/skills/</code> có thể chia sẻ qua repo. Một skill cá nhân ở <code>~/.claude/skills/</code> đi theo người dùng. Đặt tên khác nếu cần giữ cả hai phiên bản để gọi riêng.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Trường</th>
+<th scope="col">Nó điều khiển việc gì</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>context: fork</code></td>
+<td>Chạy skill trong context của subagent và đưa kết quả về phiên chính. Phù hợp khi bước khảo sát sẽ đọc nhiều file.</td>
+</tr>
+<tr>
+<td><code>agent</code></td>
+<td>Chọn kiểu subagent dùng khi fork, chẳng hạn Explore cho việc đọc và khảo sát.</td>
+</tr>
+<tr>
+<td><code>allowed-tools</code></td>
+<td>Theo CLI hiện tại, tự duyệt tool được liệt kê khi skill hoạt động. Muốn thu hẹp khả năng, xét <code>disallowed-tools</code>, permissions và chính sách runtime.</td>
+</tr>
+<tr>
+<td><code>argument-hint</code></td>
+<td>Gợi ý đối số khi người dùng gõ lệnh. Nội dung skill cần quy định cách xử lý khi thiếu đối số.</td>
+</tr>
+</tbody></table></div>
+<p>Ví dụ <code>/review-module &lt;path&gt;</code> yêu cầu đường dẫn, chạy khảo sát trong context riêng và trả gọn file, dòng, lý do. Nếu muốn nhóm nào cũng dùng, commit skill vào repo. Điều kiện bắt buộc, như chặn tool ngoài quyền, cần được thực thi ở lớp permission. Một hướng dẫn luôn cần cho cả repo phù hợp với <code>CLAUDE.md</code>. Một thao tác riêng như review module phù hợp với skill.</p>
+<p lang="en">Choose scope for distribution and forked context for isolation. Argument hints document the interface. Use the runtime's permission rules to enforce tool restrictions.</p><p><a href="https://weclaudecode.com/certifications/architect-foundations/claude-code/commands-and-skills">Bài 3.2 · weclaudecode</a> · <a href="https://code.claude.com/docs/en/skills">Claude Code · Skills</a></p>
+<h2 id="33--path-specific-rules">3.3 · Path-specific rules</h2>
+<p>Rule Markdown ở <code>.claude/rules/</code> có thể dùng YAML frontmatter <code>paths</code> để chờ đến khi Claude đọc file phù hợp mới nạp. <code>**/*.test.ts</code> là glob khớp test TypeScript theo nhiều cấp thư mục. Một rule không có <code>paths</code> được nạp như hướng dẫn chung. Với rule thư mục package, kiểm glob theo đường dẫn trong repo thay vì đoán dựa trên vị trí file rule.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nhu cầu</th>
+<th scope="col">Nơi khai báo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cách chạy lệnh nền và quy ước chung của mọi package</td>
+<td>File hướng dẫn ở cấp repo.</td>
+</tr>
+<tr>
+<td>Quy ước áp cho test ở nhiều package</td>
+<td>Một rule scoped theo glob test.</td>
+</tr>
+<tr>
+<td>Quy trình review do người dùng gọi khi cần</td>
+<td>Skill hoặc slash command.</td>
+</tr>
+</tbody></table></div>
+<p>Ví dụ snapshot tests bị cấm ở cả API và web. Một rule <code>**/*.test.ts</code> giữ một bản quy ước cho cả hai. Nếu rule Terraform ở <code>packages/infra/terraform/</code>, glob cần khớp đường dẫn đó. Hướng dẫn thi thường diễn đạt lúc sửa file. Theo docs hiện tại, thao tác đọc file khớp kích hoạt rule. Hãy kiểm file scope bằng một ca khớp và một ca ngoài scope.</p>
+<p lang="en">Use path-scoped rules for automatic conventions that follow a class of files across directories. Match the actual repository-relative path and verify both matching and non-matching cases.</p><p><a href="https://weclaudecode.com/certifications/architect-foundations/claude-code/path-specific-rules">Bài 3.3 · weclaudecode</a> · <a href="https://code.claude.com/docs/en/memory">Claude Code · Path-scoped rules</a></p>
+<h2 id="34--plan-mode-và-thực-thi">3.4 · Plan mode và thực thi</h2>
+<p><strong>Plan mode</strong> dành cho lúc còn quyết định thiết kế hoặc cần khảo sát trước khi sửa mã. Claude xem file và có thể dùng các thao tác khảo sát được phép, rồi trình bày kế hoạch. Phê duyệt kế hoạch đưa phiên sang chế độ thực thi theo quyền đang áp dụng. Có thể chọn tiếp tục lập kế hoạch hoặc rời chế độ khi cần. Trong CLI, có thể chọn từ bộ chuyển permission mode hoặc mở bằng <code>--permission-mode plan</code>.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Từ khảo sát đến thay đổi đã được kiểm thử
+    accDescr: Với việc còn quyết định thiết kế, Claude khảo sát trước, trình kế hoạch, nhận duyệt rồi sửa mã và chạy kiểm thử.
+    A["Khảo sát chỉ đọc"] --&gt; B["So phương án"]
+    B --&gt; C["Duyệt kế hoạch"]
+    C --&gt; D["Sửa mã và chạy test"]
+</code></pre>
+<p>Đổi thư viện ngày giờ qua 45 file cần biết chỗ nào có múi giờ, định dạng cũ và thứ tự migration. Khảo sát trước có thể phát hiện nên dùng adapter chung. Một guard cho giá trị <code>null</code> có vị trí lỗi và hành vi mong muốn rõ thì có thể sửa trực tiếp và chạy test. Nếu discovery phải đọc nhiều file, dùng Explore có phạm vi chỉ đọc để trả tóm tắt file, dòng và dependency. Phiên chính dùng tóm tắt đó để chọn phương án và giữ chỗ cho phần thực thi.</p>
+<p lang="en">Plan when architectural choices, dependencies, or the change boundary are still open. Execute directly when the expected diff and test are clear. Delegate verbose discovery to a read-only worker and bring back evidence.</p><p><a href="https://weclaudecode.com/certifications/architect-foundations/claude-code/plan-mode">Bài 3.4 · weclaudecode</a> · <a href="https://code.claude.com/docs/en/best-practices">Claude Code · Best practices</a></p>
+<h2 id="35--iterative-refinement">3.5 · Iterative refinement</h2>
+<p>Mỗi lượt cải tiến cần một tín hiệu để biết đã đúng hơn. Khi output khó thống nhất, cho một ví dụ đầu vào và kết quả mong muốn. Khi sửa code, cung cấp test đang fail, actual output và expected output. Để model dùng kết quả test làm phản hồi, thêm phép thử cho luồng chính, ca biên và ràng buộc như thời gian xử lý. Chỉnh từng phần rồi chạy lại đúng phép kiểm.</p>
+<p>Ví dụ spec viết “lấy cache cho nhanh”. Dùng <strong>interview pattern</strong> để hỏi về dữ liệu được phép cũ bao lâu, khóa theo tenant và hành vi khi backend lỗi. Chốt câu trả lời thành tiêu chí trước khi sinh mã. Nếu timeout, retry và rollback liên quan cùng một invariant, giao cùng bối cảnh để kiểm luồng trọn vẹn. Nếu các thay đổi độc lập, làm và xác nhận từng phần để dễ xác định chỗ phát sinh lỗi.</p>
+<p lang="en">Iterate against examples, failing tests, or agreed acceptance criteria. Ask design questions while choices are still open. Keep linked decisions together and verify unrelated changes independently.</p><p><a href="https://weclaudecode.com/certifications/architect-foundations/claude-code/iterative-refinement">Bài 3.5 · weclaudecode</a> · <a href="https://code.claude.com/docs/en/best-practices">Claude Code · Give Claude a way to verify</a></p>
+<h2 id="36--cicd-integration">3.6 · CI/CD integration</h2>
+<p>Job review dùng <code>claude -p</code> trong luồng không tương tác. Truyền diff, phạm vi review và tiêu chí từ repo. Dùng <code>--output-format json</code> cùng <code>--json-schema</code> khi cần CI đọc findings có cấu trúc. Trong output phù hợp, đọc <code>structured_output</code> và kiểm schema. Ứng dụng quyết định job fail khi có finding <code>blocking</code>. Exit code thành công của lệnh chỉ cho biết bước gọi chạy xong theo hợp đồng CLI.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: CI kiểm kết quả review theo hai lớp
+    accDescr: Job truyền diff và tiêu chí. Sau khi Claude chạy, job kiểm tình trạng chạy và schema. Quy tắc CI dựa trên findings để quyết định pass hay fail.
+    A["Diff và tiêu chí review"] --&gt; B["Claude Code không tương tác"]
+    B --&gt; C["Kiểm exit code và schema"]
+    C --&gt; D["Áp quy tắc blocking"]
+</code></pre>
+<p>Tách context reviewer khỏi phiên đã sinh mã. Một reviewer mới nhận diff, file liên quan và tiêu chí nên có thể kiểm giả định độc lập. Khi review lại trên commit mới, đưa findings còn mở hoặc lần trước để tránh đăng trùng. Khi sinh test, đưa test hiện có và tiêu chí giá trị cho test, như nhánh nghiệp vụ còn thiếu.</p>
+<p>Chế độ <code>--bare</code> bỏ qua bước tự phát hiện <code>CLAUDE.md</code>, skills, hooks và MCP servers. Có thể đưa file chỉ dẫn đã chọn vào job với <code>--append-system-prompt-file</code>. Khi workflow cần hooks để thực thi điều kiện bắt buộc, dùng chế độ hỗ trợ hooks và kiểm điều kiện bằng test của job. GitHub Actions chạy trên PR có thể nhận nội dung từ bên ngoài, nên đọc diff như dữ liệu và giữ quyền của reviewer trong phạm vi công việc.</p>
+<p lang="en">Give a fresh CI run the diff, the applicable rules, and a machine-readable contract. Check the run itself, then apply the merge policy to its findings. Preserve prior findings or tests as explicit inputs to avoid duplicates.</p><p><a href="https://weclaudecode.com/certifications/architect-foundations/claude-code/ci-cd-integration">Bài 3.6 · weclaudecode</a> · <a href="https://code.claude.com/docs/en/headless">Claude Code · Headless</a> · <a href="https://code.claude.com/docs/en/cli-reference">Claude Code · CLI flags</a></p>
+<nav class="chapter-next" aria-label="Tiếp tục lộ trình"><ul><li><span>Bài trước</span><a href="52-claude-tools-mcp.html">Domain 2 · Tool Design &amp; MCP Integration</a></li><li><span>Bài tiếp</span><a href="54-claude-prompt-structured-output.html">Domain 4 · Prompt Engineering &amp; Structured Output</a></li></ul></nav>
+</main></div></body></html>

@@ -43,6 +43,7 @@
 </tbody></table></div>
 <p>Đặt giới hạn số bước (<code>max_steps</code>) và thời gian chờ. Phát hiện khi tác tử lặp lại cùng câu hỏi và cùng tập kết quả. Nếu đã hết lượt mà vẫn thiếu bằng chứng, ghi rõ lý do dừng hoặc hỏi người dùng để làm rõ.</p>
 <p>Nhiều tác tử có thể hữu ích khi tách được các việc độc lập, mỗi việc cần ngữ cảnh riêng, hoặc các tác tử có thể kiểm tra chéo. Đổi lại, hệ thống phải điều phối các lượt chạy, theo dõi chúng và xác định ai chịu trách nhiệm cho từng việc. Hãy so với một tác tử hoặc một quy trình đơn giản trên cùng tập tác vụ. <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic Context Engineering</a></p>
+<p>Để theo vòng lặp ở mức Messages API, đọc cách xử lý <code>stop_reason</code>, nối tool call với kết quả và truyền bằng chứng giữa subagents. <a href="51-agentic-architecture.html#m%E1%BB%A5c-l%E1%BB%A5c">Agentic Architecture · 7 mục song ngữ</a></p>
 <h2 id="09--durable-workflow">09 · Durable workflow</h2>
 <p>Ví dụ bản nháp nội bộ đi qua các trạng thái sau:</p>
 <pre tabindex="0"><code class="language-text">Draft → Validate evidence → Await review(v3) → Approved(v3) → Publish → Done

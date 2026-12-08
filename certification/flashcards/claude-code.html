@@ -11,41 +11,41 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="../../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../../14-networking.html">Networking</a></li><li><a href="../../tracks/applied-ai.html">Applied AI</a></li><li><a href="../../tracks/react-product.html">React và Product</a></li><li><a href="../../tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a data-section href="../../tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="../../36-dsa-interview.html">DSA</a></li><li><a href="../../37-system-design.html">System Design</a></li><li><a href="../../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../../42-study-program.html">Mục lục chương trình</a></li><li><a href="../../46-science-of-learning.html">Cách học</a></li><li><a href="../../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="../../tracks/claude-certification.html">Chứng chỉ Claude</a> / <a href="../claude-code/index.html">Domain 3</a></p><nav class="page-toc" aria-label="Các bài trong Domain 3"><details><summary>Mục lục Domain 3</summary><ul><li><a href="../claude-code/claude-md-hierarchy.html">3.1 · CLAUDE.md hierarchy</a></li><li><a href="../claude-code/commands-and-skills.html">3.2 · Commands &amp; skills</a></li><li><a href="../claude-code/path-specific-rules.html">3.3 · Path-specific rules</a></li><li><a href="../claude-code/plan-mode.html">3.4 · Plan mode</a></li><li><a href="../claude-code/iterative-refinement.html">3.5 · Iterative refinement</a></li><li><a href="../claude-code/ci-cd-integration.html">3.6 · CI/CD integration</a></li><li><a aria-current="page" href="claude-code.html">Flashcards</a></li></ul></details></nav><h1 id="flashcards--domain-3">Flashcards · Domain 3</h1>
-<p>Tự nêu file, phạm vi và thời điểm hướng dẫn được nạp. <a href="https://weclaudecode.com/certifications/architect-foundations/claude-code#flashcards">Bộ flashcards trên weclaudecode</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#31--claudemd-hierarchy">3.1 · CLAUDE.md hierarchy</a></li><li><a href="#32--commands--skills">3.2 · Commands &amp; skills</a></li><li><a href="#33--path-specific-rules">3.3 · Path-specific rules</a></li><li><a href="#34--plan-mode">3.4 · Plan mode</a></li><li><a href="#35--iterative-refinement">3.5 · Iterative refinement</a></li><li><a href="#36--cicd-integration">3.6 · CI/CD integration</a></li></ul></details></nav>
+<p>Khi trả lời, thử nêu tên file, ai dùng chung file đó và lúc nào Claude Code đọc nó. <a href="https://weclaudecode.com/certifications/architect-foundations/claude-code#flashcards">Bộ flashcards trên weclaudecode</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#31--claudemd-hierarchy">3.1 · CLAUDE.md hierarchy</a></li><li><a href="#32--commands--skills">3.2 · Commands &amp; skills</a></li><li><a href="#33--path-specific-rules">3.3 · Path-specific rules</a></li><li><a href="#34--plan-mode">3.4 · Plan mode</a></li><li><a href="#35--iterative-refinement">3.5 · Iterative refinement</a></li><li><a href="#36--cicd-integration">3.6 · CI/CD integration</a></li></ul></details></nav>
 <h2 id="31--claudemd-hierarchy">3.1 · CLAUDE.md hierarchy</h2>
 <details>
 <summary><span lang="vi">Quy ước chung chỉ xuất hiện trên máy của một người. Kiểm tra gì?</span> · <span lang="en">A team instruction appears for only one developer. What do you check?</span></summary>
-<p>Xem quy ước đang ở file cá nhân hay file dự án được commit. Sau đó kiểm tra thư mục làm việc và hướng dẫn thực tế của phiên bằng <code>/memory</code>.</p>
+<p>Kiểm xem quy ước nằm trong file cá nhân hay file dự án đã được commit. Xác nhận working directory rồi dùng <code>/memory</code> để xem các file hướng dẫn đã nạp.</p>
 <p lang="en">Check whether the instruction lives in personal memory or in versioned project memory, then inspect what the session loaded.</p>
 </details><p><a href="../claude-code/claude-md-hierarchy.html">Đọc bài 3.1</a></p>
 <h2 id="32--commands--skills">3.2 · Commands &amp; skills</h2>
 <details>
 <summary><span lang="vi">Muốn cả nhóm dùng cùng quy trình review có file mẫu thì đặt ở đâu?</span> · <span lang="en">Where would you keep a shared review procedure with templates?</span></summary>
-<p>Tạo project skill trong <code>.claude/skills/&lt;name&gt;/SKILL.md</code>, commit cùng các file hỗ trợ và mô tả rõ lúc nên dùng. Kiểm soát tự động gọi nếu quy trình có tác động cần người xác nhận.</p>
+<p>Tạo project skill trong <code>.claude/skills/&lt;name&gt;/SKILL.md</code> rồi commit cùng các file mẫu. Ghi rõ khi nào nên gọi skill. Nếu quy trình có bước cần người xác nhận, kiểm cả quyền tự động gọi skill.</p>
 <p lang="en">Version a project skill with its supporting files and define how it should be invoked.</p>
 </details><p><a href="../claude-code/commands-and-skills.html">Đọc bài 3.2</a></p>
 <h2 id="33--path-specific-rules">3.3 · Path-specific rules</h2>
 <details>
 <summary><span lang="vi">Rule chỉ áp dụng cho migration SQL. Cấu hình thế nào?</span> · <span lang="en">How do you scope a rule to SQL migrations?</span></summary>
-<p>Đặt rule trong <code>.claude/rules/</code> với frontmatter <code>paths</code> khớp thư mục migration. Quy tắc được nạp khi Claude làm việc với file khớp mẫu.</p>
+<p>Đặt rule trong <code>.claude/rules/</code> và khai báo <code>paths</code> trong YAML frontmatter để khớp file migration. Claude nạp rule khi đọc, ghi hoặc sửa file khớp glob.</p>
 <p lang="en">Use a rule with a path glob that matches migration files.</p>
 </details><p><a href="../claude-code/path-specific-rules.html">Đọc bài 3.3</a></p>
 <h2 id="34--plan-mode">3.4 · Plan mode</h2>
 <details>
 <summary><span lang="vi">Đổi API dùng bởi nhiều module. Cần duyệt gì trước khi sửa?</span> · <span lang="en">What should be reviewed before changing a shared API?</span></summary>
-<p>Dùng Plan mode để tìm contract, callers và test hiện có. Duyệt phạm vi, thứ tự chuyển đổi và cách kiểm tương thích rồi mới triển khai.</p>
+<p>Dùng Plan mode để xem contract, tìm nơi đang gọi API và đọc test hiện có. Duyệt phạm vi sửa, thứ tự migration và cách kiểm tương thích trước khi triển khai.</p>
 <p lang="en">Map the contract, callers, and tests. Review the migration and verification plan before editing.</p>
 </details><p><a href="../claude-code/plan-mode.html">Đọc bài 3.4</a></p>
 <h2 id="35--iterative-refinement">3.5 · Iterative refinement</h2>
 <details>
 <summary><span lang="vi">Claude sửa một lỗi nhưng làm hỏng case đang chạy. Lượt tiếp theo cần gì?</span> · <span lang="en">What should the next iteration receive after a regression?</span></summary>
-<p>Nêu case fail, kết quả mong đợi, lỗi thực tế và phần cần giữ đúng. Chạy lại test hồi quy cùng test kiểm lỗi ban đầu sau khi sửa.</p>
+<p>Chỉ rõ test nào fail, kết quả thực tế và kết quả mong đợi. Sau khi sửa, chạy lại test bắt lỗi mới và test kiểm lỗi ban đầu.</p>
 <p lang="en">Provide the failing case, expected and actual behavior, and rerun both regression checks.</p>
 </details><p><a href="../claude-code/iterative-refinement.html">Đọc bài 3.5</a></p>
 <h2 id="36--cicd-integration">3.6 · CI/CD integration</h2>
 <details>
 <summary><span lang="vi">Máy cần tổng hợp kết quả review từ nhiều job CI. Đầu ra cần gì?</span> · <span lang="en">What output can a CI aggregator consume reliably?</span></summary>
-<p>Dùng chế độ chạy headless cùng đầu ra có cấu trúc. Xác thực schema, trạng thái và vị trí file trước khi tổng hợp hoặc đăng nhận xét.</p>
+<p>Chạy Claude ở headless mode và yêu cầu structured output. Job tổng hợp kiểm trạng thái chạy, schema và vị trí finding trước khi dùng hoặc đăng nhận xét.</p>
 <p lang="en">Use headless execution and structured output that the aggregator validates before publishing.</p>
 </details><p><a href="../claude-code/ci-cd-integration.html">Đọc bài 3.6</a></p>
 <nav class="chapter-next" aria-label="Tiếp tục học CCAR-F"><ul><li><span>Quay lại</span><a href="../claude-code/ci-cd-integration.html">3.6 · CI/CD integration</a></li></ul></nav>

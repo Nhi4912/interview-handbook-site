@@ -12,7 +12,7 @@
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="../../tracks/claude-certification.html">Chứng chỉ Claude</a></p><h1 id="2--tool-design--mcp-integration">2 · Tool Design &amp; MCP Integration</h1>
 <p><strong>18% đề thi · 5 bài lý thuyết</strong></p>
-<p>Khách viết “Tài khoản của tôi vẫn bình thường, nhưng đơn 42 chưa tới”. Từ “tài khoản” xuất hiện trong câu, còn hành động cần làm là tra đơn. Chương này giải thích cách model chọn đúng tool, cách ứng dụng cấp đúng quyền và cách một lỗi đi qua MCP đến quyết định tiếp theo.</p>
+<p>Khách nhắn “Tài khoản của tôi vẫn bình thường, nhưng đơn 42 chưa tới”. Tool cần gọi là <code>lookup_order</code>. Nếu description khiến model chú ý đến chữ “tài khoản”, nó có thể gọi nhầm <code>get_customer</code>. Chương này đi từ cách viết giao diện tool đến việc cấp quyền và xử lý lỗi qua MCP.</p>
 <p><a href="../../tracks/claude-certification.html">Mục lục chứng chỉ Claude</a> · <a href="https://weclaudecode.com/certifications/architect-foundations/tool-design-mcp">Nguồn Domain 2</a></p>
 <h2 id="mục-lục-domain-2">Mục lục Domain 2</h2>
 <ol>

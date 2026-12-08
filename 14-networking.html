@@ -27,7 +27,7 @@
 <li><a href="#1--network-basics">Network basics</a> · IP và MAC giúp đi đến đích qua từng chặng như thế nào?</li>
 <li><a href="#2--transport">Transport</a> · Port đưa dữ liệu vào ứng dụng nào? TCP, UDP và QUIC khác nhau ở đâu? <a href="#rtt-bandwidth-v%C3%A0-throughput-%C4%91o-g%C3%AC">RTT, bandwidth và throughput</a>.</li>
 <li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Browser tìm server, xác thực kết nối và đọc đơn 42 như thế nào? <a href="#http11-http2-v%C3%A0-http3--nhi%E1%BB%81u-request-chia-s%E1%BA%BB-k%E1%BA%BFt-n%E1%BB%91i-th%E1%BA%BF-n%C3%A0o">Khi nào một response phải chờ response khác?</a> <a href="#http2--stream-c%C3%B2n-ch%E1%BB%97-k%E1%BA%BFt-n%E1%BB%91i-c%C3%B2n-ch%E1%BB%97-kh%C3%B4ng">Hai cửa sổ điều tiết dữ liệu của HTTP/2</a> <a href="#http-cache--freshness-v%C3%A0-x%C3%A1c-nh%E1%BA%ADn-l%E1%BA%A1i">Khi nào browser dùng lại response đã lưu?</a></li>
-<li><a href="#4--web-communication">Web communication</a> · Lấy dữ liệu một lần hay tiếp tục nhận cập nhật?</li>
+<li><a href="#4--web-communication">Web communication</a> · Lấy dữ liệu một lần hay tiếp tục nhận cập nhật? <a href="#sse--n%E1%BB%91i-l%E1%BA%A1i-t%E1%BB%AB-event-n%C3%A0o">Nối lại SSE sau khi mất kết nối</a></li>
 <li><a href="#5--proxy-load-balancing-cdn-v%C3%A0-cors">Hạ tầng mạng</a> · CDN, proxy và load balancer làm gì? CORS được kiểm tra ở đâu?</li>
 </ol>
 <p><a href="#%C4%91%E1%BB%8Dc-c%C3%A1c-m%E1%BB%91c-c%E1%BB%A7a-m%E1%BB%99t-https-request">Bài thực hành đo DNS, TLS và TTFB</a></p>
@@ -379,7 +379,29 @@ Accept: application/json
     D --&gt; E["Event · delivered"]
 </code></pre>
 <p><strong>gRPC</strong> thường dùng giữa các service. Client gọi một method từ interface đã định nghĩa trước, ví dụ <code>GetOrder</code>. Mỗi method có kiểu request và response. Giao diện có thể dùng cho một lần gọi hoặc streaming. Khi triển khai, kiểm tra deadline, phiên bản interface và hỗ trợ HTTP/2 trên đường kết nối. <a href="https://grpc.io/docs/what-is-grpc/core-concepts/">gRPC · Core concepts</a></p>
-<h2 id="5--proxy-load-balancing-cdn-và-cors">5 · Proxy, load balancing, CDN và CORS</h2>
+<h3 id="sse--nối-lại-từ-event-nào">SSE · Nối lại từ event nào?</h3>
+<p>Browser theo dõi đơn 42 bằng <code>EventSource</code>. Event cuối browser nhận có trường <code>id: 41</code>. Kết nối đứt khi server được thay phiên bản. Trong lúc đó, lịch sử của đơn có thêm event 42 và 43. Khi chính <code>EventSource</code> ấy tự nối lại, browser gửi <code>Last-Event-ID: 41</code>. Server dùng mã này để tìm phần cần gửi tiếp. <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#the-last-event-id-header">HTML Standard · Last-Event-ID</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Server còn dữ liệu gì?</th>
+<th scope="col">Client tiếp tục thế nào?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Lịch sử còn event 42 và 43.</td>
+<td>Server gửi 42, 43 theo thứ tự rồi tiếp tục gửi event mới. Event ID cần có cùng ý nghĩa trên các instance.</td>
+</tr>
+<tr>
+<td>Lịch sử chỉ còn từ 43, nên đã thiếu event 42.</td>
+<td>Theo hợp đồng của ứng dụng, server báo cần đồng bộ lại. Client đọc trạng thái hiện tại qua GET, lấy kèm mã mốc, rồi mở stream từ sau mốc đó.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Mã mốc</strong> chỉ ra trạng thái trả về đã bao gồm những event nào. Ví dụ GET trả trạng thái đúng đến event 43. Khi mở một <code>EventSource</code> mới, client có thể dùng URL dạng <code>/events?after=43</code> nếu API hỗ trợ. Nếu event 44 phát sinh giữa GET và lúc mở stream, server lấy nó từ lịch sử. Trạng thái và mã mốc từ GET phải khớp nhau thì bước này mới tránh bỏ sót.</p>
+<p><strong>Tự kiểm.</strong> Server mới chỉ còn event 43. Dashboard cần trạng thái mới nhất và browser đang ở event 41. Gửi riêng 43 có đủ theo hợp đồng trên không?</p>
+<details>
+<summary>Đối chiếu · Khi nào phải đọc lại trạng thái?</summary><p>Client đọc lại trạng thái cùng mã mốc trước khi mở stream mới. Nó có thể tiếp tục hiển thị trạng thái mới nhất dù thiếu lịch sử ở giữa. Nếu sản phẩm cần lưu từng lần thay đổi để kiểm toán, lịch sử phải được giữ theo yêu cầu đó. <a href="37-system-design.html#rpo-v%C3%A0-rto--%C4%91o-hai-m%E1%BB%91c-khi-ph%E1%BB%A5c-h%E1%BB%93i">System Design · Đo phần dữ liệu phục hồi được</a></p>
+</details><h2 id="5--proxy-load-balancing-cdn-và-cors">5 · Proxy, load balancing, CDN và CORS</h2>
 <h3 id="http-request-có-thể-đi-qua-những-thành-phần-nào">HTTP request có thể đi qua những thành phần nào?</h3>
 <p>Một hệ thống có thể dùng nhiều <strong>app instance</strong> chạy cùng ứng dụng. Browser kết nối tới một địa chỉ public. Thành phần đứng trước app có thể nhận request, chọn instance hoặc trả response từ cache.</p>
 <div class="table-scroll" tabindex="0"><table>

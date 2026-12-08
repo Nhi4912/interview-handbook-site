@@ -215,7 +215,34 @@ func TestPlan(t *testing.T) {
 <p><strong>Đổi điều kiện.</strong> Thêm một store nhận context và trả một giá trị lỗi mà handler nhận diện được. Hủy yêu cầu rồi kiểm tra service có thôi chờ hay không. Viết integration test với PostgreSQL cho hai lần gửi cùng mã thao tác và cho hai tenant khác nhau. Có thể chạy DB thật trong test container để kiểm tra hành vi, hoặc dùng benchmark để đo hiệu năng. <a href="https://pkg.go.dev/net/http/httptest">Go httptest</a></p>
 <h2 id="triển-khai-kiểm-thử-và-phỏng-vấn">Triển khai, kiểm thử và phỏng vấn</h2>
 <p>Ưu tiên module boundaries <code>transport → service → store</code> cho service nhỏ. Dùng dependency injection khi cần test hoặc thay implementation. Đóng gói image, chạy CI, dùng config/secret từ môi trường hoặc secret store, thêm readiness, timeout và graceful shutdown. Khi rollout, drain request, chờ hoặc đưa lại công việc đang xử lý theo hợp đồng. Dùng log có request ID và metric theo route/status, tránh label quá nhiều giá trị. <a href="43-delivery-observability.html">Delivery</a></p>
-
+<h3 id="go-http-server-chờ-handler-thoát-thế-nào">Go HTTP server chờ handler thoát thế nào?</h3>
+<p>Khi thay một bản chạy, bộ định tuyến ngừng chuyển request mới tới bản đó. Một handler lấy chi tiết đơn vẫn đang chạy. Mục tiêu của <strong>drain</strong> là cho handler gửi xong phản hồi trước khi process thoát.</p>
+<p>Trong Go, <code>signal.NotifyContext</code> có thể báo lúc nhận <code>SIGTERM</code>. Dùng tín hiệu ấy để bắt đầu shutdown. Khi gọi <code>server.Shutdown(ctx)</code>, tạo một context mới có timeout riêng cho thời gian chờ. Nếu truyền chính context báo tín hiệu, nó đã bị hủy ở thời điểm gọi và quá trình chờ có thể kết thúc ngay. <a href="https://pkg.go.dev/os/signal#NotifyContext">Go · NotifyContext</a> · <a href="https://pkg.go.dev/net/http#Server.Shutdown">Go · Server.Shutdown</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Bước</th>
+<th scope="col">Điều gì xảy ra?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Gọi <code>Shutdown</code></td>
+<td>Server đóng listener và các kết nối đang rảnh. Các handler còn hoạt động có thời gian hoàn tất.</td>
+</tr>
+<tr>
+<td>Handler cuối kết thúc trước hạn</td>
+<td><code>Shutdown</code> hoàn tất nếu không có lỗi. Hàm chính có thể tiếp tục các bước dọn dẹp rồi thoát.</td>
+</tr>
+<tr>
+<td>Hết hạn mà còn handler</td>
+<td><code>Shutdown</code> trả lỗi từ context. Ứng dụng cần quyết định bước tiếp, chẳng hạn gọi <code>Server.Close</code> để đóng các kết nối HTTP còn mở.</td>
+</tr>
+</tbody></table></div>
+<p>Hàm chính cần đợi <code>Shutdown</code> kết thúc. <code>ListenAndServe</code> có thể trả <code>http.ErrServerClosed</code> ngay khi bắt đầu shutdown, trong lúc handler vẫn đang chạy. Các stream dài như SSE cần đường kết thúc chủ động để client có thể kết nối sang bản chạy khác. <a href="14-networking.html#sse--n%E1%BB%91i-l%E1%BA%A1i-t%E1%BB%AB-event-n%C3%A0o">Networking · Nối lại SSE từ mã event</a></p>
+<p><strong>Tự kiểm.</strong> Sau <code>SIGTERM</code>, handler cần thêm 2 giây, ngân sách drain là 5 giây, nhưng code truyền context đã bị hủy vào <code>Shutdown</code>. Sửa chỗ nào?</p>
+<details>
+<summary>Đối chiếu · Context nào báo dừng, context nào dùng để chờ?</summary><p>Dùng context nhận tín hiệu để bắt đầu shutdown. Tạo context 5 giây từ <code>context.Background()</code> cho riêng lần gọi <code>Shutdown</code>, rồi đợi hàm này trả về trước khi kết thúc process.</p>
+</details>
 </section><section class="lesson-panel" id="phong-van"><h2>Câu hỏi phỏng vấn</h2><details>
 <summary>Tự chấm · How would you design a reliable REST API?</summary><blockquote lang="en">
 I would define the request and error contracts first, then enforce authentication, resource-level authorization and validation. I would make retryable writes idempotent at the data boundary, propagate deadlines, and test cancellation, duplicate requests, and recovery. I would monitor latency and error rates by route.

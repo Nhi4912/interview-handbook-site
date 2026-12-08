@@ -19,7 +19,7 @@
 <li><a href="#1--y%C3%AAu-c%E1%BA%A7u-quy%E1%BA%BFt-%C4%91%E1%BB%8Bnh-thi%E1%BA%BFt-k%E1%BA%BF">Yêu cầu và tải</a> · Xác định mốc hoàn thành và ước lượng số việc.</li>
 <li><a href="#2--%C4%91%C6%B0%E1%BB%9Dng-%C4%91%E1%BB%93ng-b%E1%BB%99-cache-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u">Request, cache và dữ liệu</a> · Chọn các thành phần trên đường xử lý. <a href="#v%C3%AC-sao-%C4%91%E1%BB%8Dc-l%E1%BA%A1i-v%E1%BA%ABn-th%E1%BA%A5y-plan-c%C5%A9">Tìm chỗ trả dữ liệu cũ sau khi ghi</a>.</li>
 <li><a href="#3--queue-nh%E1%BA%A5t-qu%C3%A1n-v%C3%A0-quy%E1%BB%81n-s%E1%BB%9F-h%E1%BB%AFu-c%C3%B4ng-vi%E1%BB%87c">Queue và nhất quán</a> · Theo một sự kiện từ transaction đến worker. <a href="#%C4%91%C3%B3ng-tab-r%E1%BB%93i-job-t%E1%BA%A1o-b%C3%A1o-c%C3%A1o-c%C3%B3-d%E1%BB%ABng-kh%C3%B4ng">Vòng đời và cách hủy job</a> · <a href="#queue--khi-n%C3%A0o-h%E1%BB%87-th%E1%BB%91ng-%C4%91u%E1%BB%95i-k%E1%BB%8Bp-vi%E1%BB%87c-t%E1%BB%93n">Tính lúc hết việc tồn</a> · <a href="#queue-%C4%91%E1%BA%A7y--ch%E1%BB%9D-hay-tr%E1%BA%A3-l%E1%BB%97i">Quyết định khi queue đầy</a></li>
-<li><a href="#4--reliability-v%C3%A0-release">Reliability và release</a> · Giới hạn tải, retry và khôi phục. <a href="#deadline--c%C3%B2n-bao-nhi%C3%AAu-th%E1%BB%9Di-gian-%C4%91%E1%BB%83-retry">Tính thời gian còn lại trước khi retry</a>.</li>
+<li><a href="#4--reliability-v%C3%A0-release">Reliability và release</a> · Giới hạn tải, retry và khôi phục. <a href="#deadline--c%C3%B2n-bao-nhi%C3%AAu-th%E1%BB%9Di-gian-%C4%91%E1%BB%83-retry">Tính thời gian còn lại trước khi retry</a> · <a href="#rpo-v%C3%A0-rto--%C4%91o-hai-m%E1%BB%91c-khi-ph%E1%BB%A5c-h%E1%BB%93i">Đo một lần khôi phục bằng RPO và RTO</a>.</li>
 </ol>
 <p><a href="#10-ca-thi%E1%BA%BFt-k%E1%BA%BF-%C4%91%E1%BB%83-luy%E1%BB%87n">Mười ca luyện thiết kế</a> · <a href="#mock-45-ph%C3%BAt--notification-cho-saas">Mock 45 phút</a></p>
 <h2 id="1--yêu-cầu-quyết-định-thiết-kế">1 · Yêu cầu quyết định thiết kế</h2>
@@ -287,7 +287,32 @@
 <details>
 <summary>Tự kiểm · Tăng capacity từ 3 lên 6 nhưng giữ 2 token mỗi giây</summary><p>Nếu bucket đầy, ta nhận được burst ban đầu tới 6 yêu cầu. Sau khi dùng hết, ngân sách vẫn chỉ hồi với tốc độ 2 token mỗi giây. Tăng capacity đổi kích thước burst. Muốn đổi tốc độ lâu dài, chỉnh refill rate và kiểm throughput của hệ thống phía sau.</p>
 </details>
-</section><section class="lesson-panel" id="phong-van"><h2 id="10-ca-thiết-kế-để-luyện">10 ca thiết kế để luyện</h2>
+</section><section class="lesson-panel" id="phong-van"><h3 id="rpo-và-rto--đo-hai-mốc-khi-phục-hồi">RPO và RTO · Đo hai mốc khi phục hồi</h3>
+<p>Lúc <strong>10:00</strong>, database lưu trạng thái báo cáo gặp sự cố và API ngừng phục vụ. Sản phẩm đặt <strong>RPO 5 phút</strong>, tức có thể chấp nhận mất tối đa 5 phút thay đổi trước sự cố. <strong>RTO 15 phút</strong> là thời gian gián đoạn tối đa mà sản phẩm chấp nhận. <a href="https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html">AWS Well-Architected · Recovery objectives</a></p>
+<p>Trong buổi diễn tập, nhóm dùng base backup lúc 09:45 và phát lại dãy WAL liên tục để khôi phục dữ liệu tới <strong>09:58</strong>. Database khởi động lúc 10:12. Đến <strong>10:18</strong>, nhóm mới kiểm tra xong thao tác đọc, ghi báo cáo và mở lại API. Buổi diễn tập tính mốc phục hồi ở lúc người dùng có thể làm lại các thao tác đó. <a href="https://www.postgresql.org/docs/18/continuous-archiving.html">PostgreSQL · Point-in-time recovery</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Đo từ mốc sự cố 10:00</th>
+<th scope="col">Kết quả diễn tập</th>
+<th scope="col">So với mục tiêu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nhìn về trước sự cố, tới mốc dữ liệu phục hồi 09:58</td>
+<td>Cửa sổ có thể mất dữ liệu là <strong>2 phút</strong>.</td>
+<td>Đạt RPO 5 phút.</td>
+</tr>
+<tr>
+<td>Nhìn về sau sự cố, tới lúc API phục vụ lại 10:18</td>
+<td>Người dùng gián đoạn <strong>18 phút</strong>.</td>
+<td>Vượt RTO 15 phút.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Tự kiểm.</strong> Giả sử lần sau chỉ phục hồi được tới 09:45, nhưng API mở lại lúc 10:10. Kết quả so với hai mục tiêu đổi thế nào?</p>
+<details>
+<summary>Đối chiếu · Phục hồi nhanh hơn thì mất dữ liệu ít hơn không?</summary><p>Thời gian gián đoạn còn <strong>10 phút</strong>, đạt RTO 15 phút. Cửa sổ có thể mất dữ liệu tăng lên <strong>15 phút</strong>, vượt RPO 5 phút. Muốn cải thiện cả hai, đo riêng mốc WAL có thể phát lại và thời gian chuẩn bị, restore, kiểm tra rồi chuyển traffic.</p>
+</details><h2 id="10-ca-thiết-kế-để-luyện">10 ca thiết kế để luyện</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>

@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Chương 12 · Linux and OS Internals · Interview Handbook</title>
 <link rel="stylesheet" href="../assets/style.css">
-<script src="../assets/study.js" defer></script></head><body>
+<script src="../assets/study.js" defer></script><script src="../assets/mermaid.min.js" defer></script><script src="../assets/diagrams.js" defer></script></head><body>
 <a class="skip-link" href="#noi-dung">Tới nội dung</a>
 <header class="masthead"><div><a href="../index.html">Interview Handbook</a><a href="../search.html">Tìm bài</a></div></header>
 <div class="shell">
@@ -26,8 +26,21 @@ printf 'one\ntwo\n' | wc -l
 <p>Directory <code>fd</code> cho biết những file descriptor đang mở, nếu bạn có quyền xem. Theo quy ước, FD 0 là stdin, FD 1 là stdout và FD 2 là stderr. Trong lệnh cuối, shell nối stdout của <code>printf</code> với stdin của <code>wc</code> qua một pipe. Vì vậy, <code>wc</code> đếm số dòng do <code>printf</code> ghi. <a href="https://man7.org/linux/man-pages/man1/ps.1.html">Linux · Process states</a> · <a href="https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html">Linux · proc_pid_fd(5)</a></p>
 <h2 id="phần-2--process-control-and-isolation">Phần 2 · Process control and isolation</h2>
 <h3 id="mục-21--signals-and-graceful-shutdown">Mục 2.1 · Signals and graceful shutdown</h3>
-<p><code>SIGINT</code> thường xuất hiện khi người dùng nhấn Ctrl+C. <code>SIGTERM</code> yêu cầu process dừng. Nếu có signal handler phù hợp, ứng dụng có thể ngừng nhận việc mới và xử lý nốt việc đang làm trước khi thoát. Process không thể bắt, chặn hay bỏ qua <code>SIGKILL</code>, nên ứng dụng không có cơ hội chạy cleanup khi nhận signal này. Khi thiết kế <strong>graceful shutdown</strong>, xác định trạng thái cần ghi bền hoặc acknowledgement cần nhận trước khi dừng service. <a href="https://man7.org/linux/man-pages/man7/signal.7.html">Linux · signal(7)</a></p>
-<h3 id="mục-22--containers-namespaces-cgroups-and-vms">Mục 2.2 · Containers, namespaces, cgroups and VMs</h3>
+<p><code>SIGINT</code> thường xuất hiện khi người dùng nhấn Ctrl+C. <code>SIGTERM</code> yêu cầu process dừng. Mặc định, tín hiệu này kết thúc process. Nếu chương trình đã đăng ký xử lý tín hiệu, nó có thể ngừng nhận việc mới và dành thời gian cho việc đang làm. Đó là <strong>graceful shutdown</strong>.</p>
+<p>Ví dụ một supervisor gửi <code>SIGTERM</code> tới process tạo báo cáo và cho nó <strong>20 giây</strong> để thoát. Process ngừng lấy báo cáo mới. Với báo cáo đang xử lý, nó có thể ghi kết quả và thoát nếu còn đủ thời gian.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Process nhận SIGTERM và có 20 giây để thoát
+    accDescr: Process nhận SIGTERM rồi ngừng lấy việc mới. Nếu hoàn thành trong 20 giây, nó dọn dẹp và thoát. Nếu còn chạy khi hết thời gian, supervisor gửi SIGKILL.
+    T["Supervisor gửi SIGTERM"] --&gt; D["Process ngừng lấy việc mới"]
+    D --&gt; Q{"Process đã thoát trong 20 giây?"}
+    Q --&gt;|"Đã thoát"| Y["Supervisor ghi nhận kết quả"]
+    Q --&gt;|"Vẫn chạy"| N["Supervisor gửi SIGKILL"]
+</code></pre>
+<p><code>SIGKILL</code> kết thúc process mà không chạy mã cleanup của ứng dụng. Kernel thu hồi tài nguyên như file descriptor, nhưng file tạm trên đĩa hoặc trạng thái đã ghi vào database có vòng đời riêng. Bản chạy sau phải dựa vào dữ liệu đã lưu để xác định công việc nào còn dở. <a href="https://man7.org/linux/man-pages/man7/signal.7.html">Linux · Signal dispositions</a> · <a href="https://man7.org/linux/man-pages/man2/_exit.2.html">Linux · Kết thúc process</a></p>
+<p><strong>Tự kiểm.</strong> Worker cần thêm 27 giây để hoàn thành. Khi bị dừng ở giây 20, nó đã tạo file tạm nhưng chưa cập nhật trạng thái báo cáo. Bản chạy mới nên dựa vào đâu để quyết định báo cáo đã xong chưa?</p>
+<details>
+<summary>Đối chiếu · Trạng thái nào còn dùng được sau khi process dừng?</summary><p>Dựa vào trạng thái và kết quả đã được lưu theo hợp đồng của job. Sự tồn tại của file tạm chỉ cho biết worker đã bắt đầu ghi. Nếu trạng thái vẫn còn dở, bản chạy mới cần nhận lại việc hoặc xử lý phần dở theo policy. <a href="../38-backend-go.html#go-http-server-ch%E1%BB%9D-handler-tho%C3%A1t-th%E1%BA%BF-n%C3%A0o">Backend Go · Cách chờ handler trước khi thoát</a></p>
+</details><h3 id="mục-22--containers-namespaces-cgroups-and-vms">Mục 2.2 · Containers, namespaces, cgroups and VMs</h3>
 <p><strong>Namespace</strong> quyết định process nhìn thấy tài nguyên nào, ví dụ cây PID hoặc mount table. <strong>Cgroup</strong> gom các process để đo mức sử dụng tài nguyên và áp dụng giới hạn CPU hoặc bộ nhớ.</p>
 <p>Linux container thường dùng hai cơ chế này và dùng chung Linux kernel của host. <strong>VM</strong> chạy guest kernel trên virtual hardware do hypervisor quản lý. Khi ứng dụng trong VM gọi một system call thông thường, guest kernel xử lý yêu cầu đó.</p>
 <div class="table-scroll" tabindex="0"><table>

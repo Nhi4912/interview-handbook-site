@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>4.4 · Validation &amp; retry · Interview Handbook</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/study.js" defer></script><script src="../../assets/mermaid.min.js" defer></script><script src="../../assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../../index.html">Interview Handbook</a><a href="../../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="../../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../../14-networking.html">Networking</a></li><li><a href="../../tracks/applied-ai.html">Applied AI</a></li><li><a href="../../tracks/react-product.html">React và Product</a></li><li><a href="../../tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a data-section href="../../tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="../../36-dsa-interview.html">DSA</a></li><li><a href="../../37-system-design.html">System Design</a></li><li><a href="../../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../../42-study-program.html">Mục lục chương trình</a></li><li><a href="../../46-science-of-learning.html">Cách học</a></li><li><a href="../../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="../../tracks/claude-certification.html">Chứng chỉ Claude</a> / <a href="index.html">Domain 4</a></p><nav class="page-toc" aria-label="Các bài trong Domain 4"><details><summary>Mục lục Domain 4</summary><ul><li><a href="explicit-criteria.html">4.1 · Explicit criteria</a></li><li><a href="few-shot-prompting.html">4.2 · Few-shot prompting</a></li><li><a href="tool-use-and-schemas.html">4.3 · Tool use &amp; schemas</a></li><li><a aria-current="page" href="validation-and-retry.html">4.4 · Validation &amp; retry</a></li><li><a href="batch-processing.html">4.5 · Batch processing</a></li><li><a href="multi-pass-review.html">4.6 · Multi-pass review</a></li><li><a href="../flashcards/prompt-engineering.html">Flashcards</a></li></ul></details></nav><h1 id="44--validation--retry">4.4 · Validation &amp; retry</h1>
+<p>Sau khi parse và kiểm schema, <strong>semantic validator</strong> kiểm quan hệ có nghĩa. Ví dụ so tổng tiền dòng với số tổng được ghi và kiểm mã tiền nhất quán. Nếu kết quả sai mà tài liệu đủ thông tin, gửi lại <strong>nguồn gốc</strong>, <strong>record đã trả</strong>, và <strong>lỗi cụ thể</strong> cho lượt sửa. Thay “làm lại” bằng “trường tổng là 120 nhưng các dòng đã đọc cộng thành 110, hãy kiểm dòng trang 2”. Giới hạn số lần thử và lưu lỗi theo field.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Từ schema đến dữ liệu đã được kiểm chứng
+    accDescr: Ứng dụng kiểm phản hồi hoàn chỉnh và đúng schema, sau đó kiểm giá trị với quy tắc và nguồn. Nếu nguồn có giá trị bị đọc sai thì yêu cầu sửa với thông tin lỗi. Nếu thiếu nguồn thì báo hoặc chuyển người xem.
+    A["Kiểm lượt trả lời"] --&gt; B["Kiểm schema"]
+    B --&gt; C["Kiểm quy tắc và nguồn"]
+    C --&gt; D["Ghi kết quả hoặc lý do cần sửa"]
+</code></pre>
+<p>Nếu tài liệu thiếu số đơn, thêm lần thử vẫn thiếu dữ liệu. Dùng giá trị vắng mặt, yêu cầu nguồn bổ sung hoặc chuyển người kiểm theo policy. Nếu các dòng thật sự cộng 110 còn tài liệu in 120, giữ <code>stated_total</code>, <code>calculated_total</code> và <code>mismatch</code> để người đọc thấy bất nhất. Với review, lưu ID pattern cho từng finding để phân tích nhóm quy tắc hay sinh cảnh báo sai. Dữ liệu phản hồi này dùng để sửa tiêu chí ở bài 4.1.</p>
+<p lang="en">Retry a correctable extraction with the original evidence, the failed record, and actionable validator feedback. Record missing or contradictory evidence explicitly. Keep both stated and computed totals when the source disagrees with itself.</p><p><a href="https://weclaudecode.com/certifications/architect-foundations/prompt-engineering/validation-and-retry">Bài 4.4 · weclaudecode</a></p>
+<nav class="chapter-next" aria-label="Tiếp tục học CCAR-F"><ul><li><span>Quay lại</span><a href="tool-use-and-schemas.html">4.3 · Tool use &amp; schemas</a></li><li><span>Tiếp theo</span><a href="batch-processing.html">4.5 · Batch processing</a></li></ul></nav>
+</main></div></body></html>

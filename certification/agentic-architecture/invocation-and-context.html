@@ -1,0 +1,46 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>1.3 · Invocation &amp; context · Interview Handbook</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/study.js" defer></script><script src="../../assets/mermaid.min.js" defer></script><script src="../../assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../../index.html">Interview Handbook</a><a href="../../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="../../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../../14-networking.html">Networking</a></li><li><a href="../../tracks/applied-ai.html">Applied AI</a></li><li><a href="../../tracks/react-product.html">React và Product</a></li><li><a href="../../tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a data-section href="../../tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="../../36-dsa-interview.html">DSA</a></li><li><a href="../../37-system-design.html">System Design</a></li><li><a href="../../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../../42-study-program.html">Mục lục chương trình</a></li><li><a href="../../46-science-of-learning.html">Cách học</a></li><li><a href="../../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="../../tracks/claude-certification.html">Chứng chỉ Claude</a> / <a href="index.html">Domain 1</a></p><nav class="page-toc" aria-label="Các bài trong Domain 1"><details><summary>Mục lục Domain 1</summary><ul><li><a href="agentic-loops.html">1.1 · Agentic loops</a></li><li><a href="coordinator-subagents.html">1.2 · Coordinator–subagent</a></li><li><a aria-current="page" href="invocation-and-context.html">1.3 · Invocation &amp; context</a></li><li><a href="enforcement-and-handoff.html">1.4 · Enforcement &amp; handoff</a></li><li><a href="sdk-hooks.html">1.5 · SDK hooks</a></li><li><a href="task-decomposition.html">1.6 · Task decomposition</a></li><li><a href="sessions-and-forking.html">1.7 · Sessions &amp; forking</a></li><li><a href="../flashcards/agentic-architecture.html">Flashcards</a></li></ul></details></nav><h1 id="13--invocation--context">1.3 · Invocation &amp; context</h1>
+<p><strong><code>AgentDefinition</code></strong> mô tả một loại subagent. <code>description</code> giúp coordinator chọn đúng người làm. <code>prompt</code> là hướng dẫn hệ thống của agent đó. Hai trường này bắt buộc. <code>tools</code> giới hạn các tool nó nhìn thấy. Nếu bỏ <code>tools</code>, nó thừa hưởng các tool khả dụng cho subagents theo môi trường runtime. Cấu hình dự án như <code>CLAUDE.md</code> được nạp theo settings và tùy chọn của agent. <a href="https://code.claude.com/docs/en/agent-sdk/subagents#agentdefinition-configuration">Claude Agent SDK · Subagents</a></p>
+<h2 id="khác-biệt-giữa-hướng-dẫn-thi-và-sdk">Khác biệt giữa hướng dẫn thi và SDK</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Ngữ cảnh</th>
+<th scope="col">Cách đọc <code>Task</code>, <code>Agent</code> và <code>allowedTools</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hướng dẫn thi</td>
+<td>Dùng <code>Task</code> để tạo subagent. Hướng dẫn yêu cầu đưa <code>"Task"</code> vào <code>allowedTools</code> của coordinator và gom các lời gọi độc lập trong cùng response.</td>
+</tr>
+<tr>
+<td>SDK hiện tại</td>
+<td>Ví dụ chính thức dùng tên <code>Agent</code>. <code>allowedTools</code> tự duyệt các tool được liệt kê trong phạm vi permission áp dụng. Danh sách tool khả dụng còn do cấu hình tool và policy quyết định. Subagents chạy nền theo mặc định trong docs hiện tại, nên các lượt gọi ở các turn khác nhau vẫn có thể chồng thời gian.</td>
+</tr>
+</tbody></table></div>
+<p>Tài liệu học nguồn ghi <code>Task</code> là tên cũ còn dùng được như alias. Khi triển khai, dùng tên tài liệu SDK của phiên bản đang chạy. <a href="https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf#page=6">Hướng dẫn thi · Task 1.3</a> · <a href="https://code.claude.com/docs/en/agent-sdk/subagents">Claude Agent SDK · Subagents</a></p>
+<h2 id="truyền-bằng-chứng-qua-ranh-giới-context">Truyền bằng chứng qua ranh giới context</h2>
+<p>Subagent thông thường mở context riêng. Câu “Tổng hợp kết quả vừa tìm” chỉ gọi tên dữ liệu đang nằm ở coordinator. Hãy gửi đủ các kết quả cần cho phạm vi tổng hợp, giữ nội dung và metadata riêng. Ví dụ mỗi record có <code>claim</code>, <code>source_url</code>, <code>document_name</code>, <code>page</code> và <code>published_at</code> khi có. Sáu kết quả web và bốn kết quả đọc tài liệu thì đầu vào của synthesis cần nhận được cả hai tập có nguồn. Nếu dùng kho kết quả, cấp quyền đọc và truyền ID cùng vị trí có thể truy xuất. Phần thiếu nguồn phải được đánh dấu.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Dữ liệu bằng chứng đi qua ranh giới subagent
+    accDescr: Agent tìm web và agent đọc tài liệu gửi kết quả về coordinator. Coordinator đưa đủ nhận định và metadata nguồn vào prompt của agent tổng hợp. Agent tổng hợp trả báo cáo về coordinator.
+    A["Kết quả web và tài liệu"] --&gt; B["Coordinator gom bằng chứng"]
+    B --&gt;|"Claim và nguồn"| C["Prompt của synthesis agent"]
+    C --&gt; D["Báo cáo có dẫn nguồn"]
+</code></pre>
+<p>Bốn ngành độc lập có thể tìm song song. Nếu các nhánh mất lần lượt 2, 3, 4 và 6 giây, chạy tuần tự mất 15 giây. Chạy đồng thời có thể gom kết quả sau khoảng 6 giây nếu đủ tài nguyên và chưa tính chi phí điều phối. Bước tổng hợp phải đợi những kết quả cần thiết hoặc nhận rõ nhánh nào chưa xong.</p>
+<p>Khi giao tìm nguồn, nêu mục tiêu, phạm vi thời gian và chất lượng bằng chứng để subagent tự đổi truy vấn nếu gặp toàn bài quảng cáo. Với tính năng <strong>fork subagent</strong> của Claude Code, worker có thể bắt đầu từ bản sao context cha rồi gửi kết quả về cha. Mục 1.7 giải thích cách tạo một <strong>session fork</strong> có ID riêng. <a href="https://code.claude.com/docs/en/agent-sdk/subagents#what-subagents-inherit">Claude SDK · What subagents inherit</a> · <a href="https://weclaudecode.com/certifications/architect-foundations/agentic-architecture/invocation-and-context">Bài nguồn 1.3</a></p>
+<p lang="en">A regular subagent receives an explicit brief plus its own configured context. Pass the evidence it needs, with source URLs and page locations attached to individual claims. Launch independent work concurrently, then wait for the dependencies of synthesis. The exam uses Task terminology. Current SDK examples use Agent.</p>
+<nav class="chapter-next" aria-label="Tiếp tục học CCAR-F"><ul><li><span>Quay lại</span><a href="coordinator-subagents.html">1.2 · Coordinator–subagent</a></li><li><span>Tiếp theo</span><a href="enforcement-and-handoff.html">1.4 · Enforcement &amp; handoff</a></li></ul></nav>
+</main></div></body></html>

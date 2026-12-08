@@ -1,0 +1,38 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>3.3 · Path-specific rules · Interview Handbook</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../../index.html">Interview Handbook</a><a href="../../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="../../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../../14-networking.html">Networking</a></li><li><a href="../../tracks/applied-ai.html">Applied AI</a></li><li><a href="../../tracks/react-product.html">React và Product</a></li><li><a href="../../tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a data-section href="../../tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="../../36-dsa-interview.html">DSA</a></li><li><a href="../../37-system-design.html">System Design</a></li><li><a href="../../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../../42-study-program.html">Mục lục chương trình</a></li><li><a href="../../46-science-of-learning.html">Cách học</a></li><li><a href="../../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="../../tracks/claude-certification.html">Chứng chỉ Claude</a> / <a href="index.html">Domain 3</a></p><nav class="page-toc" aria-label="Các bài trong Domain 3"><details><summary>Mục lục Domain 3</summary><ul><li><a href="claude-md-hierarchy.html">3.1 · CLAUDE.md hierarchy</a></li><li><a href="commands-and-skills.html">3.2 · Commands &amp; skills</a></li><li><a aria-current="page" href="path-specific-rules.html">3.3 · Path-specific rules</a></li><li><a href="plan-mode.html">3.4 · Plan mode</a></li><li><a href="iterative-refinement.html">3.5 · Iterative refinement</a></li><li><a href="ci-cd-integration.html">3.6 · CI/CD integration</a></li><li><a href="../flashcards/claude-code.html">Flashcards</a></li></ul></details></nav><h1 id="33--path-specific-rules">3.3 · Path-specific rules</h1>
+<p>Rule Markdown ở <code>.claude/rules/</code> có thể dùng YAML frontmatter <code>paths</code> để chờ đến khi Claude đọc file phù hợp mới nạp. <code>**/*.test.ts</code> là glob khớp test TypeScript theo nhiều cấp thư mục. Một rule không có <code>paths</code> được nạp như hướng dẫn chung. Với rule thư mục package, kiểm glob theo đường dẫn trong repo thay vì đoán dựa trên vị trí file rule.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nhu cầu</th>
+<th scope="col">Nơi khai báo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cách chạy lệnh nền và quy ước chung của mọi package</td>
+<td>File hướng dẫn ở cấp repo.</td>
+</tr>
+<tr>
+<td>Quy ước áp cho test ở nhiều package</td>
+<td>Một rule scoped theo glob test.</td>
+</tr>
+<tr>
+<td>Quy trình review do người dùng gọi khi cần</td>
+<td>Skill hoặc slash command.</td>
+</tr>
+</tbody></table></div>
+<p>Ví dụ snapshot tests bị cấm ở cả API và web. Một rule <code>**/*.test.ts</code> giữ một bản quy ước cho cả hai. Nếu rule Terraform ở <code>packages/infra/terraform/</code>, glob cần khớp đường dẫn đó. Hướng dẫn thi thường diễn đạt lúc sửa file. Theo docs hiện tại, thao tác đọc file khớp kích hoạt rule. Hãy kiểm file scope bằng một ca khớp và một ca ngoài scope.</p>
+<p lang="en">Use path-scoped rules for automatic conventions that follow a class of files across directories. Match the actual repository-relative path and verify both matching and non-matching cases.</p><p><a href="https://weclaudecode.com/certifications/architect-foundations/claude-code/path-specific-rules">Bài 3.3 · weclaudecode</a> · <a href="https://code.claude.com/docs/en/memory">Claude Code · Path-scoped rules</a></p>
+<nav class="chapter-next" aria-label="Tiếp tục học CCAR-F"><ul><li><span>Quay lại</span><a href="commands-and-skills.html">3.2 · Commands &amp; skills</a></li><li><span>Tiếp theo</span><a href="plan-mode.html">3.4 · Plan mode</a></li></ul></nav>
+</main></div></body></html>

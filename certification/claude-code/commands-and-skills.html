@@ -1,0 +1,42 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>3.2 · Commands &amp; skills · Interview Handbook</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../../index.html">Interview Handbook</a><a href="../../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="../../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../../14-networking.html">Networking</a></li><li><a href="../../tracks/applied-ai.html">Applied AI</a></li><li><a href="../../tracks/react-product.html">React và Product</a></li><li><a href="../../tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a data-section href="../../tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="../../36-dsa-interview.html">DSA</a></li><li><a href="../../37-system-design.html">System Design</a></li><li><a href="../../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../../42-study-program.html">Mục lục chương trình</a></li><li><a href="../../46-science-of-learning.html">Cách học</a></li><li><a href="../../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="../../tracks/claude-certification.html">Chứng chỉ Claude</a> / <a href="index.html">Domain 3</a></p><nav class="page-toc" aria-label="Các bài trong Domain 3"><details><summary>Mục lục Domain 3</summary><ul><li><a href="claude-md-hierarchy.html">3.1 · CLAUDE.md hierarchy</a></li><li><a aria-current="page" href="commands-and-skills.html">3.2 · Commands &amp; skills</a></li><li><a href="path-specific-rules.html">3.3 · Path-specific rules</a></li><li><a href="plan-mode.html">3.4 · Plan mode</a></li><li><a href="iterative-refinement.html">3.5 · Iterative refinement</a></li><li><a href="ci-cd-integration.html">3.6 · CI/CD integration</a></li><li><a href="../flashcards/claude-code.html">Flashcards</a></li></ul></details></nav><h1 id="32--commands--skills">3.2 · Commands &amp; skills</h1>
+<p><strong>Slash command</strong> là thao tác gọi bằng <code>/tên</code> để dùng lại một prompt, có thể chia sẻ ở <code>.claude/commands/</code> hoặc dùng riêng ở <code>~/.claude/commands/</code>. <strong>Skill</strong> dùng <code>SKILL.md</code> cùng tài nguyên hỗ trợ khi cần. Một skill dự án ở <code>.claude/skills/</code> có thể chia sẻ qua repo. Một skill cá nhân ở <code>~/.claude/skills/</code> đi theo người dùng. Đặt tên khác nếu cần giữ cả hai phiên bản để gọi riêng.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Trường</th>
+<th scope="col">Nó điều khiển việc gì</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>context: fork</code></td>
+<td>Chạy skill trong context của subagent và đưa kết quả về phiên chính. Phù hợp khi bước khảo sát sẽ đọc nhiều file.</td>
+</tr>
+<tr>
+<td><code>agent</code></td>
+<td>Chọn kiểu subagent dùng khi fork, chẳng hạn Explore cho việc đọc và khảo sát.</td>
+</tr>
+<tr>
+<td><code>allowed-tools</code></td>
+<td>Theo CLI hiện tại, tự duyệt tool được liệt kê khi skill hoạt động. Muốn thu hẹp khả năng, xét <code>disallowed-tools</code>, permissions và chính sách runtime.</td>
+</tr>
+<tr>
+<td><code>argument-hint</code></td>
+<td>Gợi ý đối số khi người dùng gõ lệnh. Nội dung skill cần quy định cách xử lý khi thiếu đối số.</td>
+</tr>
+</tbody></table></div>
+<p>Ví dụ <code>/review-module &lt;path&gt;</code> yêu cầu đường dẫn, chạy khảo sát trong context riêng và trả gọn file, dòng, lý do. Nếu muốn nhóm nào cũng dùng, commit skill vào repo. Điều kiện bắt buộc, như chặn tool ngoài quyền, cần được thực thi ở lớp permission. Một hướng dẫn luôn cần cho cả repo phù hợp với <code>CLAUDE.md</code>. Một thao tác riêng như review module phù hợp với skill.</p>
+<p lang="en">Choose scope for distribution and forked context for isolation. Argument hints document the interface. Use the runtime's permission rules to enforce tool restrictions.</p><p><a href="https://weclaudecode.com/certifications/architect-foundations/claude-code/commands-and-skills">Bài 3.2 · weclaudecode</a> · <a href="https://code.claude.com/docs/en/skills">Claude Code · Skills</a></p>
+<nav class="chapter-next" aria-label="Tiếp tục học CCAR-F"><ul><li><span>Quay lại</span><a href="claude-md-hierarchy.html">3.1 · CLAUDE.md hierarchy</a></li><li><span>Tiếp theo</span><a href="path-specific-rules.html">3.3 · Path-specific rules</a></li></ul></nav>
+</main></div></body></html>

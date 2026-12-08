@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>5.5 · Human review · Interview Handbook</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/study.js" defer></script><script src="../../assets/mermaid.min.js" defer></script><script src="../../assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../../index.html">Interview Handbook</a><a href="../../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="../../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../../14-networking.html">Networking</a></li><li><a href="../../tracks/applied-ai.html">Applied AI</a></li><li><a href="../../tracks/react-product.html">React và Product</a></li><li><a href="../../tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a data-section href="../../tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="../../36-dsa-interview.html">DSA</a></li><li><a href="../../37-system-design.html">System Design</a></li><li><a href="../../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../../42-study-program.html">Mục lục chương trình</a></li><li><a href="../../46-science-of-learning.html">Cách học</a></li><li><a href="../../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="../../tracks/claude-certification.html">Chứng chỉ Claude</a> / <a href="index.html">Domain 5</a></p><nav class="page-toc" aria-label="Các bài trong Domain 5"><details><summary>Mục lục Domain 5</summary><ul><li><a href="conversation-context.html">5.1 · Conversation context</a></li><li><a href="escalation-and-ambiguity.html">5.2 · Escalation &amp; ambiguity</a></li><li><a href="error-propagation.html">5.3 · Error propagation</a></li><li><a href="codebase-exploration.html">5.4 · Codebase exploration</a></li><li><a aria-current="page" href="human-review.html">5.5 · Human review</a></li><li><a href="provenance.html">5.6 · Provenance</a></li><li><a href="../flashcards/context-management.html">Flashcards</a></li></ul></details></nav><h1 id="55--human-review">5.5 · Human review</h1>
+<p>Accuracy chung có thể che lỗi của nhóm nhỏ. Ví dụ 900 tài liệu loại A đúng 99% là 891 ca. 100 tài liệu loại B đúng 79% là 79 ca. Tổng đúng 970/1.000, tức 97%, dù nhóm B sai 21%. Đo theo <strong>loại tài liệu</strong> và <strong>field</strong>. Chọn field ảnh hưởng trực tiếp đến nghiệp vụ để ưu tiên review.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Hiệu chuẩn confidence trước khi định tuyến review
+    accDescr: Gắn nhãn dữ liệu theo loại tài liệu và field. Đối chiếu score với tỷ lệ đúng quan sát được. Đặt ngưỡng chuyển người kiểm và lấy mẫu nhánh tự động để phát hiện lỗi mới.
+    A["Tập dữ liệu đã gắn nhãn"] --&gt; B["Đo theo loại và field"]
+    B --&gt; C["Hiệu chuẩn confidence"]
+    C --&gt; D["Định tuyến và lấy mẫu kiểm tra"]
+</code></pre>
+<p><strong>Calibration</strong> đối chiếu confidence với mức đúng thực tế. Gom các record có score gần nhau và đo tỷ lệ đúng trên dữ liệu đã gắn nhãn đại diện. Từ đó, chọn ngưỡng review theo chi phí lỗi. Thiếu field bắt buộc, vi phạm quy tắc hoặc document type chưa từng thấy có thể vào human review dù score cao. Giữ một mẫu kiểm định kỳ trong nhóm tự động, phân tầng theo tài liệu hoặc field quan trọng. Mẫu ngẫu nhiên có thể phát hiện lỗi mới mà chính model vẫn tự tin, như trích mã đơn từ đoạn email cũ được quote lại.</p>
+<p lang="en">Measure quality by document type and field. Calibrate confidence on labelled examples before using it to route reviews. Sample automatically accepted outputs so high-confidence errors and new patterns remain observable.</p><p><a href="https://weclaudecode.com/certifications/architect-foundations/context-management/human-review">Bài 5.5 · weclaudecode</a></p>
+<nav class="chapter-next" aria-label="Tiếp tục học CCAR-F"><ul><li><span>Quay lại</span><a href="codebase-exploration.html">5.4 · Codebase exploration</a></li><li><span>Tiếp theo</span><a href="provenance.html">5.6 · Provenance</a></li></ul></nav>
+</main></div></body></html>

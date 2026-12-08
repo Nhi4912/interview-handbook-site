@@ -159,6 +159,25 @@ h3 { margin: 1.6rem 0 .55rem; font-size: 1.12rem; }
   padding-block: .28rem;
 }
 
+.certification-toc > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .85rem;
+  padding: 0;
+  list-style: none;
+}
+
+.certification-toc > ul > li {
+  margin: 0;
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+
+.certification-toc li ul { margin-block: .45rem 0; }
+.certification-toc a { display: inline-block; padding-block: .15rem; }
+
 .book-nav ul:first-child > li:first-child > a { font-weight: 750; }
 p { margin: .7rem 0 1rem; }
 li + li { margin-top: .28rem; }

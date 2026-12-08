@@ -1,0 +1,50 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>1.2 · Coordinator–subagent · Interview Handbook</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/study.js" defer></script><script src="../../assets/mermaid.min.js" defer></script><script src="../../assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../../index.html">Interview Handbook</a><a href="../../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="../../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../../14-networking.html">Networking</a></li><li><a href="../../tracks/applied-ai.html">Applied AI</a></li><li><a href="../../tracks/react-product.html">React và Product</a></li><li><a href="../../tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a data-section href="../../tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="../../36-dsa-interview.html">DSA</a></li><li><a href="../../37-system-design.html">System Design</a></li><li><a href="../../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../../42-study-program.html">Mục lục chương trình</a></li><li><a href="../../46-science-of-learning.html">Cách học</a></li><li><a href="../../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="../../tracks/claude-certification.html">Chứng chỉ Claude</a> / <a href="index.html">Domain 1</a></p><nav class="page-toc" aria-label="Các bài trong Domain 1"><details><summary>Mục lục Domain 1</summary><ul><li><a href="agentic-loops.html">1.1 · Agentic loops</a></li><li><a aria-current="page" href="coordinator-subagents.html">1.2 · Coordinator–subagent</a></li><li><a href="invocation-and-context.html">1.3 · Invocation &amp; context</a></li><li><a href="enforcement-and-handoff.html">1.4 · Enforcement &amp; handoff</a></li><li><a href="sdk-hooks.html">1.5 · SDK hooks</a></li><li><a href="task-decomposition.html">1.6 · Task decomposition</a></li><li><a href="sessions-and-forking.html">1.7 · Sessions &amp; forking</a></li><li><a href="../flashcards/agentic-architecture.html">Flashcards</a></li></ul></details></nav><h1 id="12--coordinatorsubagent">1.2 · Coordinator–subagent</h1>
+<p><strong>Coordinator</strong> nhận mục tiêu chung, chia phạm vi, chọn subagents, theo dõi lỗi và tổng hợp kết quả. <strong>Subagent</strong> nhận một việc cụ thể, như tìm nguồn cho ngành âm nhạc. Trong kiến trúc <strong>hub-and-spoke</strong>, kết quả của mỗi nhánh đi về coordinator. Coordinator quyết định kết quả nào được chuyển đến người tổng hợp. Một log chung cho thấy việc nào đã giao, lỗi ở nhánh nào và nguồn nào được dùng.</p>
+<p>Trong một báo cáo lớn, <strong>web search</strong> tìm và đối chiếu nguồn. <strong>Document analysis</strong> đọc tài liệu và gắn phát hiện với trang. <strong>Synthesis</strong> nối các phát hiện thành kết luận có nguồn. <strong>Report generation</strong> trình bày bản cuối theo yêu cầu. Coordinator có thể bỏ những vai trò không cần cho câu hỏi đang xử lý. Ví dụ một dữ kiện đã xác minh có thể trả trực tiếp từ kết quả tìm nguồn.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Coordinator kiểm độ phủ của báo cáo
+    accDescr: Coordinator lập danh sách các ngành rồi giao việc. Các subagent trả kết quả về coordinator. Coordinator kiểm mục thiếu, giao bổ sung và tổng hợp lại trước khi xuất báo cáo.
+    A["Lập phạm vi"] --&gt; B["Giao việc"]
+    B --&gt; C["Nhận kết quả"]
+    C --&gt; D["Kiểm độ phủ"]
+    D --&gt; E["Nếu thiếu, tìm thêm"]
+    E --&gt;|"Khi đủ"| F["Xuất báo cáo"]
+</code></pre>
+<h2 id="chọn-người-làm-theo-độ-khó-của-câu-hỏi">Chọn người làm theo độ khó của câu hỏi</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Yêu cầu</th>
+<th scope="col">Cách phân bổ trong hệ thống nghiên cứu mẫu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Một dữ kiện, như năm một tiêu chuẩn được phê chuẩn</td>
+<td>Một agent, khoảng 3–10 tool calls nếu cần đối chiếu. Có thể trả lời ngay sau khi xác minh.</td>
+</tr>
+<tr>
+<td>So sánh hai hoặc vài phương án</td>
+<td>Khoảng 2–4 subagents với 10–15 lượt gọi mỗi nhánh trong ví dụ của Anthropic. Chỉ thêm phân tích tài liệu dài khi có tài liệu cần đọc.</td>
+</tr>
+<tr>
+<td>Chủ đề rộng, nhiều nguồn và lĩnh vực</td>
+<td>Có thể cần hơn 10 subagents nếu các phần chia độc lập và ngân sách phù hợp. Cần bước kiểm độ phủ trước báo cáo.</td>
+</tr>
+</tbody></table></div>
+<p>Đây là mức minh họa từ hệ thống nghiên cứu của Anthropic. Điều kiện thực tế gồm số phần độc lập, thời hạn, chi phí và chất lượng nguồn. Bản giao việc nên nêu <strong>mục tiêu</strong>, <strong>định dạng đầu ra</strong>, <strong>tool và nguồn phù hợp</strong>, <strong>ranh giới công việc</strong>. Hai agent cùng nhận “tìm hiểu ngành sáng tạo” dễ nghiên cứu trùng. Chia theo ngành hoặc theo nhóm nguồn giúp thấy phần nào đã có người phụ trách. <a href="https://www.anthropic.com/research/multi-agent-research-system">Anthropic · Multi-agent Research System</a></p>
+<p>Khi đối chiếu bản nháp với danh sách ngành, giả sử điện ảnh chỉ có một nguồn cũ. Coordinator giao lại đúng câu hỏi về điện ảnh, sau đó chạy synthesis với kết quả cũ còn giá trị cùng nguồn mới. Đó là <strong>iterative refinement</strong>. Có thể đặt tiêu chí dừng như mỗi ngành có đủ bằng chứng theo phạm vi và thời gian yêu cầu. Khi hết ngân sách, báo rõ ngành nào còn thiếu. <a href="https://weclaudecode.com/certifications/architect-foundations/agentic-architecture/coordinator-subagents">Bài nguồn 1.2</a></p>
+<p lang="en">The coordinator owns routing, error handling, and overall coverage. Delegate by topic or source type with a clear objective, output format, source guidance, and boundaries. Check the draft against the scope, assign follow-ups only where evidence is missing, and synthesize again.</p>
+<nav class="chapter-next" aria-label="Tiếp tục học CCAR-F"><ul><li><span>Quay lại</span><a href="agentic-loops.html">1.1 · Agentic loops</a></li><li><span>Tiếp theo</span><a href="invocation-and-context.html">1.3 · Invocation &amp; context</a></li></ul></nav>
+</main></div></body></html>

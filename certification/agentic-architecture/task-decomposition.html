@@ -1,0 +1,33 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>1.6 · Task decomposition · Interview Handbook</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/study.js" defer></script><script src="../../assets/mermaid.min.js" defer></script><script src="../../assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../../index.html">Interview Handbook</a><a href="../../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="../../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../../14-networking.html">Networking</a></li><li><a href="../../tracks/applied-ai.html">Applied AI</a></li><li><a href="../../tracks/react-product.html">React và Product</a></li><li><a href="../../tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a data-section href="../../tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="../../36-dsa-interview.html">DSA</a></li><li><a href="../../37-system-design.html">System Design</a></li><li><a href="../../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../../42-study-program.html">Mục lục chương trình</a></li><li><a href="../../46-science-of-learning.html">Cách học</a></li><li><a href="../../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="../../tracks/claude-certification.html">Chứng chỉ Claude</a> / <a href="index.html">Domain 1</a></p><nav class="page-toc" aria-label="Các bài trong Domain 1"><details><summary>Mục lục Domain 1</summary><ul><li><a href="agentic-loops.html">1.1 · Agentic loops</a></li><li><a href="coordinator-subagents.html">1.2 · Coordinator–subagent</a></li><li><a href="invocation-and-context.html">1.3 · Invocation &amp; context</a></li><li><a href="enforcement-and-handoff.html">1.4 · Enforcement &amp; handoff</a></li><li><a href="sdk-hooks.html">1.5 · SDK hooks</a></li><li><a aria-current="page" href="task-decomposition.html">1.6 · Task decomposition</a></li><li><a href="sessions-and-forking.html">1.7 · Sessions &amp; forking</a></li><li><a href="../flashcards/agentic-architecture.html">Flashcards</a></li></ul></details></nav><h1 id="16--task-decomposition">1.6 · Task decomposition</h1>
+<p>Với một tài liệu bất kỳ, hệ thống luôn cần trích nhận định, đối chiếu đoạn hỗ trợ rồi lưu tác giả và ngày. Các bước rõ từ đầu và đầu ra bước trước là đầu vào bước sau. Đây là <strong>prompt chaining</strong>. Có thể đặt gate giữa hai bước để giữ nhận định thiếu bằng chứng khỏi báo cáo.</p>
+<p>Với câu hỏi mở, bước tìm hiểu đầu tiên mới cho biết phần nào cần phân tích. <strong>Dynamic adaptive decomposition</strong> lập bản đồ chủ đề rồi tạo và sắp lại subtasks dựa vào phát hiện. Ví dụ, người đọc phát hiện nhiều kết luận về âm nhạc phụ thuộc một vụ tranh chấp chưa ngã ngũ. Coordinator giao một nhánh kiểm quyết định công khai và ngày hiệu lực của nguồn trước khi tổng hợp.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Chọn cách chia việc theo dữ kiện đã biết
+    accDescr: Nếu đã biết các bước, viết prompt chain và kiểm đầu ra trung gian. Nếu phạm vi còn mở, khảo sát trước rồi thêm subtasks theo phát hiện.
+    A["Đã biết các bước"] --&gt; B["Prompt chaining"]
+    B --&gt; C["Kiểm đầu ra"]
+    C ~~~ D["Phạm vi còn mở"]
+    D --&gt; E["Khảo sát"]
+    E --&gt; F["Chia việc theo phát hiện"]
+</code></pre>
+<h2 id="review-14-file-và-thêm-test-cho-codebase-cũ">Review 14 file và thêm test cho codebase cũ</h2>
+<ul>
+<li><strong>Review pull request 14 file.</strong> Một lượt review lớn có thể đọc sâu vài file, lướt qua file khác hoặc nhận xét không nhất quán về cùng một pattern. Đây là <strong>attention dilution</strong> trong tình huống thi. Chia thành các lượt kiểm theo file để giữ độ sâu, rồi có một lượt kiểm tích hợp để lần data flow và tương tác giữa các file. Nếu nhiều lượt review thấy các lỗi khác nhau, giữ mỗi phát hiện có thể kiểm chứng để xem lại. Lỗi chỉ xuất hiện trong một lượt vẫn có thể là lỗi thật.</li>
+<li><strong>Thêm test cho legacy codebase.</strong> Bắt đầu bằng sơ đồ module và dependencies. Xác định phần tác động lớn hoặc có nhiều caller. Lập thứ tự kiểm thử. Cập nhật thứ tự khi thấy một helper chưa có test được dùng xuyên suốt luồng quan trọng. Ví dụ, khi nhiều phép tính tiền đi qua cùng một hàm đổi đơn vị, kiểm hàm đó trước khi mở rộng sang các caller.</li>
+</ul>
+<p>Khi input đã nằm trong context mà độ sâu review còn chênh lệch, thử đổi cách chia và thêm bước integration review. Khi không thể chốt các bước từ đầu, dùng kết quả khảo sát để quyết định việc kế tiếp. <a href="https://www.anthropic.com/research/building-effective-agents">Anthropic · Building Effective Agents</a> · <a href="https://weclaudecode.com/certifications/architect-foundations/agentic-architecture/task-decomposition">Bài nguồn 1.6</a></p>
+<p lang="en">Prompt chaining fits a known sequence with checkable intermediate outputs. Dynamic decomposition starts by mapping an open problem, then creates or reorders work based on findings. Use local review passes for depth and a separate integration pass for behavior across files.</p>
+<nav class="chapter-next" aria-label="Tiếp tục học CCAR-F"><ul><li><span>Quay lại</span><a href="sdk-hooks.html">1.5 · SDK hooks</a></li><li><span>Tiếp theo</span><a href="sessions-and-forking.html">1.7 · Sessions &amp; forking</a></li></ul></nav>
+</main></div></body></html>

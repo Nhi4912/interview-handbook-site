@@ -1,0 +1,51 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Videos · Agentic loops · Interview Handbook</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../index.html">Interview Handbook</a><a href="../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../14-networking.html">Networking</a></li><li><a href="../tracks/applied-ai.html">Applied AI</a></li><li><a href="../tracks/react-product.html">React và Product</a></li><li><a href="../tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a data-section href="../tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="../36-dsa-interview.html">DSA</a></li><li><a href="../37-system-design.html">System Design</a></li><li><a href="../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../42-study-program.html">Mục lục chương trình</a></li><li><a href="../46-science-of-learning.html">Cách học</a></li><li><a href="../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="../tracks/claude-certification.html">Chứng chỉ Claude</a></p><h1 id="videos--agentic-loops">Videos · Agentic loops</h1>
+<p>Năm video ngắn minh hoạ <a href="agentic-architecture/agentic-loops.html">bài 1.1 · Agentic loops</a>. Mỗi phần có một câu để tự kiểm sau khi xem. <a href="https://weclaudecode.com/videos/agentic-loops">Mở video kèm các mốc thời gian trên weclaudecode</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Phần</th>
+<th scope="col">Cơ chế cần hiểu</th>
+<th scope="col">Tự kiểm sau khi xem</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.youtube.com/watch?v=WC5nabHN0LA">1 · What is an agentic loop?</a></td>
+<td>Model gửi yêu cầu gọi tool. Ứng dụng thực thi và gửi kết quả vào lượt kế tiếp.</td>
+<td>Trong một vòng, bên nào thực sự chạy tool?</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=qYvPr_BOVzM">2 · When does the loop stop?</a></td>
+<td>Runtime đọc <code>stop_reason</code> và phân biệt yêu cầu chạy tool, lượt đã kết thúc, đầu ra bị cắt và tạm dừng từ server tool.</td>
+<td>Gặp <code>max_tokens</code> thì xử lý thế nào?</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=SH6sihnXHzg">3 · Returning tool results</a></td>
+<td>Mỗi kết quả cần đi cùng ID của lời gọi trong lịch sử tương ứng.</td>
+<td>Một lượt yêu cầu hai tool thì ghép từng kết quả bằng trường nào?</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=ydqaCKPC_pQ">4 · Workflow or agent?</a></td>
+<td>Workflow có đường đi do code định nghĩa. Agent chọn bước theo dữ kiện vừa nhận trong phạm vi runtime cho phép.</td>
+<td>Nếu bước tiếp theo phụ thuộc kết quả chưa biết, thiết kế nào cho phép model chọn bước?</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=TdVbM7wvCcE">5 · Premature stopping</a></td>
+<td>Một câu khẳng định “đã xong” trong text vẫn có thể đi kèm yêu cầu gọi tool.</td>
+<td>Runtime đọc tín hiệu gì trước khi trả kết quả cuối?</td>
+</tr>
+</tbody></table></div>
+<p lang="en">After watching, trace a single turn from the assistant's tool request to the matching result. Then explain how the next stop reason changes runtime behaviour.</p>
+
+</main></div></body></html>

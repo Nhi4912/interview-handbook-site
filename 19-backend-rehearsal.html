@@ -64,10 +64,31 @@
 </details><h2 id="ca-2--client-timeout-order-vẫn-có">Ca 2 · Client timeout, order vẫn có</h2>
 <p>Ở mốc 480 ms, cơ sở dữ liệu đã commit đơn từ <code>POST /orders</code>. Đến 500 ms, trình duyệt vẫn chưa nhận phản hồi, hết thời gian chờ và gửi lại.</p>
 <p>Đồng nghiệp hỏi “TCP đã bảo đảm truyền dữ liệu, sao vẫn có thể tạo hai đơn?”. Vẽ các mốc commit, phản hồi và gửi lại. Cơ sở dữ liệu cần bảo vệ quy tắc nào?</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Điều quan sát được</th>
+<th scope="col">Trả lời được câu hỏi nào?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TCP trả <code>ACK</code> cho các byte của request.</td>
+<td>TCP phía nhận đã nhận các byte tương ứng.</td>
+</tr>
+<tr>
+<td>DB xác nhận <code>COMMIT</code> ở mốc 480 ms.</td>
+<td>Giao dịch tạo đơn đã hoàn tất theo cấu hình DB.</td>
+</tr>
+<tr>
+<td>Browser hết thời gian chờ ở mốc 500 ms.</td>
+<td>Browser chưa có kết quả để hiển thị.</td>
+</tr>
+</tbody></table></div>
 <details>
 <summary>Mở lời giải ca 2</summary><p>ACK của TCP xác nhận việc nhận byte. Nếu chưa có phản hồi từ API, trình duyệt vẫn chưa biết đơn đã được tạo chưa.</p>
 <p>Máy chủ dùng mã thao tác (<em>idempotency key</em>) trong phạm vi cửa hàng, kiểm tra nội dung yêu cầu và lưu mã cùng kết quả trong giao dịch tạo đơn. Ràng buộc duy nhất phân xử khi hai bản của cùng yêu cầu đến đồng thời.</p>
 <p>Lần gửi lại với nội dung khớp nhận kết quả đã lưu. Nếu nội dung khác, API xử lý theo quy tắc đã công bố. Với tác động bên ngoài DB, lưu sự kiện vào outbox trong cùng giao dịch và thiết kế bên nhận xử lý được sự kiện lặp.</p>
+<p>Nếu hai tab dùng <strong>hai key khác nhau</strong> cho cùng một checkout, ràng buộc theo idempotency key sẽ coi đó là hai thao tác. Nếu sản phẩm chỉ cho phép một đơn cho mỗi checkout, database cần bảo vệ thêm quy tắc theo checkout ID. <a href="49-checkout-evidence.html#2--c%C3%B9ng-m%C3%B3n-h%C3%A0ng-v%C3%AC-sao-c%C3%B3-ba-lo%E1%BA%A1i-m%C3%A3">Phân biệt mã gửi lại và mã checkout</a> · <a href="37-system-design.html#theo-m%E1%BB%99t-l%E1%BA%A7n-gia-h%E1%BA%A1n-qua-outbox">Xử lý event lặp ở System Design</a></p>
 </details><h2 id="ca-3--có-session-đọc-nhầm-tenant">Ca 3 · Có session, đọc nhầm tenant</h2>
 <p>Hai cửa hàng đều có đơn mang số 42. Máy chủ dùng khóa cache <code>order:42</code>. Khi đọc DB, nó chỉ tìm đơn trong cửa hàng của người dùng, nhưng khi tìm thấy dữ liệu trong cache thì trả ngay. Ở bước nào thông tin về cửa hàng bị mất? Bạn sẽ viết kiểm thử nào?</p>
 <details>

@@ -168,7 +168,32 @@ SET available = available - 1
 WHERE sku = $1 AND available &gt; 0
 RETURNING available;
 </code></pre>
-<p>Ở <strong>Read Committed</strong>, thử dựng timeline. A cập nhật hàng tồn kho xuống 0 và giữ khóa đến khi commit. B chạy cùng <code>UPDATE</code> trên hàng đó và phải chờ. Sau khi A commit, B kiểm lại điều kiện <code>available &gt; 0</code> trên phiên bản mới. Không còn hàng thỏa, <code>RETURNING</code> của B rỗng và app không tạo đơn.</p>
+<p>Giả sử A và B dùng <strong>Read Committed</strong>, tồn kho ban đầu là 1 và A chạy <code>UPDATE</code> trước. Theo dõi lúc B phải đợi và lúc database kiểm lại <code>available &gt; 0</code>.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Bước</th>
+<th scope="col">Transaction A</th>
+<th scope="col">Transaction B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>UPDATE</code> trừ món cuối. <code>RETURNING</code> trả số tồn <code>0</code>.</td>
+<td>Chưa đến lượt cập nhật.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Tạo đơn trong cùng giao dịch, vẫn giữ khóa trên hàng tồn kho.</td>
+<td>Chạy <code>UPDATE</code> và chờ hàng A đang giữ.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>COMMIT</code> xác nhận cả đơn và số tồn mới.</td>
+<td>Kiểm lại <code>available &gt; 0</code>. Điều kiện sai nên <code>RETURNING</code> trả <strong>0 hàng</strong>, ứng dụng không tạo đơn B.</td>
+</tr>
+</tbody></table></div>
+<p>Ở bước 1, A được trả <strong>một hàng có giá trị <code>0</code></strong>, nghĩa là vừa trừ thành công món cuối. Ở bước 3, B được trả <strong>0 hàng</strong>, nghĩa là không trừ được món nào. Handler cần phân biệt hai kết quả này trước khi tạo đơn hoặc báo hết hàng. <a href="https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED">PostgreSQL · Read Committed</a></p>
 <details>
 <summary>Đáp án · Điều gì đổi nếu A rollback hoặc hai lần gửi là cùng một yêu cầu?</summary><p>Nếu A rollback, B có thể lấy món vì thay đổi của A đã hủy. Nếu đây là <strong>cùng một yêu cầu đã commit</strong> gửi lại sau timeout, API phải tìm và trả kết quả cũ theo key và scope. Chạy riêng phép trừ tồn một lần nữa có thể báo hết hàng dù người dùng đã mua thành công. Nếu hai yêu cầu là <strong>hai lượt mua khác nhau</strong>, chúng vẫn phải cạnh tranh bằng invariant tồn kho. <a href="21-postgresql-transactions-lab.html">Thấy tận mắt trong lab hai phiên</a></p>
 </details><p><strong>Invariant nhiều hàng.</strong> Ca trực có hai bác sĩ, phải còn ít nhất một người. Nếu A và B cùng đếm được hai, rồi mỗi người chỉ khóa hàng của mình để rời ca, cả hai có thể commit và để ca trống.</p>

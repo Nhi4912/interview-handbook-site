@@ -13,6 +13,7 @@
 <h1 id="backend-fundamentals">Backend Fundamentals</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
 <p>Khi người dùng gửi yêu cầu từ trình duyệt, mã backend trên máy chủ kiểm tra dữ liệu, xác định người đó được phép làm gì, xử lý nghiệp vụ rồi trả kết quả. Lộ trình này theo đường đi ấy từ handler Go tới cơ sở dữ liệu và các dịch vụ liên quan.</p>
 <p><strong>Bài đầu tiên.</strong> <a href="../38-backend-go.html#01--go-v%C3%A0-%C4%91%C6%B0%E1%BB%9Dng-%C4%91i-c%E1%BB%A7a-m%E1%BB%99t-y%C3%AAu-c%E1%BA%A7u">Go và đường đi của một yêu cầu</a></p>
+<p>Trong bài đầu, theo <code>GET /orders/101</code> từ handler tới PostgreSQL. Tự nói handler lấy ID ở đâu, ai kiểm quyền xem đơn và vì sao truy vấn phải giới hạn theo người gọi. Sau đó đổi sang <code>POST /orders</code> để thấy vì sao database phải commit trước khi API báo tạo đơn thành công. <a href="../19-backend-rehearsal.html#ca-2--client-timeout-order-v%E1%BA%ABn-c%C3%B3">Ca client timeout sau khi tạo đơn</a></p>
 <p><a id="đọc-như-một-chương-sách"></a></p>
 <h2 id="mục-lục-môn">Mục lục môn</h2>
 <ol>

@@ -13,6 +13,7 @@
 <h1 id="system-design--từ-yêu-cầu-đến-hệ-thống-chịu-lỗi">System Design · Từ yêu cầu đến hệ thống chịu lỗi</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
 <p><strong>System Design</strong> là việc biến yêu cầu của sản phẩm thành cách các thành phần phối hợp. Ví dụ, một hệ thống phải gửi thông báo gia hạn cho 100.000 khách trong 10 phút. Để thiết kế, cần xác định thế nào là gửi xong, mỗi giây hệ thống xử lý được bao nhiêu thông báo, và chuyện gì xảy ra nếu một lần gửi phải thử lại.</p>
 <p><strong>Bài đầu tiên.</strong> <a href="#1--y%C3%AAu-c%E1%BA%A7u-quy%E1%BA%BFt-%C4%91%E1%BB%8Bnh-thi%E1%BA%BFt-k%E1%BA%BF">Yêu cầu quyết định thiết kế</a></p>
+<p>Khi đọc lần đầu, theo một câu hỏi qua các phần. Ví dụ, để biết thông báo gia hạn đã gửi chưa, trước hết chọn mốc được tính là thành công. Sau đó tìm xem hệ thống lưu việc phải gửi ở đâu, ai thực hiện nó và làm gì khi nhà cung cấp đã nhận nhưng phản hồi bị mất. <a href="#theo-m%E1%BB%99t-l%E1%BA%A7n-gia-h%E1%BA%A1n-qua-outbox">Theo ca gia hạn từ database tới nhà cung cấp</a></p>
 <h2 id="mục-lục-môn">Mục lục môn</h2>
 <ol>
 <li><a href="#1--y%C3%AAu-c%E1%BA%A7u-quy%E1%BA%BFt-%C4%91%E1%BB%8Bnh-thi%E1%BA%BFt-k%E1%BA%BF">Yêu cầu và tải</a> · Xác định mốc hoàn thành và ước lượng số việc.</li>
@@ -70,8 +71,8 @@
 </ol>
 <p>Trở lại ví dụ gửi thư. Hai worker replica có thể cùng tạo 200 lượt thử mỗi giây, song cả hai vẫn dùng chung quota 150 của nhà cung cấp. Khi có retry, một thông báo có thể cần nhiều lượt thử. Vì vậy hãy đo riêng số lượt thử và số thông báo thực sự hoàn thành theo cùng mốc ở Phần 1.</p>
 <p>Với <strong>cache-aside</strong>, ứng dụng tra cache trước. Khi thiếu dữ liệu, nó đọc DB rồi lưu kết quả vào cache. TTL giới hạn thời gian giữ bản đã lưu.</p>
-<p>Nếu nhiều yêu cầu cùng hỏi một khóa chưa có, tất cả có thể dồn xuống DB. Nếu một yêu cầu đang đọc dữ liệu cũ trong lúc yêu cầu khác ghi dữ liệu mới, bản cũ có thể quay lại cache.</p>
-<p>Tùy mức độ cập nhật mà màn hình cần, hãy gom các lần đọc trùng khóa, kiểm phiên bản hoặc quy định lúc nào phải xóa bản lưu.</p>
+<p>Nếu nhiều request cùng gặp cache miss cho một key, chúng có thể đồng loạt đọc DB. Gom các lần đọc trùng key có thể giảm tải. Một lỗi khác xảy ra dù chỉ có hai request. A đọc plan ở revision 7. B đổi sang revision 8 rồi xóa key trong cache. A chạy chậm và lưu revision 7 vào cache sau khi B đã xóa. Lần đọc sau gặp cache hit nhưng vẫn nhận dữ liệu cũ.</p>
+<p>Với luồng cần thấy plan mới ngay, trả bản đã commit trong response và chọn cách đọc bảo đảm đủ mới cho lần sau. Có thể kiểm cache đáp ứng version tối thiểu hoặc bỏ qua cache và đọc primary cho luồng đó. Với màn hình chấp nhận dữ liệu cũ, đặt TTL và hiển thị mốc cập nhật.</p>
 <p><strong>Ví dụ.</strong> Client vừa đổi plan, response thành công nhưng đọc lại từ replica còn thấy plan cũ. Câu hỏi đúng là “đọc nào yêu cầu read-your-writes?”. Đọc trạng thái ngay sau đổi plan từ primary hoặc chờ replica đạt mốc hợp đồng. Dashboard phân tích có thể chấp nhận dữ liệu cũ hơn nếu hiển thị thời điểm cập nhật. <a href="https://www.postgresql.org/docs/18/hot-standby.html">PostgreSQL Hot Standby</a> · <a href="https://www.rfc-editor.org/rfc/rfc9111.html">HTTP caching</a></p>
 <h2 id="3--queue-nhất-quán-và-quyền-sở-hữu-công-việc">3 · Queue, nhất quán và quyền sở hữu công việc</h2>
 <ul>
@@ -80,8 +81,8 @@
 <p>Kafka bảo toàn thứ tự trong từng partition theo cấu hình áp dụng. Các consumer trong một nhóm chia nhau đọc các partition.</p>
 <p>Với hàng đợi công việc, cần quy định lúc xác nhận hoàn tất, số lần thử lại và cách xử lý việc vẫn lỗi sau đó (<em>dead-letter</em>). Tuổi của việc cũ nhất cho biết có việc nào đã chờ quá lâu.</p>
 </li>
-<li><p><strong>Consistency và CAP.</strong> Với <em>linearizability</em>, mỗi thao tác có hiệu lực tại một thời điểm giữa lúc gọi và lúc nhận kết quả. Với <em>eventual consistency</em>, nếu ngừng ghi và các bản sao tiếp tục trao đổi được, chúng sẽ dần hội tụ.</p>
-<p>Khi mạng chia cắt các bản sao, hệ thống không thể vừa giữ linearizability vừa bảo đảm mọi yêu cầu đến một nút còn hoạt động đều nhận kết quả theo mô hình CAP. Hãy chọn theo từng thao tác, chẳng hạn cập nhật quyền dùng gói hay đọc bảng tin.</p>
+<li><p><strong>Consistency và CAP.</strong> Với <strong>linearizability</strong>, mỗi thao tác có hiệu lực tại một thời điểm giữa lúc gọi và lúc nhận kết quả, theo thứ tự thời gian mà các client quan sát được. Với <strong>eventual consistency</strong>, các bản sao sẽ dần hội tụ nếu ngừng ghi và chúng có thể trao đổi các cập nhật.</p>
+<p>Giả sử hai vùng A và B mất liên lạc. Vùng A đã xác nhận quyền mới của <code>org-42</code> ở revision 8. Sau đó, một client đọc quyền ở vùng B, nơi chỉ có revision 7. Kết quả revision 7 vi phạm yêu cầu đọc mới nhất của thao tác này. Nếu B chưa xác minh được phiên bản, nó có thể phải đợi hoặc báo tạm thời chưa đọc được. Đó là đánh đổi về availability cho lần đọc đó. Một màn hình thống kê có thể chấp nhận bản cũ và hiển thị mốc cập nhật. Hãy chốt yêu cầu riêng cho từng luồng. <a href="https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf">Gilbert &amp; Lynch · CAP</a></p>
 </li>
 <li><p><strong>Thứ tự sự kiện.</strong> Đồng hồ trên hai máy có thể lệch nhau. Correlation ID giúp tìm các sự kiện liên quan đến cùng yêu cầu. Số phiên bản hoặc số thứ tự theo đối tượng giúp xác định bản cập nhật nào mới hơn.</p>
 <p>Để kết luận sự kiện nào gây ra sự kiện nào, cần thêm quan hệ như một thông điệp phải được gửi trước khi phía kia nhận được.</p>
@@ -91,7 +92,8 @@
 </li>
 </ul>
 <h3 id="theo-một-lần-gia-hạn-qua-outbox">Theo một lần gia hạn qua outbox</h3>
-<p>Khi gia hạn hoàn tất, app ghi <code>subscription_change</code> và một hàng <code>outbox</code> trong cùng transaction. Relay đọc outbox, publish event và đánh dấu đã gửi. Nếu relay mất kết nối sau publish, lần chạy lại có thể gửi cùng event một lần nữa. Queue vì vậy mang công việc tới worker, còn database consumer giữ <strong>một kết quả nghiệp vụ cho một identity</strong>.</p>
+<p>Khi gia hạn hoàn tất, app ghi thay đổi gói và một hàng <code>outbox</code> trong cùng transaction. Hàng outbox lưu việc phải làm sau, ở đây là phát sự kiện <code>evt-42</code>. Khi DB đã commit, <strong>relay</strong> đọc hàng đó rồi đưa sự kiện vào queue. <strong>Consumer</strong> nhận sự kiện và xử lý việc gửi thư.</p>
+<p>Nếu relay đã publish nhưng dừng trước khi ghi trạng thái, lần chạy lại có thể publish <code>evt-42</code> thêm một lần. Consumer dùng cùng event ID để nhận ra việc đã gặp. Trạng thái gửi email còn phụ thuộc vào phản hồi của nhà cung cấp, nên cần lưu riêng mã thao tác ở lần gọi đó.</p>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     A["API chấp nhận lần gia hạn"] --&gt;|"một transaction"| B["Ghi change và outbox"]
     B --&gt;|"relay publish, có thể lặp"| C["Queue"]
@@ -107,7 +109,7 @@
 <p>Khi phía gửi không tra được kết quả và nhà cung cấp không nhận diện lần gửi trùng, cần quyết định chấp nhận rủi ro gửi hai lần, bỏ sót hay chuyển cho người xử lý. <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">Transactional outbox</a></p>
 </details><h2 id="4--reliability-và-release">4 · Reliability và release</h2>
 <ul>
-<li><p>Đặt timeout theo end-to-end deadline. Chọn một tầng retry, đặt giới hạn, backoff và jitter. Chỉ retry failure có thể hồi phục và phù hợp idempotency contract. Circuit breaker mở khi dependency lỗi kéo dài, giảm tải và thử lại có kiểm soát. Phân biệt lỗi chắc chắn thất bại với kết quả chưa biết sau timeout. <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS · Timeouts, retries and jitter</a></p>
+<li><p><strong>Deadline, timeout và retry.</strong> Giả sử request có 300 ms để hoàn thành và đã dùng 220 ms trước khi gọi một dependency. Toàn luồng còn 80 ms, nên lần gọi tiếp theo phải để đủ thời gian cho các bước sau. Nếu hết thời gian chờ, xác định thao tác đã chắc chắn thất bại hay chỉ chưa biết kết quả. Chọn một tầng chịu trách nhiệm retry, giới hạn số lần và dùng backoff cùng jitter khi phù hợp với hợp đồng idempotency. Circuit breaker giúp ngừng một phần lời gọi khi dependency lỗi kéo dài rồi thử lại có kiểm soát. <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS · Timeouts, retries and jitter</a></p>
 </li>
 <li><p>Giới hạn theo cửa sổ cố định dễ làm nhưng cho phép hai đợt yêu cầu sát nhau ở hai phía ranh giới thời gian. Cửa sổ trượt kiểm soát sát hơn và cần lưu thêm trạng thái.</p>
 <p>Token bucket cho phép một đợt tăng ngắn có giới hạn. Leaky bucket có thể dùng để làm đều tốc độ.</p>

@@ -19,11 +19,26 @@
 <h3 id="image-container-và-kubernetes-làm-những-việc-khác-nhau">Image, container và Kubernetes làm những việc khác nhau</h3>
 <p><strong>Image</strong> là gói để khởi chạy, gồm các tệp và thông tin cần thiết. <strong>Container</strong> là một lần chạy từ image. Hai container dùng cùng image có thể nhận config khác hoặc có trạng thái chạy khác. Multi-stage build có thể giữ compiler ở bước build và đưa ít thứ hơn vào image chạy. <a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/">Docker · Container basics</a></p>
 <p><strong>Kubernetes Deployment</strong> giữ số bản chạy mong muốn và thay từng bản khi rollout. <strong>Service</strong> cho các bên gọi một địa chỉ ổn định khi các bản chạy thay đổi. Kiểm tra readiness cho Kubernetes biết bản chạy đã sẵn sàng nhận yêu cầu hay chưa.</p>
-<ul>
-<li><strong>Readiness:</strong> có nên đưa request vào bản chạy này?</li>
-<li><strong>Liveness:</strong> container có cần khởi động lại?</li>
-<li><strong>Startup:</strong> ứng dụng đã khởi động đủ để bắt đầu các kiểm tra còn lại chưa?</li>
-</ul>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Probe</th>
+<th scope="col">Kubernetes dùng kết quả để làm gì?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Readiness</strong></td>
+<td>Cho Service biết Pod có sẵn sàng nhận traffic mới hay không. Khi probe thành công lại, Pod có thể nhận traffic trở lại.</td>
+</tr>
+<tr>
+<td><strong>Liveness</strong></td>
+<td>Khởi động lại container nếu probe thất bại đến ngưỡng cấu hình.</td>
+</tr>
+<tr>
+<td><strong>Startup</strong></td>
+<td>Cho ứng dụng thêm thời gian khởi động trước khi bắt đầu liveness và readiness.</td>
+</tr>
+</tbody></table></div>
 <details>
 <summary>Đổi điều kiện · DB tạm mất kết nối thì app có cần restart?</summary><p>Nếu liveness probe phụ thuộc vào database, một lần mất kết nối có thể làm nhiều replica restart cùng lúc. Xác định ứng dụng còn xử lý được request nào khi database mất kết nối. Dùng readiness probe nếu instance cần tạm ngừng nhận traffic. Kiểm tra instance có tự nhận traffic lại khi kết nối được khôi phục hay không. <a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes">Kubernetes · Probes</a></p>
 </details><p><strong>Trước khi sửa.</strong> Dùng <code>git diff</code>, <code>git log</code> và <code>git show</code> để biết revision nào đổi. Trong shell, nhìn exit code và tách stdout/stderr. Nếu lệnh nằm giữa pipeline lỗi, Bash có thể cần <code>pipefail</code> để lần chạy phản ánh lỗi đó. <a href="https://git-scm.com/docs">Git documentation</a></p>

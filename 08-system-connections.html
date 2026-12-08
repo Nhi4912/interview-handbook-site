@@ -28,14 +28,14 @@
     L-&gt;&gt;K: write, then fsync
     K--&gt;&gt;L: Sync result
     L--&gt;&gt;W: Commit result
-    W--&gt;&gt;C: ACK
+    W--&gt;&gt;C: HTTP response xác nhận đơn
 </code></pre>
 <ol>
 <li><strong>Nhận dữ liệu.</strong> Linux có thể xử lý packet qua IRQ và NAPI rồi đưa dữ liệu vào socket receive buffer. Worker có thể chờ trong blocking <code>read</code> hoặc nhận thông báo readiness. Một lần <code>read</code> hoặc <code>recv</code> có thể chỉ trả về một phần request. <a href="01-os-overview.html">OS Fundamentals</a></li>
-<li><strong>Cấp CPU.</strong> Kernel đánh thức worker để chuyển nó sang runnable. Worker vẫn có thể phải chờ nếu run queue dài, CPU affinity hạn chế core được phép dùng hoặc cgroup bị throttle. Đo riêng thời gian chờ trong runtime queue và OS run queue. <a href="02-process-management.html">Processes and Threads</a> · <a href="03-cpu-scheduling.html">CPU Scheduling</a></li>
+<li><strong>Cấp CPU.</strong> Với worker dùng blocking <code>read</code>, dữ liệu đến có thể đưa OS thread từ blocked sang runnable. Thread vẫn có thể chờ CPU nếu run queue dài, chỉ được chạy trên một số core hoặc cgroup đang bị throttle. Với Go hoặc event loop, xem thêm hàng đợi tác vụ của runtime. Một goroutine có thể đã sẵn sàng trong runtime trong khi nó vẫn chờ lượt thực thi. <a href="02-process-management.html">Processes and Threads</a> · <a href="03-cpu-scheduling.html">CPU Scheduling</a> · <a href="17-concurrency-runtime.html">Runtime</a></li>
 <li><strong>Đọc request và cập nhật tồn kho.</strong> Worker dùng stack, có thể cấp phát trên heap và gặp page fault khi truy cập page mới. Dùng synchronization để các worker không bán cùng món cuối. Nếu nhiều worker tranh một global lock, thời gian chờ lock có thể làm p99 tăng. <a href="04-threads-concurrency.html">Synchronization</a> · <a href="05-memory-management.html">Memory Management</a></li>
 <li><strong>Ghi log.</strong> Writer lấy bản ghi từ một queue có giới hạn. Queue đầy buộc bên gửi chờ hoặc xử lý backpressure theo thiết kế. Writer flush và sync trước khi xác nhận ghi bền. Nếu cần nhiều lock, giữ một thứ tự lấy lock nhất quán, và nhả lock trước I/O nếu vẫn giữ được invariant. <a href="06-file-systems.html">File Systems</a> · <a href="07-deadlocks-sync.html">Deadlocks</a></li>
-<li><strong>ACK và retry.</strong> Response có thể mất sau khi log đã được ghi bền. Khi client gửi lại cùng idempotency key, API dùng kết quả đã lưu để tránh tạo thêm đơn. Nếu lỗi xảy ra trước commit, ứng dụng hoàn tác phần giữ hàng hoặc ghi trạng thái để recovery xử lý. Ví dụ giả định recovery có thể dựng lại trạng thái từ log hoặc dựa vào transaction tương ứng.</li>
+<li><strong>HTTP response và retry.</strong> API gửi phản hồi xác nhận đơn sau khi ghi bền. Phản hồi vẫn có thể mất trên đường về. TCP <code>ACK</code> xác nhận byte đã tới đầu nhận TCP, còn HTTP response cho client biết ứng dụng trả kết quả gì. Khi client gửi lại cùng idempotency key, API tìm kết quả đã lưu để giữ một đơn cho thao tác đó. Nếu lỗi xảy ra trước commit, ứng dụng hoàn tác giữ hàng hoặc để recovery xử lý theo trạng thái đã ghi. <a href="14-networking.html#v%C3%AC-sao-tcp-g%E1%BB%ADi-l%E1%BA%A1i-v%C3%A0-api-th%E1%BB%AD-l%E1%BA%A1i-l%C3%A0-hai-chuy%E1%BB%87n-kh%C3%A1c-nhau">TCP retransmission và HTTP retry</a></li>
 </ol>
 <h2 id="bài-chẩn-đoán-với-dữ-kiện">Bài chẩn đoán với dữ kiện</h2>
 <p>Các số dưới đây là dữ liệu giả lập cho cùng một cửa sổ 5 phút. Đọc số liệu rồi đề xuất một phép đo có thể bác bỏ mỗi giả thuyết.</p>
@@ -69,8 +69,8 @@
 <tr>
 <td>Storage</td>
 <td>p99 50 → 190 ms, <code>fsync</code> p99 8 → 126 ms, run queue thấp</td>
-<td>Đặt timing riêng ở enqueue, write, sync và ACK. Đối chiếu device queue</td>
-<td>So group commit với batch latency budget và durability contract giữ nguyên</td>
+<td>Đo riêng thời điểm vào queue, ghi, sync và gửi HTTP response. Đối chiếu hàng đợi của thiết bị</td>
+<td>So group commit với cùng yêu cầu về độ trễ và lưu bền</td>
 </tr>
 <tr>
 <td>Pool cycle</td>
@@ -119,14 +119,14 @@
 <p>p99 chờ CPU và p99 chờ storage đều là 100 ms. p99 của tổng là <strong>110 ms</strong> vì hai nhóm chậm là các request khác nhau. Dùng <strong>trace</strong> để theo một request và <strong>span</strong> để đo từng bước. Nếu các bước chạy song song, xem chuỗi phụ thuộc nào quyết định lúc request hoàn tất. Khi so trước và sau một thay đổi, dùng cùng loại tải và khoảng đo tương đương. <a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE · Latency and percentiles</a></p>
 <h2 id="bài-tập-senior">Bài tập Senior</h2>
 <ol>
-<li>Vẽ state machine cho order gồm receive, reserve, durable commit, ACK và recovery. Với từng cạnh, hỏi điều gì xảy ra khi process crash.</li>
+<li>Vẽ state machine cho order gồm receive, reserve, durable commit, HTTP response và recovery. Với từng cạnh, hỏi điều gì xảy ra khi process crash.</li>
 <li>Dự đoán điều gì thay đổi khi chuyển từ thread-per-connection sang event loop. Chỉ rõ vị trí giữ socket, queue CPU task và bounded admission.</li>
 <li>Chọn một giải pháp để giảm batch cost. Nêu tác động đến p99, throughput, durability và hành vi khi fsync lỗi.</li>
 <li>Trình bày incident trong 90 giây bằng tiếng Anh. Mở đầu bằng phạm vi và một giả thuyết chính. Nêu bằng chứng bác bỏ giả thuyết cạnh tranh.</li>
 </ol>
 <details>
 <summary>Lời giải mẫu · Crash points, event loop và batch</summary><ol>
-<li><strong>Crash points.</strong> Trước durable commit, recovery bỏ hoặc hoàn tác reservation chưa commit tùy log protocol. Sau commit nhưng trước ACK, phục hồi order theo idempotency identity rồi replay ở lần retry. Sau ACK, dữ liệu vẫn phải thỏa hợp đồng durability. Kiểm một crash tại mỗi ranh giới, rồi so số order và tồn sau khi khởi động lại.</li>
+<li><strong>Crash points.</strong> Trước durable commit, recovery bỏ hoặc hoàn tác reservation chưa commit tùy log protocol. Sau commit nhưng trước HTTP response, phục hồi order theo idempotency key và trả kết quả đó ở lần retry. Dữ liệu đã xác nhận với client phải thỏa hợp đồng durability. Giả lập crash ở mỗi ranh giới rồi so số đơn và số tồn sau khi khởi động lại.</li>
 <li><strong>Event loop.</strong> Connection và trạng thái nhỏ có thể chờ readiness trên loop. Tránh xử lý CPU dài hoặc I/O blocking trên loop. Chuyển phần việc phù hợp sang pool có giới hạn và đặt backpressure ở nơi nhận việc. Kiểm queue depth, event-loop lag, CPU và số connection.</li>
 <li><strong>Batch.</strong> Group commit gom nhiều request vào một sync để amortize chi phí. Đặt giới hạn số phần tử và thời gian tạo batch. Chờ tạo batch có thể tăng tail latency. Nếu sync lỗi, điều tra trạng thái theo hợp đồng recovery và tránh trả thành công khi chưa có bằng chứng.</li>
 <li><strong>Kể incident.</strong> Nêu phạm vi, timeline và tín hiệu loại giả thuyết cạnh tranh. Ví dụ <code>fsync</code> p99 tăng từ 8 lên 126 ms trong khi runnable wait giữ nguyên. Xác minh span và device latency của cùng cửa sổ trước khi thay batching.</li>

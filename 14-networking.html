@@ -12,7 +12,7 @@
 <main class="chapter" id="noi-dung" tabindex="-1">
 <h1 id="networking--từ-url-tới-api">Networking · Từ URL tới API</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
 <p>Bạn mở <code>https://orders.example.com/orders/42</code>. Browser đóng vai <strong>client</strong>, tức bên gửi yêu cầu. <strong>Server</strong> nhận yêu cầu đọc đơn 42 và trả kết quả. <strong>Networking</strong> giải thích cách hai bên tìm thấy nhau và chuyển dữ liệu qua mạng.</p>
-<p>Giả sử browser chưa có cache và dùng HTTPS qua TCP. Luồng cơ bản đi qua bốn bước. Phần 1 và 2 giải thích dữ liệu di chuyển thế nào. Phần 3 ghép các bước lại từ lúc browser nhận URL.</p>
+<p>Hãy theo một lần browser mở kết nối HTTPS mới qua TCP và cần tra tên trước. Bốn bước dưới đây cho thấy browser đang đợi điều gì ở mỗi chặng. Phần 1 và 2 giải thích dữ liệu đi qua mạng thế nào. Phần 3 ghép các bước thành một lần đọc đơn.</p>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     accTitle: Từ URL đến HTTP response
     accDescr: DNS tra hostname. Browser mở TCP rồi thiết lập TLS. Sau đó browser gửi HTTP request và đọc response.
@@ -21,6 +21,7 @@
     S --&gt; H["HTTP · Gửi và nhận"]
 </code></pre>
 <p><strong>Bài đầu tiên.</strong> <a href="#1--network-basics">Địa chỉ mạng và đường đi của gói tin</a></p>
+<p>Nếu muốn thấy toàn bộ đường đi trước, xem <a href="#3--dns-tls-v%C3%A0-http">bốn bước từ URL đến HTTP response</a>, rồi quay lại phần địa chỉ và socket. Nếu đang tìm nguyên nhân request chậm, bắt đầu với <a href="#%C4%91%E1%BB%8Dc-c%C3%A1c-m%E1%BB%91c-c%E1%BB%A7a-m%E1%BB%99t-https-request">cách đọc các mốc DNS, TCP, TLS và TTFB</a>.</p>
 <h2 id="mục-lục-môn">Mục lục môn</h2>
 <ol>
 <li><a href="#1--network-basics">Network basics</a> · IP và MAC giúp đi đến đích qua từng chặng như thế nào?</li>
@@ -211,14 +212,14 @@
 <p>HTTP/1.1 và HTTP/2 qua HTTPS dùng TLS trên TCP. HTTP/3 dùng QUIC, nơi TLS 1.3 tham gia vào quá trình thiết lập kết nối. <a href="https://www.rfc-editor.org/rfc/rfc8446.html">RFC 8446 · TLS 1.3</a> · <a href="https://www.rfc-editor.org/rfc/rfc9001.html#section-3">RFC 9001 · QUIC và TLS</a> · <a href="https://www.rfc-editor.org/rfc/rfc9114.html#section-3.2">RFC 9114 · HTTP/3</a></p>
 <p>Nếu CDN hoặc reverse proxy kết thúc TLS, browser thiết lập TLS với thành phần đó. Kết nối từ proxy tới origin là một chặng riêng. <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-4.3.3">RFC 9110 · HTTPS</a></p>
 <h3 id="http--browser-nói-gì-với-ứng-dụng">HTTP · Browser nói gì với ứng dụng?</h3>
-<p><strong>HTTP</strong> là giao thức request–response. Client dùng <strong>method</strong> và đích của request để nói muốn làm gì. Các <strong>header</strong> bổ sung thông tin, ví dụ định dạng dữ liệu mà client muốn nhận. <strong>Body</strong> chứa dữ liệu gửi đi hoặc nội dung trả về, tùy loại message.</p>
+<p><strong>HTTP</strong> là giao thức request–response. Client dùng <strong>method</strong> và <strong>path</strong> để yêu cầu một thao tác. Các <strong>header</strong> bổ sung thông tin, ví dụ định dạng mà client muốn nhận. <strong>Body</strong> chứa dữ liệu gửi đi hoặc nội dung trả về, tùy message. Trong ví dụ đọc đơn 42, TLS giúp browser kết nối an toàn, còn <code>GET /orders/42</code> mới là yêu cầu đọc đơn mà API nhận được.</p>
 <p>Ví dụ sau minh họa nội dung HTTP/1.1 trước khi TLS mã hóa. Dòng đầu là <strong>request line</strong>. Hai dòng tiếp theo là header. Một dòng trống kết thúc phần header.</p>
 <pre tabindex="0"><code class="language-http">GET /orders/42 HTTP/1.1
 Host: orders.example.com
 Accept: application/json
 </code></pre>
 <p>Ứng dụng kiểm tra quyền đọc đơn 42. Nếu tìm thấy đơn và người dùng có quyền, response có thể gồm status <code>200 OK</code>, header <code>Content-Type: application/json</code> và body <code>{"id":42,"status":"shipped"}</code>. <code>401</code> cho biết request thiếu thông tin xác thực hợp lệ, <code>403</code> cho biết server từ chối thực hiện, còn <code>429</code> báo vượt rate limit. <a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110 · HTTP Semantics</a> · <a href="https://www.rfc-editor.org/rfc/rfc6585.html#section-4">RFC 6585 · 429 Too Many Requests</a></p>
-<p>GET có ngữ nghĩa đọc an toàn (<em>safe</em>). PUT có tính <em>idempotent</em>, tức gửi cùng yêu cầu nhiều lần có cùng tác động dự kiến như gửi một lần. Với POST tạo đơn, API có thể đạt tính chất này bằng cách nhận diện những lần gửi lại của cùng một thao tác.</p>
+<p><strong>Safe</strong> nói về điều client yêu cầu. Ví dụ, <code>GET /orders/42</code> yêu cầu đọc đơn. <strong>Idempotent</strong> nói về tác động dự kiến khi gửi lại cùng một request. Ví dụ, nếu hợp đồng cho phép <code>DELETE /drafts/42</code>, lần đầu có thể trả <code>204</code> và lần sau trả <code>404</code>. Trạng thái cuối vẫn là bản nháp đã bị xóa. Một <code>POST</code> tạo đơn có thể được thiết kế để nhận diện lần gửi lại bằng idempotency key. <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2">RFC 9110 · Safe và idempotent methods</a></p>
 <p>HTTP trao đổi theo từng request. Để server nhận ra người dùng qua nhiều request, browser có thể lưu <strong>cookie</strong> từ <code>Set-Cookie</code> và gửi lại trong header <code>Cookie</code> khi request phù hợp. Browser xét domain, path và các thuộc tính như <code>Secure</code> hay <code>SameSite</code>. <strong>HttpOnly</strong> hạn chế JavaScript đọc cookie. Browser vẫn có thể gửi cookie đó theo quy tắc của nó. <a href="https://www.rfc-editor.org/rfc/rfc6265.html">RFC 6265 · HTTP cookies</a> · <a href="https://fetch.spec.whatwg.org/#cookies">WHATWG Fetch · Cookies</a></p>
 <details>
 <summary>Tự kiểm · Chứng chỉ hợp lệ rồi. Server đã tìm thấy đơn 42 chưa?</summary><p>TLS xác thực server và bảo vệ kết nối. Browser còn phải gửi HTTP request. Status và body của response mới cho biết ứng dụng đã xử lý việc đọc đơn thế nào.</p>
@@ -306,17 +307,42 @@ Accept: application/json
 <p>Proxy có thể tái sử dụng kết nối tới app, trong khi app có thể mượn kết nối tới database từ một <strong>connection pool</strong>. Đây là hai kết nối ở hai chặng khác nhau. <a href="https://www.rfc-editor.org/rfc/rfc9111.html">RFC 9111 · HTTP caching</a> · <a href="https://sre.google/sre-book/load-balancing-datacenter/">Google SRE · Load balancing</a></p>
 <h3 id="cors--trang-nào-được-đọc-response">CORS · Trang nào được đọc response?</h3>
 <p>Trong browser, <strong>origin</strong> được xác định bằng scheme, host và port. Trang ở <code>https://shop.example.com</code> gọi <code>https://orders.example.com/orders/42</code> là <strong>cross-origin</strong> vì hostname khác.</p>
-<p><strong>CORS</strong> là quy tắc để server báo browser có được cho JavaScript của origin khác đọc response hay không. Với một số cross-origin request, browser gửi <strong>preflight</strong> <code>OPTIONS</code> để hỏi trước về method và headers. Nếu preflight thất bại, browser có thể dừng trước khi gửi request chính. Nếu request chính đã tới server, browser vẫn có thể chặn JavaScript đọc response. Server phải kiểm tra authentication và authorization khi xử lý request. <a href="https://fetch.spec.whatwg.org/#http-cors-protocol">WHATWG Fetch · CORS protocol</a> · <a href="18-web-security.html">Web security</a></p>
+<p><strong>CORS</strong> là quy tắc để server báo browser có thể chia sẻ response với JavaScript của origin khác hay không. Với một số cross-origin request, browser gửi <strong>preflight</strong> <code>OPTIONS</code> để hỏi trước về method và headers. Khi preflight bắt buộc và thất bại, browser dừng trước khi gửi request chính. Nếu request chính đã tới server, CORS vẫn có thể chặn JavaScript đọc response. Server kiểm tra authentication và authorization khi xử lý request. <a href="https://fetch.spec.whatwg.org/#http-cors-protocol">WHATWG Fetch · CORS protocol</a> · <a href="18-web-security.html">Web security</a></p>
 <details>
-<summary>Nhớ lại · Browser báo CORS, server đã nhận POST chưa?</summary><p>Nếu preflight thất bại, trình duyệt có thể dừng trước khi gửi POST. Nếu POST đã tới máy chủ, ứng dụng có thể đã tạo đơn dù CORS chặn JavaScript đọc phản hồi. Xem thẻ Network và trace của cùng request ID, rồi kiểm tra đơn đã tồn tại chưa trước khi gửi lại.</p>
+<summary>Nhớ lại · Browser báo CORS, server đã nhận POST chưa?</summary><p>Trước hết xem thẻ Network. Nếu preflight bắt buộc thất bại và browser chưa phát POST, lần thử đó chưa gửi lệnh tạo đơn. Nếu có POST, tìm trace ở API để biết request đã được xử lý tới đâu. Có thể đơn đã được tạo dù JavaScript chưa đọc được phản hồi. Khi cần gửi lại, dùng hợp đồng idempotency của API. <a href="19-backend-rehearsal.html#ca-2--client-timeout-order-v%E1%BA%ABn-c%C3%B3">Ca timeout sau khi order đã commit</a></p>
 </details><h2 id="thử-một-biến-thể">Thử một biến thể</h2>
 <h3 id="đọc-các-mốc-của-một-https-request">Đọc các mốc của một HTTPS request</h3>
-<p>Dùng <code>curl</code> với endpoint học tập công khai để ghi bốn mốc từ đầu lần gọi. Với một kết nối HTTPS qua TCP trực tiếp, bốn mốc lần lượt đo thời điểm tra tên xong, kết nối TCP xong, thiết lập TLS xong và nhận byte đầu tiên (<strong>Time to First Byte</strong>, TTFB).</p>
+<p>Dùng <code>curl</code> với endpoint học tập công khai để xem các bước của một kết nối HTTPS qua TCP trực tiếp. <strong>Time to First Byte</strong> (TTFB) là mốc nhận byte đầu tiên. <code>time_total</code> là mốc lần gọi kết thúc, sau khi nhận phần còn lại.</p>
 <pre tabindex="0"><code class="language-bash">curl -fsS -o /dev/null \
-  -w 'DNS=%{time_namelookup}s connect=%{time_connect}s TLS=%{time_appconnect}s TTFB=%{time_starttransfer}s\n' \
+  -w 'DNS=%{time_namelookup}s connect=%{time_connect}s TLS=%{time_appconnect}s TTFB=%{time_starttransfer}s total=%{time_total}s\n' \
   https://example.com/
 </code></pre>
-<p>Các giá trị là mốc cộng dồn tính từ đầu, nên có thể lấy hiệu để ước tính khoảng giữa hai mốc trong lần kết nối trực tiếp phù hợp. Nếu đi qua proxy, ghi rõ phép đo client đang thấy đường nào. <a href="https://curl.se/docs/manpage.html#-w">curl write-out</a></p>
+<p>Các giá trị cộng dồn từ lúc bắt đầu. Ví dụ, curl báo <code>DNS = 12 ms</code>, <code>connect = 35 ms</code>, <code>TLS = 80 ms</code>, <code>TTFB = 140 ms</code> và <code>total = 172 ms</code>.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Muốn biết khoảng nào?</th>
+<th scope="col">Lấy hai mốc trừ nhau</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Từ lúc tra tên xong đến lúc kết nối TCP xong</td>
+<td><code>35 − 12 = 23 ms</code></td>
+</tr>
+<tr>
+<td>Từ lúc TCP kết nối xong đến lúc TLS kết thúc</td>
+<td><code>80 − 35 = 45 ms</code></td>
+</tr>
+<tr>
+<td>Từ lúc TLS xong đến lúc nhận byte đầu</td>
+<td><code>140 − 80 = 60 ms</code></td>
+</tr>
+<tr>
+<td>Từ byte đầu đến cuối lần gọi</td>
+<td><code>172 − 140 = 32 ms</code></td>
+</tr>
+</tbody></table></div>
+<p>Khoảng 60 ms còn gồm gửi HTTP request, chờ phía nhận xử lý và truyền byte đầu về. Để biết API mất bao lâu, cần thêm trace phía máy chủ. Nếu có proxy hoặc kết nối được tái sử dụng, xác định mốc đang đo chặng nào trước khi lấy hiệu. <a href="https://curl.se/docs/manpage.html#-w">curl write-out</a></p>
 <p><strong>Ca tự chẩn đoán.</strong> Trong hai lần HTTPS kết nối trực tiếp, DNS và connect gần như giữ nguyên, mốc TLS đều 80 ms, còn TTFB tăng từ 140 lên 440 ms. Sau khi trừ mốc TLS, bạn kiểm tra khoảng nào và chọn tín hiệu gì?</p>
 <details>
 <summary>Mở lời giải ca TTFB</summary><p>Khoảng từ khi bắt tay TLS xong đến khi nhận byte đầu tăng từ 60 lên 360 ms. Khoảng đó gồm thời gian gửi yêu cầu, xử lý ở proxy hoặc ứng dụng và truyền byte đầu về.</p>

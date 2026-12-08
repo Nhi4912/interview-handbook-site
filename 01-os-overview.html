@@ -202,7 +202,29 @@ printf A | ./echo-one   # Lấy A từ một chương trình khác
 </div><div lang="vi"><p><strong>Tiếng Việt</strong></p>
 <p>Thread T gọi <code>read(fd, &amp;byte, 1)</code> ở chế độ blocking trên một pipe. Nếu đã có một byte và T vẫn giữ CPU, đường đi là T ở user mode → T ở kernel mode → T trở lại user mode. CPU đổi mức đặc quyền nhưng lời gọi vẫn do T thực hiện.</p>
 <p>Đổi một điều kiện. Pipe đang rỗng và vẫn còn đầu ghi mở. T có thể phải chờ, còn scheduler có thể cho W chạy. Khi có byte, T có thể trở lại runnable và hoàn tất <code>read</code> khi được xếp chạy. Khi đọc trace, hãy ghi riêng CPU đang ở mode nào và thread nào đang chạy.</p>
-</div></div><p><a href="02-process-management.html#ba-tr%E1%BA%A1ng-th%C3%A1i-c%E1%BA%A7n-gi%E1%BB%AF-trong-%C4%91%E1%BA%A7u">Next · Process and thread state</a></p>
+</div></div><p><strong>Tự kiểm.</strong> Với mỗi mốc trên, nói thread nào có thể đang chạy và CPU đang thực thi mã của ứng dụng hay mã của kernel.</p>
+<details>
+<summary>Đối chiếu · CPU đổi mode hay đổi thread?</summary><div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Bạn thấy gì?</th>
+<th scope="col">Điều có thể kết luận</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T vào kernel để gọi <code>read</code> và lấy dữ liệu đã có.</td>
+<td>CPU đổi từ user mode sang kernel mode. T có thể vẫn là thread đang chạy.</td>
+</tr>
+<tr>
+<td>T gọi blocking <code>read</code> trên pipe rỗng và đầu ghi còn mở.</td>
+<td>T có thể bị blocked để chờ dữ liệu. Scheduler có thể cho W chạy trong lúc đó.</td>
+</tr>
+<tr>
+<td>Đầu ghi vừa đưa một byte vào pipe.</td>
+<td>T có thể chuyển sang runnable. Khi được cấp CPU, T làm tiếp phần còn lại của <code>read</code>.</td>
+</tr>
+</tbody></table></div>
+</details><p><a href="02-process-management.html#ba-tr%E1%BA%A1ng-th%C3%A1i-c%E1%BA%A7n-gi%E1%BB%AF-trong-%C4%91%E1%BA%A7u">Next · Process and thread state</a></p>
 <p><a id="phần-4--máy-khởi-động-như-thế-nào"></a></p>
 <h2 id="phần-4--boot-and-system-startup">Phần 4 · Boot and system startup</h2>
 <p><a id="phần-4--kernel-bắt-đầu-chạy-từ-đâu"></a></p>

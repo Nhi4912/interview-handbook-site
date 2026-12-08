@@ -39,8 +39,33 @@
 <li>Sau khi có chỉ mục ghép, PostgreSQL dùng <code>Index Cond</code> để tìm đúng cửa hàng và trạng thái. Các đơn đã nằm theo thứ tự cần đọc nên truy vấn dừng khi đủ 20 hàng. Cộng <code>hit + read</code> tại riêng bước quét của mỗi kế hoạch, số lượt truy cập khối giảm từ 1.250 xuống 24.</li>
 <li>Dù bước này mang tên <strong>Index Only Scan</strong>, <code>Heap Fetches: 20</code> cho biết PostgreSQL vẫn tới bảng 20 lần để kiểm tra phiên bản hàng có thể đọc. <code>local</code> là bộ đệm dùng cho bảng tạm. Một lượt <code>read</code> có thể lấy dữ liệu từ bộ nhớ đệm của hệ điều hành nên riêng con số này chưa đo được số lần đọc đĩa.</li>
 </ul>
+<h3 id="chỉ-bỏ-limit-thì-điều-gì-đổi">Chỉ bỏ LIMIT thì điều gì đổi?</h3>
+<p>Chạy lại truy vấn sau khi đã có index ghép. Giữ nguyên tenant <code>42</code>, trạng thái <code>paid</code>, các cột cần đọc và <code>ORDER BY</code>. Lần này chỉ bỏ <code>LIMIT 20</code>.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Lần chạy sau khi có index</th>
+<th scope="col">Kiểu scan</th>
+<th align="right" scope="col">Số hàng scan trả ra</th>
+<th align="right" scope="col"><code>Heap Fetches</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Có <code>LIMIT 20</code></td>
+<td><code>Index Only Scan</code></td>
+<td align="right">20</td>
+<td align="right">20</td>
+</tr>
+<tr>
+<td>Bỏ <code>LIMIT</code></td>
+<td><code>Index Only Scan</code></td>
+<td align="right">25</td>
+<td align="right">25</td>
+</tr>
+</tbody></table></div>
+<p>Cả hai lần đều đi theo thứ tự sẵn có trong index. <code>LIMIT</code> cho phép dừng sau 20 hàng, còn lần bỏ <code>LIMIT</code> đọc đủ 25 đơn đã thanh toán. Lần bỏ <code>LIMIT</code> chạy sau nên bộ đệm có thể đã ấm hơn. Đọc số hàng và kiểu scan để hiểu lượng việc, rồi mới thiết kế một phép đo thời gian nếu cần so hiệu năng. <a href="16-indexing-lab.sql" download="">Chạy lại truy vấn B và B2 trong lab</a></p>
 <details>
-<summary>Tự kiểm tra · Nếu đổi sang tenant chiếm 80% số hàng thì sao?</summary><p>Nếu bỏ LIMIT và cần 120.000 hàng của tenant 1, một lượt đọc tuần tự có thể rẻ hơn nhiều lượt truy cập index và heap. Lần chạy này PostgreSQL dùng <code>Seq Scan</code>, trả 120.000 hàng và loại 30.000. So sánh này đổi cả tenant, điều kiện status, thứ tự và LIMIT. Để tách ảnh hưởng của selectivity, dùng cùng một query rồi chỉ đổi tenant ID. Sau đó cố định tenant và thử thêm LIMIT với cùng ORDER BY.</p>
+<summary>Tự kiểm · Có thể dùng ca xuất cả tenant để kết luận LIMIT đổi kiểu scan không?</summary><p>Ca xuất cả tenant 1 dùng <code>Seq Scan</code>, trả 120.000 hàng và loại 30.000. Lần này ứng dụng cần đọc gần cả bảng. Truy vấn đổi tenant, bỏ điều kiện status, bỏ <code>ORDER BY</code> và bỏ <code>LIMIT</code>. Muốn biết tác động riêng của <code>LIMIT</code>, dùng cặp B và B2. Muốn xét tác động của tenant, giữ nguyên các phần còn lại rồi chỉ đổi tenant ID.</p>
 </details><p><strong>Điểm dừng:</strong> Che hai plans rồi vẽ lại <strong>scan → filter/sort → LIMIT</strong> trước index và <strong>index → LIMIT</strong> sau index.</p>
 <h2 id="buổi-2--đọc-nested-loop-từ-phía-outer">Buổi 2 · Đọc nested loop từ phía outer</h2>
 <p>Với 5 khách ở vùng south, plan dùng nested loop và một bitmap scan phía orders. Output rút gọn:</p>

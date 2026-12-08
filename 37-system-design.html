@@ -18,7 +18,7 @@
 <ol>
 <li><a href="#1--y%C3%AAu-c%E1%BA%A7u-quy%E1%BA%BFt-%C4%91%E1%BB%8Bnh-thi%E1%BA%BFt-k%E1%BA%BF">Yêu cầu và tải</a> · Xác định mốc hoàn thành và ước lượng số việc.</li>
 <li><a href="#2--%C4%91%C6%B0%E1%BB%9Dng-%C4%91%E1%BB%93ng-b%E1%BB%99-cache-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u">Request, cache và dữ liệu</a> · Chọn các thành phần trên đường xử lý.</li>
-<li><a href="#3--queue-nh%E1%BA%A5t-qu%C3%A1n-v%C3%A0-quy%E1%BB%81n-s%E1%BB%9F-h%E1%BB%AFu-c%C3%B4ng-vi%E1%BB%87c">Queue và nhất quán</a> · Theo một sự kiện từ transaction đến worker.</li>
+<li><a href="#3--queue-nh%E1%BA%A5t-qu%C3%A1n-v%C3%A0-quy%E1%BB%81n-s%E1%BB%9F-h%E1%BB%AFu-c%C3%B4ng-vi%E1%BB%87c">Queue và nhất quán</a> · Theo một sự kiện từ transaction đến worker. <a href="#queue--khi-n%C3%A0o-h%E1%BB%87-th%E1%BB%91ng-%C4%91u%E1%BB%95i-k%E1%BB%8Bp-vi%E1%BB%87c-t%E1%BB%93n">Tính lúc hết việc tồn</a></li>
 <li><a href="#4--reliability-v%C3%A0-release">Reliability và release</a> · Giới hạn tải, retry và khôi phục.</li>
 </ol>
 <p><a href="#10-ca-thi%E1%BA%BFt-k%E1%BA%BF-%C4%91%E1%BB%83-luy%E1%BB%87n">Mười ca luyện thiết kế</a> · <a href="#mock-45-ph%C3%BAt--notification-cho-saas">Mock 45 phút</a></p>
@@ -107,7 +107,33 @@
 <p>Nếu worker đã gọi nhà cung cấp rồi dừng trước khi lưu kết quả, thư có thể đã gửi.</p>
 <p>Có thể lưu trạng thái đang xử lý và mã thao tác để tra lại, hoặc gửi lại cùng mã nếu nhà cung cấp hỗ trợ.</p>
 <p>Khi phía gửi không tra được kết quả và nhà cung cấp không nhận diện lần gửi trùng, cần quyết định chấp nhận rủi ro gửi hai lần, bỏ sót hay chuyển cho người xử lý. <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">Transactional outbox</a></p>
-</details><h2 id="4--reliability-và-release">4 · Reliability và release</h2>
+</details><h3 id="queue--khi-nào-hệ-thống-đuổi-kịp-việc-tồn">Queue · Khi nào hệ thống đuổi kịp việc tồn?</h3>
+<p>Lúc 12 giờ, có <strong>1.200 thông báo đã nhận nhưng chưa được nhà cung cấp xác nhận</strong>. Mỗi giây hệ thống nhận thêm <strong>120</strong> thông báo và nhà cung cấp xác nhận <strong>150</strong> thông báo. Giả sử hai tốc độ giữ nguyên và không có việc hết hạn. Mỗi giây, 150 việc ra khỏi nhóm chưa xong còn 120 việc đi vào. Tồn đọng giảm <strong>30 việc/giây</strong>, nên cần khoảng <code>1.200 / 30 = 40 giây</code> để xử lý phần tồn.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Số đo</th>
+<th scope="col">Câu hỏi nó giúp trả lời</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Queue depth</strong></td>
+<td>Có bao nhiêu message đang chờ lấy? Xem dashboard có tính riêng việc đang xử lý hoặc đang chờ retry không.</td>
+</tr>
+<tr>
+<td><strong>Tuổi của việc cũ nhất</strong></td>
+<td>Việc nhận lâu nhất đã chờ bao lâu? Với cam kết tính từ lúc API nhận việc, theo dõi mốc nhận ban đầu qua cả các lần retry.</td>
+</tr>
+<tr>
+<td><strong>Throughput tại mốc hoàn thành</strong></td>
+<td>Bao nhiêu thông báo riêng biệt đạt mốc đã hứa mỗi giây? Đếm lượt gọi provider riêng để biết retry đang tốn bao nhiêu lượt.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Tự kiểm.</strong> Nếu việc mới tăng lên <strong>180/giây</strong> và provider vẫn chỉ xác nhận <strong>150/giây</strong>, sau 20 giây còn bao nhiêu việc chưa xong? Nếu provider đã chạm quota, thêm worker có đủ để xử lý phần tồn không?</p>
+<details>
+<summary>Đối chiếu · Tính tốc độ vào và ra ở cùng mốc</summary><p>Tồn tăng 30 việc mỗi giây, từ 1.200 lên <strong>1.800 việc</strong>. Thêm worker chỉ hữu ích nếu worker đang là bước giới hạn. Khi provider đã chạm quota, cần giảm tốc độ nhận việc mới, dành công suất cho thông báo sắp hết hạn hoặc điều chỉnh quota hay cam kết xử lý. Với việc đã nhận, theo dõi deadline và trả trạng thái rõ ràng để client biết nó còn chờ.</p>
+</details><p><a href="https://sre.google/sre-book/handling-overload/">Google SRE · Xử lý quá tải</a> · <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html">AWS · Ví dụ về metric số message chờ, đang xử lý và bị trì hoãn</a></p>
+<h2 id="4--reliability-và-release">4 · Reliability và release</h2>
 <ul>
 <li><p><strong>Deadline, timeout và retry.</strong> Giả sử request có 300 ms để hoàn thành và đã dùng 220 ms trước khi gọi một dependency. Toàn luồng còn 80 ms, nên lần gọi tiếp theo phải để đủ thời gian cho các bước sau. Nếu hết thời gian chờ, xác định thao tác đã chắc chắn thất bại hay chỉ chưa biết kết quả. Chọn một tầng chịu trách nhiệm retry, giới hạn số lần và dùng backoff cùng jitter khi phù hợp với hợp đồng idempotency. Circuit breaker giúp ngừng một phần lời gọi khi dependency lỗi kéo dài rồi thử lại có kiểm soát. <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS · Timeouts, retries and jitter</a></p>
 </li>

@@ -57,6 +57,13 @@ WHERE tenant_id = 42 AND status = 'paid'
 ORDER BY created_at DESC, id DESC
 LIMIT 20;
 
+-- B2. Keep the same tenant, status, projection and order. Remove only LIMIT.
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, created_at, total_cents
+FROM interview_orders
+WHERE tenant_id = 42 AND status = 'paid'
+ORDER BY created_at DESC, id DESC;
+
 -- C. Many rows and no early LIMIT. Why might the planner scan the table?
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT id, created_at, total_cents

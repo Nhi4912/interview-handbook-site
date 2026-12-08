@@ -26,7 +26,7 @@
 <ol>
 <li><a href="#1--network-basics">Network basics</a> · IP và MAC giúp đi đến đích qua từng chặng như thế nào?</li>
 <li><a href="#2--transport">Transport</a> · Port đưa dữ liệu vào ứng dụng nào? TCP, UDP và QUIC khác nhau ở đâu? <a href="#rtt-bandwidth-v%C3%A0-throughput-%C4%91o-g%C3%AC">RTT, bandwidth và throughput</a>.</li>
-<li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Browser tìm server, xác thực kết nối và đọc đơn 42 như thế nào?</li>
+<li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Browser tìm server, xác thực kết nối và đọc đơn 42 như thế nào? <a href="#http11-http2-v%C3%A0-http3--nhi%E1%BB%81u-request-chia-s%E1%BA%BB-k%E1%BA%BFt-n%E1%BB%91i-th%E1%BA%BF-n%C3%A0o">Khi nào một response phải chờ response khác?</a></li>
 <li><a href="#4--web-communication">Web communication</a> · Lấy dữ liệu một lần hay tiếp tục nhận cập nhật?</li>
 <li><a href="#5--proxy-load-balancing-cdn-v%C3%A0-cors">Hạ tầng mạng</a> · CDN, proxy và load balancer làm gì? CORS được kiểm tra ở đâu?</li>
 </ol>
@@ -223,6 +223,32 @@ Accept: application/json
 <p>HTTP trao đổi theo từng request. Để server nhận ra người dùng qua nhiều request, browser có thể lưu <strong>cookie</strong> từ <code>Set-Cookie</code> và gửi lại trong header <code>Cookie</code> khi request phù hợp. Browser xét domain, path và các thuộc tính như <code>Secure</code> hay <code>SameSite</code>. <strong>HttpOnly</strong> hạn chế JavaScript đọc cookie. Browser vẫn có thể gửi cookie đó theo quy tắc của nó. <a href="https://www.rfc-editor.org/rfc/rfc6265.html">RFC 6265 · HTTP cookies</a> · <a href="https://fetch.spec.whatwg.org/#cookies">WHATWG Fetch · Cookies</a></p>
 <details>
 <summary>Tự kiểm · Chứng chỉ hợp lệ rồi. Server đã tìm thấy đơn 42 chưa?</summary><p>TLS xác thực server và bảo vệ kết nối. Browser còn phải gửi HTTP request. Status và body của response mới cho biết ứng dụng đã xử lý việc đọc đơn thế nào.</p>
+</details><h3 id="http11-http2-và-http3--nhiều-request-chia-sẻ-kết-nối-thế-nào">HTTP/1.1, HTTP/2 và HTTP/3 · Nhiều request chia sẻ kết nối thế nào?</h3>
+<p>Trang đơn hàng tải hai tài nguyên từ cùng origin. Request A lấy ảnh lớn. Request B lấy JSON trạng thái đơn 42. API có thể chuẩn bị xong JSON trong khi ảnh vẫn đang được gửi. Browser nhận JSON được sớm đến đâu còn tùy cách giao thức ghép các response.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Trên một kết nối</th>
+<th scope="col">Browser nhận dữ liệu của A và B thế nào?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>HTTP/1.1</strong></td>
+<td>Nếu gửi tuần tự, browser đợi response A xong rồi mới gửi B. Nếu dùng pipelining, có thể gửi B sớm hơn nhưng server vẫn trả các response theo thứ tự request.</td>
+</tr>
+<tr>
+<td><strong>HTTP/2</strong></td>
+<td>Mỗi request nằm trên một stream HTTP. Frame của A và B có thể xen kẽ trên cùng một kết nối TCP. Nếu một đoạn byte TCP đứng trước bị mất, các byte đến sau có thể phải chờ, kể cả khi chúng mang frame của B.</td>
+</tr>
+<tr>
+<td><strong>HTTP/3</strong></td>
+<td>Mỗi request dùng một stream QUIC. QUIC giữ thứ tự riêng cho từng stream. Nếu gói bị mất chỉ chứa dữ liệu của A, các byte đã đến của B vẫn có thể được giao theo thứ tự của B.</td>
+</tr>
+</tbody></table></div>
+<p>Sự chờ do dữ liệu đứng trước chưa tới gọi là <strong>head-of-line blocking</strong>. Với HTTP/2, trường hợp vừa nêu xảy ra ở byte stream của TCP. Với HTTP/3, mất gói vẫn có thể làm giảm tốc độ gửi trên cả kết nối vì các stream chia sẻ congestion control. Nếu một gói mang dữ liệu của nhiều stream, mất gói đó cũng làm các stream liên quan thiếu dữ liệu. <a href="https://www.rfc-editor.org/rfc/rfc9112.html#section-9.3.2">RFC 9112 · HTTP/1.1 pipelining</a> · <a href="https://www.rfc-editor.org/rfc/rfc9113.html#section-5">RFC 9113 · Multiplexing</a> · <a href="https://www.rfc-editor.org/rfc/rfc9114.html#section-1.2">RFC 9114 · HTTP trên QUIC</a></p>
+<p><strong>Tự kiểm.</strong> A và B dùng HTTP/2 trên cùng một kết nối. Đoạn TCP mang dữ liệu ảnh A bị mất. Đoạn sau mang JSON của B đã về tới máy. Browser có thể đọc JSON ngay chưa?</p>
+<details>
+<summary>Đối chiếu · Byte đã về máy và byte đã giao cho HTTP</summary><p>TCP chưa giao đoạn sau cho HTTP/2 vì phải giữ thứ tự byte. Nếu đổi sang HTTP/3, giả sử gói mất chỉ mang dữ liệu của A, B đã đủ byte và không chờ dữ liệu điều khiển khác. Khi đó B có thể được đọc trong lúc A vẫn chờ truyền lại.</p>
 </details><h3 id="http-cache--freshness-và-xác-nhận-lại">HTTP cache · Freshness và xác nhận lại</h3>
 <p>Phản hồi còn <strong>fresh</strong> khi tuổi của nó nhỏ hơn thời hạn sử dụng lại. Khi đó, cache có thể dùng lại bản phù hợp mà chưa cần hỏi server. <strong>Revalidation</strong> là hỏi server xem bản đã lưu còn dùng được không. Server có thể đính kèm <strong>ETag</strong>, một giá trị để xác nhận phiên bản đang có.</p>
 <ol>

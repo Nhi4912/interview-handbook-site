@@ -89,7 +89,33 @@ func check() error {
 <summary>Đối chiếu · Cancellation phải đến được chỗ đang chờ</summary><p>Nếu producer chỉ gọi <code>jobs &lt;- job</code>, nó có thể chờ mãi vì không còn worker nhận. Dùng <code>select</code> với một nhánh gửi vào <code>jobs</code> và một nhánh nhận từ <code>ctx.Done()</code>. Áp dụng cùng ý này ở những bước gửi hoặc chờ khác có thể bị kẹt khi phía bên kia đã dừng. <a href="https://go.dev/blog/pipelines">Go · Pipelines and cancellation</a></p>
 </details><p>Dùng mutex nếu phải bảo vệ một nhóm thao tác. Phép nguyên tử chỉ đủ khi chính nó giữ được quy tắc cần bảo vệ. <code>go test -race</code> tìm data race trên những đường mã thực sự chạy.</p>
 <p><strong>Đo trước khi sửa.</strong> Tạo benchmark tái hiện được chỗ chậm. Nếu nghi CPU, đọc CPU profile. Nếu nghi chi phí cấp phát, xem heap profile và lượng cấp phát ở cùng mức tải. Với tác vụ chờ nhau, so block profile, mutex profile và trace của yêu cầu. Đo cả thời gian đợi mượn kết nối trước khi quy độ trễ cho GC hoặc CPU. <a href="https://go.dev/blog/context">Go · Context</a> · <a href="https://go.dev/doc/articles/race_detector">Race detector</a> · <a href="https://go.dev/doc/diagnostics">Go diagnostics</a></p>
-<h2 id="từ-http-đến-postgresql-và-redis">Từ HTTP đến PostgreSQL và Redis</h2>
+<h3 id="context-đi-theo-request-đến-đâu">Context đi theo request đến đâu?</h3>
+<p>Handler Go nhận <code>GET /reports/preview</code> để tạo bản xem trước. Nếu người dùng bỏ bản xem trước, server có thể hủy <code>r.Context()</code> khi quan sát thấy client đóng kết nối hoặc hủy HTTP/2 stream. <code>net/http</code> cũng hủy request context khi <code>ServeHTTP</code> trả về. Context báo hiệu cho những phần việc cần dừng cùng request. <a href="https://pkg.go.dev/net/http#Request.Context">Go · Request.Context</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Phần việc đang chạy</th>
+<th scope="col">Handler truyền tín hiệu hủy thế nào?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Repository đang đợi truy vấn</td>
+<td>Gọi <code>QueryContext</code> với context của request. Khả năng dừng truy vấn đang chạy phụ thuộc vào driver và database.</td>
+</tr>
+<tr>
+<td>HTTP client đang gọi sang service khác</td>
+<td>Tạo request ra ngoài bằng <code>http.NewRequestWithContext</code> để HTTP client biết lúc phải dừng. Service ở đầu bên kia vẫn cần xử lý việc hủy của nó.</td>
+</tr>
+<tr>
+<td>Goroutine đang tính bản xem trước</td>
+<td>Chia việc thành các đoạn và kiểm <code>ctx.Done()</code> giữa các đoạn để có chỗ thoát.</td>
+</tr>
+</tbody></table></div>
+<p>Nếu cả pipeline đã nhận tín hiệu hủy, kiểm chỗ nó thực sự dừng bằng số đo hoặc trace. Khi việc ghi đã commit, thao tác hủy chỉ có thể ảnh hưởng phần việc còn lại. Kết quả đã commit có thể được tra bằng mã thao tác. <a href="https://go.dev/doc/database/cancel-operations">Go · Canceling in-progress database operations</a> · <a href="19-backend-rehearsal.html#ca-2--client-timeout-order-v%E1%BA%ABn-c%C3%B3">Tra lại kết quả sau timeout</a></p>
+<p><strong>Tự kiểm.</strong> Một phiên bản handler thay <code>r.Context()</code> bằng <code>context.Background()</code> khi gọi repository. Browser hủy stream. Truy vấn có nhận tín hiệu hủy từ request không?</p>
+<details>
+<summary>Đối chiếu · Đường truyền cancellation bị ngắt ở đâu?</summary><p>Repository đang dùng một context riêng, nên việc hủy request không đi tới truy vấn qua context đó. Truyền context bắt đầu từ <code>r.Context()</code>, rồi đặt timeout ngắn hơn ở tầng cần giới hạn nếu cần. Với báo cáo phải chạy tiếp sau khi server đã nhận job, lưu job bền và cấp context riêng trong worker. <a href="37-system-design.html#%C4%91%C3%B3ng-tab-r%E1%BB%93i-job-t%E1%BA%A1o-b%C3%A1o-c%C3%A1o-c%C3%B3-d%E1%BB%ABng-kh%C3%B4ng">System Design · Vòng đời của job tạo báo cáo</a></p>
+</details><h2 id="từ-http-đến-postgresql-và-redis">Từ HTTP đến PostgreSQL và Redis</h2>
 <ul>
 <li><p><strong>Tầng HTTP.</strong> Route và middleware dùng <code>net/http</code> để nhận yêu cầu, gắn mã theo dõi, giới hạn kích thước body, đọc JSON, xác thực và áp thời hạn xử lý.</p>
 <p>Dùng 400 cho đầu vào sai, 401 khi thiếu thông tin xác thực hợp lệ, 403 khi từ chối quyền và 409 khi có xung đột nghiệp vụ. OpenAPI ghi rõ phương thức, mã trạng thái, cấu trúc dữ liệu và cách phân trang.</p>

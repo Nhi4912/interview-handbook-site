@@ -18,7 +18,7 @@
 <ol>
 <li><a href="#1--y%C3%AAu-c%E1%BA%A7u-quy%E1%BA%BFt-%C4%91%E1%BB%8Bnh-thi%E1%BA%BFt-k%E1%BA%BF">Yêu cầu và tải</a> · Xác định mốc hoàn thành và ước lượng số việc.</li>
 <li><a href="#2--%C4%91%C6%B0%E1%BB%9Dng-%C4%91%E1%BB%93ng-b%E1%BB%99-cache-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u">Request, cache và dữ liệu</a> · Chọn các thành phần trên đường xử lý. <a href="#v%C3%AC-sao-%C4%91%E1%BB%8Dc-l%E1%BA%A1i-v%E1%BA%ABn-th%E1%BA%A5y-plan-c%C5%A9">Tìm chỗ trả dữ liệu cũ sau khi ghi</a>.</li>
-<li><a href="#3--queue-nh%E1%BA%A5t-qu%C3%A1n-v%C3%A0-quy%E1%BB%81n-s%E1%BB%9F-h%E1%BB%AFu-c%C3%B4ng-vi%E1%BB%87c">Queue và nhất quán</a> · Theo một sự kiện từ transaction đến worker. <a href="#queue--khi-n%C3%A0o-h%E1%BB%87-th%E1%BB%91ng-%C4%91u%E1%BB%95i-k%E1%BB%8Bp-vi%E1%BB%87c-t%E1%BB%93n">Tính lúc hết việc tồn</a></li>
+<li><a href="#3--queue-nh%E1%BA%A5t-qu%C3%A1n-v%C3%A0-quy%E1%BB%81n-s%E1%BB%9F-h%E1%BB%AFu-c%C3%B4ng-vi%E1%BB%87c">Queue và nhất quán</a> · Theo một sự kiện từ transaction đến worker. <a href="#%C4%91%C3%B3ng-tab-r%E1%BB%93i-job-t%E1%BA%A1o-b%C3%A1o-c%C3%A1o-c%C3%B3-d%E1%BB%ABng-kh%C3%B4ng">Vòng đời và cách hủy job</a> · <a href="#queue--khi-n%C3%A0o-h%E1%BB%87-th%E1%BB%91ng-%C4%91u%E1%BB%95i-k%E1%BB%8Bp-vi%E1%BB%87c-t%E1%BB%93n">Tính lúc hết việc tồn</a></li>
 <li><a href="#4--reliability-v%C3%A0-release">Reliability và release</a> · Giới hạn tải, retry và khôi phục. <a href="#deadline--c%C3%B2n-bao-nhi%C3%AAu-th%E1%BB%9Di-gian-%C4%91%E1%BB%83-retry">Tính thời gian còn lại trước khi retry</a>.</li>
 </ol>
 <p><a href="#10-ca-thi%E1%BA%BFt-k%E1%BA%BF-%C4%91%E1%BB%83-luy%E1%BB%87n">Mười ca luyện thiết kế</a> · <a href="#mock-45-ph%C3%BAt--notification-cho-saas">Mock 45 phút</a></p>
@@ -136,6 +136,37 @@
 <p>Nếu worker đã gọi nhà cung cấp rồi dừng trước khi lưu kết quả, thư có thể đã gửi.</p>
 <p>Có thể lưu trạng thái đang xử lý và mã thao tác để tra lại, hoặc gửi lại cùng mã nếu nhà cung cấp hỗ trợ.</p>
 <p>Khi phía gửi không tra được kết quả và nhà cung cấp không nhận diện lần gửi trùng, cần quyết định chấp nhận rủi ro gửi hai lần, bỏ sót hay chuyển cho người xử lý. <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">Transactional outbox</a></p>
+</details><h3 id="đóng-tab-rồi-job-tạo-báo-cáo-có-dừng-không">Đóng tab rồi, job tạo báo cáo có dừng không?</h3>
+<p>Người dùng chọn <strong>Tạo báo cáo</strong>. API nhận <code>POST /reports</code>, ghi job <code>R42</code> và hàng outbox trong cùng transaction, rồi trả <code>202 Accepted</code> cùng đường dẫn đọc trạng thái. Sau khi job được lưu, worker lấy việc theo job ID. Người dùng có thể đóng tab rồi mở lại để xem job đang chờ, đang chạy hay đã xong. Nếu tab đóng trước khi nhận ID, client có thể gửi lại cùng mã thao tác theo hợp đồng API để lấy đúng job. <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3">RFC 9110 · 202 Accepted</a> · <a href="49-checkout-evidence.html#2--c%C3%B9ng-m%C3%B3n-h%C3%A0ng-v%C3%AC-sao-c%C3%B3-ba-lo%E1%BA%A1i-m%C3%A3">Cách giữ mã thao tác qua retry</a></p>
+<p>Giả sử sản phẩm cho phép người dùng bấm <strong>Hủy báo cáo</strong> khi job đang chờ hoặc đang chạy. API hủy và worker cùng cập nhật một hàng trong PostgreSQL ở mức Read Committed. Báo cáo trong ví dụ đủ nhỏ để lưu kết quả trên chính hàng job.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Ai ghi?</th>
+<th scope="col">Điều kiện cập nhật</th>
+<th scope="col">Kết quả khi cập nhật thành công</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Worker nhận việc</td>
+<td>Trạng thái còn là <code>queued</code></td>
+<td>Đổi sang <code>running</code>. Bắt đầu tính sau khi commit thành công.</td>
+</tr>
+<tr>
+<td>API nhận lệnh hủy</td>
+<td>Trạng thái còn là <code>queued</code> hoặc <code>running</code></td>
+<td>Đổi sang <code>cancelled</code>.</td>
+</tr>
+<tr>
+<td>Worker hoàn thành</td>
+<td>Trạng thái còn là <code>running</code></td>
+<td>Ghi kết quả và đổi sang <code>succeeded</code> trong cùng transaction.</td>
+</tr>
+</tbody></table></div>
+<p>Điều kiện phải nằm ngay trong <code>UPDATE … WHERE</code>. Một lần đọc trạng thái rồi ghi vô điều kiện có thể để worker ghi đè lệnh hủy vừa commit. Với cập nhật cạnh tranh trên cùng hàng, PostgreSQL kiểm lại điều kiện của bên đến sau trên phiên bản mới ở Read Committed. <a href="21-postgresql-transactions-lab.html#bu%E1%BB%95i-2--gi%E1%BB%AF-invariant-ngay-t%E1%BA%A1i-thao-t%C3%A1c-ghi">Backend · Điều kiện được kiểm lại khi tranh cùng hàng</a></p>
+<p><strong>Tự kiểm.</strong> API hủy vừa commit. Worker sau đó tính xong bản nháp và thử ghi kết quả. Job kết thúc ở trạng thái nào?</p>
+<details>
+<summary>Đối chiếu · Hủy và hoàn thành tranh cùng một hàng</summary><p>Worker cập nhật <strong>0 hàng</strong> vì job đã là <code>cancelled</code>, rồi bỏ bản nháp. Worker cũng có thể kiểm trạng thái giữa các đoạn để dừng sớm và trả tài nguyên. Nếu worker đã commit <code>succeeded</code> trước, lệnh hủy cập nhật 0 hàng và API có thể báo báo cáo đã hoàn thành.</p>
 </details><h3 id="queue--khi-nào-hệ-thống-đuổi-kịp-việc-tồn">Queue · Khi nào hệ thống đuổi kịp việc tồn?</h3>
 <p>Lúc 12 giờ, có <strong>1.200 thông báo đã nhận nhưng chưa được nhà cung cấp xác nhận</strong>. Mỗi giây hệ thống nhận thêm <strong>120</strong> thông báo và nhà cung cấp xác nhận <strong>150</strong> thông báo. Giả sử hai tốc độ giữ nguyên và không có việc hết hạn. Mỗi giây, 150 việc ra khỏi nhóm chưa xong còn 120 việc đi vào. Tồn đọng giảm <strong>30 việc/giây</strong>, nên cần khoảng <code>1.200 / 30 = 40 giây</code> để xử lý phần tồn.</p>
 <div class="table-scroll" tabindex="0"><table>

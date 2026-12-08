@@ -249,6 +249,32 @@ Accept: application/json
 <p><strong>Tự kiểm.</strong> A và B dùng HTTP/2 trên cùng một kết nối. Đoạn TCP mang dữ liệu ảnh A bị mất. Đoạn sau mang JSON của B đã về tới máy. Browser có thể đọc JSON ngay chưa?</p>
 <details>
 <summary>Đối chiếu · Byte đã về máy và byte đã giao cho HTTP</summary><p>TCP chưa giao đoạn sau cho HTTP/2 vì phải giữ thứ tự byte. Nếu đổi sang HTTP/3, giả sử gói mất chỉ mang dữ liệu của A, B đã đủ byte và không chờ dữ liệu điều khiển khác. Khi đó B có thể được đọc trong lúc A vẫn chờ truyền lại.</p>
+</details><h3 id="http2--hủy-một-request-trên-kết-nối-dùng-chung">HTTP/2 · Hủy một request trên kết nối dùng chung</h3>
+<p>Trên cùng một kết nối HTTP/2, A đang tải bản xem trước báo cáo còn B đang đọc số liệu cho dashboard. Người dùng chuyển sang báo cáo khác. HTTP/2 cho phép client gửi frame <code>RST_STREAM</code> để hủy riêng stream A. Phạm vi của frame là stream được ghi trong frame. Stream B vẫn có thể nhận response trên kết nối ấy. <a href="https://www.rfc-editor.org/rfc/rfc9113.html#section-6.4">RFC 9113 · RST_STREAM</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Sự kiện</th>
+<th scope="col">Thứ gì bị ảnh hưởng?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP/2 <code>RST_STREAM</code> cho A</td>
+<td>Stream A đóng. B có thể tiếp tục trên cùng kết nối.</td>
+</tr>
+<tr>
+<td>TCP <code>RST</code> cho kết nối đang mang A và B</td>
+<td>Kết nối TCP bị hủy. Cả hai stream mất đường truyền đó.</td>
+</tr>
+<tr>
+<td>TCP <code>FIN</code> từ một đầu</td>
+<td>Đầu đó báo đã gửi hết byte. Chiều còn lại của TCP có thể vẫn mở.</td>
+</tr>
+</tbody></table></div>
+<p>Nếu có reverse proxy, tín hiệu client gửi tới proxy thuộc chặng client → proxy. Origin chỉ quan sát được việc hủy khi proxy chuyển việc hủy sang chặng upstream theo cách triển khai của nó. Sau đó, việc dừng truy vấn còn phụ thuộc vào handler có truyền tín hiệu hủy xuống lớp thực hiện truy vấn không. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.6.1">RFC 9293 · Đóng và half-close trong TCP</a> · <a href="38-backend-go.html#context-%C4%91i-theo-request-%C4%91%E1%BA%BFn-%C4%91%C3%A2u">Backend · Request context đi đến đâu?</a></p>
+<p><strong>Tự kiểm.</strong> Đổi A thành <code>POST</code> tạo báo cáo. Log ở proxy ghi stream A đã bị reset. Có thể kết luận job chưa được tạo không?</p>
+<details>
+<summary>Đối chiếu · Reset stream xác nhận được gì?</summary><p>Log cho biết proxy đã quan sát việc hủy stream. Muốn biết job đã được lưu chưa, cần tra trạng thái theo mã thao tác. Nếu phản hồi bị mất, dùng lại mã cũ theo hợp đồng API. <a href="37-system-design.html#%C4%91%C3%B3ng-tab-r%E1%BB%93i-job-t%E1%BA%A1o-b%C3%A1o-c%C3%A1o-c%C3%B3-d%E1%BB%ABng-kh%C3%B4ng">System Design · Job tồn tại qua lần gọi HTTP</a></p>
 </details><h3 id="http-cache--freshness-và-xác-nhận-lại">HTTP cache · Freshness và xác nhận lại</h3>
 <p>Khi trang mở lại danh mục, browser có thể dùng response cũ hoặc gửi request mới. <strong>Freshness</strong> quyết định cache được dùng lại response đã lưu trong bao lâu. Khi cần hỏi server xem nội dung đã lưu còn dùng được không, cache thực hiện <strong>revalidation</strong>. <code>ETag</code> là mã phiên bản của nội dung được trả về. Trong ví dụ, server dùng mã khác khi nội dung danh mục thay đổi.</p>
 <p>Lúc 0 giây, browser tải <code>/catalog</code> từ origin và lưu response <code>200 OK</code> với <code>Cache-Control: max-age=60</code> và <code>ETag: "catalog-v1"</code>. Xét từng lần đọc sau đây độc lập. Giả sử browser vẫn giữ cùng bản v1, request khớp với bản đã lưu và không có chính sách buộc xác nhận sớm.</p>

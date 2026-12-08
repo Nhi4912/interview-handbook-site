@@ -362,9 +362,9 @@ Accept: application/json
 <summary>Nhớ lại · Browser báo CORS, server đã nhận POST chưa?</summary><p>Trước hết xem thẻ Network. Nếu preflight bắt buộc thất bại và browser chưa phát POST, lần thử đó chưa gửi lệnh tạo đơn. Nếu có POST, tìm trace ở API để biết request đã được xử lý tới đâu. Có thể đơn đã được tạo dù JavaScript chưa đọc được phản hồi. Khi cần gửi lại, dùng hợp đồng idempotency của API. <a href="19-backend-rehearsal.html#ca-2--client-timeout-order-v%E1%BA%ABn-c%C3%B3">Ca timeout sau khi order đã commit</a></p>
 </details><h2 id="thử-một-biến-thể">Thử một biến thể</h2>
 <h3 id="đọc-các-mốc-của-một-https-request">Đọc các mốc của một HTTPS request</h3>
-<p>Dùng <code>curl</code> với endpoint học tập công khai để xem các bước của một kết nối HTTPS qua TCP trực tiếp. <strong>Time to First Byte</strong> (TTFB) là mốc nhận byte đầu tiên. <code>time_total</code> là mốc lần gọi kết thúc, sau khi nhận phần còn lại.</p>
-<pre tabindex="0"><code class="language-bash">curl -fsS -o /dev/null \
-  -w 'DNS=%{time_namelookup}s connect=%{time_connect}s TLS=%{time_appconnect}s TTFB=%{time_starttransfer}s total=%{time_total}s\n' \
+<p>Dùng <code>curl</code> với endpoint học tập công khai để xem các bước của một kết nối HTTPS mới qua TCP. <strong>Time to First Byte</strong> (TTFB) là thời gian từ lúc bắt đầu đến khi nhận byte đầu tiên, có thể là byte đầu của header. <code>time_total</code> là thời gian đến khi lần gọi kết thúc.</p>
+<pre tabindex="0"><code class="language-bash">curl --http1.1 -fsS -o /dev/null \
+  -w 'DNS=%{time_namelookup}s connect=%{time_connect}s TLS=%{time_appconnect}s TTFB=%{time_starttransfer}s total=%{time_total}s body=%{size_download} bytes\n' \
   https://example.com/
 </code></pre>
 <p>Các giá trị cộng dồn từ lúc bắt đầu. Ví dụ, curl báo <code>DNS = 12 ms</code>, <code>connect = 35 ms</code>, <code>TLS = 80 ms</code>, <code>TTFB = 140 ms</code> và <code>total = 172 ms</code>.</p>
@@ -392,11 +392,14 @@ Accept: application/json
 <td><code>172 − 140 = 32 ms</code></td>
 </tr>
 </tbody></table></div>
-<p>Khoảng 60 ms còn gồm gửi HTTP request, chờ phía nhận xử lý và truyền byte đầu về. Để biết API mất bao lâu, cần thêm trace phía máy chủ. Nếu có proxy hoặc kết nối được tái sử dụng, xác định mốc đang đo chặng nào trước khi lấy hiệu. <a href="https://curl.se/docs/manpage.html#-w">curl write-out</a></p>
+<p>Khoảng 60 ms gồm gửi HTTP request, chờ phía nhận xử lý và truyền byte đầu về. Khoảng 32 ms tiếp theo có thể gồm nhận phần header còn lại và body. Khi hai lần gọi cùng route chênh lệch, tách hai khoảng trước khi chọn nơi kiểm tra. <code>size_download</code> giúp đối chiếu số byte của body. Nếu có proxy hoặc kết nối được tái sử dụng, xác định mốc đang đo chặng nào trước khi lấy hiệu. <a href="https://curl.se/libcurl/c/CURLINFO_STARTTRANSFER_TIME.html">curl · Time to First Byte</a> · <a href="https://curl.se/libcurl/c/CURLINFO_SIZE_DOWNLOAD_T.html">curl · Body bytes</a></p>
 <p><strong>Ca tự chẩn đoán.</strong> Trong hai lần HTTPS kết nối trực tiếp, DNS và connect gần như giữ nguyên, mốc TLS đều 80 ms, còn TTFB tăng từ 140 lên 440 ms. Sau khi trừ mốc TLS, bạn kiểm tra khoảng nào và chọn tín hiệu gì?</p>
 <details>
 <summary>Mở lời giải ca TTFB</summary><p>Khoảng từ khi bắt tay TLS xong đến khi nhận byte đầu tăng từ 60 lên 360 ms. Khoảng đó gồm thời gian gửi yêu cầu, xử lý ở proxy hoặc ứng dụng và truyền byte đầu về.</p>
 <p>So sánh các mốc ở proxy với trace phía máy chủ theo cùng request ID. Nếu có proxy hoặc có kết nối được dùng lại, kiểm tra từng mốc đang đo đoạn nào trước khi lấy hiệu.</p>
+</details><p><strong>Đổi một dữ kiện.</strong> TTFB vẫn 140 ms như lần đầu. Tổng thời gian tăng từ 172 lên 472 ms, còn số byte body giữ nguyên. Phần tăng nằm ở khoảng nào?</p>
+<details>
+<summary>Đối chiếu · Vì sao đợi lâu dù byte đầu đến đúng lúc?</summary><p>Khoảng sau byte đầu tăng từ 32 lên <strong>332 ms</strong>. Kiểm trace hoặc log thời điểm máy chủ gửi từng phần response. Nếu server gửi xong sớm, xem thêm proxy buffering và tốc độ truyền trên chặng tới client. Nếu server tạo body theo từng phần, có thể server vẫn đang xử lý sau khi đã gửi header. Dùng cùng request ID để ghép số đo hai phía. <a href="43-delivery-observability.html#trace-t%C3%ACm-%C4%91o%E1%BA%A1n-t%E1%BB%91n-th%E1%BB%9Di-gian-log-cho-bi%E1%BA%BFt-chuy%E1%BB%87n-g%C3%AC-x%E1%BA%A3y-ra">Backend · Đo từng khoảng của request</a></p>
 </details><p>Khi request đã đến server, <a href="38-backend-go.html#01--go-v%C3%A0-%C4%91%C6%B0%E1%BB%9Dng-%C4%91i-c%E1%BB%A7a-m%E1%BB%99t-y%C3%AAu-c%E1%BA%A7u">chương Backend Go</a> giải thích router chuyển request tới handler nào. Nếu dữ liệu chưa tới socket, xem <a href="02-process-management.html">lúc thread chờ và được đánh thức</a>, rồi theo <a href="19-backend-rehearsal.html">một request xuyên hệ thống</a>.</p>
 </section><section class="lesson-panel" id="phong-van"><h2>Câu hỏi phỏng vấn</h2><details>
 <summary>Đáp án mẫu · What happens when you enter a URL?</summary><blockquote lang="en">

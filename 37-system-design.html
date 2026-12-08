@@ -19,7 +19,7 @@
 <li><a href="#1--y%C3%AAu-c%E1%BA%A7u-quy%E1%BA%BFt-%C4%91%E1%BB%8Bnh-thi%E1%BA%BFt-k%E1%BA%BF">Yêu cầu và tải</a> · Xác định mốc hoàn thành và ước lượng số việc.</li>
 <li><a href="#2--%C4%91%C6%B0%E1%BB%9Dng-%C4%91%E1%BB%93ng-b%E1%BB%99-cache-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u">Request, cache và dữ liệu</a> · Chọn các thành phần trên đường xử lý. <a href="#v%C3%AC-sao-%C4%91%E1%BB%8Dc-l%E1%BA%A1i-v%E1%BA%ABn-th%E1%BA%A5y-plan-c%C5%A9">Tìm chỗ trả dữ liệu cũ sau khi ghi</a>.</li>
 <li><a href="#3--queue-nh%E1%BA%A5t-qu%C3%A1n-v%C3%A0-quy%E1%BB%81n-s%E1%BB%9F-h%E1%BB%AFu-c%C3%B4ng-vi%E1%BB%87c">Queue và nhất quán</a> · Theo một sự kiện từ transaction đến worker. <a href="#queue--khi-n%C3%A0o-h%E1%BB%87-th%E1%BB%91ng-%C4%91u%E1%BB%95i-k%E1%BB%8Bp-vi%E1%BB%87c-t%E1%BB%93n">Tính lúc hết việc tồn</a></li>
-<li><a href="#4--reliability-v%C3%A0-release">Reliability và release</a> · Giới hạn tải, retry và khôi phục.</li>
+<li><a href="#4--reliability-v%C3%A0-release">Reliability và release</a> · Giới hạn tải, retry và khôi phục. <a href="#deadline--c%C3%B2n-bao-nhi%C3%AAu-th%E1%BB%9Di-gian-%C4%91%E1%BB%83-retry">Tính thời gian còn lại trước khi retry</a>.</li>
 </ol>
 <p><a href="#10-ca-thi%E1%BA%BFt-k%E1%BA%BF-%C4%91%E1%BB%83-luy%E1%BB%87n">Mười ca luyện thiết kế</a> · <a href="#mock-45-ph%C3%BAt--notification-cho-saas">Mock 45 phút</a></p>
 <h2 id="1--yêu-cầu-quyết-định-thiết-kế">1 · Yêu cầu quyết định thiết kế</h2>
@@ -164,7 +164,7 @@
 </details><p><a href="https://sre.google/sre-book/handling-overload/">Google SRE · Xử lý quá tải</a> · <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html">AWS · Ví dụ về metric số message chờ, đang xử lý và bị trì hoãn</a></p>
 <h2 id="4--reliability-và-release">4 · Reliability và release</h2>
 <ul>
-<li><p><strong>Deadline, timeout và retry.</strong> Giả sử request có 300 ms để hoàn thành và đã dùng 220 ms trước khi gọi một dependency. Toàn luồng còn 80 ms, nên lần gọi tiếp theo phải để đủ thời gian cho các bước sau. Nếu hết thời gian chờ, xác định thao tác đã chắc chắn thất bại hay chỉ chưa biết kết quả. Chọn một tầng chịu trách nhiệm retry, giới hạn số lần và dùng backoff cùng jitter khi phù hợp với hợp đồng idempotency. Circuit breaker giúp ngừng một phần lời gọi khi dependency lỗi kéo dài rồi thử lại có kiểm soát. <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS · Timeouts, retries and jitter</a></p>
+<li><p><strong>Deadline, timeout và retry.</strong> Giới hạn thời gian của cả request và kiểm thời gian còn lại trước mỗi lần gọi. Circuit breaker giúp tạm ngừng một phần lời gọi khi dependency lỗi kéo dài rồi thử lại có kiểm soát.</p>
 </li>
 <li><p>Giới hạn theo cửa sổ cố định dễ làm nhưng cho phép hai đợt yêu cầu sát nhau ở hai phía ranh giới thời gian. Cửa sổ trượt kiểm soát sát hơn và cần lưu thêm trạng thái.</p>
 <p>Token bucket cho phép một đợt tăng ngắn có giới hạn. Leaky bucket có thể dùng để làm đều tốc độ.</p>
@@ -176,7 +176,38 @@
 <li><p>Theo dõi success rate, latency, traffic và saturation. Truy sự cố từ signal → trace → log đã lọc dữ liệu. Tập restore backup để đối chiếu RPO (mất dữ liệu tối đa) và RTO (thời gian phục hồi mục tiêu). <a href="43-delivery-observability.html">Vận hành và incident</a></p>
 </li>
 </ul>
-<h3 id="rate-limiting--đọc-token-bucket-theo-thời-gian">Rate limiting · Đọc token bucket theo thời gian</h3>
+<h3 id="deadline--còn-bao-nhiêu-thời-gian-để-retry">Deadline · Còn bao nhiêu thời gian để retry?</h3>
+<p>Gateway có <strong>300 ms</strong> để trả lời một request đọc. <strong>Deadline</strong> là mốc muộn nhất của toàn luồng. <strong>Timeout</strong> giới hạn thời gian chờ của một lần gọi. Gateway dành 15 ms cuối để xử lý kết quả và gửi phản hồi, nên mọi lần gọi dependency phải kết thúc chậm nhất ở mốc <strong>285 ms</strong>.</p>
+<p>Giả sử gateway là tầng duy nhất retry và có thể thử lại một lần nếu gặp lỗi tạm thời. Với dependency này, policy chỉ bắt đầu lần thử mới nếu còn ít nhất 20 ms.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Mốc từ lúc nhận request</th>
+<th scope="col">Gateway làm gì?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>220 ms</td>
+<td>Bắt đầu lần gọi đầu tiên với timeout 25 ms.</td>
+</tr>
+<tr>
+<td>245 ms</td>
+<td>Lần gọi hết thời gian chờ. Gateway kiểm policy và còn 40 ms trước mốc 285 ms.</td>
+</tr>
+<tr>
+<td>255 ms</td>
+<td>Sau 10 ms <strong>backoff</strong> (thời gian đợi trước khi thử lại), còn <strong>30 ms</strong>. Có thể thử lần hai với timeout tối đa 30 ms.</td>
+</tr>
+<tr>
+<td>285–300 ms</td>
+<td>Khoảng dành riêng để xử lý và trả kết quả, kể cả trả lỗi nếu hai lần gọi đều chưa cho kết quả.</td>
+</tr>
+</tbody></table></div>
+<p>Truyền deadline hoặc thời gian còn lại xuống dependency theo hợp đồng của giao thức. Nếu mọi tầng tự retry, số lượt gọi ở tầng sâu có thể tăng ngay lúc dependency đang chịu tải. <strong>Jitter</strong> thêm một khoảng ngẫu nhiên vào backoff để các client ít thử lại đồng loạt. Với thao tác ghi, timeout chỉ cho biết caller đã dừng chờ. Đọc <a href="19-backend-rehearsal.html#ca-2--client-timeout-order-v%E1%BA%ABn-c%C3%B3">ca tạo đơn sau commit để chọn cách retry cùng mã thao tác</a>. <a href="https://grpc.io/docs/guides/deadlines/#deadline-propagation">gRPC · Deadline propagation</a> · <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS · Retry, backoff và jitter</a></p>
+<p><strong>Tự kiểm.</strong> Giữ nguyên mọi mốc, nhưng gateway cần backoff 30 ms sau lần đầu. Gateway còn đủ thời gian bắt đầu lần hai theo policy không?</p>
+<details>
+<summary>Đối chiếu · Thời gian backoff được trừ ở đâu?</summary><p>Sau backoff đã đến mốc 275 ms. Dependency còn <strong>10 ms</strong> trước mốc 285 ms, ít hơn ngưỡng 20 ms. Gateway bỏ lần retry và trả kết quả lỗi theo hợp đồng.</p>
+</details><h3 id="rate-limiting--đọc-token-bucket-theo-thời-gian">Rate limiting · Đọc token bucket theo thời gian</h3>
 <p>Một API báo cáo cần giữ tốc độ tạo báo cáo trong khả năng xử lý nhưng vẫn cho phép khách gửi vài yêu cầu sát nhau. <strong>Token bucket</strong> diễn tả hai yêu cầu bằng hai con số độc lập.</p>
 <div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
 <p>The refill rate determines how quickly the request budget recovers. The bucket capacity caps how much budget can accumulate during idle time. On arrival, refill up to the cap, check for a token, and spend one if the request is admitted. A rejected request spends nothing in this model.</p>

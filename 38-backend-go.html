@@ -109,7 +109,35 @@ func check() error {
 <p>Với <code>GET /orders?limit=20&amp;cursor=...</code>, ghi rõ thứ tự, bộ lọc được hỗ trợ và lúc nào API trả <code>next_cursor</code>. Giới hạn <code>limit</code>, xác thực cursor và tiếp tục áp dụng bộ lọc theo phạm vi đã được xác thực ở server. Khi đổi bộ lọc hay thứ tự, client bắt đầu lại từ trang đầu. <a href="15-database.html#pagination--c%E1%BB%91-%C4%91%E1%BB%8Bnh-c%C3%A1ch-%C4%91%E1%BB%8Dc-ti%E1%BA%BFp">Vì sao cursor cần đủ cột sắp xếp</a></p>
 <p>Nếu client ngừng chờ, context báo cho phần còn chạy biết đã đến lúc dừng. Repository cần truyền context vào truy vấn, còn driver và dependency cần xử lý được tín hiệu hủy. Nếu DB đã commit thì bản ghi vẫn tồn tại. Nếu timeout xảy ra lúc đợi kết quả commit, API cần dùng operation ID để tra lại kết quả theo hợp đồng. <a href="19-backend-rehearsal.html#ca-2--client-timeout-order-v%E1%BA%ABn-c%C3%B3">Theo ba mốc của một lần tạo đơn</a></p>
 <p><strong>Pool wait khác query time.</strong> Handler phải mượn được kết nối trước khi gửi SQL. Nếu một request mất 70 ms để mượn kết nối và 5 ms để chạy SQL, hãy kiểm pool và việc đang giữ kết nối. Nếu chỉ mất 5 ms để mượn nhưng SQL chạy 70 ms, hãy xem query plan hoặc lock wait. <code>DB.Stats()</code> có <code>WaitCount</code> và <code>WaitDuration</code> tích lũy để kiểm tình trạng chờ kết nối theo một khoảng đo. <a href="https://pkg.go.dev/database/sql#DBStats">Go · DBStats</a> · <a href="16-postgresql-indexing.html#bu%E1%BB%95i-2--%C4%91%E1%BB%8Dc-explain-theo-th%E1%BB%A9-t%E1%BB%B1">Đọc query plan với EXPLAIN</a></p>
+<h4 id="đọc-hai-lần-đo-của-connection-pool">Đọc hai lần đo của connection pool</h4>
+<p>Cùng một process Go lấy <code>DB.Stats()</code> hai lần, cách nhau 10 giây. Qua cả hai lần, <code>InUse = 20</code> và <code>MaxOpenConnections = 20</code>. Xem các bộ đếm của pool thay đổi bao nhiêu giữa hai mốc.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Chỉ số</th>
+<th align="right" scope="col">Lần đầu</th>
+<th align="right" scope="col">Sau 10 giây</th>
+<th align="right" scope="col">Phần tăng</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>WaitCount</code> · Số lần phải chờ mượn kết nối</td>
+<td align="right">120</td>
+<td align="right">150</td>
+<td align="right">30 lần</td>
+</tr>
+<tr>
+<td><code>WaitDuration</code> · Tổng thời gian chờ</td>
+<td align="right">6,0 giây</td>
+<td align="right">7,8 giây</td>
+<td align="right">1,8 giây</td>
+</tr>
+</tbody></table></div>
+<p>Nếu các lượt chờ được tính trong ví dụ đều bắt đầu và kết thúc trong cửa sổ đo, trung bình mỗi lượt phải chờ là <code>1,8 giây / 30 = 60 ms</code>. Các request có thể chờ đồng thời. Muốn biết p99 hoặc một request cụ thể chờ bao lâu, đo riêng từng lượt. Với cửa sổ ngắn, chú ý các lượt bắt đầu ở một cửa sổ nhưng kết thúc ở cửa sổ sau. <a href="https://github.com/golang/go/blob/go1.26.1/src/database/sql/sql.go">Go · Cách cập nhật bộ đếm của pool</a></p>
+<p><strong>Tự kiểm.</strong> Trace cho thấy SQL trả dòng đầu sau 5 ms. Handler đọc đúng một dòng từ <code>Rows</code>, rồi gọi một API khác trong 200 ms trước lúc <code>defer rows.Close()</code> được chạy. Giả sử còn dòng chưa đọc và chưa có lỗi. Bạn đo thêm khoảng nào?</p>
 <details>
+<summary>Đối chiếu · SQL đã trả dòng đầu, kết nối đã được trả về pool chưa?</summary><p><code>Rows</code> vẫn giữ kết nối trong lúc handler gọi API khác. Đo từ lúc mượn đến lúc trả kết nối để thấy cả khoảng này. Nếu chỉ cần một dòng, có thể dùng <code>QueryRowContext</code> rồi <code>Scan</code>. Nếu cần nhiều dòng, đọc và kiểm lỗi, đóng <code>Rows</code> trước lời gọi bên ngoài khi luồng xử lý cho phép. Ví dụ này gọi qua <code>sql.DB</code>. Với transaction, kết nối được giữ tới lúc commit hoặc rollback. <a href="https://go.dev/doc/database/manage-connections">Go · Quản lý kết nối</a> · <a href="https://pkg.go.dev/database/sql#Rows.Close">Go · Rows.Close</a></p>
+</details><details>
 <summary>Đáp án · Vì sao tăng pool không luôn giúp API nhanh hơn?</summary><p>Thời gian chờ mượn kết nối tăng có thể do pool quá nhỏ, cũng có thể do một truy vấn giữ kết nối quá lâu. Nếu DB đã bão hòa, cấp thêm kết nối còn làm các truy vấn tranh tài nguyên.</p>
 <p>Ở cùng mức tải, so thời gian chờ mượn kết nối, thời gian chạy truy vấn, mức bão hòa của DB, p99 và thông lượng. Kiểm tra chỗ chờ khóa và kế hoạch truy vấn trước khi tăng kích thước pool.</p>
 </details><h2 id="lab-go-nhỏ--kiểm-contract-của-handler">Lab Go nhỏ · Kiểm contract của handler</h2>

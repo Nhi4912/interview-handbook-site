@@ -296,15 +296,43 @@ SRTF: 0 [ A ] 2 [ B    ] 6 [ A       ] 11
 <p><a id="production-và-lỗi-suy-luận"></a></p>
 <p><a id="mục-41--vì-sao-máy-còn-cpu-mà-api-vẫn-chậm"></a></p>
 <h3 id="mục-41--high-latency-with-spare-cpu">Mục 4.1 · High latency with spare CPU</h3>
-<p lang="en">Host-wide CPU usage averages over resources. A workload can be waiting behind runnable tasks or a cgroup budget even when other CPU capacity remains idle.</p><p>API có p99 cao trong khi CPU host chỉ 45%. So theo từng core, container quota và thời điểm request. Kiểm tra queue trong app, run queue latency, CPU throttling và off-CPU stacks. Nếu p99 tăng cùng throttling trong cgroup, thử có kiểm soát với quota hoặc concurrency khác. Nếu nhiều worker ngủ chờ storage, tăng CPU quota có thể ít thay đổi. Bài <a href="08-system-connections.html">08</a> có dữ liệu để tập suy luận.</p>
+<p lang="en">Host-wide CPU usage averages over resources. A workload can be waiting behind runnable tasks or a cgroup budget even when other CPU capacity remains idle.</p><p>API chậm trong khi CPU của cả máy chỉ dùng 45%. Trước hết, hỏi worker <strong>đã sẵn sàng chạy hay còn chờ việc khác</strong>. Một thread đang chờ ổ đĩa ở trạng thái blocked. Một thread đã sẵn sàng nhưng chưa được scheduler cho chạy đang chờ CPU. So số đo trên từng core và cgroup của API để biết máy còn CPU ở đâu và thread đó có được dùng phần CPU ấy không. <a href="08-system-connections.html#b%C3%A0i-ch%E1%BA%A9n-%C4%91o%C3%A1n-v%E1%BB%9Bi-d%E1%BB%AF-ki%E1%BB%87n">So chờ CPU với chờ storage</a></p>
 <p>Priority inversion xảy ra khi task ưu tiên cao chờ lock của task ưu tiên thấp, trong khi task trung bình preempt holder làm nó khó nhả lock. Priority inheritance tạm nâng holder trong cơ chế hỗ trợ PI. Aging giải quyết starvation theo policy khác. Load average Linux cũng có thể tính task ở uninterruptible sleep, do đó cần nhìn chỉ số run queue và I/O để giải thích tải.</p>
 <p><a id="bài-tập-suy-luận-về-hai-hàng-đợi"></a></p>
 <p><a id="mục-42--tách-chờ-cpu-khỏi-chờ-công-việc-trong-ứng-dụng"></a></p>
 <h3 id="mục-42--two-queues-two-measurements">Mục 4.2 · Two queues, two measurements</h3>
-<p lang="en">Application queue time and runnable-to-running time occur on different boundaries. Measure both before deciding where to change concurrency or CPU limits.</p><p>Một máy có 8 CPU logic. Service bị giới hạn tổng cộng 2 CPU theo quota của cgroup, không pin thread. Ở cửa sổ một giây, host dùng khoảng 4 CPU, nhưng container quan sát thấy throttling trong 8 trên 10 periods.</p>
-<p>Khi đến burst, 12 workers đều runnable. Scheduler có thể cho nhiều worker chạy cùng lúc đủ nhanh để tiêu hết CPU budget sớm trong một period. Sau đó một số công việc chờ quota phục hồi dù các CPU khác trên host còn dư. Hai mức sử dụng có mẫu số khác nhau: capacity của host và budget được phép cho cgroup.</p>
-<p>Trước hết, đo queue wait trong ứng dụng, wake-to-run và cgroup counter theo interval. Nếu latency tăng trước khi quota bị dùng hết, xem application queue và dependency. Nếu wait tăng ngay khi quota hết, giữ nguyên concurrency và traffic rồi chỉnh quota trong môi trường test. Một thử nghiệm khác giữ quota và giảm worker count, có thể cải thiện locality nhưng hạ khả năng phục vụ I/O-bound work. So sánh cả p99 và throughput, ví dụ một cải thiện p99 dưới offered load thấp có thể mất đi khi burst lớn hơn.</p>
-<p><strong>MLFQ bằng tay.</strong> Giả sử có hai queues, quantum high 2 ms và low 8 ms. Job M CPU-bound cần 40 ms, job I chạy 1 ms rồi chờ I/O 5 ms.</p>
+<p lang="en">Application queue time and runnable-to-running time occur on different boundaries. Measure both before deciding where to change concurrency or CPU limits.</p><p>Máy có 8 CPU logic. Trên Linux cgroup v2, service có <code>cpu.max = 200000 100000</code>. Hai số đó tính bằng microsecond. Trong mỗi period 100 ms, cả nhóm được dùng tổng cộng 200 ms thời gian CPU. Nếu 4 thread chạy song song, mỗi thread có thể dùng 50 ms và cả nhóm đã tiêu hết 200 ms CPU sau khoảng 50 ms theo đồng hồ. Trong mô hình này, phần việc còn lại chờ period mới dù trên host vẫn còn core rảnh. Thời điểm thực tế còn tùy lịch chạy và CPU budget đã dùng từ trước. <a href="https://docs.kernel.org/scheduler/sched-bwc.html">Linux kernel · CPU bandwidth control</a> · <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html#cpu-interface-files">Linux kernel · cgroup v2</a></p>
+<p>Xét một request trong cùng period. Nó vào hàng đợi của ứng dụng ở mốc 60 ms. Ứng dụng giao request và đánh thức một OS thread ở mốc 72 ms. Thread bắt đầu chạy ở mốc 100 ms, khi quota được cấp lại trong ví dụ này.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Hai khoảng chờ trước khi thread chạy
+    accDescr: Request vào hàng đợi ở 60 mili giây. Sau 12 mili giây ứng dụng giao việc và đánh thức thread. Thread đợi thêm 28 mili giây mới có lượt chạy.
+    A["60 ms · Request vào hàng đợi"] --&gt;|"12 ms · Chờ worker"| W["72 ms · Worker được đánh thức"]
+    W --&gt;|"28 ms · Chờ CPU"| R["100 ms · Thread chạy"]
+</code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Khoảng</th>
+<th scope="col">Ai đang chờ?</th>
+<th scope="col">Số đo cần xem</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>60–72 ms</td>
+<td>Request chờ được giao cho worker.</td>
+<td><strong>Application queue wait</strong> là 12 ms.</td>
+</tr>
+<tr>
+<td>72–100 ms</td>
+<td>OS thread đã sẵn sàng, chưa được chạy.</td>
+<td><strong>Wake-to-run latency</strong> là 28 ms.</td>
+</tr>
+</tbody></table></div>
+<p><code>cpu.stat</code> giúp kiểm giả thuyết về quota. Nếu trong một cửa sổ đo, <code>nr_periods</code> tăng 10 và <code>nr_throttled</code> tăng 8, có 8 period bị throttle. Hai bộ đếm cho biết tần suất chạm giới hạn. Muốn khoanh nguyên nhân của request cụ thể, đối chiếu mốc đánh thức và chạy của thread với thời điểm nhóm bị throttle.</p>
+<p><strong>Tự kiểm.</strong> Trong đợt tiếp theo, request mất 40 ms chờ worker, thread vừa được đánh thức thì có CPU, và <code>nr_throttled</code> không tăng. Bạn kiểm bước nào trước?</p>
+<details>
+<summary>Đối chiếu · Request đợi worker hay worker đợi CPU?</summary><p>Khoanh trước khoảng 40 ms ở hàng đợi của ứng dụng. Kiểm xem worker đang giữ việc quá lâu hay đang chờ dependency, chẳng hạn chờ mượn kết nối DB. Ca này không có dấu hiệu phải đợi quota cấp lại. Nếu thử đổi quota trong ca đầu, giữ cùng tốc độ request đến rồi so cả p99 và throughput. <a href="38-backend-go.html#theo-m%E1%BB%99t-request-t%E1%BB%AB-handler-%C4%91%E1%BA%BFn-storage">Backend · Tách pool wait khỏi query time</a></p>
+</details><p><strong>MLFQ bằng tay.</strong> Giả sử có hai queues, quantum high 2 ms và low 8 ms. Job M CPU-bound cần 40 ms, job I chạy 1 ms rồi chờ I/O 5 ms.</p>
 <p>Cả hai vào high. M dùng hết 2 ms và bị demote. I dùng 1 ms rồi block. M tiếp tục ở low trong khi I chờ.</p>
 <p>Khi I wake, policy ưu tiên high có thể preempt M, cải thiện responsiveness của I. Nếu có luồng high liên tục, M cần aging hoặc periodic boost để có progress theo policy. Chỉ rõ xem scheduler tính quantum theo mỗi lần dispatch hay cộng cả allotment để trả lời câu hỏi “I/O sớm có giúp giữ priority mãi không?”.</p>
 <p><strong>Tự kiểm tra.</strong> Một job đến 0, chạy lần đầu 3, cần 4 ms CPU chia làm hai burst, chờ I/O 5 ms và kết thúc lúc 15. Response là 3, turnaround 15, ready waiting 6. Trong 6 ms đó có 3 ms trước dispatch đầu và 3 ms ở những lần chờ sau. Khi so với app metric, nhớ request có thể chưa được gán cho thread trong một phần interval.</p>

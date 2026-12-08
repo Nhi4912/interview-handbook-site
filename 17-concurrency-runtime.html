@@ -94,7 +94,30 @@ console.log("B");
 </tbody></table></div>
 <p><strong>Bài tập.</strong> Vẽ hai yêu cầu cùng đọc tồn kho bằng 1 rồi cùng ghi về 0. Một mutex có thể bảo vệ đoạn kiểm tra và trừ kho nếu mọi người ghi đều đi qua cùng mutex trong một tiến trình.</p>
 <p>Nếu nhiều bản chạy của dịch vụ cùng ghi vào một DB, quy tắc bán hàng cần được bảo vệ tại điểm ghi chung. Xem <a href="15-database.html#transactions--gi%E1%BB%AF-invariant-khi-nhi%E1%BB%81u-request-c%C3%B9ng-ghi">transaction và atomic update</a>.</p>
-<h2 id="3--runtime-và-memory">3 · Runtime và memory</h2>
+<h3 id="worker-còn-bận-hàng-đợi-còn-chỗ-không">Worker còn bận, hàng đợi còn chỗ không?</h3>
+<p>Một API tạo bản xem trước báo cáo ngay trong request. Ứng dụng có <strong>2 worker</strong>, mỗi worker xử lý một công việc. Channel <code>jobs</code> có <strong>buffer 3</strong> để giữ những việc chưa được worker lấy. Giả sử hai worker đang bận với A và B. C, D và E đã vào channel. Lúc này việc F đến.</p>
+<p>Lệnh <code>jobs &lt;- F</code> phải chờ tới khi có chỗ. Nếu handler cứ tạo thêm một goroutine để gửi, số goroutine đứng chờ vẫn có thể tăng dù channel chỉ chứa tối đa ba việc. Muốn giới hạn cả lượng việc đợi bên ngoài channel, quyết định nhận việc ngay tại handler.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Cách nhận F</th>
+<th scope="col">Điều gì xảy ra khi channel vẫn đầy?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Chờ có giới hạn</td>
+<td>Dùng <code>select</code> giữa gửi vào <code>jobs</code> và nhận <code>ctx.Done()</code>. Nếu context hết hạn trong khi channel vẫn đầy, nhánh hủy cho handler thoát. Cần giới hạn cả số handler được phép đợi.</td>
+</tr>
+<tr>
+<td>Từ chối ngay khi đầy</td>
+<td>Dùng <code>select</code> với nhánh gửi và <code>default</code>. Khi chưa gửi được, handler đi vào <code>default</code> và trả lỗi quá tải.</td>
+</tr>
+</tbody></table></div>
+<p>Ở đây việc trong channel chỉ phục vụ request xem trước. Với job đã hứa chạy tiếp khi client đóng tab, dùng hợp đồng lưu job riêng. <a href="https://go.dev/ref/spec#Channel_types">Go · Channel types</a> · <a href="https://go.dev/ref/spec#Select_statements">Go · Select statements</a> · <a href="37-system-design.html#%C4%91%C3%B3ng-tab-r%E1%BB%93i-job-t%E1%BA%A1o-b%C3%A1o-c%C3%A1o-c%C3%B3-d%E1%BB%ABng-kh%C3%B4ng">System Design · Vòng đời của job tạo báo cáo</a></p>
+<p><strong>Tự kiểm.</strong> B làm xong và worker lấy C ra khỏi channel. Nếu không có request khác chen vào, lúc này F có thể được nhận không? Có bao nhiêu công việc đang chạy và bao nhiêu việc đang chờ sau khi nhận F?</p>
+<details>
+<summary>Đối chiếu · Số worker và số chỗ đợi thay đổi thế nào?</summary><p>Có một chỗ đợi vừa trống nên F vào được. A và C đang chạy. D, E và F đang chờ, tổng cộng <strong>2 việc chạy và 3 việc đợi</strong>. Việc F vừa được nhận vào channel sẽ chạy khi một worker đến lượt lấy nó. <a href="37-system-design.html#queue-%C4%91%E1%BA%A7y--ch%E1%BB%9D-hay-tr%E1%BA%A3-l%E1%BB%97i">System Design · Quyết định tại chỗ nhận request</a></p>
+</details><h2 id="3--runtime-và-memory">3 · Runtime và memory</h2>
 <p>Để chạy mã trên CPU, mỗi ngôn ngữ có thể kết hợp biên dịch, thông dịch và biên dịch ngay lúc chạy (JIT). Bộ công cụ Go thường biên dịch trước ra tệp thực thi.</p>
 <p>Bộ máy JavaScript có thể thông dịch bytecode rồi dùng JIT tối ưu những đoạn chạy thường xuyên. Runtime còn quản lý bộ nhớ, thu gom rác và điều phối goroutine hoặc hàng công việc tùy ngôn ngữ.</p>
 <p><strong>Stack và heap.</strong> Mỗi lời gọi hàm thường có một khung trên stack. Đối tượng trên heap có thể tồn tại sau khi hàm kết thúc. Trình biên dịch Go phân tích xem một giá trị có còn được dùng ngoài phạm vi hiện tại không (<em>escape analysis</em>) để chọn nơi cấp phát.</p>

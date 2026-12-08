@@ -26,7 +26,7 @@
 <ol>
 <li><a href="#1--network-basics">Network basics</a> · IP và MAC giúp đi đến đích qua từng chặng như thế nào?</li>
 <li><a href="#2--transport">Transport</a> · Port đưa dữ liệu vào ứng dụng nào? TCP, UDP và QUIC khác nhau ở đâu? <a href="#rtt-bandwidth-v%C3%A0-throughput-%C4%91o-g%C3%AC">RTT, bandwidth và throughput</a>.</li>
-<li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Browser tìm server, xác thực kết nối và đọc đơn 42 như thế nào? <a href="#http11-http2-v%C3%A0-http3--nhi%E1%BB%81u-request-chia-s%E1%BA%BB-k%E1%BA%BFt-n%E1%BB%91i-th%E1%BA%BF-n%C3%A0o">Khi nào một response phải chờ response khác?</a> <a href="#http-cache--freshness-v%C3%A0-x%C3%A1c-nh%E1%BA%ADn-l%E1%BA%A1i">Khi nào browser dùng lại response đã lưu?</a></li>
+<li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Browser tìm server, xác thực kết nối và đọc đơn 42 như thế nào? <a href="#http11-http2-v%C3%A0-http3--nhi%E1%BB%81u-request-chia-s%E1%BA%BB-k%E1%BA%BFt-n%E1%BB%91i-th%E1%BA%BF-n%C3%A0o">Khi nào một response phải chờ response khác?</a> <a href="#http2--stream-c%C3%B2n-ch%E1%BB%97-k%E1%BA%BFt-n%E1%BB%91i-c%C3%B2n-ch%E1%BB%97-kh%C3%B4ng">Hai cửa sổ điều tiết dữ liệu của HTTP/2</a> <a href="#http-cache--freshness-v%C3%A0-x%C3%A1c-nh%E1%BA%ADn-l%E1%BA%A1i">Khi nào browser dùng lại response đã lưu?</a></li>
 <li><a href="#4--web-communication">Web communication</a> · Lấy dữ liệu một lần hay tiếp tục nhận cập nhật?</li>
 <li><a href="#5--proxy-load-balancing-cdn-v%C3%A0-cors">Hạ tầng mạng</a> · CDN, proxy và load balancer làm gì? CORS được kiểm tra ở đâu?</li>
 </ol>
@@ -275,6 +275,37 @@ Accept: application/json
 <p><strong>Tự kiểm.</strong> Đổi A thành <code>POST</code> tạo báo cáo. Log ở proxy ghi stream A đã bị reset. Có thể kết luận job chưa được tạo không?</p>
 <details>
 <summary>Đối chiếu · Reset stream xác nhận được gì?</summary><p>Log cho biết proxy đã quan sát việc hủy stream. Muốn biết job đã được lưu chưa, cần tra trạng thái theo mã thao tác. Nếu phản hồi bị mất, dùng lại mã cũ theo hợp đồng API. <a href="37-system-design.html#%C4%91%C3%B3ng-tab-r%E1%BB%93i-job-t%E1%BA%A1o-b%C3%A1o-c%C3%A1o-c%C3%B3-d%E1%BB%ABng-kh%C3%B4ng">System Design · Job tồn tại qua lần gọi HTTP</a></p>
+</details><h3 id="http2--stream-còn-chỗ-kết-nối-còn-chỗ-không">HTTP/2 · Stream còn chỗ, kết nối còn chỗ không?</h3>
+<p>Trên cùng kết nối HTTP/2, stream A gửi file CSV còn stream B gửi JSON. HTTP/2 giữ một <strong>flow-control window</strong> riêng cho từng stream và một window chung cho kết nối. Khi gửi một frame <code>DATA</code> có payload, bên gửi trừ số byte payload vào cả hai window và phải có đủ chỗ ở cả hai trước khi gửi. Đây là các giới hạn của HTTP/2, bên trên TCP. <a href="https://www.rfc-editor.org/rfc/rfc9113.html#section-5.2">RFC 9113 · Flow control</a> · <a href="https://www.rfc-editor.org/rfc/rfc9113.html#section-6.9">RFC 9113 · WINDOW_UPDATE</a></p>
+<p>Giả sử A đã dùng hết window của nó. B còn 16 KiB, kết nối còn 12 KiB. Bên nhận chưa gửi thêm <code>WINDOW_UPDATE</code>. Các frame <code>DATA</code> trong ví dụ không có padding và TCP vẫn truyền được dữ liệu.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Bước</th>
+<th scope="col">Window còn lại</th>
+<th scope="col">Hệ quả</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Trước lần gửi của B</td>
+<td>A còn 0, B còn 16 KiB, kết nối còn 12 KiB.</td>
+<td>A phải chờ. B có thể gửi tối đa 12 KiB, chia thành frame theo giới hạn áp dụng.</td>
+</tr>
+<tr>
+<td>B vừa gửi 8 KiB <code>DATA</code></td>
+<td>B còn 8 KiB, kết nối còn 4 KiB.</td>
+<td>B gửi tiếp được tối đa 4 KiB.</td>
+</tr>
+<tr>
+<td>Kết nối dùng hết 4 KiB còn lại</td>
+<td>B còn 4 KiB, kết nối còn 0.</td>
+<td>B cũng phải chờ window chung tăng lên.</td>
+</tr>
+</tbody></table></div>
+<p><code>WINDOW_UPDATE</code> cho một stream tăng window của stream đó. <code>WINDOW_UPDATE</code> cho kết nối tăng phần dùng chung. Hai window cho biết bên gửi còn được phép gửi bao nhiêu byte ở từng phạm vi. Muốn biết server còn nhận thêm được bao nhiêu job, phải xem hàng đợi của ứng dụng. <a href="17-concurrency-runtime.html#worker-c%C3%B2n-b%E1%BA%ADn-h%C3%A0ng-%C4%91%E1%BB%A3i-c%C3%B2n-ch%E1%BB%97-kh%C3%B4ng">Backend · Khi hàng đợi job trong Go đã đầy</a></p>
+<p><strong>Tự kiểm.</strong> Ở bước cuối, bên nhận gửi <code>WINDOW_UPDATE</code> thêm 8 KiB cho riêng stream B. B gửi thêm được bao nhiêu?</p>
+<details>
+<summary>Đối chiếu · Stream đã được cấp thêm, kết nối thì sao?</summary><p>B vẫn gửi thêm <strong>0 KiB DATA</strong> vì window chung của kết nối còn 0. Khi bên nhận cấp thêm window cho kết nối, B mới có thể dùng phần được cấp, trong giới hạn window của B.</p>
 </details><h3 id="http-cache--freshness-và-xác-nhận-lại">HTTP cache · Freshness và xác nhận lại</h3>
 <p>Khi trang mở lại danh mục, browser có thể dùng response cũ hoặc gửi request mới. <strong>Freshness</strong> quyết định cache được dùng lại response đã lưu trong bao lâu. Khi cần hỏi server xem nội dung đã lưu còn dùng được không, cache thực hiện <strong>revalidation</strong>. <code>ETag</code> là mã phiên bản của nội dung được trả về. Trong ví dụ, server dùng mã khác khi nội dung danh mục thay đổi.</p>
 <p>Lúc 0 giây, browser tải <code>/catalog</code> từ origin và lưu response <code>200 OK</code> với <code>Cache-Control: max-age=60</code> và <code>ETag: "catalog-v1"</code>. Xét từng lần đọc sau đây độc lập. Giả sử browser vẫn giữ cùng bản v1, request khớp với bản đã lưu và không có chính sách buộc xác nhận sớm.</p>

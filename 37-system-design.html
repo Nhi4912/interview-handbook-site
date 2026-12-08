@@ -18,7 +18,7 @@
 <ol>
 <li><a href="#1--y%C3%AAu-c%E1%BA%A7u-quy%E1%BA%BFt-%C4%91%E1%BB%8Bnh-thi%E1%BA%BFt-k%E1%BA%BF">Yêu cầu và tải</a> · Xác định mốc hoàn thành và ước lượng số việc.</li>
 <li><a href="#2--%C4%91%C6%B0%E1%BB%9Dng-%C4%91%E1%BB%93ng-b%E1%BB%99-cache-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u">Request, cache và dữ liệu</a> · Chọn các thành phần trên đường xử lý. <a href="#v%C3%AC-sao-%C4%91%E1%BB%8Dc-l%E1%BA%A1i-v%E1%BA%ABn-th%E1%BA%A5y-plan-c%C5%A9">Tìm chỗ trả dữ liệu cũ sau khi ghi</a>.</li>
-<li><a href="#3--queue-nh%E1%BA%A5t-qu%C3%A1n-v%C3%A0-quy%E1%BB%81n-s%E1%BB%9F-h%E1%BB%AFu-c%C3%B4ng-vi%E1%BB%87c">Queue và nhất quán</a> · Theo một sự kiện từ transaction đến worker. <a href="#%C4%91%C3%B3ng-tab-r%E1%BB%93i-job-t%E1%BA%A1o-b%C3%A1o-c%C3%A1o-c%C3%B3-d%E1%BB%ABng-kh%C3%B4ng">Vòng đời và cách hủy job</a> · <a href="#queue--khi-n%C3%A0o-h%E1%BB%87-th%E1%BB%91ng-%C4%91u%E1%BB%95i-k%E1%BB%8Bp-vi%E1%BB%87c-t%E1%BB%93n">Tính lúc hết việc tồn</a></li>
+<li><a href="#3--queue-nh%E1%BA%A5t-qu%C3%A1n-v%C3%A0-quy%E1%BB%81n-s%E1%BB%9F-h%E1%BB%AFu-c%C3%B4ng-vi%E1%BB%87c">Queue và nhất quán</a> · Theo một sự kiện từ transaction đến worker. <a href="#%C4%91%C3%B3ng-tab-r%E1%BB%93i-job-t%E1%BA%A1o-b%C3%A1o-c%C3%A1o-c%C3%B3-d%E1%BB%ABng-kh%C3%B4ng">Vòng đời và cách hủy job</a> · <a href="#queue--khi-n%C3%A0o-h%E1%BB%87-th%E1%BB%91ng-%C4%91u%E1%BB%95i-k%E1%BB%8Bp-vi%E1%BB%87c-t%E1%BB%93n">Tính lúc hết việc tồn</a> · <a href="#queue-%C4%91%E1%BA%A7y--ch%E1%BB%9D-hay-tr%E1%BA%A3-l%E1%BB%97i">Quyết định khi queue đầy</a></li>
 <li><a href="#4--reliability-v%C3%A0-release">Reliability và release</a> · Giới hạn tải, retry và khôi phục. <a href="#deadline--c%C3%B2n-bao-nhi%C3%AAu-th%E1%BB%9Di-gian-%C4%91%E1%BB%83-retry">Tính thời gian còn lại trước khi retry</a>.</li>
 </ol>
 <p><a href="#10-ca-thi%E1%BA%BFt-k%E1%BA%BF-%C4%91%E1%BB%83-luy%E1%BB%87n">Mười ca luyện thiết kế</a> · <a href="#mock-45-ph%C3%BAt--notification-cho-saas">Mock 45 phút</a></p>
@@ -193,7 +193,43 @@
 <details>
 <summary>Đối chiếu · Tính tốc độ vào và ra ở cùng mốc</summary><p>Tồn tăng 30 việc mỗi giây, từ 1.200 lên <strong>1.800 việc</strong>. Thêm worker chỉ hữu ích nếu worker đang là bước giới hạn. Khi provider đã chạm quota, cần giảm tốc độ nhận việc mới, dành công suất cho thông báo sắp hết hạn hoặc điều chỉnh quota hay cam kết xử lý. Với việc đã nhận, theo dõi deadline và trả trạng thái rõ ràng để client biết nó còn chờ.</p>
 </details><p><a href="https://sre.google/sre-book/handling-overload/">Google SRE · Xử lý quá tải</a> · <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html">AWS · Ví dụ về metric số message chờ, đang xử lý và bị trì hoãn</a></p>
-<h2 id="4--reliability-và-release">4 · Reliability và release</h2>
+<h3 id="queue-đầy--chờ-hay-trả-lỗi">Queue đầy · Chờ hay trả lỗi?</h3>
+<p>Ở đầu vào, <strong>admission control</strong> là bước quyết định request mới có được nhận vào hệ thống hay không. Giả sử API giới hạn <strong>180 việc đang đợi</strong>, hiện có <strong>120 việc</strong>. Mỗi giây có <strong>180</strong> yêu cầu mới và worker lấy đều <strong>150</strong> việc từ đầu hàng. Bỏ qua retry và việc hết hạn trong mô hình này.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Thời điểm</th>
+<th align="right" scope="col">Việc đang đợi</th>
+<th scope="col">Hệ quả</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ban đầu</td>
+<td align="right">120</td>
+<td>Còn 60 chỗ.</td>
+</tr>
+<tr>
+<td>Sau 1 giây</td>
+<td align="right">150</td>
+<td>Hàng tăng 30 việc.</td>
+</tr>
+<tr>
+<td>Sau 2 giây</td>
+<td align="right">180</td>
+<td>Đã chạm giới hạn.</td>
+</tr>
+<tr>
+<td>Sau khi chạm giới hạn</td>
+<td align="right">Tối đa 180</td>
+<td>Nếu hai tốc độ giữ nguyên, khoảng 150 yêu cầu mới mỗi giây có thể vào. Khoảng 30 yêu cầu còn lại phải chờ ở phía gửi hoặc bị từ chối.</td>
+</tr>
+</tbody></table></div>
+<p>Nếu 150 việc được lấy mỗi giây theo FIFO, một việc có 180 việc đứng trước sẽ mất khoảng <code>180 / 150 = 1,2 giây</code> trước khi đến lượt, chưa tính thời gian xử lý. Dung lượng queue cần phù hợp với thời gian người dùng có thể đợi. Hàng lớn hơn giúp hấp thụ một đợt tăng ngắn, nhưng khi tải cao kéo dài, nó kéo dài thời gian chờ.</p>
+<p>Trong hợp đồng API này, dùng <code>429 Too Many Requests</code> khi caller vượt rate limit của mình. Dùng <code>503 Service Unavailable</code> khi dịch vụ tạm thời quá tải và không thể nhận thêm request. Có thể gửi <code>Retry-After</code> nếu biết lúc thích hợp để thử lại. Chỉ báo đã nhận một job chạy nền khi API đã lưu nó theo cam kết. <a href="https://www.rfc-editor.org/rfc/rfc6585.html#section-4">RFC 6585 · 429</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.4">RFC 9110 · 503</a></p>
+<p><strong>Tự kiểm.</strong> Nếu mục tiêu là chờ trong queue tối đa khoảng 0,5 giây trước khi worker lấy việc, giới hạn 180 việc có phù hợp với mô hình này không?</p>
+<details>
+<summary>Đối chiếu · Chọn số chỗ theo thời gian chờ</summary><p>Với 150 việc/giây, ngân sách 0,5 giây tương ứng khoảng <strong>75 việc đứng trước</strong>. Mốc 180 cho phép hàng dài hơn mục tiêu. Dùng phép tính để chọn điểm bắt đầu, rồi đo thời gian đợi dưới tải thật vì tốc độ lấy việc có thể thay đổi. <a href="17-concurrency-runtime.html#worker-c%C3%B2n-b%E1%BA%ADn-h%C3%A0ng-%C4%91%E1%BB%A3i-c%C3%B2n-ch%E1%BB%97-kh%C3%B4ng">Backend · Hàng đợi hữu hạn trong Go</a></p>
+</details><h2 id="4--reliability-và-release">4 · Reliability và release</h2>
 <ul>
 <li><p><strong>Deadline, timeout và retry.</strong> Giới hạn thời gian của cả request và kiểm thời gian còn lại trước mỗi lần gọi. Circuit breaker giúp tạm ngừng một phần lời gọi khi dependency lỗi kéo dài rồi thử lại có kiểm soát.</p>
 </li>

@@ -33,15 +33,40 @@
 <p lang="en">Choose JSON outputs when you need a JSON response and a tool schema when you need valid tool input. Decide how to represent missing values, such as a due date that is absent from the invoice. Check that the response is complete and the values match the source before storing it.</p><p><a href="https://weclaudecode.com/certifications/architect-foundations/prompt-engineering/tool-use-and-schemas">Bài 4.3 · weclaudecode</a> · <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">Claude · Structured outputs</a></p>
 <h2 id="44--validation-và-retry">4.4 · Validation và retry</h2>
 <p>Sau khi parse JSON và kiểm schema, <strong>semantic validator</strong> kiểm các giá trị theo nguồn và quy tắc nghiệp vụ. Ví dụ, cộng các dòng tiền rồi so với tổng ghi trên hóa đơn, đồng thời kiểm mã tiền nhất quán.</p>
-<p>Nếu nguồn có đủ dữ liệu để sửa, đưa lại tài liệu, bản ghi vừa trả và lỗi cụ thể. Ví dụ, “Trường tổng là 120 nhưng các dòng cộng thành 110. Kiểm lại các dòng ở trang 2”. Giới hạn số lần retry và ghi lỗi theo từng field.</p>
-<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+<p>Nếu nguồn có đủ dữ liệu để sửa, đưa lại tài liệu, bản ghi vừa trả và lỗi cụ thể. Ví dụ, “JSON trả tổng 120. Dòng tổng in ở trang 2 ghi 110. Hãy đọc lại dòng đó”. Giới hạn số lần retry và ghi lỗi theo từng field.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">---
+config:
+  flowchart: {nodeSpacing: 14, rankSpacing: 32, padding: 7}
+---
+flowchart TD
     accTitle: Từ schema đến dữ liệu đã được kiểm chứng
-    accDescr: Ứng dụng kiểm phản hồi hoàn chỉnh và đúng schema, sau đó kiểm giá trị với quy tắc và nguồn. Nếu nguồn có giá trị bị đọc sai thì yêu cầu sửa với thông tin lỗi. Nếu thiếu nguồn thì báo hoặc chuyển người xem.
-    A["Kiểm lượt trả lời"] --&gt; B["Kiểm schema"]
-    B --&gt; C["Kiểm quy tắc và nguồn"]
-    C --&gt; D["Ghi kết quả hoặc lý do cần sửa"]
+    accDescr: Sau khi phản hồi qua schema, đối chiếu dữ kiện với chứng từ. Nếu khớp thì lưu. Nếu model đọc sai dữ kiện có sẵn thì retry với lỗi cụ thể. Nếu chứng từ thiếu hoặc tự mâu thuẫn thì ghi rõ và xử lý theo policy.
+    A["JSON đã qua schema"] --&gt; B{"Dữ kiện khớp?"}
+    B --&gt;|"Có"| C["Lưu kết quả"]
+    B --&gt;|"Không"| D{"Nguồn rõ ràng?"}
+    D --&gt;|"Có"| E["Retry kèm lỗi"]
+    D --&gt;|"Không"| F["Ghi phần thiếu hoặc mâu thuẫn"]
 </code></pre>
-<p>Nếu hóa đơn thiếu số đơn, thêm lần retry cũng không tạo ra dữ kiện mới. Dùng giá trị vắng mặt theo schema, xin tài liệu bổ sung hoặc chuyển người kiểm theo policy. Nếu các dòng thật sự cộng thành 110 nhưng tài liệu in 120, giữ cả <code>stated_total</code>, <code>calculated_total</code> và <code>mismatch</code> để người đọc thấy chênh lệch.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Kết quả khi mở hóa đơn gốc</th>
+<th scope="col">Cách xử lý</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hóa đơn ghi tổng 110, JSON trả 120.</td>
+<td>Model trích sai. Gửi lại đoạn nguồn cùng field sai để retry.</td>
+</tr>
+<tr>
+<td>Hóa đơn ghi tổng 120, các dòng trên chính hóa đơn cộng thành 110.</td>
+<td>Nguồn tự mâu thuẫn. Ghi <code>stated_total: 120</code>, <code>calculated_total: 110</code> và <code>mismatch: true</code>.</td>
+</tr>
+<tr>
+<td>Hóa đơn không ghi số đơn.</td>
+<td>Lưu giá trị vắng mặt theo schema hoặc yêu cầu bổ sung, tùy policy.</td>
+</tr>
+</tbody></table></div>
 <p>Trong code review, lưu ID của quy tắc đứng sau mỗi finding. Khi một quy tắc báo sai nhiều lần, dùng các ví dụ đó để sửa tiêu chí ở bài 4.1.</p>
 <p lang="en">If the invoice has the information needed to fix an extraction, send the source, the previous result, and the exact validation error. If the printed total and the sum of the line items differ, keep both values and flag the mismatch.</p><p><a href="https://weclaudecode.com/certifications/architect-foundations/prompt-engineering/validation-and-retry">Bài 4.4 · weclaudecode</a></p>
 <h2 id="45--batch-processing">4.5 · Batch processing</h2>

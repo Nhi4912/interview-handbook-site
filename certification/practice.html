@@ -19,10 +19,10 @@
 <p>Giữ nguyên message <code>assistant</code> chứa hai lời gọi. Chạy từng tool được phép rồi gửi kết quả trong một message <code>user</code>, với hai block <code>tool_result</code> ở đầu. Mỗi kết quả mang đúng <code>tool_use_id</code>. Khi Claude trả lời, đọc <code>stop_reason</code> của lượt mới để quyết định bước tiếp.</p>
 </details><p><a href="agentic-architecture/agentic-loops.html">Đọc lại 1.1 · Agentic loops</a> · <a href="../51-agentic-architecture.html#b%C3%A0i-t%E1%BA%ADp-t%C3%ACnh-hu%E1%BB%91ng">Luyện thêm 7 tình huống Domain 1</a></p>
 <h2 id="domain-2--tool-design--mcp">Domain 2 · Tool Design &amp; MCP</h2>
-<p>MCP client nhận giá trị trống sau khi gửi một ngày không hợp lệ. Tool cần trả gì để agent biết cách phục hồi?</p>
+<p>Agent gọi đúng tool <code>lookup_order</code> nhưng gửi ngày <code>2026-02-30</code>. Server nhận được lời gọi. Tool cần trả gì để agent biết phải làm gì tiếp?</p>
 <details>
 <summary>Xem đáp án</summary>
-<p>Trả lỗi thực thi có cấu trúc, đánh dấu <code>isError: true</code> và đưa trường sai cùng định dạng mong đợi vào nội dung agent nhận được. Agent sửa input hoặc hỏi người dùng trước khi thử lại.</p>
+<p>Trả tool execution error với <code>isError: true</code>. Nội dung lỗi nêu field ngày và lý do <code>2026-02-30</code> không hợp lệ. Agent hỏi lại ngày nếu chưa có dữ kiện để sửa rồi mới retry.</p>
 </details><p><a href="tool-design-mcp/structured-errors.html">Đọc lại 2.2 · Structured errors</a></p>
 <h2 id="domain-3--claude-code">Domain 3 · Claude Code</h2>
 <p>Repo có rule viết migration chỉ dành cho <code>db/migrations/</code>. Mở phiên từ root để sửa frontend thì quy tắc đó có cần áp dụng ngay không?</p>
@@ -31,10 +31,10 @@
 <p>Rule migration được nạp khi Claude đọc, ghi hoặc sửa file khớp <code>paths</code>. Nếu phiên chỉ làm việc với frontend, rule đó chưa cần nạp. Nếu vẫn thấy rule, kiểm lại glob và các file Claude đã truy cập.</p>
 </details><p><a href="claude-code/path-specific-rules.html">Đọc lại 3.3 · Path-specific rules</a></p>
 <h2 id="domain-4--prompt-engineering">Domain 4 · Prompt Engineering</h2>
-<p>Đầu ra có trường <code>currency</code> hợp lệ về kiểu, nhưng ghi USD trong khi chứng từ ghi EUR. Lớp kiểm nào phải bắt lỗi?</p>
+<p>JSON trả <code>currency: "USD"</code>, còn chứng từ ghi <code>EUR</code>. Trong một ca khác, hai trang của cùng chứng từ ghi hai mã tiền khác nhau. Ca nào nên retry và ca nào cần ghi lại mâu thuẫn?</p>
 <details>
 <summary>Xem đáp án</summary>
-<p>Semantic validation đối chiếu mã tiền với chứng từ. Cả USD và EUR đều có thể đúng schema. So với nguồn mới thấy giá trị cần trả là EUR.</p>
+<p>Ca đầu có nguồn rõ ràng. Semantic validation báo field sai và chỉ đoạn ghi EUR để model trích lại. Ca thứ hai có hai dữ kiện mâu thuẫn trong nguồn. Giữ cả hai với vị trí từng trang rồi chuyển xử lý theo policy.</p>
 </details><p><a href="prompt-engineering/validation-and-retry.html">Đọc lại 4.4 · Validation &amp; retry</a></p>
 <h2 id="domain-5--context--reliability">Domain 5 · Context &amp; Reliability</h2>
 <p>Cùng một tài liệu, hai bản sửa đổi ghi hai điều kiện khác nhau. Bản trả lời cần kèm dữ liệu nào để người đọc kiểm lại?</p>

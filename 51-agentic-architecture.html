@@ -93,14 +93,19 @@
 <p lang="en">The runtime reads <code>stop_reason</code> to decide what happens next. On <code>tool_use</code>, it runs permitted client tools and sends back one result per tool-use ID. On <code>end_turn</code>, it checks whether the answer meets the task requirements. A paused server turn must be continued. A truncated result or an exhausted budget leaves the task incomplete.</p><h2 id="12--coordinator-và-subagents">1.2 · Coordinator và subagents</h2>
 <p><strong>Coordinator</strong> nhận yêu cầu chung rồi giao cho mỗi <strong>subagent</strong> một phần việc, chẳng hạn tìm nguồn về âm nhạc. Trong kiến trúc <strong>hub-and-spoke</strong>, từng subagent trả kết quả về coordinator. Nhờ đó, coordinator biết nhánh nào đã xong, nhánh nào lỗi và tài liệu nào cần chuyển tiếp để tổng hợp. Log của coordinator lưu các quyết định đó.</p>
 <p>Trong một báo cáo lớn, <strong>web search</strong> tìm nguồn, <strong>document analysis</strong> đọc tài liệu và ghi lại trang chứa bằng chứng, <strong>synthesis</strong> kết nối các phát hiện, còn <strong>report generation</strong> viết bản cuối. Với câu hỏi chỉ cần một dữ kiện, coordinator có thể trả lời ngay khi đã xác minh được từ kết quả tìm kiếm.</p>
-<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">---
+config:
+  flowchart: {nodeSpacing: 14, rankSpacing: 32, padding: 7}
+---
+flowchart TD
     accTitle: Coordinator kiểm độ phủ của báo cáo
     accDescr: Coordinator lập danh sách các ngành rồi giao việc. Các subagent trả kết quả về coordinator. Coordinator kiểm mục thiếu, giao bổ sung và tổng hợp lại trước khi xuất báo cáo.
     A["Lập phạm vi"] --&gt; B["Giao việc"]
     B --&gt; C["Nhận kết quả"]
-    C --&gt; D["Kiểm độ phủ"]
-    D --&gt; E["Nếu thiếu, tìm thêm"]
-    E --&gt;|"Khi đủ"| F["Xuất báo cáo"]
+    C --&gt; D{"Đủ nguồn?"}
+    D --&gt;|"Còn thiếu"| E["Giao tìm thêm"]
+    E --&gt; C
+    D --&gt;|"Đủ"| F["Xuất báo cáo"]
 </code></pre>
 <h3 id="chọn-người-làm-theo-độ-khó-của-câu-hỏi">Chọn người làm theo độ khó của câu hỏi</h3>
 <div class="table-scroll" tabindex="0"><table>
@@ -160,25 +165,36 @@
 <p>Khi giao việc tìm nguồn, ghi rõ mục tiêu, mốc thời gian và loại bằng chứng cần tìm. Subagent có thể tự đổi truy vấn nếu kết quả đầu tiên toàn bài quảng cáo. Claude Code cũng có <strong>fork subagent</strong>, cho phép worker bắt đầu với bản sao context của phiên cha rồi trả kết quả về phiên đó. Bài 1.7 giải thích cách tạo <strong>session fork</strong> có ID riêng. <a href="https://code.claude.com/docs/en/agent-sdk/subagents#what-subagents-inherit">Claude SDK · What subagents inherit</a> · <a href="https://weclaudecode.com/certifications/architect-foundations/agentic-architecture/invocation-and-context">Bài nguồn 1.3</a> · <a href="51-agentic-architecture.html#17--sessions-v%C3%A0-forking">Bài 1.7 · Sessions &amp; forking</a></p>
 <p lang="en">A regular subagent starts with its own context and the brief you send. Attach the source URL and page to each claim. Run independent searches in parallel, then wait for the evidence the synthesis agent needs. The exam guide uses <code>Task</code>. Current SDK examples use <code>Agent</code>.</p><h2 id="14--enforcement-và-handoff">1.4 · Enforcement và handoff</h2>
 <p>Agent hỗ trợ khách hàng có thể tra đơn và đề nghị hoàn tiền. Prompt hướng dẫn agent cách xin thông tin xác minh. Nếu model gọi tool tra đơn quá sớm, <strong>prerequisite gate</strong> trong code sẽ kiểm xem khách đã được xác minh và có quyền với đơn hay chưa. Backend chỉ nhận lệnh khi các điều kiện bắt buộc đã đạt.</p>
-<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">---
+config:
+  flowchart: {nodeSpacing: 14, rankSpacing: 32, padding: 7}
+---
+flowchart TD
     accTitle: Gate kiểm danh tính trước khi xử lý đơn
-    accDescr: Khi model đề nghị tra đơn hoặc hoàn tiền, gate kiểm hồ sơ xác minh. Nếu thiếu, hệ thống yêu cầu xác minh khách trước. Khi đã xác minh đúng khách, hệ thống kiểm tiếp quyền với đơn.
-    A["Yêu cầu xử lý đơn"] --&gt; B["Kiểm trạng thái xác minh"]
-    B --&gt;|"Thiếu"| C["Từ chối lượt gọi"]
-    C ~~~ D["Đã xác minh đúng khách"]
-    D --&gt; E["Kiểm quyền trên đơn"]
+    accDescr: Gate kiểm khách đã được xác minh rồi kiểm quyền với chính đơn được yêu cầu. Thiếu xác minh hoặc thiếu quyền đều chặn tool call. Chỉ khi đạt cả hai bước mới đi tiếp.
+    A["Yêu cầu xử lý đơn"] --&gt; B{"Đã xác minh?"}
+    B --&gt;|"Chưa"| C["Xác minh trước"]
+    B --&gt;|"Rồi"| D{"Có quyền với đơn?"}
+    D --&gt;|"Không"| E["Chặn truy cập"]
+    D --&gt;|"Có"| F["Xử lý theo policy"]
 </code></pre>
-<p><code>get_customer</code> trả kết quả xác minh. Khi tool thành công, <code>PostToolUse</code> có thể lưu <code>customer_id</code> cùng tài khoản, phạm vi và thời hạn xác minh. Trước khi chạy <code>lookup_order</code> hoặc <code>process_refund</code>, <code>PreToolUse</code> đọc lại trạng thái đó. Nếu còn thiếu, hook chặn lời gọi và trả lý do để agent biết cần xác minh khách trước.</p>
+<p>Trong ví dụ này, <code>get_customer</code> có thể trả một hồ sơ đã xác minh hoặc danh sách hồ sơ trùng tên để hỏi thêm. <code>PostToolUse</code> chỉ lưu trạng thái khi hệ thống xác minh đã xác nhận đúng một khách. Bản ghi gắn <code>customer_id</code> với phiên, tài khoản, phạm vi và thời hạn xác minh. Nếu tool chỉ tìm thấy một cái tên, agent vẫn phải làm bước xác minh.</p>
+<p>Trước khi chạy <code>lookup_order</code> hoặc <code>process_refund</code>, <code>PreToolUse</code> kiểm bản ghi xác minh còn hiệu lực và khách có quyền với chính đơn được yêu cầu. Ví dụ, đã xác minh khách A vẫn phải chặn nếu yêu cầu thao tác trên đơn của khách B. Nếu thiếu xác minh, hook trả lý do để agent biết cần hỏi thêm dữ kiện.</p>
 <p>Handler phía server áp dụng cùng quy tắc. Nhờ đó, yêu cầu gửi trực tiếp tới server cũng phải qua kiểm tra. <a href="https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf#page=7">Hướng dẫn thi · Task 1.4</a> · <a href="18-web-security.html#identity-quy%E1%BB%81n-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u">Quyền trên từng đối tượng</a></p>
 <h3 id="một-tin-nhắn-có-ba-việc">Một tin nhắn có ba việc</h3>
 <p>Một khách đã xác minh báo lỗi ở ba đơn. Agent tách từng việc rồi tra ba đơn song song nếu các lần tra cứu độc lập. Hai đơn xử lý được theo policy. Đơn còn lại cần hoàn 640 USD, vượt ngưỡng 500 USD trong ví dụ, nên agent chuyển cho người có quyền duyệt. Khi trả lời khách, nêu rõ hai việc đã xong và đơn nào đang chờ duyệt.</p>
 <p><strong>Structured handoff</strong> là bản bàn giao đủ để người tiếp nhận xử lý tiếp. Với đơn đang chờ duyệt, gửi ID khách và đơn, nguyên nhân đã xác nhận, số tiền và đơn vị tiền tệ, phần đã làm, nơi xem bằng chứng và quyết định còn chờ. Liên kết nội bộ cần dùng được với quyền của người nhận. <a href="https://weclaudecode.com/certifications/architect-foundations/agentic-architecture/enforcement-and-handoff">Bài nguồn 1.4</a></p>
 <p lang="en">Before a protected tool runs, code must check the verified identity and access to the order. Give each issue its own status. If one order needs approval, send the reviewer the order ID, verified facts, amount, work completed, and decision needed.</p><h2 id="15--sdk-hooks">1.5 · SDK hooks</h2>
 <p><strong>Hook</strong> là callback SDK gọi khi một sự kiện xảy ra. Đăng ký callback qua tùy chọn <code>hooks</code>. Mỗi event nhận một danh sách <code>HookMatcher</code> để chọn tool nào sẽ kích hoạt callback và đặt timeout nếu cần. Tool MCP có tên dạng <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>. Ví dụ, matcher <code>mcp__support__process_refund</code> chọn đúng tool hoàn tiền của server <code>support</code>.</p>
-<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">---
+config:
+  flowchart: {nodeSpacing: 14, rankSpacing: 32, padding: 7}
+---
+flowchart TD
     accTitle: Mốc chạy của PreToolUse và PostToolUse
     accDescr: Model đề xuất tool call. PreToolUse kiểm trước khi tool chạy. Nếu không đạt, lệnh bị chặn. Khi tool được phép và trả kết quả, PostToolUse có thể chuẩn hóa đầu ra trước khi model đọc.
     A["Model đề xuất tool"] --&gt; B["PreToolUse"]
+    B --&gt;|"Bị chặn"| F["Trả lý do"]
     B --&gt;|"Được phép"| C["Chạy tool"]
     C --&gt; D["PostToolUse"]
     D --&gt; E["Model đọc kết quả"]
@@ -261,49 +277,56 @@
 <summary><span lang="vi">Kết quả tool mang role nào và khớp lời gọi bằng trường gì?</span> · <span lang="en">Which message role carries tool results, and how are they matched?</span></summary><p>Sau message <code>assistant</code>, gửi một message <code>user</code> có các block <code>tool_result</code> ở đầu. Đặt <code>tool_use_id</code> của từng kết quả bằng <code>id</code> của tool call tương ứng.</p>
 <p lang="en">Append a user message with tool-result blocks first. Match each result to its request using <code>tool_use_id</code>.</p></details><details>
 <summary><span lang="vi">Ai chọn tool tiếp theo trong workflow và trong agent?</span> · <span lang="en">Who chooses the next tool in a workflow and in an agent?</span></summary><p>Trong workflow, code chọn bước tiếp theo. Trong agent, model đề xuất bước tiếp dựa vào context, rồi runtime kiểm quyền và điều kiện thực thi.</p>
-<p lang="en">The workflow follows code-defined paths. In an agent, the model proposes the next step based on context and the runtime checks execution conditions.</p></details><h3 id="12--coordinator-và-subagents-1">1.2 · Coordinator và subagents</h3>
+<p lang="en">The workflow follows code-defined paths. In an agent, the model proposes the next step based on context and the runtime checks execution conditions.</p></details><p><a href="51-agentic-architecture.html#11--agentic-loops">Đọc lại bài 1.1</a></p>
+<h3 id="12--coordinator-và-subagents-1">1.2 · Coordinator và subagents</h3>
 <details>
 <summary><span lang="vi">Câu hỏi đơn lẻ, so sánh và nghiên cứu rộng cần bao nhiêu agent trong ví dụ?</span> · <span lang="en">How does the example scale effort across three types of query?</span></summary><p>Trong ví dụ của Anthropic, một câu hỏi về một dữ kiện dùng một agent với 3–10 tool call. Một bài so sánh dùng 2–4 subagents, mỗi nhánh 10–15 tool call. Một chủ đề nghiên cứu rộng có thể cần hơn 10 subagents.</p>
 <p lang="en">The Anthropic example uses one agent with 3–10 calls for a single fact, 2–4 workers with 10–15 calls each for comparisons, and potentially more than 10 for complex research.</p></details><details>
 <summary><span lang="vi">Một bản giao việc cần nêu bốn điều gì?</span> · <span lang="en">What belongs in a delegation brief?</span></summary><p>Ghi mục tiêu, định dạng kết quả, tool và nguồn phù hợp, cùng phạm vi subagent phụ trách.</p>
 <p lang="en">Specify the objective, output format, tool and source guidance, and scope boundaries.</p></details><details>
 <summary><span lang="vi">Mọi nhánh thành công nhưng mất cả một chủ đề. Tra log nào trước?</span> · <span lang="en">All workers succeed, but a topic is absent. Where do you look first?</span></summary><p>Xem log giao việc của coordinator để biết chủ đề đó đã có subagent phụ trách chưa. Nếu đã giao việc nhưng còn thiếu bằng chứng, chỉ yêu cầu tìm thêm ở đúng phần đó rồi tổng hợp lại.</p>
-<p lang="en">Check the coordinator’s scope and assignments. If the topic was assigned but evidence is thin, delegate a targeted follow-up and synthesize again.</p></details><h3 id="13--invocation-và-context-1">1.3 · Invocation và context</h3>
+<p lang="en">Check the coordinator’s scope and assignments. If the topic was assigned but evidence is thin, delegate a targeted follow-up and synthesize again.</p></details><p><a href="51-agentic-architecture.html#12--coordinator-v%C3%A0-subagents">Đọc lại bài 1.2</a></p>
+<h3 id="13--invocation-và-context-1">1.3 · Invocation và context</h3>
 <details>
 <summary><span lang="vi">AgentDefinition bắt buộc trường nào? Bỏ tools có hệ quả gì?</span> · <span lang="en">Which AgentDefinition fields are required? What happens if tools is omitted?</span></summary><p><code>description</code> và <code>prompt</code> là hai trường bắt buộc. Nếu bỏ <code>tools</code>, subagent dùng các tool mà runtime cho phép subagents truy cập.</p>
 <p lang="en"><code>description</code> and <code>prompt</code> are required. Omitting <code>tools</code> gives the worker the tool set available to subagents in that runtime.</p></details><details>
 <summary><span lang="vi">Synthesis thấy được gì từ hội thoại của coordinator?</span> · <span lang="en">What can synthesis see from the coordinator’s conversation?</span></summary><p>Subagent thông thường có context riêng. Coordinator phải gửi các claim cần tổng hợp trong prompt, kèm URL hoặc tên tài liệu và số trang để có thể kiểm lại nguồn. Subagent vẫn nạp cấu hình riêng của nó.</p>
 <p lang="en">A regular subagent receives what you put in its invocation prompt, together with its own configured context. Include claims and their source locations explicitly.</p></details><details>
 <summary><span lang="vi">Tài liệu thi và SDK dùng tên nào để tạo subagent?</span> · <span lang="en">Which tool name appears in the exam guide and in current SDK examples?</span></summary><p>Hướng dẫn thi dùng <code>Task</code> trong <code>allowedTools</code>. SDK hiện dùng <code>Agent</code>. Kiểm permission và tập tool khả dụng của runtime khi triển khai.</p>
-<p lang="en">The exam guide uses <code>Task</code> in <code>allowedTools</code>. Current SDK examples use <code>Agent</code>. Check the runtime's permissions and tool availability when implementing it.</p></details><h3 id="14--enforcement-và-handoff-1">1.4 · Enforcement và handoff</h3>
+<p lang="en">The exam guide uses <code>Task</code> in <code>allowedTools</code>. Current SDK examples use <code>Agent</code>. Check the runtime's permissions and tool availability when implementing it.</p></details><p><a href="51-agentic-architecture.html#13--invocation-v%C3%A0-context">Đọc lại bài 1.3</a></p>
+<h3 id="14--enforcement-và-handoff-1">1.4 · Enforcement và handoff</h3>
 <details>
-<summary><span lang="vi">Kiểm điều kiện trước process_refund ở đâu?</span> · <span lang="en">Where should the prerequisite check for process_refund run?</span></summary><p>Kiểm trong <code>PreToolUse</code> trước khi chạy tool và kiểm lại ở handler thực hiện hoàn tiền. Hook có thể đọc trạng thái đã lưu sau khi <code>get_customer</code> xác minh khách thành công.</p>
-<p lang="en">Check in <code>PreToolUse</code> and at the protected handler. Use verified state recorded from a successful <code>get_customer</code> result.</p></details><details>
+<summary><span lang="vi">Kiểm điều kiện trước process_refund ở đâu?</span> · <span lang="en">Where should the prerequisite check for process_refund run?</span></summary><p>Kiểm trong <code>PreToolUse</code> trước khi chạy tool và kiểm lại ở handler thực hiện hoàn tiền. Cần có bằng chứng xác minh còn hiệu lực và quyền trên đơn yêu cầu. Một lần <code>get_customer</code> chỉ trả hồ sơ trùng tên vẫn chưa đủ.</p>
+<p lang="en">Check in <code>PreToolUse</code> and in the refund handler. Require valid verification and access to the specific order. Matching a customer name is only a lookup result.</p></details><details>
 <summary><span lang="vi">Xác minh danh tính là chỉ dẫn prompt hay điều kiện trong code?</span> · <span lang="en">Should identity verification be prompt guidance or a code-enforced condition?</span></summary><p>Đặt bước xác minh trong code để mọi yêu cầu hoàn tiền đều được kiểm. Prompt chỉ cần hướng dẫn model thu thập thông tin xác minh và cách xử lý khi lời gọi bị từ chối.</p>
 <p lang="en">Enforce it in code on every protected attempt. Prompts can guide data collection and recovery from a denial.</p></details><details>
 <summary><span lang="vi">Khách nêu ba việc trong một tin. Agent tiếp nhận ra sao?</span> · <span lang="en">A customer raises three issues at once. How should the agent handle them?</span></summary><p>Tách thành ba việc. Nếu cùng một khách, dùng lại thông tin xác minh còn hợp lệ. Tra song song các đơn độc lập rồi báo trạng thái từng đơn. Việc nào cần người duyệt thì gửi kèm structured handoff.</p>
-<p lang="en">Split the issues, reuse verified context where applicable, investigate independent orders concurrently, and report each outcome. Escalate items that need approval with a structured handoff.</p></details><h3 id="15--sdk-hooks-1">1.5 · SDK hooks</h3>
+<p lang="en">Split the issues, reuse verified context where applicable, investigate independent orders concurrently, and report each outcome. Escalate items that need approval with a structured handoff.</p></details><p><a href="51-agentic-architecture.html#14--enforcement-v%C3%A0-handoff">Đọc lại bài 1.4</a></p>
+<h3 id="15--sdk-hooks-1">1.5 · SDK hooks</h3>
 <details>
 <summary><span lang="vi">Đăng ký callback ở đâu và tìm đúng tool bằng cách nào?</span> · <span lang="en">Where is the callback registered, and how does it target a tool?</span></summary><p>Trong <code>hooks</code>, đăng ký <code>HookMatcher</code> cho event cần chạy callback. Matcher khớp tên tool. Với tool MCP, tên có dạng <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>.</p>
 <p lang="en">Register a <code>HookMatcher</code> under the event in <code>hooks</code>. Match the tool name, including the <code>mcp__&lt;server&gt;__&lt;tool&gt;</code> form for MCP tools.</p></details><details>
 <summary><span lang="vi">Hai trường nào từ chối tool và chỉ bước tiếp theo?</span> · <span lang="en">Which two fields deny a tool call and explain what to do next?</span></summary><p>Trong <code>hookSpecificOutput</code>, đặt <code>permissionDecision: "deny"</code> và <code>permissionDecisionReason</code> nêu điều kiện chưa đạt hoặc bước chuyển ca.</p>
 <p lang="en">Return <code>permissionDecision: "deny"</code> and a <code>permissionDecisionReason</code> in <code>hookSpecificOutput</code> that explains the missing prerequisite or escalation path.</p></details><details>
 <summary><span lang="vi">Trường nào thay kết quả trước khi model đọc?</span> · <span lang="en">Which field replaces output before the model reads it?</span></summary><p>Trả <code>updatedToolOutput</code> từ <code>PostToolUse</code> để model đọc giá trị đã chuẩn hóa, chẳng hạn ngày giờ hoặc mã trạng thái.</p>
-<p lang="en">Return <code>updatedToolOutput</code> from <code>PostToolUse</code> to normalize values such as timestamps and status codes.</p></details><h3 id="16--task-decomposition-1">1.6 · Task decomposition</h3>
+<p lang="en">Return <code>updatedToolOutput</code> from <code>PostToolUse</code> to normalize values such as timestamps and status codes.</p></details><p><a href="51-agentic-architecture.html#15--sdk-hooks">Đọc lại bài 1.5</a></p>
+<h3 id="16--task-decomposition-1">1.6 · Task decomposition</h3>
 <details>
 <summary><span lang="vi">Khi nào chọn prompt chaining hay chia việc thích ứng?</span> · <span lang="en">When do you choose prompt chaining or adaptive decomposition?</span></summary><p>Dùng <strong>prompt chaining</strong> khi đã biết thứ tự và kết quả cần kiểm ở từng bước. Nếu phải khảo sát mới biết bước tiếp theo, dùng <strong>adaptive decomposition</strong> để chia việc theo phát hiện.</p>
 <p lang="en">Use chaining for a known sequence with checkable intermediate outputs. Map the problem first and create subtasks from findings when the scope is open.</p></details><details>
 <summary><span lang="vi">Attention dilution thể hiện thế nào khi review nhiều file?</span> · <span lang="en">What does attention dilution look like in a large review?</span></summary><p>Một lượt review có thể phân tích sâu vài file, bỏ qua file khác hoặc đánh giá mâu thuẫn. Chia lượt theo file rồi kiểm tích hợp giữa các file.</p>
 <p lang="en">One broad pass can examine some files deeply and overlook others or produce inconsistent judgments. Use per-file passes followed by an integration review.</p></details><details>
 <summary><span lang="vi">Bốn bước bắt đầu thêm test cho legacy codebase là gì?</span> · <span lang="en">What are four starting steps for testing a legacy codebase?</span></summary><p>Vẽ quan hệ giữa các module, xác định module ảnh hưởng đến luồng chính, xếp thứ tự viết test rồi cập nhật kế hoạch khi phát hiện dependency quan trọng.</p>
-<p lang="en">Map modules, rank impact, plan the tests in priority order, and revise the plan as consequential dependencies are uncovered.</p></details><h3 id="17--sessions-và-forking-1">1.7 · Sessions và forking</h3>
+<p lang="en">Map modules, rank impact, plan the tests in priority order, and revise the plan as consequential dependencies are uncovered.</p></details><p><a href="51-agentic-architecture.html#16--task-decomposition">Đọc lại bài 1.6</a></p>
+<h3 id="17--sessions-và-forking-1">1.7 · Sessions và forking</h3>
 <details>
 <summary><span lang="vi">Một bản tóm tắt để mở phiên mới cần giữ gì?</span> · <span lang="en">What belongs in a summary for a fresh session?</span></summary><p>Giữ mục tiêu, các quyết định còn đúng, nguồn kèm phiên bản, những gì đã thay đổi, câu hỏi đang mở và việc cần làm tiếp.</p>
 <p lang="en">Carry the objective, valid decisions, versioned sources, open questions, changes, and the next action.</p></details><details>
 <summary><span lang="vi">Viết cấu hình fork trong Python và TypeScript thế nào?</span> · <span lang="en">How do you request a fork in Python and TypeScript?</span></summary><p>Gửi <code>resume</code> với session ID gốc. Dùng <code>fork_session=True</code> trong Python hoặc <code>forkSession: true</code> trong TypeScript.</p>
 <p lang="en">Set <code>resume</code> to the original session ID. Use <code>fork_session=True</code> in Python or <code>forkSession: true</code> in TypeScript.</p></details><details>
 <summary><span lang="vi">Đặt tên phiên bằng hai cách nào?</span> · <span lang="en">What are two ways to name a Claude Code session?</span></summary><p>Dùng <code>claude -n &lt;tên&gt;</code> lúc mở hoặc <code>/rename</code> trong phiên. CLI có thể resume theo tên. SDK nhận session ID.</p>
-<p lang="en">Use <code>claude -n &lt;name&gt;</code> at launch or <code>/rename</code> interactively. The CLI can resume by name. The SDK uses a session ID.</p></details><h2 id="bài-tập-tình-huống">Bài tập tình huống</h2>
+<p lang="en">Use <code>claude -n &lt;name&gt;</code> at launch or <code>/rename</code> interactively. The CLI can resume by name. The SDK uses a session ID.</p></details><p><a href="51-agentic-architecture.html#17--sessions-v%C3%A0-forking">Đọc lại bài 1.7</a></p>
+<h2 id="bài-tập-tình-huống">Bài tập tình huống</h2>
 <p>Với mỗi tình huống, chọn cách xử lý và tự giải thích lý do trước khi xem đáp án.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>

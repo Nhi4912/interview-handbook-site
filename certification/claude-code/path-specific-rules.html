@@ -33,6 +33,9 @@
 </tr>
 </tbody></table></div>
 <p>Nếu cả API và web đều cấm snapshot test, một rule với glob <code>**/*.test.ts</code> có thể áp dụng cho cả hai. Rule Terraform thì cần glob khớp <code>packages/infra/terraform/</code>. Một số lệnh Bash đọc một file, như <code>cat</code> hay <code>head</code>, cũng có thể kích hoạt rule. Để kiểm glob, thử một file trong phạm vi và một file ngoài phạm vi.</p>
-<p lang="en">Use path-scoped rules for automatic conventions that follow a class of files across directories. Match the actual repository-relative path and verify both matching and non-matching cases.</p><p><a href="https://weclaudecode.com/certifications/architect-foundations/claude-code/path-specific-rules">Bài 3.3 · weclaudecode</a> · <a href="https://code.claude.com/docs/en/memory">Claude Code · Path-scoped rules</a></p>
+<p>Ví dụ rule trong repo có <code>paths: ["src/invoices/**"]</code>. Khi Claude đọc <code>src/invoices/validator.ts</code>, rule hướng dẫn cách viết test cho hóa đơn. Khi Claude chỉ đọc <code>src/account/profile.ts</code>, rule đó chưa cần nạp. Nhóm vẫn dùng test trong CI để kiểm validator khi có pull request.</p>
+<p lang="en">Use path-scoped rules for automatic conventions that follow a class of files across directories. Match the actual repository-relative path and verify both matching and non-matching cases.</p><p><a href="../worked-case.html#3--%C4%91%E1%BA%B7t-quy-t%E1%BA%AFc-khi-ph%C3%A1t-tri%E1%BB%83n">Xem rule và test phục vụ tính năng đọc hóa đơn ra sao</a></p>
+<p><a href="https://weclaudecode.com/certifications/architect-foundations/claude-code/path-specific-rules">Bài 3.3 · weclaudecode</a> · <a href="https://code.claude.com/docs/en/memory">Claude Code · Path-scoped rules</a></p>
+<p><a href="../flashcards/claude-code.html#33--path-specific-rules">Tự kiểm 3.3 · Flashcards</a></p>
 <nav class="chapter-next" aria-label="Tiếp tục học CCAR-F"><ul><li><span>Quay lại</span><a href="commands-and-skills.html">3.2 · Commands &amp; skills</a></li><li><span>Tiếp theo</span><a href="plan-mode.html">3.4 · Plan mode</a></li></ul></nav>
 </main></div></body></html>

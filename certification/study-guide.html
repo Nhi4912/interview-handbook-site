@@ -1,0 +1,82 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Cách học và ôn CCAR-F · Interview Handbook</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../index.html">Interview Handbook</a><a href="../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../14-networking.html">Networking</a></li><li><a href="../tracks/applied-ai.html">Applied AI</a></li><li><a href="../tracks/react-product.html">React và Product</a></li><li><a href="../tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a data-section href="../tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="../36-dsa-interview.html">DSA</a></li><li><a href="../37-system-design.html">System Design</a></li><li><a href="../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../42-study-program.html">Mục lục chương trình</a></li><li><a href="../46-science-of-learning.html">Cách học</a></li><li><a href="../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="../tracks/claude-certification.html">Chứng chỉ Claude</a></p><h1 id="cách-học-và-ôn-ccar-f">Cách học và ôn CCAR-F</h1>
+<p>Chọn <strong>một bài</strong>. Sau buổi học, bạn cần tự nói được hệ thống làm gì, vì sao làm vậy, và bước nào phải đổi nếu dữ kiện thay đổi. Với bài đầu tiên, hãy theo dõi một tool call từ lúc Claude yêu cầu đến lúc nhận kết quả. <a href="agentic-architecture/agentic-loops.html">Bài 1.1 · Agentic loops</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#học-một-bài">Học một bài</a></li><li><a href="#hiểu-vì-sao-rồi-đổi-một-dữ-kiện">Hiểu vì sao rồi đổi một dữ kiện</a></li><li><a href="#ôn-lại-sau-khi-đã-rời-bài">Ôn lại sau khi đã rời bài</a></li><li><a href="#nghiên-cứu-được-áp-dụng-thế-nào">Nghiên cứu được áp dụng thế nào?</a></li></ul></details></nav>
+<h2 id="học-một-bài">Học một bài</h2>
+<ol>
+<li><strong>Đọc ví dụ.</strong> Tìm hai bên đang làm việc và xem thông tin đi từ bên nào sang bên nào. Với bài 1.1, Claude chọn tool còn runtime chạy tool.</li>
+<li><strong>Thử nhớ lại.</strong> Rời mắt khỏi bài và tự kể lại các bước bằng lời của bạn. Thử trả lời “Nếu Claude vừa nói ‘đã xem’ vừa gửi <code>tool_use</code>, runtime làm gì tiếp?”.</li>
+<li><strong>Mở thẻ để đối chiếu.</strong> Dùng liên kết <strong>Tự kiểm</strong> cuối bài để vào đúng nhóm flashcards. Nếu quên một bước, quay lại đúng đoạn đó rồi trả lời lại từ đầu.</li>
+</ol>
+<p>Nếu chỉ có vài phút, đọc một ví dụ và làm một thẻ. Trước khi dừng, lưu lại mã bài và câu còn vướng để buổi sau mở đúng chỗ.</p>
+<h2 id="hiểu-vì-sao-rồi-đổi-một-dữ-kiện">Hiểu vì sao rồi đổi một dữ kiện</h2>
+<p>Trong ví dụ mẫu, hãy chỉ ra <strong>dữ kiện làm thay đổi quyết định</strong>. Chẳng hạn, JSON ghi tổng 1.600 USD có thể đúng kiểu dữ liệu. Nếu hóa đơn gốc ghi 1.160 USD thì ứng dụng cần sửa lỗi trích xuất. Nếu chính hóa đơn ghi hai tổng khác nhau, bước tiếp theo là lưu bằng chứng và đưa ca đó đi xem lại.</p>
+<p>Đọc ví dụ đã giải, thử điền bước còn thiếu rồi làm biến thể ở cuối. Khi mở đáp án, kiểm cả quyết định lẫn lý do. <a href="worked-case.html">Ví dụ có lời giải · Theo dấu một hóa đơn</a></p>
+<h2 id="ôn-lại-sau-khi-đã-rời-bài">Ôn lại sau khi đã rời bài</h2>
+<p>Bắt đầu ở buổi học tiếp theo bằng một câu cũ, trước khi mở lời giải. Nếu còn vướng, quay lại một ví dụ rồi thử lại ở buổi gần. Nếu tự giải thích được, giãn lần ôn và thay một dữ kiện. Bạn có thể thử ôn vào <strong>ngày hôm sau</strong>, rồi vài ngày sau nếu vẫn nhớ. Chọn khoảng cách theo câu bạn còn quên và ngày cần dùng kiến thức.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Lần tự thử</th>
+<th scope="col">Bước kế tiếp</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nhìn đáp án thì quen, đóng lại thì trống.</td>
+<td>Đọc lại một bước. Đóng bài và nói lại ngay, rồi thử lại vào buổi sau.</td>
+</tr>
+<tr>
+<td>Nhớ đúng hành động nhưng thiếu lý do.</td>
+<td>Chỉ ra dữ kiện dẫn đến hành động đó.</td>
+</tr>
+<tr>
+<td>Giải được ca mẫu nhưng sai khi đổi một dữ kiện.</td>
+<td>Đặt hai ca cạnh nhau và nói rõ khác ở đâu.</td>
+</tr>
+<tr>
+<td>Giải được ca mới và nói rõ vì sao.</td>
+<td>Để lại câu này đến buổi ôn xa hơn hoặc làm câu cùng domain.</td>
+</tr>
+</tbody></table></div>
+<p lang="en">Study one example, close the lesson, and explain how the system makes its decision. Check your answer, then try a case where one fact changes. At the next session, recall the original decision before rereading.</p><h2 id="nghiên-cứu-được-áp-dụng-thế-nào">Nghiên cứu được áp dụng thế nào?</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Cách học</th>
+<th scope="col">Nghiên cứu và cách áp dụng ở đây</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Chia theo bước</strong></td>
+<td>Trong thí nghiệm về hoạt hình có lời dẫn, cho người học tự chuyển qua từng đoạn giúp họ làm tốt hơn bài vận dụng. Rút ra cách trình bày cho ví dụ hóa đơn: mỗi phần theo một việc và nêu rõ việc đó đưa gì cho bước sau. <a href="https://tecfa.unige.ch/tecfa/teaching/methodo/Mayer_Chandler01.pdf">Mayer &amp; Chandler, 2001</a></td>
+</tr>
+<tr>
+<td><strong>Retrieval practice</strong> · Tự nhớ lại</td>
+<td>Trong thí nghiệm đọc đoạn văn, tự nhớ lại cho kết quả tốt hơn đọc lại ở bài kiểm tra sau hai ngày hoặc một tuần. Ở đây, người học trả lời trước khi mở flashcards. <a href="https://journals.sagepub.com/doi/10.1111/j.1467-9280.2006.01693.x">Roediger &amp; Karpicke, 2006</a></td>
+</tr>
+<tr>
+<td><strong>Spaced practice</strong> · Ôn cách quãng</td>
+<td>Trong thí nghiệm ghi nhớ dữ kiện, khoảng cách ôn có hiệu quả thay đổi theo thời điểm cần nhớ. Lịch ôn trên trang là mốc khởi đầu để bạn điều chỉnh sau mỗi lần tự thử. <a href="https://laplab.ucsd.edu/articles/Cepeda%20et%20al%202008_psychsci.pdf">Cepeda và cộng sự, 2008</a></td>
+</tr>
+<tr>
+<td><strong>Worked examples và self-explanation</strong> · Ví dụ có lời giải và tự giải thích</td>
+<td>Các thí nghiệm về giải bài tập cho thấy việc rút dần lời giải có ích khi người học xác định được nguyên tắc đứng sau từng bước. Ví dụ hóa đơn để lại một quyết định trống trước khi chuyển sang ca mới. <a href="https://asu.elsevierpure.com/en/publications/transitioning-from-studying-examples-to-solving-problems-effects-/">Atkinson, Renkl &amp; Merrill, 2003</a></td>
+</tr>
+<tr>
+<td><strong>Transfer</strong> · Vận dụng vào ca mới</td>
+<td>Trong thí nghiệm học từ đoạn văn, nhóm luyện nhớ lại trả lời tốt hơn nhóm đọc lại ở các câu suy luận mới trong bài kiểm tra sau một tuần. Ở đây, bạn thử lại với một dữ kiện thay đổi và giải thích vì sao quyết định phải đổi. <a href="https://andymatuschak.org/files/papers/Butler%20-%202010%20-%20Repeated%20Testing%20Produces%20Superior%20Transfer%20of%20Learning%20Relative%20to%20Repeated.pdf">Butler, 2010</a></td>
+</tr>
+</tbody></table></div>
+<p>Các nghiên cứu trên dùng đoạn văn, dữ kiện hoặc bài tập cụ thể. Ở đây, hãy xem bạn có còn tự giải thích được <strong>ở buổi sau</strong> và có xử lý được <strong>một ca mới</strong> hay không. <a href="../46-science-of-learning.html">Đọc thêm về cách học kỹ thuật</a> · <a href="practice.html">Luyện theo domain</a></p>
+
+</main></div></body></html>

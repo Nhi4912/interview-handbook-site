@@ -1,0 +1,50 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Ví dụ có lời giải · Theo dấu một hóa đơn · Interview Handbook</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/study.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="../index.html">Interview Handbook</a><a href="../search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../14-networking.html">Networking</a></li><li><a href="../tracks/applied-ai.html">Applied AI</a></li><li><a href="../tracks/react-product.html">React và Product</a></li><li><a href="../tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a data-section href="../tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="../36-dsa-interview.html">DSA</a></li><li><a href="../37-system-design.html">System Design</a></li><li><a href="../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../42-study-program.html">Mục lục chương trình</a></li><li><a href="../46-science-of-learning.html">Cách học</a></li><li><a href="../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<p class="chapter-context"><a href="../tracks/claude-certification.html">Chứng chỉ Claude</a></p><h1 id="ví-dụ-có-lời-giải--theo-dấu-một-hóa-đơn">Ví dụ có lời giải · Theo dấu một hóa đơn</h1>
+<p>Bạn cần đọc hóa đơn hai trang rồi lưu bản ghi đã kiểm. Tài liệu <code>DOC-014</code> có hai dòng tiền trên trang 2, lần lượt là <strong>1.000 USD</strong> và <strong>160 USD</strong>. Tổng in trên trang là <strong>1.160 USD</strong>. Hóa đơn này không có thuế hay chiết khấu riêng. Không thấy ngày đến hạn.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--đọc-phần-còn-thiếu">1 · Đọc phần còn thiếu</a></li><li><a href="#2--định-nghĩa-tool-đủ-rõ">2 · Định nghĩa tool đủ rõ</a></li><li><a href="#3--đặt-quy-tắc-khi-phát-triển">3 · Đặt quy tắc khi phát triển</a></li><li><a href="#4--kiểm-bản-ghi-đã-trích">4 · Kiểm bản ghi đã trích</a></li><li><a href="#5--giữ-bằng-chứng-để-kiểm-lại">5 · Giữ bằng chứng để kiểm lại</a></li><li><a href="#thử-điền-bước-còn-thiếu">Thử điền bước còn thiếu</a></li><li><a href="#thử-với-một-ca-đã-đổi-dữ-kiện">Thử với một ca đã đổi dữ kiện</a></li></ul></details></nav>
+<p>Mục tiêu là lấy đúng tổng, mã tiền và ngày đến hạn nếu có, đồng thời giữ trang chứa bằng chứng để nhân viên đối chiếu.</p>
+<h2 id="1--đọc-phần-còn-thiếu">1 · Đọc phần còn thiếu</h2>
+<p>Claude đọc trang 1 rồi yêu cầu tool <code>read_invoice_page</code> lấy trang 2. Runtime kiểm rằng tool được phép đọc <code>DOC-014</code>, chạy tool và gửi lại kết quả với đúng <code>tool_use_id</code>. Claude đọc kết quả ở lượt sau. <code>stop_reason</code> cho runtime biết có cần xử lý tool call nữa hay đã đến lúc kiểm bản ghi trả về.</p>
+<p><strong>Vì sao?</strong> Trang 1 chưa chứa dòng tổng. Một câu trả lời trông hoàn chỉnh chưa đủ để kết luận khi lệnh đọc trang 2 vẫn chờ. <a href="agentic-architecture/agentic-loops.html">Bài 1.1 · Agentic loops</a></p>
+<h2 id="2--định-nghĩa-tool-đủ-rõ">2 · Định nghĩa tool đủ rõ</h2>
+<p>Tool nhận <code>document_id</code> và <code>page</code>. Kết quả cần có nội dung trang và vị trí của nó trong tài liệu. Description ghi rõ tool đọc một trang theo số trang. Khi agent đã biết dòng tổng ở trang 2, nó có thể đọc đúng nơi cần thay vì xin cả tài liệu.</p>
+<p>Nếu kho tài liệu tạm thời không đọc được trang 2, trả lỗi có lý do. Nếu đã đọc được cả hai trang mà không thấy ngày đến hạn, ghi nhận rằng chứng từ thiếu dữ kiện này. Hai kết quả dẫn đến hai bước tiếp theo khác nhau. <a href="tool-design-mcp/tool-interfaces.html">Bài 2.1 · Tool interfaces</a> · <a href="tool-design-mcp/structured-errors.html">Bài 2.2 · Structured errors</a></p>
+<h2 id="3--đặt-quy-tắc-khi-phát-triển">3 · Đặt quy tắc khi phát triển</h2>
+<p>Trong repo ví dụ, nhóm đặt rule cho <code>src/invoices/**</code>. Rule nhắc dùng test fixtures cho ba ca có đủ dữ kiện, thiếu hạn thanh toán và lệch tổng tiền. Claude Code đọc rule khi làm việc với file khớp. Job CI chạy các test đó khi có pull request sửa phần trích xuất.</p>
+<p>Đây là bước nhóm xây dựng và kiểm thử tính năng. Lúc ứng dụng xử lý hóa đơn thật, code đã triển khai thực thi schema và validator. <a href="claude-code/path-specific-rules.html">Bài 3.3 · Path-specific rules</a> · <a href="claude-code/ci-cd-integration.html">Bài 3.6 · CI/CD integration</a></p>
+<h2 id="4--kiểm-bản-ghi-đã-trích">4 · Kiểm bản ghi đã trích</h2>
+<p>Schema yêu cầu <code>total</code> là số và <code>currency</code> là mã tiền. Ứng dụng luôn cần key <code>due_date</code>, nên field này là <strong>required</strong> và cho phép <strong>null</strong>. Sau khi kiểm, ứng dụng có thể lưu bản ghi dưới đây.</p>
+<pre tabindex="0"><code class="language-json">{
+  "total": 1160,
+  "currency": "USD",
+  "due_date": null
+}
+</code></pre>
+<p>Nếu lần đầu model ghi <code>total: 1600</code>, JSON vẫn đúng kiểu. Validator cộng hai dòng, kiểm giá trị in trên trang 2 và phát hiện chênh lệch. Vì nguồn ghi rõ 1.160 USD, ứng dụng có thể yêu cầu trích lại đúng field <code>total</code>, kèm trang chứa bằng chứng. Với <code>due_date</code>, ứng dụng giữ <code>null</code> vì đã kiểm đủ các trang mà không thấy ngày. <a href="prompt-engineering/tool-use-and-schemas.html">Bài 4.3 · Tool use &amp; schemas</a> · <a href="prompt-engineering/validation-and-retry.html">Bài 4.4 · Validation &amp; retry</a></p>
+<h2 id="5--giữ-bằng-chứng-để-kiểm-lại">5 · Giữ bằng chứng để kiểm lại</h2>
+<p>Cùng với giá trị 1.160 USD, ứng dụng lưu <code>DOC-014</code>, phiên bản tài liệu, trang 2 và vùng hoặc đoạn nguồn chứa dòng tổng. Nhờ <strong>provenance</strong>, nhân viên mở lại đúng chỗ khi cần kiểm. Nếu lần xử lý sau nhận phiên bản hóa đơn mới, họ biết giá trị cũ đến từ bản nào.</p>
+<p>Nếu hai trang ghi hai mức tổng khác nhau, giữ cả hai và vị trí của chúng. Sau đó chuyển người kiểm theo policy để quyết định, thay vì chọn một số theo độ tự tin của model. <a href="context-management/human-review.html">Bài 5.5 · Human review</a> · <a href="context-management/provenance.html">Bài 5.6 · Provenance</a></p>
+<h2 id="thử-điền-bước-còn-thiếu">Thử điền bước còn thiếu</h2>
+<p>Giữ nguyên <code>DOC-014</code>. Validator đã biết model trả <strong>1.600 USD</strong> và trang 2 ghi <strong>1.160 USD</strong>. Hãy hoàn thành câu “Ứng dụng sẽ … vì …”. Trong phản hồi gửi model, cần nêu field nào và chỉ về đâu?</p>
+<details>
+<summary>Đối chiếu bước xử lý</summary>
+<p>Retry có giới hạn cho field <code>total</code>. Gửi giá trị model đã trả, giá trị đọc được trên trang 2 và vị trí dòng tổng. Validator kiểm lượt trả mới trước khi chấp nhận bản ghi.</p>
+</details><h2 id="thử-với-một-ca-đã-đổi-dữ-kiện">Thử với một ca đã đổi dữ kiện</h2>
+<p>Lần này, trang 1 ghi tổng <strong>1.160 USD</strong>, trang 2 ghi tổng <strong>1.600 USD</strong> và cả hai thuộc cùng một phiên bản. Model trả <strong>1.600 USD</strong>. Bạn sẽ làm gì trước khi lưu hóa đơn ở trạng thái đã kiểm? Nêu lý do và thông tin người xem lại cần nhận.</p>
+<details>
+<summary>Đối chiếu ca có hai mức tổng</summary>
+<p>Giữ cả hai giá trị, trang chứa từng giá trị và phiên bản của <code>DOC-014</code>. Đánh dấu còn mâu thuẫn và chuyển xem lại theo policy. Retry để chọn lại một số chưa giải quyết được việc bản thân nguồn có hai giá trị.</p>
+<p lang="en">When the source is clear, retry the extraction with specific evidence. When the source itself disagrees, preserve both values and send the case for review.</p>
+</details><p>Bạn tự kiểm được nếu giải thích đúng vì sao hành động ở hai ca khác nhau. <a href="practice.html">Thử các tình huống theo domain</a> · <a href="study-guide.html">Xem cách ôn ở buổi sau</a></p>
+
+</main></div></body></html>

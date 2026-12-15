@@ -1,0 +1,118 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Interview 2026 · Kiến thức cần nắm · Interview Handbook</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/study.js" defer></script><script src="assets/mermaid.min.js" defer></script><script src="assets/diagrams.js" defer></script></head><body>
+<a class="skip-link" href="#noi-dung">Tới nội dung</a>
+<header class="masthead"><div><a href="index.html">Interview Handbook</a><a href="search.html">Tìm bài</a></div></header>
+<div class="shell">
+<nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a href="tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="36-dsa-interview.html">DSA</a></li><li><a href="37-system-design.html">System Design</a></li><li><a href="40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
+<main class="chapter" id="noi-dung" tabindex="-1">
+<h1 id="interview-2026--kiến-thức-cần-nắm">Interview 2026 · Kiến thức cần nắm</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet">
+<p>Nếu bạn đang làm <strong>Frontend với React</strong> và muốn chuyển sang <strong>Product Engineer</strong>, hãy bắt đầu từ một tính năng bạn có thể giải thích trọn vẹn. Bạn cần viết được giao diện, theo dõi dữ liệu đi qua API, kiểm thử ca lỗi và nói được vì sao thay đổi đó có ích cho người dùng.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--nền-cần-nắm">1 · Nền cần nắm</a></li><li><a href="#2--học-sâu-theo-vị-trí">2 · Học sâu theo vị trí</a></li><li><a href="#3--từ-kiến-thức-đến-vòng-phỏng-vấn">3 · Từ kiến thức đến vòng phỏng vấn</a></li><li><a href="#4--bắt-đầu-với-một-buổi-học">4 · Bắt đầu với một buổi học</a></li><li><a href="#nguồn-đối-chiếu-tháng-122026">Nguồn đối chiếu tháng 12/2026</a></li></ul></details></nav>
+<p><a href="#1--n%E1%BB%81n-c%E1%BA%A7n-n%E1%BA%AFm">Học phần nền</a> · <a href="#2--h%E1%BB%8Dc-s%C3%A2u-theo-v%E1%BB%8B-tr%C3%AD">Chọn theo vị trí</a> · <a href="#3--t%E1%BB%AB-ki%E1%BA%BFn-th%E1%BB%A9c-%C4%91%E1%BA%BFn-v%C3%B2ng-ph%E1%BB%8Fng-v%E1%BA%A5n">Luyện theo vòng</a></p>
+<h2 id="1--nền-cần-nắm">1 · Nền cần nắm</h2>
+<p>Đọc theo thứ tự dưới đây. Khi gặp một mục mới, hãy thử mô tả cơ chế trước khi học tên thư viện. Cột cuối cho biết mức cần đạt để bạn tự chuyển sang mục tiếp theo.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nhóm kiến thức</th>
+<th scope="col">Học gì trước</th>
+<th scope="col">Bạn đã nắm khi làm được gì?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1. JavaScript, TypeScript và coding</strong></td>
+<td>Values, object identity, scope, closure, Promise, task/microtask. Nắm union, narrowing, generics và chỗ cần kiểm dữ liệu lúc chạy. Ôn array, string, <code>Map</code>, <code>Set</code>, stack, queue và Big O. <a href="35-frontend-advanced.html#01--javascript-tr%C3%AAn-trang-web">JavaScript và TypeScript</a> · <a href="36-dsa-interview.html#t%E1%BB%AB-%C4%91%E1%BB%81-b%C3%A0i-%C4%91%E1%BA%BFn-m%E1%BB%99t-invariant">DSA</a></td>
+<td>Dự đoán thứ tự log có Promise và timer. Viết hàm nhóm kết quả theo ID, kiểm trường hợp rỗng và trùng, giải thích chi phí thời gian và bộ nhớ.</td>
+</tr>
+<tr>
+<td><strong>2. Browser, HTML và CSS</strong></td>
+<td>Semantics, responsive layout, DOM events, focus và accessible name. Hiểu browser đi từ DOM đến layout và paint. <a href="50-frontend-web-platform.html#1--html-v%C3%A0-css">Web platform</a> · <a href="35-frontend-advanced.html#tr%C3%ACnh-duy%E1%BB%87t-v%E1%BA%BD-trang-nh%C6%B0-th%E1%BA%BF-n%C3%A0o">Browser rendering</a></td>
+<td>Làm một form có label và thông báo lỗi. Dùng bàn phím đi từ nhập đến gửi và quay lại đúng trường sai.</td>
+</tr>
+<tr>
+<td><strong>3. React và dữ liệu giao diện</strong></td>
+<td>Render/commit, state snapshot, key, nơi sở hữu state, Effect cleanup, loading/error/empty/success và dữ liệu từ server. <a href="35-frontend-advanced.html#04--react--t%E1%BB%AB-d%E1%BB%AF-li%E1%BB%87u-%C4%91%E1%BA%BFn-giao-di%E1%BB%87n">React từ đầu</a> · <a href="35-frontend-advanced.html#05--state-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u-t%E1%BB%AB-server">State và dữ liệu từ server</a></td>
+<td>Giải thích vì sao state được giữ hoặc reset. Vẽ hai lần tìm kiếm có response về sai thứ tự và chọn kết quả UI được nhận.</td>
+</tr>
+<tr>
+<td><strong>4. HTTP và ranh giới bảo mật</strong></td>
+<td>DNS, TCP/TLS ở mức lần theo kết nối, HTTP method/status, cache, timeout, retry, authentication, authorization và CORS. <a href="14-networking.html#3--dns-tls-v%C3%A0-http">Từ DNS đến HTTP</a> · <a href="18-web-security.html#identity-quy%E1%BB%81n-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u">Identity và quyền</a></td>
+<td>Phân biệt lỗi mạng, HTTP 403 và hết giờ chờ. Giải thích thành phần nào xác nhận quyền đọc đơn và dữ kiện nào cho phép gửi lại thao tác.</td>
+</tr>
+<tr>
+<td><strong>5. Kiểm thử, Git và phát hành</strong></td>
+<td>Đọc diff để thấy hành vi đổi. Chọn unit, integration hay end-to-end (E2E) theo ranh giới cần kiểm. Hiểu CI, rollout, rollback, logs, metrics và traces. <a href="35-frontend-advanced.html#ki%E1%BB%83m-th%E1%BB%AD-v%C3%A0-ph%C3%A1t-h%C3%A0nh">Kiểm thử frontend</a> · <a href="43-delivery-observability.html#2--cloud-iac-v%C3%A0-release">Delivery và observability</a></td>
+<td>Viết một test bắt được lỗi trước bản sửa. Chỉ ra tín hiệu sẽ khiến bạn dừng rollout và dữ liệu dùng để khoanh vùng lỗi.</td>
+</tr>
+</tbody></table></div>
+<h2 id="2--học-sâu-theo-vị-trí">2 · Học sâu theo vị trí</h2>
+<h3 id="frontend-engineer--từ-component-đến-cả-trang">Frontend Engineer · từ component đến cả trang</h3>
+<p>Học cách thiết kế một màn hình có nhiều nguồn dữ liệu. Chọn nơi giữ state, cache kết quả theo đúng key, xử lý cập nhật đến muộn và giữ thao tác bằng bàn phím. Khi tương tác chậm, dùng DevTools để tách thời gian chờ server khỏi công việc trên main thread. <a href="35-frontend-advanced.html#hi%E1%BB%87u-n%C4%83ng">Kiến trúc và hiệu năng frontend</a></p>
+<p>Với Core Web Vitals, <strong>LCP</strong> đo thời điểm nội dung lớn nhất trong viewport được vẽ, <strong>INP</strong> phản ánh độ trễ tương tác trong vòng đời trang, và <strong>CLS</strong> đo mức dịch chuyển bố cục ngoài dự kiến. Khi JD dùng Next.js, học thêm CSR, SSR, SSG, hydration, rồi đến Server/Client Components. <a href="https://web.dev/articles/vitals">Core Web Vitals</a> · <a href="50-frontend-web-platform.html#4--react-cung-c%E1%BA%A5p-html-v%C3%A0-t%C6%B0%C6%A1ng-t%C3%A1c">Rendering trên web</a></p>
+<h3 id="product-engineer-hoặc-full-stack--từ-click-đến-kết-quả">Product Engineer hoặc Full-stack · từ click đến kết quả</h3>
+<p>Học tiếp API contract, validation và authorization ở server. Với SQL, luyện <code>JOIN</code>, index và transaction. Sau đó tìm <strong>invariant</strong>, tức quy tắc dữ liệu phải giữ khi nhiều request đến cùng lúc. Với checkout, quy tắc có thể là mỗi checkout chỉ tạo một order. Server cần giữ quy tắc đó kể cả khi người dùng mở hai tab. Sau khi ship, định nghĩa completion rate, mẫu số và một <strong>guardrail</strong> như tỷ lệ đơn trùng. <a href="15-database.html#sql--b%E1%BA%AFt-%C4%91%E1%BA%A7u-t%E1%BB%AB-m%E1%BB%99t-h%C3%A0ng-%C4%91%E1%BA%A7u-ra">SQL</a> · <a href="21-postgresql-transactions-lab.html">Transactions</a> · <a href="33-react-product-engineer-roadmap.html#l%C3%A0m-r%C3%B5-ux-v%C3%A0-s%E1%BB%91-li%E1%BB%87u">Đo kết quả</a></p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Checkout từ lần bấm đặt hàng đến kết quả lưu trong database
+    accDescr: React gửi mã thao tác. API kiểm quyền và lưu đơn. Nếu response đến muộn, client có thể gửi lại cùng mã để hỏi kết quả. Số đơn đã commit giúp kiểm tra checkout completion.
+    U["Người dùng gửi đơn"] --&gt;|"giữ mã của thao tác"| R["React hiển thị đang gửi"]
+    R --&gt;|"gửi request và chờ xác nhận"| A["API kiểm quyền và dữ liệu"]
+    A --&gt;|"giữ quy tắc một đơn mỗi checkout"| D["Database commit đơn"]
+    D --&gt;|"đã lưu nhưng response đến muộn"| X["UI chưa biết đơn đã có"]
+    X --&gt;|"gửi lại cùng mã thao tác"| A
+    D --&gt;|"đối chiếu số đơn đã commit"| M["Đo checkout completion"]
+</code></pre>
+<p>Ở browser, timeout chỉ cho biết client đã dừng chờ. Để biết đơn đã được tạo chưa, server phải tra kết quả đã lưu. Từ cùng một tình huống, bạn có thể giải thích state của UI, vì sao cần idempotency và cách kiểm tra tỷ lệ đơn trùng khi phát hành. <a href="49-checkout-evidence.html#1--v%C3%AC-sao-giao-di%E1%BB%87n-ch%E1%BB%9D-h%E1%BA%BFt-gi%E1%BB%9D-d%C3%B9-%C4%91%C6%A1n-%C4%91%C3%A3-c%C3%B3">Đọc từng bước của tình huống</a></p>
+<h3 id="general-swe-backend-hoặc-systems--chọn-độ-sâu-theo-vòng">General SWE, Backend hoặc Systems · chọn độ sâu theo vòng</h3>
+<p>Nếu có vòng <strong>coding/online assessment</strong>, đi từ hash map và two pointers đến binary search, tree/graph traversal, heap và dynamic programming. Với mỗi nhóm, chọn được pattern từ ràng buộc, nêu invariant và tự kiểm Big O. Nếu có vòng <strong>System Design</strong>, tập làm rõ tải và yêu cầu trước khi thêm cache, queue, replication hay rate limiting. Theo dõi một ca timeout hoặc retry đến nơi giữ dữ liệu. <a href="36-dsa-interview.html#l%E1%BB%99-tr%C3%ACnh-10-nh%C3%B3m-pattern">Các nhóm DSA</a> · <a href="37-system-design.html#1--y%C3%AAu-c%E1%BA%A7u-quy%E1%BA%BFt-%C4%91%E1%BB%8Bnh-thi%E1%BA%BFt-k%E1%BA%BF">System Design</a></p>
+<p>Với Backend hoặc Systems, đào sâu process/thread, memory, scheduling, I/O, concurrency, cancellation và connection pools. Mục tiêu là biết request đang dùng CPU hay chờ socket, lock hoặc pool, rồi chọn phép đo phân biệt. Luyện Go khi vị trí yêu cầu. <a href="tracks/operating-systems.html">Operating Systems</a> · <a href="tracks/backend.html">Backend và Go</a> · <a href="29-knowledge-map.html#1--d%E1%BB%AF-li%E1%BB%87u-%C4%91%C3%A3-t%E1%BB%9Bi-socket-v%C3%AC-sao-api-v%E1%BA%ABn-ch%E1%BB%9D">Theo request tới socket</a></p>
+<h3 id="applied-ai-và-claude--học-khi-công-việc-có-phần-ai">Applied AI và Claude · học khi công việc có phần AI</h3>
+<p><strong>Dùng coding assistant</strong> và <strong>xây tính năng dùng LLM</strong> là hai kỹ năng riêng. Với coding assistant, hãy đọc diff, kiểm lại giả định, chạy test ca lỗi và giải thích phần bạn đã sửa. Với tính năng LLM, học structured output, retrieval khi cần tài liệu làm nguồn, tool calling có giới hạn quyền, eval bằng ca mẫu, latency và cost. Ví dụ, với màn hình đọc hóa đơn, kiểm tra số tiền đối chiếu với nguồn bên cạnh việc kiểm tra JSON đúng schema. <a href="tracks/applied-ai.html">Applied AI</a> · <a href="26-ai-production.html#10--evaluation">Evaluation</a></p>
+<p>Nếu JD ghi rõ <strong>Claude Code, Agent SDK hoặc MCP</strong>, học theo thứ tự agentic loop → tool contract → permissions và error handling → context và evaluation. Track WeClaudeCode là lộ trình riêng cho chứng chỉ, gồm 5 domain và 30 bài. <a href="tracks/claude-certification.html">Chứng chỉ Claude · 30 bài</a> · <a href="https://weclaudecode.com/certifications/architect-foundations">Mục lục WeClaudeCode</a></p>
+<h2 id="3--từ-kiến-thức-đến-vòng-phỏng-vấn">3 · Từ kiến thức đến vòng phỏng vấn</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Vòng</th>
+<th scope="col">Mốc tự kiểm trước khi đi phỏng vấn</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Coding / online assessment</strong></td>
+<td>Viết code chạy được trong ngôn ngữ được phép. Nói rõ cách chọn cấu trúc dữ liệu, chạy thử ca biên và giải thích Big O. <a href="36-dsa-interview.html#luy%E1%BB%87n-nh%C6%B0-ph%E1%BB%8Fng-v%E1%BA%A5n-v%C3%A0-%C3%B4n-l%E1%BA%A1i">Bài coding</a></td>
+</tr>
+<tr>
+<td><strong>Frontend coding hoặc debugging</strong></td>
+<td>Xây một ô autocomplete hoặc form nhỏ. Diễn tập loading, empty, error và thao tác bằng bàn phím. Dùng một test để chứng minh response cũ không ghi đè response mới. <a href="35-frontend-advanced.html#mock-15-ph%C3%BAt--autocomplete-ch%E1%BA%A1y-ch%E1%BA%ADm">Mock autocomplete</a></td>
+</tr>
+<tr>
+<td><strong>System Design</strong></td>
+<td>Hỏi phạm vi và tải, vẽ luồng dữ liệu chính, rồi đi sâu vào một ca lỗi. Chỉ ra phần nào giữ trạng thái đúng và cách biết hệ thống đã phục hồi. <a href="37-system-design.html#10-ca-thi%E1%BA%BFt-k%E1%BA%BF-%C4%91%E1%BB%83-luy%E1%BB%87n">Ca thiết kế</a></td>
+</tr>
+<tr>
+<td><strong>Project deep dive / behavioral</strong></td>
+<td>Chuẩn bị một lần ship, một sự cố hoặc quyết định phải đánh đổi, và một lần phối hợp qua team. Kể kết quả bằng số đo hoặc bằng chứng bạn thực sự có. Nêu rõ việc bạn làm và điều bạn sẽ đổi lần sau. <a href="41-international-interview.html#story-bank--k%E1%BB%83-vi%E1%BB%87c-m%C3%ACnh-%C4%91%C3%A3-l%C3%A0m">Story bank</a></td>
+</tr>
+</tbody></table></div>
+<p>Ở mức <strong>junior/mid</strong>, tập giải thích đúng cơ chế, chọn test và kể rõ phần mình phụ trách. Nếu nhắm <strong>senior</strong>, chuẩn bị thêm một lần bạn chọn giữa hai phương án dưới ràng buộc thật, theo dõi kết quả sau release và nêu được khi nào cần đổi quyết định. <a href="33-react-product-engineer-roadmap.html#l%C3%A0m-r%C3%B5-ux-v%C3%A0-s%E1%BB%91-li%E1%BB%87u">Ví dụ từ checkout</a></p>
+<p><strong>Quy định AI tùy vòng.</strong> Datadog công bố một số vòng coding có dùng AI và báo trước cho ứng viên. Anthropic yêu cầu tự làm trong phỏng vấn live, trừ khi có hướng dẫn khác. Trước buổi phỏng vấn, đọc thư mời để biết ngôn ngữ, tài liệu và công cụ nào được phép. Luyện một lượt tự làm. Nếu vòng cho phép AI, luyện thêm một lượt có code review và test. <a href="https://careers.datadoghq.com/candidate-experience/interviewing-at-datadog-ai-guidelines/">Datadog AI Guidelines</a> · <a href="https://www.anthropic.com/candidate-ai-guidance">Anthropic Candidate AI Guidance</a></p>
+<h2 id="4--bắt-đầu-với-một-buổi-học">4 · Bắt đầu với một buổi học</h2>
+<p>Mở <a href="35-frontend-advanced.html#05--state-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u-t%E1%BB%AB-server">bài React về state và dữ liệu</a>. Đọc một lần rồi đóng bài. Vẽ hai request tìm kiếm và đánh dấu cái nào gửi trước, cái nào trả trước. Tự viết một câu giải thích vì sao giao diện có thể hiện sai dữ liệu. Sang hôm sau, thử lại với một biến thể có response lỗi. Khi giải được, chuyển sang bài luyện ở tab <strong>Câu hỏi phỏng vấn</strong>.</p>
+<h2 id="nguồn-đối-chiếu-tháng-122026">Nguồn đối chiếu tháng 12/2026</h2>
+<p>Đối chiếu ngày 15 tháng 12 năm 2026. Thứ tự học trên trang là đề xuất cho người học React muốn mở rộng sang Product Engineer. Các nguồn dưới đây minh họa từng loại vòng và phạm vi công việc. Quy trình cụ thể lấy theo vị trí và thư mời.</p>
+<ul>
+<li><strong>Hướng dẫn phỏng vấn chính thức.</strong> Amazon Front-End nêu frontend coding, testing, accessibility và system design. Hướng dẫn Frontend của Atlassian có coding, thiết kế, quản lý và values. Microsoft mô tả cách đánh giá coding, testing và các nhóm chuyên môn theo vai trò. <a href="https://atoz.amazon/en-us/jobs/hiring-process/interview-prep/front-end-engineer">Amazon FEE</a> · <a href="https://www.atlassian.com/dam/jcr%3Ac0aa929a-3391-4e9c-9202-3f3ba0eeb859/P30-P50-Frontend-Interview-Guide.pdf?cdnVersion=1457">Atlassian Frontend Guide</a> · <a href="https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing.html">Microsoft Technical Interviewing</a></li>
+<li><strong>Mô tả công việc.</strong> Grab Support Tech ở TP.HCM nêu React/TypeScript, Go, API, kiểm thử nhiều lớp và production readiness. Anduin Product Development ở TP.HCM đi qua web stack và phối hợp nhiều nhóm. Linear yêu cầu làm trọn tính năng với React/TypeScript và backend trong mẫu vị trí Bắc Mỹ. <a href="https://www.grab.careers/en/jobs/744000161722604/senior-software-engineer-fullstack/">Grab</a> · <a href="https://anduin.hire.trakstar.com/jobs/fk01m5a/">Anduin</a> · <a href="https://linear.app/careers/0c7c2e26-0a98-42cf-a47c-9a3999fb513b">Linear</a> · <a href="32-product-engineer-market.html#vi%E1%BB%87t-nam">Mẫu Việt Nam gồm NAB và TinyFish</a></li>
+</ul>
+
+</section><section class="lesson-panel" id="phong-van"><h2 id="bài-luyện--review-bản-sửa-autocomplete">Bài luyện · Review bản sửa autocomplete</h2>
+<p>Người dùng gõ <code>re</code>, sau đó gõ <code>rea</code>. Request cho <code>rea</code> trả về trước. Một bản sửa tăng debounce từ 150 ms lên 400 ms và thêm test chỉ gõ một query. Hãy giải thích bug còn xảy ra khi nào và đề xuất một test có thể tái hiện ổn định.</p>
+<details>
+<summary>Xem hướng giải và cách tự chấm</summary><p>Nếu hai lần gõ cách nhau đủ lâu để cả hai request được gửi, server vẫn có thể trả <code>rea</code> trước <code>re</code>. Debounce giảm số lần gửi. Để bảo vệ UI, chỉ áp dụng kết quả thuộc request còn hiệu lực, gồm cả kết quả lỗi. Khi cách tải dữ liệu hỗ trợ cancellation, abort request cũ để tránh chờ thêm ở client.</p>
+<p>Trong test, điều khiển hai response độc lập. Đợi request <code>re</code> được gửi trước khi gõ <code>rea</code>. Cho <code>rea</code> thành công trước, rồi trả <code>re</code>. Kiểm tra danh sách vẫn thuộc <code>rea</code>. Thử thêm biến thể <code>re</code> trả lỗi muộn và xác nhận lỗi cũ cũng bị bỏ qua. Khi có thể tự giải thích cả timeline lẫn kỳ vọng của test, bạn đã kiểm được phần chính của bản sửa. <a href="https://react.dev/learn/synchronizing-with-effects#fetching-data">React · Cleanup khi fetch</a></p>
+</details><p><a href="35-frontend-advanced.html#thi%E1%BA%BFt-k%E1%BA%BF-search-nh%E1%BB%8F-tr%C6%B0%E1%BB%9Bc-khi-t%E1%BB%91i-%C6%B0u">Đọc lại phần lý thuyết về phản hồi đến muộn</a></p>
+</section>
+</main></div></body></html>

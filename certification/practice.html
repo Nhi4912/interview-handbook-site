@@ -11,33 +11,199 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="../index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="../tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="../14-networking.html">Networking</a></li><li><a href="../tracks/applied-ai.html">Applied AI</a></li><li><a href="../tracks/react-product.html">React và Product</a></li><li><a href="../tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a data-section href="../tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="../36-dsa-interview.html">DSA</a></li><li><a href="../37-system-design.html">System Design</a></li><li><a href="../40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="../42-study-program.html">Mục lục chương trình</a></li><li><a href="../46-science-of-learning.html">Cách học</a></li><li><a href="../45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="../tracks/claude-certification.html">Chứng chỉ Claude</a></p><h1 id="practice-questions--luyện-theo-bài">Practice questions · Luyện theo bài</h1>
-<p>Sau khi đọc một bài, thử chọn cách xử lý tình huống và nói rõ chi tiết nào trong đề dẫn tới quyết định đó. <a href="https://weclaudecode.com/certifications/architect-foundations/practice">Mở bộ 90 câu trên weclaudecode</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#domain-1--agentic-architecture">Domain 1 · Agentic Architecture</a></li><li><a href="#domain-2--tool-design--mcp">Domain 2 · Tool Design &amp; MCP</a></li><li><a href="#domain-3--claude-code">Domain 3 · Claude Code</a></li><li><a href="#domain-4--prompt-engineering">Domain 4 · Prompt Engineering</a></li><li><a href="#domain-5--context--reliability">Domain 5 · Context &amp; Reliability</a></li></ul></details></nav>
-<p lang="en">Filter the source practice set by domain and task statement. Explain the mechanism and cite the clue that drove your choice before opening the answer.</p><p>Nếu chưa biết chọn bước đầu tiên, xem cách một hóa đơn được xử lý qua cả 5 domain rồi quay lại làm câu trong chương đang học. <a href="worked-case.html">Ví dụ có lời giải</a></p>
+<p>Mỗi mã bài có một tình huống tự kiểm trong handbook. Chọn mã vừa học, tự nói bước tiếp theo và chi tiết dẫn đến quyết định, rồi mở đáp án. Sau đó thử thêm câu cùng mã trong bộ 90 câu của weclaudecode. <a href="https://weclaudecode.com/certifications/architect-foundations/practice">Mở Practice questions trên weclaudecode</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#domain-1--agentic-architecture">Domain 1 · Agentic Architecture</a></li><li><a href="#domain-2--tool-design--mcp">Domain 2 · Tool Design &amp; MCP</a></li><li><a href="#domain-3--claude-code">Domain 3 · Claude Code</a></li><li><a href="#domain-4--prompt-engineering">Domain 4 · Prompt Engineering</a></li><li><a href="#domain-5--context--reliability">Domain 5 · Context &amp; Reliability</a></li></ul></details></nav>
+<p>Nếu chưa biết bắt đầu từ đâu, theo một hóa đơn qua năm domain để thấy từng phần xử lý việc gì. <a href="worked-case.html">Ví dụ có lời giải</a> · <a href="../tracks/claude-certification.html#tra-c%E1%BB%A9u-30-m%E1%BB%A5c-l%C3%BD-thuy%E1%BA%BFt">Mục lục lý thuyết</a></p>
+<p><a href="#luyen-domain-1">1 · Agentic Architecture</a> · <a href="#luyen-domain-2">2 · Tool Design &amp; MCP</a> · <a href="#luyen-domain-3">3 · Claude Code</a> · <a href="#luyen-domain-4">4 · Prompt Engineering</a> · <a href="#luyen-domain-5">5 · Context &amp; Reliability</a></p>
+<p><a id="luyen-domain-1"></a></p>
 <h2 id="domain-1--agentic-architecture">Domain 1 · Agentic Architecture</h2>
+<p><a id="bai-1-1"></a></p>
+<h3 id="11--agentic-loops">1.1 · Agentic loops</h3>
 <p>Claude vừa trả một đoạn văn, vừa gửi hai tool call. Runtime phải gửi lại gì để Claude có thể quyết định bước tiếp theo?</p>
 <details>
 <summary>Xem đáp án</summary>
 <p>Giữ nguyên message <code>assistant</code> chứa hai lời gọi. Chạy từng tool được phép rồi gửi kết quả trong một message <code>user</code>, với hai block <code>tool_result</code> ở đầu. Mỗi kết quả mang đúng <code>tool_use_id</code>. Khi Claude trả lời, đọc <code>stop_reason</code> của lượt mới để quyết định bước tiếp.</p>
 </details><p><a href="agentic-architecture/agentic-loops.html">Đọc lại 1.1 · Agentic loops</a> · <a href="../51-agentic-architecture.html#b%C3%A0i-t%E1%BA%ADp-t%C3%ACnh-hu%E1%BB%91ng">Luyện thêm 7 tình huống Domain 1</a></p>
+<p><a id="bai-1-2"></a></p>
+<h3 id="12--coordinator-và-subagents">1.2 · Coordinator và subagents</h3>
+<p>Ba worker đều nộp báo cáo đúng hạn. Yêu cầu ban đầu có cả đào tạo nội bộ, nhưng coordinator chưa giao phần đó cho ai. Bạn sửa nhánh tổng hợp hay giao thêm việc?</p>
+<details>
+<summary>Xem đáp án</summary><p>Kiểm lại phạm vi ở coordinator và giao riêng phần đào tạo. Trước khi tổng hợp, đối chiếu danh sách yêu cầu với bằng chứng từng nhánh để thấy phần nào chưa được giao hoặc chưa có nguồn.</p>
+</details><p><a href="agentic-architecture/coordinator-subagents.html">Đọc lại 1.2 · Coordinator và subagents</a></p>
+<p><a id="bai-1-3"></a></p>
+<h3 id="13--invocation-và-context">1.3 · Invocation và context</h3>
+<p>Coordinator đã biết tài liệu hợp lệ phải phát hành sau tháng 6. Subagent chỉ nhận câu “tìm tài liệu liên quan”. Kết quả dùng bản tháng 2. Sửa bàn giao thế nào?</p>
+<details>
+<summary>Xem đáp án</summary><p>Ghi mốc thời gian, chủ đề và dạng bằng chứng vào prompt giao việc. Với subagent chạy trong context riêng, chi tiết đã nói trong phiên cha cần được truyền rõ. Kèm yêu cầu trả ID nguồn và ngày để coordinator kiểm lại.</p>
+</details><p><a href="agentic-architecture/invocation-and-context.html">Đọc lại 1.3 · Invocation và context</a></p>
+<p><a id="bai-1-4"></a></p>
+<h3 id="14--enforcement-và-handoff">1.4 · Enforcement và handoff</h3>
+<p>Khách yêu cầu đổi email và hoàn tiền. Email mới đã được nhập, nhưng trạng thái xác minh tài khoản còn thiếu. Đặt điều kiện cho thao tác hoàn tiền ở đâu?</p>
+<details>
+<summary>Xem đáp án</summary><p>Đặt gate trong backend hoặc hook chạy trước tool hoàn tiền để kiểm trạng thái xác minh của đúng tài khoản. Xử lý riêng từng yêu cầu; nếu phải bàn giao, giữ ID ca, việc đã làm, bằng chứng và quyết định còn chờ.</p>
+</details><p><a href="agentic-architecture/enforcement-and-handoff.html">Đọc lại 1.4 · Enforcement và handoff</a></p>
+<p><a id="bai-1-5"></a></p>
+<h3 id="15--sdk-hooks">1.5 · SDK hooks</h3>
+<p>Một lời gọi xuất dữ liệu thiếu mã phê duyệt. Một tool khác trả ngày dưới dạng Unix timestamp trong khi model cần ISO 8601. Mỗi việc dùng hook ở mốc nào?</p>
+<details>
+<summary>Xem đáp án</summary><p>Dùng <code>PreToolUse</code> để chặn lần gọi thiếu phê duyệt trước khi tool chạy. Dùng <code>PostToolUse</code> để chuẩn hóa timestamp sau khi tool trả kết quả, đồng thời giữ định danh và nguồn để còn đối chiếu.</p>
+</details><p><a href="agentic-architecture/sdk-hooks.html">Đọc lại 1.5 · SDK hooks</a></p>
+<p><a id="bai-1-6"></a></p>
+<h3 id="16--task-decomposition">1.6 · Task decomposition</h3>
+<p>Một việc luôn theo thứ tự đọc file, kiểm schema, lưu kết quả. Việc khác cần tìm chỗ đặt test sau khi biết dự án có bao nhiêu entry point. Chọn cách chia việc nào cho mỗi ca?</p>
+<details>
+<summary>Xem đáp án</summary><p>Dùng chuỗi bước định trước cho việc đầu. Với việc sau, khảo sát trước và chia nhánh tiếp theo theo các entry point thực sự tìm được. Giữ tiêu chí dừng và phạm vi của mỗi lượt.</p>
+</details><p><a href="agentic-architecture/task-decomposition.html">Đọc lại 1.6 · Task decomposition</a></p>
+<p><a id="bai-1-7"></a></p>
+<h3 id="17--sessions-và-forking">1.7 · Sessions và forking</h3>
+<p>Nhánh A đã điều tra một lỗi trên commit cũ. Sau refactor, nhiều file trong kết luận bị thay. Bạn muốn tiếp tục phiên để đỡ đọc lại. Nên mang gì sang lượt điều tra mới?</p>
+<details>
+<summary>Xem đáp án</summary><p>Mang vấn đề, revision, bằng chứng còn đúng, những file đã đổi và câu hỏi đang mở. Nếu phần lớn dữ kiện cũ mất hiệu lực, mở phiên mới từ tóm tắt có kiểm chứng. Fork phù hợp khi cùng baseline còn đúng và cần thử hai hướng.</p>
+</details><p><a href="agentic-architecture/sessions-and-forking.html">Đọc lại 1.7 · Sessions và forking</a></p>
+<p><a id="luyen-domain-2"></a></p>
 <h2 id="domain-2--tool-design--mcp">Domain 2 · Tool Design &amp; MCP</h2>
+<p><a id="bai-2-1"></a></p>
+<h3 id="21--tool-interfaces">2.1 · Tool interfaces</h3>
+<p>Hai tool <code>lookup_shipment</code> và <code>lookup_customer</code> đều mô tả “lấy thông tin liên quan đến khách hàng”. Khi khách hỏi tuyến giao của đơn S18, model hay gọi nhầm. Bạn sửa gì trước?</p>
+<details>
+<summary>Xem đáp án</summary><p>Ghi mỗi tool nhận đối tượng nào, trả gì và khi nào chọn tool kia. Sau đó thử các câu có cả mã đơn và từ “khách hàng”. Kiểm cả system prompt nếu nó đang định tuyến chỉ bằng từ khóa.</p>
+</details><p><a href="tool-design-mcp/tool-interfaces.html">Đọc lại 2.1 · Tool interfaces</a></p>
+<p><a id="bai-2-2"></a></p>
+<h3 id="22--structured-errors">2.2 · Structured errors</h3>
 <p>Agent gọi đúng tool <code>lookup_order</code> nhưng gửi ngày <code>2026-02-30</code>. Server nhận được lời gọi. Tool cần trả gì để agent biết phải làm gì tiếp?</p>
 <details>
 <summary>Xem đáp án</summary>
 <p>Trả tool execution error với <code>isError: true</code>. Nội dung lỗi nêu field ngày và lý do <code>2026-02-30</code> không hợp lệ. Agent hỏi lại ngày nếu chưa có dữ kiện để sửa rồi mới retry.</p>
 </details><p><a href="tool-design-mcp/structured-errors.html">Đọc lại 2.2 · Structured errors</a></p>
+<p><a id="bai-2-3"></a></p>
+<h3 id="23--distribution-và-lựa-chọn-tool">2.3 · Distribution và lựa chọn tool</h3>
+<p>Nhánh tổng hợp gọi web search diện rộng dù đã có bộ nguồn được duyệt. Bạn cần nó kiểm một fact sai ngày. Nên cấp tool nào?</p>
+<details>
+<summary>Xem đáp án</summary><p>Cấp một tool kiểm theo ID nguồn hoặc tài liệu đã duyệt. Chuyển nhu cầu nghiên cứu mới về coordinator. Nếu thứ tự gọi tool là bắt buộc, dùng gate trong ứng dụng thay vì chỉ dựa vào một lượt <code>tool_choice</code>.</p>
+</details><p><a href="tool-design-mcp/tool-distribution.html">Đọc lại 2.3 · Distribution và lựa chọn tool</a></p>
+<p><a id="bai-2-4"></a></p>
+<h3 id="24--mcp-servers-và-resources">2.4 · MCP servers và resources</h3>
+<p>Repo khai báo MCP server <code>billing</code> dùng endpoint chung, còn máy bạn có server local cùng tên dùng endpoint thử. Claude Code sẽ đọc entry nào trong ba scope thông thường?</p>
+<details>
+<summary>Xem đáp án</summary><p>Entry local thắng project, rồi đến user. Kiểm toàn bộ entry đang thắng vì các field không tự ghép với bản project. Xem trạng thái kết nối và xác thực trước khi sửa mô tả tool.</p>
+</details><p><a href="tool-design-mcp/mcp-servers.html">Đọc lại 2.4 · MCP servers và resources</a></p>
+<p><a id="bai-2-5"></a></p>
+<h3 id="25--built-in-tools">2.5 · Built-in tools</h3>
+<p>Bạn cần tìm mọi file có tên <code>*.spec.ts</code>, rồi tìm nơi gọi <code>roundFee</code> trong mã. Hai thao tác tìm khác nhau thế nào?</p>
+<details>
+<summary>Xem đáp án</summary><p>Khớp tên hoặc đường dẫn với Glob. Tìm symbol trong nội dung với Grep. Sau đó đọc các chỗ liên quan rồi mới sửa. Khi triển khai, kiểm tool có sẵn trên CLI và nền tảng đang dùng.</p>
+</details><p><a href="tool-design-mcp/built-in-tools.html">Đọc lại 2.5 · Built-in tools</a></p>
+<p><a id="luyen-domain-3"></a></p>
 <h2 id="domain-3--claude-code">Domain 3 · Claude Code</h2>
+<p><a id="bai-3-1"></a></p>
+<h3 id="31--claudemd-hierarchy">3.1 · CLAUDE.md hierarchy</h3>
+<p>Một lệnh test API chỉ nằm trong <code>~/.claude/CLAUDE.md</code> của người viết. Đồng đội clone repo và Claude Code không biết lệnh ấy. Đặt hướng dẫn ở đâu?</p>
+<details>
+<summary>Xem đáp án</summary><p>Commit hướng dẫn chung ở cấp repo. Nếu chỉ một package dùng lệnh đó, đặt ở phạm vi package và tránh import mọi hướng dẫn package vào root nếu muốn nạp theo nhu cầu. Kiểm nguồn đã nạp bằng <code>/memory</code>.</p>
+</details><p><a href="claude-code/claude-md-hierarchy.html">Đọc lại 3.1 · CLAUDE.md hierarchy</a></p>
+<p><a id="bai-3-2"></a></p>
+<h3 id="32--commands-và-skills">3.2 · Commands và skills</h3>
+<p>Nhóm muốn dùng chung <code>/review-module &lt;path&gt;</code> kèm checklist và file mẫu. Một người muốn thử quy trình riêng. Tổ chức hai bản ra sao?</p>
+<details>
+<summary>Xem đáp án</summary><p>Commit project skill với checklist và tài liệu đi kèm. Đặt tên khác cho biến thể cá nhân để gọi được cả hai. Nếu cần giới hạn thao tác, kiểm permissions của runtime; <code>allowed-tools</code> tự duyệt tool được liệt kê khi skill hoạt động.</p>
+</details><p><a href="claude-code/commands-and-skills.html">Đọc lại 3.2 · Commands và skills</a></p>
+<p><a id="bai-3-3"></a></p>
+<h3 id="33--path-specific-rules">3.3 · Path-specific rules</h3>
 <p>Repo có rule viết migration chỉ dành cho <code>db/migrations/</code>. Mở phiên từ root để sửa frontend thì quy tắc đó có cần áp dụng ngay không?</p>
 <details>
 <summary>Xem đáp án</summary>
 <p>Rule migration được nạp khi Claude đọc, ghi hoặc sửa file khớp <code>paths</code>. Nếu phiên chỉ làm việc với frontend, rule đó chưa cần nạp. Nếu vẫn thấy rule, kiểm lại glob và các file Claude đã truy cập.</p>
 </details><p><a href="claude-code/path-specific-rules.html">Đọc lại 3.3 · Path-specific rules</a></p>
+<p><a id="bai-3-4"></a></p>
+<h3 id="34--plan-mode-và-thực-thi">3.4 · Plan mode và thực thi</h3>
+<p>Một yêu cầu thêm kiểm tra null ở hàm đã biết. Một yêu cầu khác đổi thư viện ngày giờ cho nhiều package nhưng chưa biết nơi nào dựa vào timezone. Nên bắt đầu thế nào?</p>
+<details>
+<summary>Xem đáp án</summary><p>Sửa trực tiếp lỗi đã rõ và chạy test. Với migration, khảo sát caller và trường hợp timezone trong Plan mode, chọn phương án rồi mới duyệt sửa. Dùng Explore để giữ các lần đọc dài ngoài context chính khi phù hợp.</p>
+</details><p><a href="claude-code/plan-mode.html">Đọc lại 3.4 · Plan mode và thực thi</a></p>
+<p><a id="bai-3-5"></a></p>
+<h3 id="35--iterative-refinement">3.5 · Iterative refinement</h3>
+<p>Spec chỉ nói “cache phải đủ mới”. Hai test mẫu đều đọc ngay sau lần ghi. Thiếu gì trước khi bắt đầu sửa?</p>
+<details>
+<summary>Xem đáp án</summary><p>Chốt độ cũ cho phép theo luồng và nguồn dữ liệu khi cache miss. Thêm ca kiểm ngay tại ranh giới độ cũ và khi cache hoặc dependency gặp lỗi; dùng kết quả mong đợi để kiểm từng lượt sửa.</p>
+</details><p><a href="claude-code/iterative-refinement.html">Đọc lại 3.5 · Iterative refinement</a></p>
+<p><a id="bai-3-6"></a></p>
+<h3 id="36--cicd-integration">3.6 · CI/CD integration</h3>
+<p>Lệnh review CI trả exit code 0. JSON hợp lệ có một finding đáp ứng điều kiện blocking của repo. Job nên báo gì?</p>
+<details>
+<summary>Xem đáp án</summary><p>Job áp merge policy sau khi đã parse và kiểm schema. Nếu policy chặn finding đó, job fail hoặc đưa vào cổng duyệt. Exit code 0 chỉ cho biết lệnh review chạy xong.</p>
+</details><p><a href="claude-code/ci-cd-integration.html">Đọc lại 3.6 · CI/CD integration</a></p>
+<p><a id="luyen-domain-4"></a></p>
 <h2 id="domain-4--prompt-engineering">Domain 4 · Prompt Engineering</h2>
+<p><a id="bai-4-1"></a></p>
+<h3 id="41--explicit-criteria">4.1 · Explicit criteria</h3>
+<p>Reviewer đang báo 20 cảnh báo về đặt tên biến và một lỗi làm mất dữ liệu. Sửa tiêu chí thế nào để bớt nhiễu mà vẫn phát hiện lỗi thật?</p>
+<details>
+<summary>Xem đáp án</summary><p>Giao quy ước tên cho linter và mô tả dấu hiệu mất dữ liệu bằng hành vi có thể kiểm. Dùng tập finding đã gắn nhãn để đo precision lẫn recall sau khi sửa tiêu chí.</p>
+</details><p><a href="prompt-engineering/explicit-criteria.html">Đọc lại 4.1 · Explicit criteria</a></p>
+<p><a id="bai-4-2"></a></p>
+<h3 id="42--few-shot-prompting">4.2 · Few-shot prompting</h3>
+<p>Extractor đoán ngày đáo hạn bằng ngày ký trên chứng từ chỉ có một ngày. Ví dụ few-shot nào giúp phân biệt hai trường?</p>
+<details>
+<summary>Xem đáp án</summary><p>Thêm một mẫu có cả hai ngày và một mẫu chỉ ghi ngày ký. Với mẫu thứ hai, giữ ngày ký và trả <code>due_date: null</code> nếu contract cho phép. Thử lại trên mẫu có bố cục khác để kiểm xem model học nghĩa của trường hay chỉ nhìn vị trí.</p>
+</details><p><a href="prompt-engineering/few-shot-prompting.html">Đọc lại 4.2 · Few-shot prompting</a></p>
+<p><a id="bai-4-3"></a></p>
+<h3 id="43--tool-use-và-schemas">4.3 · Tool use và schemas</h3>
+<p>Client muốn key <code>due_date</code> luôn xuất hiện, kể cả khi nguồn không ghi ngày. Cấu hình schema thế nào và còn phải kiểm gì?</p>
+<details>
+<summary>Xem đáp án</summary><p>Đánh dấu key là required và cho phép giá trị null. Schema kiểm sự có mặt và kiểu. Ứng dụng vẫn đối chiếu ngày model điền với nguồn, vì một ngày có đúng định dạng vẫn có thể là ngày sai.</p>
+</details><p><a href="prompt-engineering/tool-use-and-schemas.html">Đọc lại 4.3 · Tool use và schemas</a></p>
+<p><a id="bai-4-4"></a></p>
+<h3 id="44--validation-và-retry">4.4 · Validation và retry</h3>
 <p>JSON trả <code>currency: "USD"</code>, còn chứng từ ghi <code>EUR</code>. Trong một ca khác, hai trang của cùng chứng từ ghi hai mã tiền khác nhau. Ca nào nên retry và ca nào cần ghi lại mâu thuẫn?</p>
 <details>
 <summary>Xem đáp án</summary>
 <p>Ca đầu có nguồn rõ ràng. Semantic validation báo field sai và chỉ đoạn ghi EUR để model trích lại. Ca thứ hai có hai dữ kiện mâu thuẫn trong nguồn. Giữ cả hai với vị trí từng trang rồi chuyển xử lý theo policy.</p>
 </details><p><a href="prompt-engineering/validation-and-retry.html">Đọc lại 4.4 · Validation &amp; retry</a></p>
+<p><a id="bai-4-5"></a></p>
+<h3 id="45--batch-processing">4.5 · Batch processing</h3>
+<p>Batch trả kết quả theo thứ tự B, C, A và C bị expired. Bạn nhập kết quả thành công và lên lịch lại công việc thế nào?</p>
+<details>
+<summary>Xem đáp án</summary><p>Ghép bằng <code>custom_id</code> thay cho vị trí trong danh sách. Chỉ lên lịch lại C nếu còn kịp SLA và đã biết lý do. Giữ A và B đã thành công.</p>
+</details><p><a href="prompt-engineering/batch-processing.html">Đọc lại 4.5 · Batch processing</a></p>
+<p><a id="bai-4-6"></a></p>
+<h3 id="46--multi-pass-review">4.6 · Multi-pass review</h3>
+<p>PR đổi tên một field ở API và sửa phần gọi API trong nhiều file. Mỗi reviewer chỉ đọc một file, không ai báo lỗi. Cần thêm lượt kiểm nào?</p>
+<details>
+<summary>Xem đáp án</summary><p>Thêm lượt kiểm tích hợp theo field từ nơi tạo response đến từng caller. Reviewer dùng context mới với diff và tiêu chí; chạy kiểm thử contract để xác minh luồng thực tế.</p>
+</details><p><a href="prompt-engineering/multi-pass-review.html">Đọc lại 4.6 · Multi-pass review</a></p>
+<p><a id="luyen-domain-5"></a></p>
 <h2 id="domain-5--context--reliability">Domain 5 · Context &amp; Reliability</h2>
+<p><a id="bai-5-1"></a></p>
+<h3 id="51--conversation-context">5.1 · Conversation context</h3>
+<p>Sau tóm tắt, ca hỗ trợ ghi “khoảng 200 USD”. Hóa đơn đã xác minh ghi 212,40 USD. Lượt xử lý tiếp theo lấy số nào từ đâu?</p>
+<details>
+<summary>Xem đáp án</summary><p>Lấy giá trị chính xác cùng currency và nguồn từ bản ghi case facts. Giữ phần tóm tắt để hiểu diễn biến; đưa các facts vào context của lượt tiếp.</p>
+</details><p><a href="context-management/conversation-context.html">Đọc lại 5.1 · Conversation context</a></p>
+<p><a id="bai-5-2"></a></p>
+<h3 id="52--escalation-và-ambiguity">5.2 · Escalation và ambiguity</h3>
+<p>Khách bực vì giao trễ, tài khoản đã xác minh và policy cho phép xử lý. Một khách khác nói rõ muốn gặp nhân viên. Hai ca đi cùng một nhánh không?</p>
+<details>
+<summary>Xem đáp án</summary><p>Tiếp tục hỗ trợ ca thứ nhất trong phạm vi policy. Chuyển ca thứ hai cho người phụ trách và gửi thông tin được phép bàn giao. Cảm xúc là tín hiệu để quan sát, còn yêu cầu gặp người là tín hiệu trực tiếp cho việc chuyển.</p>
+</details><p><a href="context-management/escalation-and-ambiguity.html">Đọc lại 5.2 · Escalation và ambiguity</a></p>
+<p><a id="bai-5-3"></a></p>
+<h3 id="53--error-propagation">5.3 · Error propagation</h3>
+<p>Một nhánh kiểm được 4 trong 6 nguồn. Hai nguồn còn lại timeout sau khi đã retry. Coordinator cần nhận gì để tránh ghi “không tìm thấy” cho cả hai?</p>
+<details>
+<summary>Xem đáp án</summary><p>Gửi bốn kết quả đã xác minh và hai lỗi tách riêng, kèm nguồn đã thử, số lần thử và phương án còn lại. Coordinator có thể đổi đường tìm hoặc công bố rõ giới hạn của báo cáo.</p>
+</details><p><a href="context-management/error-propagation.html">Đọc lại 5.3 · Error propagation</a></p>
+<p><a id="bai-5-4"></a></p>
+<h3 id="54--codebase-exploration">5.4 · Codebase exploration</h3>
+<p>Sau khi compaction, Claude nhớ tên hàm nhưng nhầm file triển khai. Nhóm sẽ đổi người xử lý ở phiên sau. Ghi gì để người mới xác minh nhanh?</p>
+<details>
+<summary>Xem đáp án</summary><p>Ghi revision, đường dẫn, symbol, đoạn chứng minh và bước còn dở trong scratchpad. Nếu nhiều worker cùng làm, manifest trỏ tới trạng thái từng phần. Kiểm lại bằng chứng nếu revision đã đổi.</p>
+</details><p><a href="context-management/codebase-exploration.html">Đọc lại 5.4 · Codebase exploration</a></p>
+<p><a id="bai-5-5"></a></p>
+<h3 id="55--human-review">5.5 · Human review</h3>
+<p>Nhánh tự động chấp nhận 900 tài liệu mẫu A và 100 mẫu B. Lấy ngẫu nhiên trên toàn bộ có thể bỏ sót loại hiếm. Thiết kế lấy mẫu kiểm thế nào?</p>
+<details>
+<summary>Xem đáp án</summary><p>Lấy ngẫu nhiên trong từng nhóm tài liệu và đặt số lượt tối thiểu cho nhóm hiếm cần đo. Báo kết quả theo nhóm; nếu ước tính tỷ lệ lỗi toàn bộ từ mẫu đã lấy nhiều ở nhóm hiếm, dùng tỷ trọng của từng nhóm trong luồng thực.</p>
+</details><p><a href="context-management/human-review.html">Đọc lại 5.5 · Human review</a></p>
+<p><a id="bai-5-6"></a></p>
+<h3 id="56--provenance">5.6 · Provenance</h3>
 <p>Cùng một tài liệu, hai bản sửa đổi ghi hai điều kiện khác nhau. Bản trả lời cần kèm dữ liệu nào để người đọc kiểm lại?</p>
 <details>
 <summary>Xem đáp án</summary>

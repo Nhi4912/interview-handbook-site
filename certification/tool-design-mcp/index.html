@@ -13,6 +13,7 @@
 <p class="chapter-context"><a href="../../tracks/claude-certification.html">Chứng chỉ Claude</a></p><h1 id="2--tool-design--mcp-integration">2 · Tool Design &amp; MCP Integration</h1>
 <p><strong>18% đề thi · 5 bài lý thuyết</strong></p>
 <p>Khách nhắn “Tài khoản của tôi vẫn bình thường, nhưng đơn 42 chưa tới”. Tool cần gọi là <code>lookup_order</code>. Nếu description khiến model chú ý đến chữ “tài khoản”, nó có thể gọi nhầm <code>get_customer</code>. Chương này đi từ cách viết giao diện tool đến việc cấp quyền và xử lý lỗi qua MCP.</p>
+<p>Học theo đường đi của một lần gọi. <strong>2.1</strong> giúp model chọn thao tác. <strong>2.3–2.4</strong> quyết định worker thấy tool nào và host kết nối tới đâu. Khi lời gọi chạy rồi gặp lỗi, <strong>2.2</strong> giải thích dữ liệu cần trả để bên gọi xử lý. <strong>2.5</strong> áp dụng cùng cách chọn công cụ cho việc tìm và sửa mã. Nếu đang học runtime từ đầu, đọc <a href="../agentic-architecture/agentic-loops.html">1.1 · Agentic loops</a> trước.</p>
 <p><a href="../../tracks/claude-certification.html">Mục lục chứng chỉ Claude</a> · <a href="https://weclaudecode.com/certifications/architect-foundations/tool-design-mcp">Nguồn Domain 2</a></p>
 <h2 id="mục-lục-domain-2">Mục lục Domain 2</h2>
 <ol>

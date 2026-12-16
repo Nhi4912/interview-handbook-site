@@ -117,7 +117,47 @@
 </tr>
 </tbody></table></div>
 <p>p99 chờ CPU và p99 chờ storage đều là 100 ms. p99 của tổng là <strong>110 ms</strong> vì hai nhóm chậm là các request khác nhau. Dùng <strong>trace</strong> để theo một request và <strong>span</strong> để đo từng bước. Nếu các bước chạy song song, xem chuỗi phụ thuộc nào quyết định lúc request hoàn tất. Khi so trước và sau một thay đổi, dùng cùng loại tải và khoảng đo tương đương. <a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE · Latency and percentiles</a></p>
-<h2 id="bài-tập-senior">Bài tập Senior</h2>
+<h3 id="cùng-mất-300-ms-request-đang-chờ-ở-đâu">Cùng mất 300 ms, request đang chờ ở đâu?</h3>
+<p>Giả sử API đo được hai request chậm, mỗi request đi qua bốn khoảng thời gian nối tiếp. Đây là dữ liệu minh họa trên một đường thực thi đơn giản. Khi ứng dụng chạy song song hoặc có runtime tách goroutine khỏi OS thread, cần ghi mốc tương ứng trước khi ghép.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Khoảng thời gian</th>
+<th align="right" scope="col">Request X</th>
+<th align="right" scope="col">Request Y</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Chờ ứng dụng giao việc cho worker</td>
+<td align="right">12 ms</td>
+<td align="right">220 ms</td>
+</tr>
+<tr>
+<td>Worker đã sẵn sàng nhưng chưa có CPU</td>
+<td align="right">220 ms</td>
+<td align="right">12 ms</td>
+</tr>
+<tr>
+<td>Thực thi trên CPU</td>
+<td align="right">18 ms</td>
+<td align="right">18 ms</td>
+</tr>
+<tr>
+<td>Chờ I/O</td>
+<td align="right">50 ms</td>
+<td align="right">50 ms</td>
+</tr>
+<tr>
+<td><strong>Tổng</strong></td>
+<td align="right"><strong>300 ms</strong></td>
+<td align="right"><strong>300 ms</strong></td>
+</tr>
+</tbody></table></div>
+<p>Với X, xem tín hiệu scheduler như thời gian từ runnable đến running, mức sử dụng theo core và cgroup throttling. Với Y, đo queue depth, số worker đang bận và thời gian từng việc giữ slot. Nếu worker bận chủ yếu vì chờ một dependency đã bão hòa, thêm worker có thể nối dài hàng đợi ở dependency. <a href="03-cpu-scheduling.html#m%E1%BB%A5c-42--two-queues-two-measurements">CPU Scheduling · Hai hàng đợi, hai phép đo</a> · <a href="17-concurrency-runtime.html#worker-c%C3%B2n-b%E1%BA%ADn-h%C3%A0ng-%C4%91%E1%BB%A3i-c%C3%B2n-ch%E1%BB%97-kh%C3%B4ng">Backend · Worker và số chỗ đợi</a></p>
+<p><strong>Đọc sâu.</strong> Với Go, dùng dấu mốc của request trong execution trace để thấy goroutine đang runnable hay bị chặn. Ghép tiếp với CPU, quota hoặc I/O của process và cgroup trong cùng cửa sổ. Một request có thể đi qua nhiều goroutine, nên không gán một OS thread cố định cho toàn bộ request. <a href="https://pkg.go.dev/runtime/trace">Go · runtime/trace</a> · <a href="https://docs.kernel.org/accounting/psi.html">Linux · PSI</a></p>
+<details>
+<summary>Tự kiểm · Thêm worker giúp được request nào?</summary><p>Y là ca đáng kiểm worker trước, vì phần chờ ở hàng đợi ứng dụng lớn nhất. Chỉ thử tăng worker nếu tài nguyên phía sau còn dư sức phục vụ. X cần kiểm thời gian được cấp CPU trước. So ở cùng mức tải và cùng nhóm request. <a href="43-delivery-observability.html#g%E1%BB%99p-histogram-tr%C6%B0%E1%BB%9Bc-khi-t%C3%ADnh-p99">Backend · Gộp histogram trước khi tính p99</a></p>
+</details><h2 id="bài-tập-senior">Bài tập Senior</h2>
 <ol>
 <li>Vẽ state machine cho order gồm receive, reserve, durable commit, HTTP response và recovery. Với từng cạnh, hỏi điều gì xảy ra khi process crash.</li>
 <li>Dự đoán điều gì thay đổi khi chuyển từ thread-per-connection sang event loop. Chỉ rõ vị trí giữ socket, queue CPU task và bounded admission.</li>

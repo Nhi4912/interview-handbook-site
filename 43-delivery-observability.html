@@ -76,10 +76,90 @@
 <h3 id="metric-cho-biết-phạm-vi">Metric cho biết phạm vi</h3>
 <p><strong>Metric</strong> là số đo được ghi theo thời gian. Để biết một bản phát hành ảnh hưởng đến bao nhiêu lượt đổi gói, lấy số yêu cầu đổi gói bị lỗi chia cho tổng số yêu cầu đổi gói trong cùng khoảng thời gian, rồi so giữa các phiên bản. Tỷ lệ lỗi 1% của toàn hệ thống có thể che khuất một tỷ lệ cao hơn nhiều ở nhóm nhỏ đang dùng v2.</p>
 <p>Các nhãn như route và phiên bản giúp so các nhóm này. Dùng request ID cho trace hoặc log. Nếu dùng nó làm nhãn metric, mỗi yêu cầu sẽ phát sinh một giá trị nhãn riêng.</p>
+<h3 id="gộp-histogram-trước-khi-tính-p99">Gộp histogram trước khi tính p99</h3>
+<p><strong>Tail latency</strong> mô tả độ trễ ở nhóm request chậm. <strong>p99</strong> tóm tắt nhóm này bằng một ngưỡng. Với cách tính <em>nearest rank</em>, ít nhất 99% lượt đã đo hoàn thành trong thời gian bằng hoặc thấp hơn ngưỡng đó. Khi báo p99, hãy nói rõ route, cửa sổ đo và loại request được tính. <a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE · Latency and percentiles</a></p>
+<p>Hai replica cùng phục vụ <code>GET /catalog/{id}</code> trong một cửa sổ. Replica A nhận hầu hết lượt gọi. Replica B nhận ít lượt hơn nhưng có nhiều lượt chậm.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Replica</th>
+<th scope="col">Dữ liệu thô trong ví dụ</th>
+<th align="right" scope="col">p99 theo nearest rank</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A · 980 lượt</td>
+<td>970 lượt ở 40 ms và 10 lượt ở 80 ms</td>
+<td align="right">80 ms</td>
+</tr>
+<tr>
+<td>B · 20 lượt</td>
+<td>15 lượt ở 300 ms và 5 lượt ở 600 ms</td>
+<td align="right">600 ms</td>
+</tr>
+<tr>
+<td>Gộp · 1.000 lượt</td>
+<td>Mẫu thứ 990 sau khi xếp tăng dần nằm trong nhóm 300 ms</td>
+<td align="right"><strong>300 ms</strong></td>
+</tr>
+</tbody></table></div>
+<p>Trung bình hai p99 cho 340 ms. Nếu lấy trung bình theo lượng request, kết quả là 90,4 ms. Cả hai phép tính dùng kết quả đã rút gọn của từng máy nên mất thông tin về phân bố. Muốn biết p99 toàn hệ thống, gộp mẫu thô hoặc cộng số đo theo bucket tương thích rồi tính percentile. <a href="https://prometheus.io/docs/practices/histograms/">Prometheus · Histograms and summaries</a> · <a href="48-dsa-pattern-lessons.html#b%C3%A0i-9--percentile-t%E1%BB%AB-c%C3%A1c-l%C6%B0%E1%BB%A3t-%C4%91o">DSA · Tính từ các lượt đo gốc</a></p>
+<p><strong>Classic histogram.</strong> Mỗi bucket có nhãn <code>le</code> và đếm số lượt nhỏ hơn hoặc bằng cận trên. Cận bucket tính bằng giây. Ba cột còn lại là số lượt tăng thêm trong cửa sổ đo.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Cận <code>le</code></th>
+<th align="right" scope="col">A</th>
+<th align="right" scope="col">B</th>
+<th align="right" scope="col">A + B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0,10 s</td>
+<td align="right">980</td>
+<td align="right">0</td>
+<td align="right">980</td>
+</tr>
+<tr>
+<td>0,25 s</td>
+<td align="right">980</td>
+<td align="right">0</td>
+<td align="right">980</td>
+</tr>
+<tr>
+<td>0,50 s</td>
+<td align="right">980</td>
+<td align="right">15</td>
+<td align="right">995</td>
+</tr>
+<tr>
+<td>1,00 s</td>
+<td align="right">980</td>
+<td align="right">20</td>
+<td align="right">1.000</td>
+</tr>
+<tr>
+<td>+Inf</td>
+<td align="right">980</td>
+<td align="right">20</td>
+<td align="right">1.000</td>
+</tr>
+</tbody></table></div>
+<p>Hạng 990 nằm trong bucket <strong>trên 250 đến 500 ms</strong>. Từ cận dưới, cần đếm thêm 10 trong 15 lượt của bucket để tới hạng 990. Prometheus nội suy tuyến tính nên đi khoảng <code>10/15</code> quãng từ 250 tới 500 ms, được <strong>417 ms</strong> sau khi làm tròn. Dữ liệu thô cho <strong>300 ms</strong> vì cả 15 request trong bucket đều ở 300 ms. <a href="https://prometheus.io/docs/prometheus/latest/querying/functions/#histogram_quantile">Prometheus · histogram_quantile</a></p>
+<p>Nếu mục tiêu dịch vụ là <strong>99% lượt hoàn thành trong 250 ms</strong>, dùng số đếm tại bucket 250 ms chia cho tổng số lượt. Ở đây là <strong>980/1.000 = 98%</strong>, nên cửa sổ minh họa chưa đạt mục tiêu. Thêm cận trùng với ngưỡng dịch vụ để đọc trực tiếp tỷ lệ này.</p>
+<pre tabindex="0"><code class="language-promql">histogram_quantile(
+  0.99,
+  sum by (le) (
+    rate(http_request_duration_seconds_bucket{job="catalog-api", route="/catalog/{id}"}[5m])
+  )
+)
+</code></pre>
+<p>Tên metric và nhãn là của hệ thống minh họa. Với classic histograms chung cận, <code>rate</code> tính trên từng counter của mỗi instance trước để xử lý reset. <code>sum by (le)</code> gộp các cận giống nhau. Kết quả truy vấn có đơn vị <strong>giây</strong>. Dùng cùng bộ lọc, chẳng hạn cùng loại kết quả HTTP, khi so trước và sau release. Khi xem toàn hệ thống, mở thêm biểu đồ từng replica hoặc phiên bản để biết nhóm nào đang chậm. <a href="https://prometheus.io/docs/prometheus/latest/querying/functions/#rate">Prometheus · rate</a></p>
 <h3 id="trace-tìm-đoạn-tốn-thời-gian-log-cho-biết-chuyện-gì-xảy-ra">Trace tìm đoạn tốn thời gian, log cho biết chuyện gì xảy ra</h3>
 <p><strong>Trace</strong> ghi lại đường đi của một yêu cầu cụ thể. Mỗi <strong>span</strong> mô tả một thao tác có thời điểm bắt đầu và kết thúc. Chẳng hạn, trong trace của một lần đổi gói, span chờ mượn kết nối DB cho biết thời gian <em>trước khi có thể gửi SQL</em>. Span chạy truy vấn đo phần việc xảy ra sau đó. Hai lần đổi gói có thể chậm như nhau nhưng phải sửa ở hai chỗ khác nhau. <a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry · Traces</a></p>
 <p><strong>Log</strong> ghi một sự kiện, chẳng hạn handler trả lỗi vì hết hạn chờ kết nối. Nếu log mang cùng trace ID, bạn có thể đối chiếu thông báo đó với các span của đúng yêu cầu. Chỉ ghi dữ kiện cần thiết và lọc secrets. <a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry · Signals</a></p>
 <p>Nếu nhiều yêu cầu chờ kết nối lâu, hãy kiểm tra <strong>saturation</strong> của pool: trong khoảng phát sinh chờ, bao nhiêu kết nối đang được mượn so với mức tối đa? Pool dùng hết chỗ và số yêu cầu phải đợi cùng tăng là căn cứ để kiểm tra thời gian giữ kết nối. Một mình biểu đồ CPU thấp chưa trả lời được câu hỏi này.</p>
+<p>Histogram cho biết bao nhiêu lượt chậm trong nhóm nào. Để biết một lượt đã chờ ở pool, chờ CPU hay chờ thiết bị, theo trace có timestamp trong cùng cửa sổ. <a href="08-system-connections.html#c%C3%B9ng-m%E1%BA%A5t-300-ms-request-%C4%91ang-ch%E1%BB%9D-%E1%BB%9F-%C4%91%C3%A2u">OS · Hai request cùng mất 300 ms</a></p>
 <h3 id="sli-slo-và-ngân-sách-lỗi">SLI, SLO và ngân sách lỗi</h3>
 <p><strong>SLI</strong> là cách đo, ví dụ số request hợp lệ thành công chia tổng request hợp lệ. <strong>SLO</strong> là mục tiêu cho cách đo đó trong một cửa sổ. Nếu mục tiêu là 99,9% thành công trên một triệu request hợp lệ, ngân sách lỗi là 1.000. Chốt cái gì được tính là request hợp lệ và thành công trước khi đọc tỷ lệ. <a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE · Monitoring distributed systems</a></p>
 <h2 id="4--worked-example--incident-sau-deploy">4 · Worked example · Incident sau deploy</h2>

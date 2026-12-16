@@ -11,7 +11,7 @@
 <nav class="study-nav" aria-label="Lộ trình học"><details class="site-menu"><summary>Lộ trình và tra cứu</summary><div><ul class="start-nav"><li><a href="index.html">Chọn môn học</a></li></ul><p>Môn học</p><ul><li><a href="tracks/operating-systems.html">Hệ điều hành</a></li><li><a href="14-networking.html">Networking</a></li><li><a href="tracks/applied-ai.html">Applied AI</a></li><li><a href="tracks/react-product.html">React và Product</a></li><li><a href="tracks/backend.html">Backend và Go</a></li></ul><p>Chuyên đề</p><ul><li><a href="tracks/claude-certification.html">Chứng chỉ Claude</a></li><li><a href="36-dsa-interview.html">DSA</a></li><li><a href="37-system-design.html">System Design</a></li><li><a href="40-ielts-engineering-english.html">IELTS và tiếng Anh</a></li></ul><p>Tra cứu</p><ul><li><a href="42-study-program.html">Mục lục chương trình</a></li><li><a href="46-science-of-learning.html">Cách học</a></li><li><a href="45-interview-answers.html">Lời giải phỏng vấn</a></li></ul></div></details></nav>
 <main class="chapter" id="noi-dung" tabindex="-1">
 <h1 id="bản-đồ-kiến-thức--từ-request-đến-bằng-chứng">Bản đồ kiến thức · Từ request đến bằng chứng</h1>
-<p><strong>Bắt đầu trong 5 phút.</strong> Đọc một sơ đồ, che hình rồi kể lại một bước và điều kiện để bước đó xảy ra. Chọn mục 1 để học cách API chờ CPU, mục 2 để học retry, mục 3 để tìm lỗi RAG, <a href="#5--t%E1%BB%AB-click-%C4%91%E1%BA%BFn-c%C3%A2u-tr%E1%BA%A3-l%E1%BB%9Di-%C4%91%C3%A3-ki%E1%BB%83m">mục 5 để nối browser, mạng và AI</a> hoặc <a href="#6--m%E1%BB%99t-l%C6%B0%E1%BB%A3t-cache-miss-d%E1%BA%ABn-%C4%91%E1%BA%BFn-%C4%91%C3%A2u">mục 6 để nối OS, Backend và DSA</a>.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--dữ-liệu-đã-tới-socket-vì-sao-api-vẫn-chờ">1 · Dữ liệu đã tới socket. Vì sao API vẫn chờ?</a></li><li><a href="#2--client-timeout-sau-commit-retry-cùng-key-đi-đâu">2 · Client timeout sau commit. Retry cùng key đi đâu?</a></li><li><a href="#3--rag-nói-sai-evidence-biến-mất-ở-đâu">3 · RAG nói sai. Evidence biến mất ở đâu?</a></li><li><a href="#4--từ-cơ-chế-đến-tính-năng-và-phỏng-vấn">4 · Từ cơ chế đến tính năng và phỏng vấn</a></li><li><a href="#5--từ-click-đến-câu-trả-lời-đã-kiểm">5 · Từ click đến câu trả lời đã kiểm</a></li><li><a href="#6--một-lượt-cache-miss-dẫn-đến-đâu">6 · Một lượt cache miss dẫn đến đâu?</a></li><li><a href="#7--một-việc-chờ-trong-queue-rồi-bị-hủy">7 · Một việc chờ trong queue rồi bị hủy</a></li></ul></details></nav>
+<p><strong>Bắt đầu trong 5 phút.</strong> Đọc một sơ đồ, che hình rồi kể lại một bước và điều kiện để bước đó xảy ra. Chọn mục 1 để học cách API chờ CPU, mục 2 để học retry, mục 3 để tìm lỗi RAG, <a href="#5--t%E1%BB%AB-click-%C4%91%E1%BA%BFn-c%C3%A2u-tr%E1%BA%A3-l%E1%BB%9Di-%C4%91%C3%A3-ki%E1%BB%83m">mục 5 để nối browser, mạng và AI</a> hoặc <a href="#8--t%E1%BB%AB-p99-tr%C3%AAn-dashboard-%C4%91%E1%BA%BFn-request-ch%E1%BA%ADm">mục 8 để đi từ p99 đến trace</a>.</p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#1--dữ-liệu-đã-tới-socket-vì-sao-api-vẫn-chờ">1 · Dữ liệu đã tới socket. Vì sao API vẫn chờ?</a></li><li><a href="#2--client-timeout-sau-commit-retry-cùng-key-đi-đâu">2 · Client timeout sau commit. Retry cùng key đi đâu?</a></li><li><a href="#3--rag-nói-sai-evidence-biến-mất-ở-đâu">3 · RAG nói sai. Evidence biến mất ở đâu?</a></li><li><a href="#4--từ-cơ-chế-đến-tính-năng-và-phỏng-vấn">4 · Từ cơ chế đến tính năng và phỏng vấn</a></li><li><a href="#5--từ-click-đến-câu-trả-lời-đã-kiểm">5 · Từ click đến câu trả lời đã kiểm</a></li><li><a href="#6--một-lượt-cache-miss-dẫn-đến-đâu">6 · Một lượt cache miss dẫn đến đâu?</a></li><li><a href="#7--một-việc-chờ-trong-queue-rồi-bị-hủy">7 · Một việc chờ trong queue rồi bị hủy</a></li><li><a href="#8--từ-p99-trên-dashboard-đến-request-chậm">8 · Từ p99 trên dashboard đến request chậm</a></li></ul></details></nav>
 <h2 id="1--dữ-liệu-đã-tới-socket-vì-sao-api-vẫn-chờ">1 · Dữ liệu đã tới socket. Vì sao API vẫn chờ?</h2>
 <p>Giả định service có worker đã ngủ khi chờ socket và request mới cần đọc DB.</p>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
@@ -180,6 +180,27 @@
 </ol>
 <details>
 <summary>Tự kiểm · Queue rỗng nhưng cả hai worker đều bận</summary><p>Queue rỗng chỉ cho biết không còn việc đang đợi. Hai worker có thể đang chạy, chờ dependency hoặc kẹt ở lệnh gửi kết quả. Đo số worker đang giữ slot và lấy goroutine profile khi tải đang chậm.</p>
+</details><h2 id="8--từ-p99-trên-dashboard-đến-request-chậm">8 · Từ p99 trên dashboard đến request chậm</h2>
+<p>Hai replica xử lý 1.000 lượt gọi <code>GET /catalog/{id}</code>. Ta dùng cùng các lượt đo để học hai việc. Dữ liệu thô cho biết chính xác mẫu nào đứng ở hạng 990. Histogram giữ số đếm theo ngưỡng để dashboard tính xấp xỉ khi ta không còn từng mẫu. Sau khi khoanh được nhóm request chậm, trace và số liệu runtime giúp tìm chỗ request đã chờ.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Từ phân bố độ trễ đến nơi request phải chờ
+    accDescr: Từ các lượt đo cùng route, xếp mẫu thô để tìm hạng 990 hoặc gộp các bucket có cùng cận để ước lượng p99. Dùng số liệu theo nhóm để tìm replica chậm rồi mở trace cùng cửa sổ. Kiểm thời gian chờ worker ở ứng dụng và thời gian runnable ở runtime hoặc hệ điều hành.
+    A["1.000 lượt cùng route"] --&gt; B["Mẫu thô · chọn hạng 990"]
+    A --&gt; C["Histogram · gộp số đếm"]
+    B --&gt; D["p99 chính xác · 300 ms"]
+    C --&gt; E["p99 ước lượng · 417 ms"]
+    E --&gt; F["Khoanh replica và cửa sổ"]
+    F --&gt; G["Mở trace của request chậm"]
+    G --&gt; H["Backend · chờ worker"]
+    G --&gt; I["OS và runtime · chờ được chạy"]
+</code></pre>
+<ol>
+<li><strong>DSA.</strong> Học cách <a href="48-dsa-pattern-lessons.html#b%C3%A0i-9--percentile-t%E1%BB%AB-c%C3%A1c-l%C6%B0%E1%BB%A3t-%C4%91o">chọn hạng từ các lượt đo</a>. Mẫu hạng 990 nằm trong nhóm 300 ms.</li>
+<li><strong>Backend.</strong> Xem <a href="43-delivery-observability.html#g%E1%BB%99p-histogram-tr%C6%B0%E1%BB%9Bc-khi-t%C3%ADnh-p99">histogram của chính bộ dữ liệu này</a>. Dashboard chỉ biết hạng 990 nằm trong bucket trên 250 đến 500 ms, nên dùng nội suy để ước lượng.</li>
+<li><strong>OS.</strong> So <a href="08-system-connections.html#c%C3%B9ng-m%E1%BA%A5t-300-ms-request-%C4%91ang-ch%E1%BB%9D-%E1%BB%9F-%C4%91%C3%A2u">hai request cùng mất 300 ms</a>. Một request chờ lấy worker lâu. Request kia có worker sẵn sàng nhưng phải đợi được chạy. Hai tình huống dẫn tới hai nhóm phép đo.</li>
+</ol>
+<details>
+<summary>Tự kiểm · p99 tăng nhưng CPU trung bình của host vẫn thấp</summary><p>Tách metric theo route, replica và phiên bản trong cùng khoảng thời gian. Mở trace của vài request chậm trong nhóm bị ảnh hưởng và so với các request nhanh tương đương. Nếu các lượt chậm đều có phần chờ worker dài, đối chiếu với queue depth và số slot đang bận. Nếu phần runnable wait dài, kiểm lịch chạy, tải theo core và CPU quota. Một trace giúp đặt giả thuyết, còn các quan sát lặp lại giúp kiểm giả thuyết đó.</p>
 </details>
 
 </main></div></body></html>

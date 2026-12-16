@@ -12,9 +12,10 @@
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="36-dsa-interview.html">DSA</a></p><p><a id="dsa--bốn-bài-giải-để-hiểu-điều-kiện-chọn-thuật-toán"></a></p>
 <h1 id="dsa--bài-giải-để-hiểu-điều-kiện-chọn-thuật-toán">DSA · Bài giải để hiểu điều kiện chọn thuật toán</h1>
-<p>Chọn <strong>một</strong> bài theo điều kiện bạn hay bỏ sót. Xem đầu vào, chạy tay ví dụ rồi thử lại khi đề đổi một điều kiện. <a href="36-dsa-interview.html">Mười nhóm DSA và các bài luyện</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#bài-1--binary-search-tìm-điểm-đầu-tiên-đủ-điều-kiện">Bài 1 · Binary search tìm điểm đầu tiên đủ điều kiện</a></li><li><a href="#bài-2--heap-giữ-top-k-khi-dữ-liệu-tới-lần-lượt">Bài 2 · Heap giữ top K khi dữ liệu tới lần lượt</a></li><li><a href="#bài-3--topological-sort-xuất-phát-từ-việc-chưa-có-phụ-thuộc">Bài 3 · Topological sort xuất phát từ việc chưa có phụ thuộc</a></li><li><a href="#bài-4--dynamic-programming-khi-lựa-chọn-hiện-tại-cần-xét-phần-còn-lại">Bài 4 · Dynamic programming khi lựa chọn hiện tại cần xét phần còn lại</a></li><li><a href="#bài-5--đường-ngắn-nhất--bfs-hay-dijkstra">Bài 5 · Đường ngắn nhất · BFS hay Dijkstra?</a></li><li><a href="#bài-6--union-find--hai-đỉnh-đã-nối-với-nhau-chưa">Bài 6 · Union-Find · Hai đỉnh đã nối với nhau chưa?</a></li><li><a href="#bài-7--lru-cache-với-hash-map-và-linked-list">Bài 7 · LRU cache với hash map và linked list</a></li><li><a href="#bài-8--queue-hữu-hạn-với-ring-buffer">Bài 8 · Queue hữu hạn với ring buffer</a></li></ul></details></nav>
+<p>Chọn <strong>một</strong> bài theo điều kiện bạn hay bỏ sót. Xem đầu vào, chạy tay ví dụ rồi thử lại khi đề đổi một điều kiện. <a href="36-dsa-interview.html">Mười nhóm DSA và các bài luyện</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#bài-1--binary-search-tìm-điểm-đầu-tiên-đủ-điều-kiện">Bài 1 · Binary search tìm điểm đầu tiên đủ điều kiện</a></li><li><a href="#bài-2--heap-giữ-top-k-khi-dữ-liệu-tới-lần-lượt">Bài 2 · Heap giữ top K khi dữ liệu tới lần lượt</a></li><li><a href="#bài-3--topological-sort-xuất-phát-từ-việc-chưa-có-phụ-thuộc">Bài 3 · Topological sort xuất phát từ việc chưa có phụ thuộc</a></li><li><a href="#bài-4--dynamic-programming-khi-lựa-chọn-hiện-tại-cần-xét-phần-còn-lại">Bài 4 · Dynamic programming khi lựa chọn hiện tại cần xét phần còn lại</a></li><li><a href="#bài-5--đường-ngắn-nhất--bfs-hay-dijkstra">Bài 5 · Đường ngắn nhất · BFS hay Dijkstra?</a></li><li><a href="#bài-6--union-find--hai-đỉnh-đã-nối-với-nhau-chưa">Bài 6 · Union-Find · Hai đỉnh đã nối với nhau chưa?</a></li><li><a href="#bài-7--lru-cache-với-hash-map-và-linked-list">Bài 7 · LRU cache với hash map và linked list</a></li><li><a href="#bài-8--queue-hữu-hạn-với-ring-buffer">Bài 8 · Queue hữu hạn với ring buffer</a></li><li><a href="#bài-9--percentile-từ-các-lượt-đo">Bài 9 · Percentile từ các lượt đo</a></li></ul></details></nav>
 <ul>
-<li><strong>Chọn và giữ ứng viên.</strong> <a href="#b%C3%A0i-1--binary-search-t%C3%ACm-%C4%91i%E1%BB%83m-%C4%91%E1%BA%A7u-ti%C3%AAn-%C4%91%E1%BB%A7-%C4%91i%E1%BB%81u-ki%E1%BB%87n">Binary search</a> · <a href="#b%C3%A0i-2--heap-gi%E1%BB%AF-top-k-khi-d%E1%BB%AF-li%E1%BB%87u-t%E1%BB%9Bi-l%E1%BA%A7n-l%C6%B0%E1%BB%A3t">Heap và top K</a> · <a href="#b%C3%A0i-7--lru-cache-v%E1%BB%9Bi-hash-map-v%C3%A0-linked-list">LRU cache</a> · <a href="#b%C3%A0i-8--queue-h%E1%BB%AFu-h%E1%BA%A1n-v%E1%BB%9Bi-ring-buffer">Ring buffer</a></li>
+<li><strong>Tìm ngưỡng và giữ ứng viên.</strong> <a href="#b%C3%A0i-1--binary-search-t%C3%ACm-%C4%91i%E1%BB%83m-%C4%91%E1%BA%A7u-ti%C3%AAn-%C4%91%E1%BB%A7-%C4%91i%E1%BB%81u-ki%E1%BB%87n">Binary search</a> · <a href="#b%C3%A0i-2--heap-gi%E1%BB%AF-top-k-khi-d%E1%BB%AF-li%E1%BB%87u-t%E1%BB%9Bi-l%E1%BA%A7n-l%C6%B0%E1%BB%A3t">Heap và top K</a> · <a href="#b%C3%A0i-9--percentile-t%E1%BB%AB-c%C3%A1c-l%C6%B0%E1%BB%A3t-%C4%91o">Percentile</a></li>
+<li><strong>Giữ thứ tự khi dữ liệu thay đổi.</strong> <a href="#b%C3%A0i-7--lru-cache-v%E1%BB%9Bi-hash-map-v%C3%A0-linked-list">LRU cache</a> · <a href="#b%C3%A0i-8--queue-h%E1%BB%AFu-h%E1%BA%A1n-v%E1%BB%9Bi-ring-buffer">Ring buffer</a></li>
 <li><strong>Đồ thị và bài toán con.</strong> <a href="#b%C3%A0i-3--topological-sort-xu%E1%BA%A5t-ph%C3%A1t-t%E1%BB%AB-vi%E1%BB%87c-ch%C6%B0a-c%C3%B3-ph%E1%BB%A5-thu%E1%BB%99c">Topological sort</a> · <a href="#b%C3%A0i-4--dynamic-programming-khi-l%E1%BB%B1a-ch%E1%BB%8Dn-hi%E1%BB%87n-t%E1%BA%A1i-c%E1%BA%A7n-x%C3%A9t-ph%E1%BA%A7n-c%C3%B2n-l%E1%BA%A1i">Dynamic programming</a> · <a href="#b%C3%A0i-5--%C4%91%C6%B0%E1%BB%9Dng-ng%E1%BA%AFn-nh%E1%BA%A5t--bfs-hay-dijkstra">BFS và Dijkstra</a> · <a href="#b%C3%A0i-6--union-find--hai-%C4%91%E1%BB%89nh-%C4%91%C3%A3-n%E1%BB%91i-v%E1%BB%9Bi-nhau-ch%C6%B0a">Union-Find</a></li>
 </ul>
 <h2 id="bài-1--binary-search-tìm-điểm-đầu-tiên-đủ-điều-kiện">Bài 1 · Binary search tìm điểm đầu tiên đủ điều kiện</h2>
@@ -249,6 +250,56 @@
 <details>
 <summary>Tự kiểm · Hủy mục C khi thứ tự là B, C, D</summary><p>Ring queue này hỗ trợ lấy từ đầu. Muốn giữ thứ tự và hủy C ngay, cần thêm cơ chế quản lý mục bị hủy. Trong một worker pool đơn giản, có thể đánh dấu C rồi bỏ qua khi lấy tới nó. C vẫn chiếm chỗ trong buffer cho đến lúc được lấy. Test thêm ca quay qua chỉ số 0, enqueue lúc đầy và dequeue lúc rỗng.</p>
 </details><p><strong>Đọc tiếp.</strong> Cấu trúc dữ liệu xác định chỗ lưu và thứ tự. Khi nhiều thread dùng chung queue, phải bảo vệ trạng thái và phối hợp lúc đánh thức worker. <a href="04-threads-concurrency.html#m%E1%BB%A5c-22--condition-variable--th%E1%BB%A9c-d%E1%BA%ADy-r%E1%BB%93i-ki%E1%BB%83m-g%C3%AC">OS · Predicate và condition variable</a> · <a href="17-concurrency-runtime.html#worker-c%C3%B2n-b%E1%BA%ADn-h%C3%A0ng-%C4%91%E1%BB%A3i-c%C3%B2n-ch%E1%BB%97-kh%C3%B4ng">Go · Worker pool và hàng đợi hữu hạn</a></p>
-<p><strong>Buổi ôn.</strong> Che tên thuật toán và nêu điều kiện làm lời giải hợp lệ. Với đồ thị, hỏi đề cần ít cạnh nhất, tổng chi phí, thứ tự phụ thuộc hay chỉ kiểm tra kết nối. <a href="46-science-of-learning.html">Cách ôn và nhận phản hồi</a></p>
+<h2 id="bài-9--percentile-từ-các-lượt-đo">Bài 9 · Percentile từ các lượt đo</h2>
+<p>Bạn có thời gian xử lý của từng request và muốn tìm ngưỡng mà ít nhất 99% request hoàn thành trong đó. Với <strong>nearest rank</strong>, sắp các lượt từ nhanh đến chậm. Với <code>n</code> lượt, p99 là giá trị có hạng <code>ceil(99 × n / 100)</code>, đếm từ 1. Nếu hai request cùng mất 40 ms, cả hai đều được tính.</p>
+<p>Một cửa sổ có 1.000 lượt đo. Khi xếp theo độ trễ, bốn nhóm chiếm các hạng sau.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Độ trễ</th>
+<th align="right" scope="col">Số lượt</th>
+<th align="right" scope="col">Hạng sau khi sắp</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>40 ms</td>
+<td align="right">970</td>
+<td align="right">1–970</td>
+</tr>
+<tr>
+<td>80 ms</td>
+<td align="right">10</td>
+<td align="right">971–980</td>
+</tr>
+<tr>
+<td>300 ms</td>
+<td align="right">15</td>
+<td align="right">981–995</td>
+</tr>
+<tr>
+<td>600 ms</td>
+<td align="right">5</td>
+<td align="right">996–1.000</td>
+</tr>
+</tbody></table></div>
+<p>Hạng 950 nằm trong nhóm 40 ms nên <strong>p95 = 40 ms</strong>. Hạng 990 nằm trong nhóm 300 ms nên <strong>p99 = 300 ms</strong>. Hãy nói rõ cách tính khi đối chiếu với dashboard vì mỗi công cụ có thể dùng quy tắc khác.</p>
+<pre tabindex="0"><code class="language-js">function nearestRankPercentile(durations, percentile) {
+  if (!Number.isInteger(percentile) || percentile &lt; 1 || percentile &gt; 100) {
+    throw new RangeError('percentile must be an integer from 1 to 100');
+  }
+  if (durations.length === 0) return undefined;
+
+  const sorted = [...durations].sort((a, b) =&gt; a - b);
+  const rank = Math.ceil((percentile * sorted.length) / 100);
+  return sorted[rank - 1];
+}
+</code></pre>
+<p>Hàm nhận mảng các số hữu hạn không âm và trả <code>undefined</code> khi chưa có lượt đo. Nó sắp bản sao để giữ nguyên đầu vào. Với thuật toán sắp xếp so sánh O(n log n), bước sắp xếp chi phối thời gian. Bản sao dùng O(n) bộ nhớ.</p>
+<h3 id="khi-biết-trước-số-lượt-đo">Khi biết trước số lượt đo</h3>
+<p>Nếu chỉ cần p99 cho đúng 1.000 lượt và mỗi lượt đến một lần, hãy giữ <strong>11 lượt lớn nhất</strong> trong min-heap. Khi đã xử lý đủ mẫu, phần tử nhỏ nhất trong heap đứng hạng 990 từ đầu, tức hạng 11 từ cuối. Mỗi lượt vẫn được tính riêng, kể cả khi trùng giá trị. Với <code>k = n − rank + 1</code> và <code>k ≥ 2</code>, cách này mất O(n log k) thời gian và O(k) bộ nhớ. Nếu <code>k = 1</code>, chỉ cần giữ giá trị lớn nhất qua một lượt quét. <a href="#b%C3%A0i-2--heap-gi%E1%BB%AF-top-k-khi-d%E1%BB%AF-li%E1%BB%87u-t%E1%BB%9Bi-l%E1%BA%A7n-l%C6%B0%E1%BB%A3t">Bài 2 · Heap giữ top K</a></p>
+<p>Với <strong>rolling window</strong>, mẫu cũ sẽ hết hạn. Heap giữ top K ở trên đã bỏ những mẫu có thể cần trở lại khi một mẫu lớn hết hạn. Hãy bổ sung cơ chế loại mẫu cũ và giữ đủ dữ liệu để tìm lại hạng. Nếu chấp nhận xấp xỉ, có thể giữ số đếm theo bucket trong các khoảng thời gian rồi gộp các khoảng thuộc cửa sổ. <a href="43-delivery-observability.html#g%E1%BB%99p-histogram-tr%C6%B0%E1%BB%9Bc-khi-t%C3%ADnh-p99">Backend · Gộp histogram trước khi tính p99</a></p>
+<details>
+<summary>Tự kiểm · Tính p80 và p99 cho 10, 10, 20, 80, 300</summary><p>p80 đứng hạng 4, bằng 80. p99 đứng hạng 5, bằng 300. Cả hai lượt có giá trị 10 đều giữ một hạng. Nói rõ hạng đếm từ 1 để tránh trả sai vị trí trong mảng.</p>
+</details><p><strong>Buổi ôn.</strong> Che tên thuật toán và nêu điều kiện làm lời giải hợp lệ. Với đồ thị, hỏi đề cần ít cạnh nhất, tổng chi phí, thứ tự phụ thuộc hay chỉ kiểm tra kết nối. <a href="46-science-of-learning.html">Cách ôn và nhận phản hồi</a></p>
 
 </main></div></body></html>

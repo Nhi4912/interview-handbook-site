@@ -123,7 +123,7 @@
 <ul>
 <li><strong>Frontend.</strong> Một task JavaScript chạy lâu có thể chiếm main thread, khiến trình duyệt xử lý thao tác tiếp theo của người dùng chậm hơn. <a href="../17-concurrency-runtime.html">Theo dõi một task trong runtime</a></li>
 <li><strong>Backend.</strong> Một request chậm có thể đang chờ dữ liệu từ socket, chờ CPU hoặc chờ lock. Trạng thái của thread giúp chọn số liệu cần đo. <a href="../02-process-management.html#ba-tr%E1%BA%A1ng-th%C3%A1i-c%E1%BA%A7n-gi%E1%BB%AF-trong-%C4%91%E1%BA%A7u">Phân biệt blocked và runnable</a></li>
-<li><strong>Systems và SRE.</strong> Một cgroup có thể hết CPU quota trong khi host còn core rảnh. Đối chiếu thời điểm cgroup bị throttle với latency của request. <a href="../08-system-connections.html#b%C3%A0i-ch%E1%BA%A9n-%C4%91o%C3%A1n-v%E1%BB%9Bi-d%E1%BB%AF-ki%E1%BB%87n">Tình huống vận hành</a></li>
+<li><strong>Systems và SRE.</strong> Một cgroup có thể hết CPU quota trong khi host còn core rảnh. Đối chiếu thời điểm cgroup bị throttle với latency của request. <a href="../08-system-connections.html#b%C3%A0i-ch%E1%BA%A9n-%C4%91o%C3%A1n-v%E1%BB%9Bi-d%E1%BB%AF-ki%E1%BB%87n">Tình huống vận hành</a> · <a href="../08-system-connections.html#c%C3%B9ng-m%E1%BA%A5t-300-ms-request-%C4%91ang-ch%E1%BB%9D-%E1%BB%9F-%C4%91%C3%A2u">Tách chờ worker khỏi chờ CPU</a></li>
 </ul>
 <p><a id="bảy-chương-nối-với-nhau-thế-nào"></a></p>
 <h2 id="chapter-dependencies">Chapter dependencies</h2>

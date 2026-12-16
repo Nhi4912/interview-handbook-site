@@ -254,10 +254,40 @@ RETURNING available;
 <li><p><strong>Bảng lớn theo thời gian.</strong> Phân vùng (<em>partitioning</em>) giúp truy vấn bỏ qua những phần dữ liệu nằm ngoài phạm vi cần đọc. Chẳng hạn, chia theo ngày có thể giúp tìm đơn trong tháng và dọn dữ liệu hết hạn, nếu điều kiện truy vấn và chính sách lưu trữ cũng dựa trên ngày.</p>
 <p>Các phân vùng vẫn có thể nằm trên cùng một máy. <a href="https://www.postgresql.org/docs/18/ddl-partitioning.html">PostgreSQL · Partitioning</a></p>
 </li>
-<li><p><strong>Một node đã chạm giới hạn.</strong> Sharding chia dữ liệu và tải theo một key giữa các nodes. Shard theo tenant giữ thao tác cùng tenant gần nhau, đổi lại tenant lớn có thể thành hot shard. Các join và transaction qua shard trở nên khó hơn. So throughput, độ trễ và công sức vận hành trước khi chọn.</p>
+<li><p><strong>Một node đã chạm giới hạn về lưu trữ hoặc tải ghi.</strong> Xem <a href="#partitioning-sharding-v%C3%A0-replication">sharding</a> để cân nhắc chia dữ liệu giữa nhiều node.</p>
 </li>
 </ol>
-<h3 id="commit-xong-vì-sao-replica-còn-trả-bản-cũ">COMMIT xong, vì sao replica còn trả bản cũ?</h3>
+<h3 id="partitioning-sharding-và-replication">Partitioning, sharding và replication</h3>
+<p>Giả sử bảng <code>orders</code> lưu đơn của nhiều tổ chức (<em>tenants</em>). Trang quản trị thường đọc đơn theo <code>org_id</code>, còn tác vụ lưu trữ cần dọn theo tháng. Hai việc chạm vào các nhóm hàng khác nhau. Cách chia hoặc sao chép dữ liệu sẽ quyết định truy vấn nào làm ít việc hơn.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Cơ chế</th>
+<th scope="col">Dữ liệu được đặt ở đâu?</th>
+<th scope="col">Đổi lại điều gì?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Table partitioning</strong></td>
+<td>Chia một bảng logic thành các phần, chẳng hạn mỗi tháng một partition. Các phần có thể nằm trong cùng PostgreSQL instance.</td>
+<td>Truy vấn có điều kiện phù hợp có thể bỏ qua các partition ngoài phạm vi (<em>partition pruning</em>). Nếu chỉ lọc theo <code>org_id</code>, việc chia theo tháng có thể vẫn phải xem nhiều partition.</td>
+</tr>
+<tr>
+<td><strong>Sharding</strong></td>
+<td>Chia các nhóm hàng giữa nhiều shard. Với shard key là <code>org_id</code>, router dùng mã tổ chức để tìm nơi giữ đơn.</td>
+<td>Đọc đơn của một tổ chức có thể chỉ chạm một shard. Báo cáo toàn hệ thống có thể phải đọc và gộp nhiều shard.</td>
+</tr>
+<tr>
+<td><strong>Replication</strong></td>
+<td>Giữ thêm bản sao của cùng một tập dữ liệu, có thể là bản sao của từng shard.</td>
+<td>Có thể chia tải đọc hoặc có thêm nơi phục hồi. Với bản sao bất đồng bộ, cần kiểm tra dữ liệu đã theo kịp bản ghi chính chưa.</td>
+</tr>
+</tbody></table></div>
+<p>Ví dụ router đưa đơn của <code>org-42</code> tới shard A và đơn của <code>org-77</code> tới shard B. Mỗi shard có thể có replica riêng. Khi <code>org-42</code> tạo 70% lượt ghi, shard A vẫn phải nhận phần lớn tải dù thêm một shard nữa. Kiểm tra lưu lượng theo khóa trước khi đổi cách chia. Nếu tách tiếp theo một phần của order ID, đọc toàn bộ đơn của một tổ chức có thể phải đi qua nhiều shard hơn. <a href="https://www.postgresql.org/docs/18/ddl-partitioning.html">PostgreSQL · Table partitioning</a> · <a href="https://www.mongodb.com/docs/manual/sharding/">MongoDB · Sharding architecture</a></p>
+<p><strong>Tự kiểm.</strong> Dashboard hỏi tổng tiền của mọi tổ chức trong tháng này. Với sharding theo <code>org_id</code>, điều gì xảy ra nếu không có bảng tổng hợp?</p>
+<details>
+<summary>Đối chiếu · Vì sao phải đọc nhiều shard?</summary><p>Khoảng thời gian chưa xác định tổ chức nào giữ các đơn cần đọc. Router có thể phải gửi truy vấn tới tất cả shard liên quan và cộng các tổng cục bộ. Table partitioning theo tháng có thể giảm phần cần đọc trong mỗi shard nếu cấu hình hỗ trợ. Nếu báo cáo được hỏi thường xuyên, cân nhắc lưu số liệu tổng hợp và chốt trước mức chấp nhận dữ liệu trễ.</p>
+</details><h3 id="commit-xong-vì-sao-replica-còn-trả-bản-cũ">COMMIT xong, vì sao replica còn trả bản cũ?</h3>
 <p>Tiếp tục ca đổi plan của <code>org-42</code>. Ban đầu cả <strong>primary</strong> và <strong>replica</strong> đều thấy revision 7. Primary nhận lệnh đổi gói sang revision 8 và xác nhận <code>COMMIT</code>. Physical replica bất đồng bộ nhận các bản ghi WAL rồi áp dụng chúng (<em>replay</em>). Lần ghi thành công trên primary có thể xảy ra trước khi replica áp dụng bản ghi commit đó.</p>
 <p>Xét cùng câu <code>SELECT revision FROM subscriptions WHERE org_id = 'org-42';</code>. Giả sử không có giao dịch nào đổi gói sau revision 8.</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -284,7 +314,8 @@ RETURNING available;
 <p><strong>Tự kiểm.</strong> Trước khi primary commit, báo cáo trên replica đã đọc revision 7 trong một transaction <code>Repeatable Read</code>. Sau đó replica replay bản ghi commit của revision 8. Báo cáo chạy lại đúng câu SELECT trong cùng transaction đang mở sẽ nhận gì? Nếu kết thúc transaction rồi chạy lại thì sao?</p>
 <details>
 <summary>Đối chiếu · Replay đã xong, snapshot đã đổi chưa?</summary><p>Nếu transaction vẫn chạy bình thường, nó dùng lại snapshot cũ và vẫn đọc <strong>7</strong>. Sau khi kết thúc transaction, truy vấn mới trên cùng replica lấy snapshot mới và thấy <strong>8</strong>. Khi chọn đường đọc cho thao tác vừa ghi, kiểm tra cả máy đang phục vụ truy vấn lẫn mốc snapshot. <a href="37-system-design.html#v%C3%AC-sao-%C4%91%E1%BB%8Dc-l%E1%BA%A1i-v%E1%BA%ABn-th%E1%BA%A5y-plan-c%C5%A9">System Design · Tách lỗi cache khỏi replica lag</a></p>
-</details><h3 id="pagination--cố-định-cách-đọc-tiếp">Pagination · Cố định cách đọc tiếp</h3>
+</details><p>Nếu replica mất liên lạc với primary, đợi bản sao bắt kịp có thể vượt quá deadline của request. Bài <a href="37-system-design.html#cap--khi-hai-v%C3%B9ng-m%E1%BA%A5t-li%C3%AAn-l%E1%BA%A1c">CAP và lỗi mạng giữa hai vùng</a> dùng cùng ví dụ revision 7 và 8 để giải thích các lựa chọn.</p>
+<h3 id="pagination--cố-định-cách-đọc-tiếp">Pagination · Cố định cách đọc tiếp</h3>
 <p>API chỉ trả một nhóm hàng mỗi lần. Khi client xin trang sau, server cần diễn giải “đọc tiếp từ đâu?”. Hai cách phổ biến chọn hai loại mốc khác nhau.</p>
 <div class="parallel-reading"><div lang="en"><p><strong>English</strong></p>
 <p>Offset pagination skips a number of rows in the result as it exists now. Insert a row before the boundary and previously seen rows can move onto the next page. Large offsets can also make the database compute and skip many rows.</p>

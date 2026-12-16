@@ -17,11 +17,11 @@
 <h2 id="mục-lục-môn">Mục lục môn</h2>
 <ol>
 <li><a href="#1--y%C3%AAu-c%E1%BA%A7u-quy%E1%BA%BFt-%C4%91%E1%BB%8Bnh-thi%E1%BA%BFt-k%E1%BA%BF">Yêu cầu và tải</a> · Xác định mốc hoàn thành và ước lượng số việc.</li>
-<li><a href="#2--%C4%91%C6%B0%E1%BB%9Dng-%C4%91%E1%BB%93ng-b%E1%BB%99-cache-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u">Request, cache và dữ liệu</a> · Chọn các thành phần trên đường xử lý. <a href="#v%C3%AC-sao-%C4%91%E1%BB%8Dc-l%E1%BA%A1i-v%E1%BA%ABn-th%E1%BA%A5y-plan-c%C5%A9">Tìm chỗ trả dữ liệu cũ sau khi ghi</a>.</li>
+<li><a href="#2--%C4%91%C6%B0%E1%BB%9Dng-%C4%91%E1%BB%93ng-b%E1%BB%99-cache-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u">Request, cache và dữ liệu</a> · Chọn các thành phần trên đường xử lý. <a href="#v%C3%AC-sao-%C4%91%E1%BB%8Dc-l%E1%BA%A1i-v%E1%BA%ABn-th%E1%BA%A5y-plan-c%C5%A9">Tìm chỗ trả dữ liệu cũ sau khi ghi</a> · <a href="#cap--khi-hai-v%C3%B9ng-m%E1%BA%A5t-li%C3%AAn-l%E1%BA%A1c">CAP khi mất liên lạc</a>.</li>
 <li><a href="#3--queue-nh%E1%BA%A5t-qu%C3%A1n-v%C3%A0-quy%E1%BB%81n-s%E1%BB%9F-h%E1%BB%AFu-c%C3%B4ng-vi%E1%BB%87c">Queue và nhất quán</a> · Theo một sự kiện từ transaction đến worker. <a href="#%C4%91%C3%B3ng-tab-r%E1%BB%93i-job-t%E1%BA%A1o-b%C3%A1o-c%C3%A1o-c%C3%B3-d%E1%BB%ABng-kh%C3%B4ng">Vòng đời và cách hủy job</a> · <a href="#queue--khi-n%C3%A0o-h%E1%BB%87-th%E1%BB%91ng-%C4%91u%E1%BB%95i-k%E1%BB%8Bp-vi%E1%BB%87c-t%E1%BB%93n">Tính lúc hết việc tồn</a> · <a href="#queue-%C4%91%E1%BA%A7y--ch%E1%BB%9D-hay-tr%E1%BA%A3-l%E1%BB%97i">Quyết định khi queue đầy</a></li>
 <li><a href="#4--reliability-v%C3%A0-release">Reliability và release</a> · Giới hạn tải, retry và khôi phục. <a href="#deadline--c%C3%B2n-bao-nhi%C3%AAu-th%E1%BB%9Di-gian-%C4%91%E1%BB%83-retry">Tính thời gian còn lại trước khi retry</a> · <a href="#rpo-v%C3%A0-rto--%C4%91o-hai-m%E1%BB%91c-khi-ph%E1%BB%A5c-h%E1%BB%93i">Đo một lần khôi phục bằng RPO và RTO</a>.</li>
 </ol>
-<p><a href="#10-ca-thi%E1%BA%BFt-k%E1%BA%BF-%C4%91%E1%BB%83-luy%E1%BB%87n">Mười ca luyện thiết kế</a> · <a href="#mock-45-ph%C3%BAt--notification-cho-saas">Mock 45 phút</a></p>
+<p><strong>Câu hỏi phỏng vấn.</strong> <a href="#10-ca-thi%E1%BA%BFt-k%E1%BA%BF-%C4%91%E1%BB%83-luy%E1%BB%87n">Mười ca luyện thiết kế</a> · <a href="#mock-45-ph%C3%BAt--notification-cho-saas">Mock 45 phút</a></p>
 <h2 id="1--yêu-cầu-quyết-định-thiết-kế">1 · Yêu cầu quyết định thiết kế</h2>
 <p>Khi thiết kế hệ thống notification, xác định yêu cầu trước khi chọn API, queue hay database. OTP cần đến trước khi mã hết hạn. Weekly digest có thể chờ lâu hơn. Email marketing phải kiểm tra consent và unsubscribe. Mỗi loại thông báo cần quy tắc gửi, retry và lưu dữ liệu riêng.</p>
 <p>Ghi lại luồng người dùng trong phạm vi thiết kế, tốc độ yêu cầu đến lúc bình thường và lúc cao điểm, lượng dữ liệu cần giữ, độ trễ chấp nhận được và cách xử lý lỗi. Khi tính cho hệ thống gửi thư, chốt trước mốc hoàn thành, chẳng hạn lúc nhà cung cấp xác nhận đã nhận yêu cầu gửi.</p>
@@ -103,6 +103,22 @@
 <p><strong>Tự kiểm.</strong> Trace cho thấy cache miss. API đọc từ replica và nhận revision 7. Đổi TTL của application cache có giúp lần GET đó thấy revision 8 không?</p>
 <details>
 <summary>Đối chiếu · Tín hiệu nào chỉ đúng tầng cần sửa?</summary><p>Lần GET đó đã đi tới database. Cần kiểm tra replica đã replay giao dịch chưa. Nếu cần thấy revision 8 ngay, dùng primary với snapshot mới hoặc chờ đúng replica bắt kịp, tùy thời hạn của request. TTL chi phối thời gian dùng lại bản trong cache.</p>
+</details><h3 id="cap--khi-hai-vùng-mất-liên-lạc">CAP · Khi hai vùng mất liên lạc</h3>
+<p>Vùng A giữ primary của thuê bao <code>org-42</code>. Vùng B có replica đang ở <strong>revision 7</strong>. A xác nhận đã lưu <strong>revision 8</strong>, nhưng đường mạng giữa hai vùng bị đứt trước khi B nhận bản mới. Cả hai máy vẫn chạy. Đây là một <strong>network partition</strong>, tức có những nhóm máy đang hoạt động nhưng không trao đổi được với nhau.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Hai cách phục vụ một lần đọc ở vùng B khi mất liên lạc với A
+    accDescr: A đã xác nhận revision 8. B chỉ có revision 7. Nếu endpoint cam kết đọc bản mới nhất, B báo tạm thời chưa đọc được. Nếu báo cáo chấp nhận dữ liệu cũ, B có thể trả revision 7 cùng mốc dữ liệu.
+    A["A xác nhận revision 8"] -.-&gt;|"Mất liên lạc trước khi B nhận bản mới"| B["B chỉ có revision 7"]
+    G["Client đọc qua B"] --&gt; B
+    B --&gt;|"Endpoint cần bản mới nhất"| W["Báo tạm thời chưa đọc được"]
+    B --&gt;|"Báo cáo cho phép dữ liệu cũ"| R["Trả revision 7 và ghi rõ mốc"]
+</code></pre>
+<p><strong>Consistency trong CAP</strong> là <em>linearizability</em>. Với thao tác đọc và ghi, nếu lần đọc bắt đầu sau khi một lần ghi đã hoàn tất, kết quả phải phản ánh lần ghi đó hoặc một lần ghi mới hơn. Quy tắc áp dụng cả khi người khác đọc ở vùng B.</p>
+<p><strong>Availability trong CAP</strong> yêu cầu mọi thao tác gửi tới node còn hoạt động cuối cùng đều hoàn tất với kết quả theo giao diện của thao tác. B không thể phân biệt A vẫn ở revision 7 với A đã xác nhận revision 8. Nếu B cứ trả 7, lần đọc có thể sai cam kết consistency. Nếu B từ chối hoặc chờ vô hạn, lần đọc mất availability. <a href="https://www.cs.cornell.edu/courses/cs6452/2012sp/papers/captheorem-sigact02.pdf">Gilbert &amp; Lynch · CAP theorem, mục 2–3</a></p>
+<p>Đưa lựa chọn về đúng yêu cầu sản phẩm. Endpoint kiểm quyền theo plan có thể tạm từ chối khi không xác minh được revision cần dùng. Báo cáo chấp nhận dữ liệu cũ có thể dùng bản ở B kèm mốc dữ liệu đã đồng bộ. Khi mạng nối lại, B có thể cập nhật lên revision mới theo cơ chế replication đã chọn. <a href="15-database.html#commit-xong-v%C3%AC-sao-replica-c%C3%B2n-tr%E1%BA%A3-b%E1%BA%A3n-c%C5%A9">Database · Replica nhận và áp dụng WAL</a></p>
+<p><strong>Tự kiểm.</strong> Admin ở A hạ gói và API báo thành công. Một thành viên khác kết nối qua B ngay sau đó để thực hiện thao tác chỉ gói cũ cho phép. B nên làm gì?</p>
+<details>
+<summary>Đối chiếu · Quyền truy cập cần dữ kiện nào?</summary><p>Nếu thao tác yêu cầu kiểm quyền theo gói hiện hành, B cần biết revision mới nhất đã được xác nhận. Nếu chưa thể kiểm tra qua nguồn có thẩm quyền, B tạm từ chối hoặc báo chưa xác minh được. Khi mạng phục hồi và B thấy revision 8, B kiểm lại quyền trước khi cho thực hiện.</p>
 </details><h2 id="3--queue-nhất-quán-và-quyền-sở-hữu-công-việc">3 · Queue, nhất quán và quyền sở hữu công việc</h2>
 <ul>
 <li><p><strong>Messaging.</strong> Hàng đợi tách thời điểm nhận việc khỏi thời điểm thực hiện. Khi mỗi đơn đã lưu phải phát sinh một sự kiện, ghi đơn và hàng outbox trong cùng giao dịch.</p>
@@ -286,8 +302,7 @@
 <p><strong>Giới hạn.</strong> Limiter kiểm tốc độ nhận việc. Với tác vụ chạy lâu, vẫn có thể có quá nhiều việc đang chạy đồng thời. Khi đó thêm giới hạn concurrency hoặc hàng đợi hữu hạn và định nghĩa cách báo quá tải. <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html">AWS · Token bucket rate and burst</a></p>
 <details>
 <summary>Tự kiểm · Tăng capacity từ 3 lên 6 nhưng giữ 2 token mỗi giây</summary><p>Nếu bucket đầy, ta nhận được burst ban đầu tới 6 yêu cầu. Sau khi dùng hết, ngân sách vẫn chỉ hồi với tốc độ 2 token mỗi giây. Tăng capacity đổi kích thước burst. Muốn đổi tốc độ lâu dài, chỉnh refill rate và kiểm throughput của hệ thống phía sau.</p>
-</details>
-</section><section class="lesson-panel" id="phong-van"><h3 id="rpo-và-rto--đo-hai-mốc-khi-phục-hồi">RPO và RTO · Đo hai mốc khi phục hồi</h3>
+</details><h3 id="rpo-và-rto--đo-hai-mốc-khi-phục-hồi">RPO và RTO · Đo hai mốc khi phục hồi</h3>
 <p>Lúc <strong>10:00</strong>, database lưu trạng thái báo cáo gặp sự cố và API ngừng phục vụ. Sản phẩm đặt <strong>RPO 5 phút</strong>, tức có thể chấp nhận mất tối đa 5 phút thay đổi trước sự cố. <strong>RTO 15 phút</strong> là thời gian gián đoạn tối đa mà sản phẩm chấp nhận. <a href="https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html">AWS Well-Architected · Recovery objectives</a></p>
 <p>Trong buổi diễn tập, nhóm dùng base backup lúc 09:45 và phát lại dãy WAL liên tục để khôi phục dữ liệu tới <strong>09:58</strong>. Database khởi động lúc 10:12. Đến <strong>10:18</strong>, nhóm mới kiểm tra xong thao tác đọc, ghi báo cáo và mở lại API. Buổi diễn tập tính mốc phục hồi ở lúc người dùng có thể làm lại các thao tác đó. <a href="https://www.postgresql.org/docs/18/continuous-archiving.html">PostgreSQL · Point-in-time recovery</a></p>
 <div class="table-scroll" tabindex="0"><table>
@@ -312,7 +327,8 @@
 <p><strong>Tự kiểm.</strong> Giả sử lần sau chỉ phục hồi được tới 09:45, nhưng API mở lại lúc 10:10. Kết quả so với hai mục tiêu đổi thế nào?</p>
 <details>
 <summary>Đối chiếu · Phục hồi nhanh hơn thì mất dữ liệu ít hơn không?</summary><p>Thời gian gián đoạn còn <strong>10 phút</strong>, đạt RTO 15 phút. Cửa sổ có thể mất dữ liệu tăng lên <strong>15 phút</strong>, vượt RPO 5 phút. Muốn cải thiện cả hai, đo riêng mốc WAL có thể phát lại và thời gian chuẩn bị, restore, kiểm tra rồi chuyển traffic.</p>
-</details><h2 id="10-ca-thiết-kế-để-luyện">10 ca thiết kế để luyện</h2>
+</details>
+</section><section class="lesson-panel" id="phong-van"><h2 id="10-ca-thiết-kế-để-luyện">10 ca thiết kế để luyện</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>

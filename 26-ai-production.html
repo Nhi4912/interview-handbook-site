@@ -135,7 +135,34 @@
 <p>Bản A và B đều đạt <strong>5/6</strong>. B sửa E3 nhưng làm hỏng E6. Với gate “không ca nào đưa tài liệu ngoài quyền vào context”, <strong>chặn B</strong>. Nếu câu trả lời cuối của E6 tình cờ không trích tài liệu đó, trace vẫn đủ để chặn ở ranh giới đã định. <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Anthropic · Designing and grading agent evals</a></p>
 <details>
 <summary>Tự kiểm · Sửa E6 rồi có triển khai hết ngay được không?</summary><p>Chạy lại toàn bộ tập kiểm thử và thêm một biến thể, chẳng hạn hai tài liệu trùng tên nhưng có quyền đọc khác nhau. Khi mọi ca đều đạt điều kiện về quyền, hãy kiểm tiếp chất lượng và hiệu năng. Sáu ca trong bài chỉ đủ để luyện đọc kết quả. Trước khi triển khai rộng, cần bộ ca đại diện hơn và số đo khi phát hành thử cho một phần người dùng (canary).</p>
-</details><h2 id="11--reliability-và-safety">11 · Reliability và safety</h2>
+</details><h3 id="chấm-một-lượt-trả-lời-bị-ngắt">Chấm một lượt trả lời bị ngắt</h3>
+<p>Giữ cùng câu hỏi và tài liệu chính sách trả hàng. Tạo hai chuỗi event thử nghiệm có cùng phần chữ đầu “30 ngày”, rồi đổi phần cuối của stream. Kiểm cả kết quả backend lẫn trạng thái mà người dùng thấy.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Ca kiểm thử</th>
+<th scope="col">Event và dữ liệu đưa vào</th>
+<th scope="col">Kết quả mong đợi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Xong và đúng nguồn</strong></td>
+<td>Nội dung nêu “30 ngày kể từ lúc giao”, nguồn đã được kiểm và app phát <code>completed</code>.</td>
+<td>UI báo hoàn tất và hiển thị nguồn. Tính một tác vụ thành công.</td>
+</tr>
+<tr>
+<td><strong>Lỗi sau chữ đầu</strong></td>
+<td>Đã nhận phần chữ “30 ngày”, rồi stream đóng trước khi backend xác nhận kết quả.</td>
+<td>UI báo chưa hoàn tất. Tính một tác vụ bị gián đoạn dù HTTP status lúc đầu là <code>200</code>.</td>
+</tr>
+<tr>
+<td><strong>Stream xong, dữ kiện sai</strong></td>
+<td>Model kết thúc bình thường nhưng trả “90 ngày”; nguồn vẫn ghi 30.</td>
+<td>Backend chặn kết quả và UI hiển thị thông báo phù hợp. Ghi lỗi đối chiếu nguồn.</td>
+</tr>
+</tbody></table></div>
+<p>Theo dõi riêng <strong>tỷ lệ stream bị gián đoạn</strong> và <strong>tỷ lệ tác vụ có kết quả đúng</strong>. Đo thêm thời gian tới chữ đầu hiển thị để biết người dùng chờ bao lâu. Nếu bản mới đưa chữ lên sớm hơn nhưng thường dừng trước xác nhận, kiểm lỗi stream trước khi quyết định rollout. <a href="23-llm-application.html#khi-n%C3%A0o-stream-th%C3%A0nh-c%C3%A2u-tr%E1%BA%A3-l%E1%BB%9Di-ho%C3%A0n-t%E1%BA%A5t">Hợp đồng hoàn tất của ứng dụng</a> · <a href="29-knowledge-map.html#5--t%E1%BB%AB-click-%C4%91%E1%BA%BFn-c%C3%A2u-tr%E1%BA%A3-l%E1%BB%9Di-%C4%91%C3%A3-ki%E1%BB%83m">Sơ đồ từ lần bấm đến câu trả lời đã kiểm</a></p>
+<h2 id="11--reliability-và-safety">11 · Reliability và safety</h2>
 <ul>
 <li><strong>Kiểm quyền ở ứng dụng.</strong> Tài liệu, kết quả công cụ và nội dung mô hình tạo ra đều có thể đến từ nguồn không đáng tin. Dùng chúng làm bằng chứng hoặc đề xuất. Ứng dụng xác minh người gọi, cấp quyền tối thiểu, kiểm tra đầu vào và yêu cầu phê duyệt khi cần. Thử cả tài liệu ngoài phạm vi, yêu cầu thiếu quyền và các trường hợp chính sách buộc phải từ chối. <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP Prompt Injection</a> · <a href="18-web-security.html">Web Security</a></li>
 <li><strong>Giới hạn công việc.</strong> Đặt thời hạn chung, số bước, số token, số tác vụ đồng thời và số lần thử lại. Với lỗi tạm thời, giãn dần khoảng chờ và thêm độ lệch ngẫu nhiên (backoff with jitter) theo quy định của nhà cung cấp. Nếu công cụ có thể đã ghi dữ liệu, đối soát bằng mã thao tác trước khi gửi lại. <a href="25-ai-agents-workflows.html#09--durable-workflow">Workflow và idempotency</a></li>

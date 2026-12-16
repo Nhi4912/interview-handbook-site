@@ -272,7 +272,43 @@ function Quantity({ itemName }) {
 </ul>
 <p>Nếu gõ bị chậm, xem riêng thời gian đợi callback, thời gian xử lý và thời gian đến khung hình. <strong>Lazy loading</strong> trì hoãn tải phần chưa cần. <strong>Virtualization</strong> giới hạn số hàng đang dựng trong danh sách dài. Chọn cách sửa theo phần tốn thời gian đã đo được. <a href="https://web.dev/articles/vitals">Core Web Vitals</a> · <a href="https://web.dev/articles/optimize-inp">Optimize INP</a></p>
 <p>Nếu React Profiler cho thấy phép tính lặp lại với cùng dependencies, <code>useMemo</code> có thể tái dùng kết quả. <code>useCallback</code> giữ tham chiếu hàm giữa các lần render khi dependencies giữ nguyên, hữu ích khi truyền hàm xuống component đã tối ưu theo props. Chỉ dùng để tối ưu sau khi đo. Logic của giao diện phải cho cùng kết quả khi phép tính chạy lại. <a href="https://react.dev/reference/react/useMemo">React · useMemo</a> · <a href="https://react.dev/reference/react/useCallback">React · useCallback</a></p>
-<h3 id="bảo-mật-ở-ranh-giới-browser-và-server">Bảo mật ở ranh giới browser và server</h3>
+<h4 id="tách-inp-khỏi-thời-gian-chờ-api">Tách INP khỏi thời gian chờ API</h4>
+<p>Người dùng bấm <strong>Hỏi chính sách</strong>. Giao diện đổi sang “Đang tìm nguồn” trước khi có nội dung. Giả sử browser performance trace cho thấy các mốc sau, tính từ lúc bấm.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Từ lần bấm đến khung hình phản hồi đầu tiên
+    accDescr: Từ 0 đến 70 ms browser chờ main thread. Từ 70 đến 76 ms callback chạy. Từ 76 đến 96 ms browser chuẩn bị và vẽ khung hình đang chờ. Nội dung mạng có thể tới sau.
+    A["0 ms · Người dùng bấm"] --&gt;|"70 ms · Input delay"| B["70 ms · Callback bắt đầu"]
+    B --&gt;|"6 ms · Processing duration"| C["76 ms · Callback kết thúc"]
+    C --&gt;|"20 ms · Presentation delay"| D["96 ms · Loading xuất hiện"]
+</code></pre>
+<p>Lần tương tác trong ví dụ mất khoảng <strong>96 ms</strong> tới khung hình phản hồi kế tiếp. <strong>INP</strong> tổng hợp các tương tác đủ điều kiện trong một lượt xem trang và phản ánh nhóm chậm nhất. Khoảng chờ kết quả API có thể tiếp tục sau khi browser đã vẽ loading. Hãy ghi thêm mốc client nhận event nội dung đầu và mốc chữ xuất hiện để đo trải nghiệm của luồng trả lời. <a href="https://www.w3.org/TR/event-timing/">W3C · Event Timing</a> · <a href="https://web.dev/articles/optimize-inp">Chrome · Phân tích INP</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Khoảng chiếm nhiều thời gian</th>
+<th scope="col">Bắt đầu kiểm ở đâu?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Input delay</strong> trước callback</td>
+<td>Tìm long task chạy lúc người dùng bấm. Trong trace ví dụ, khoảng 70 ms đáng xem trước.</td>
+</tr>
+<tr>
+<td><strong>Processing</strong> trong callback</td>
+<td>Xem hàm xử lý có lọc dữ liệu lớn, chạy nhiều phép tính đồng bộ hoặc kích hoạt cập nhật tốn chi phí không.</td>
+</tr>
+<tr>
+<td><strong>Presentation delay</strong> trước paint</td>
+<td>Xem style, layout và paint trong Performance trace. Dùng React Profiler nếu nghi phần render hoặc commit của React.</td>
+</tr>
+<tr>
+<td><strong>Loading đã hiện, nội dung vẫn đến muộn</strong></td>
+<td>So mốc API gửi event, client nhận event và browser hiển thị chữ. <a href="14-networking.html#sse--v%C3%AC-sao-c%C3%B3-200-m%C3%A0-event-ch%C6%B0a-t%E1%BB%9Bi">Theo event qua mạng</a></td>
+</tr>
+</tbody></table></div>
+<details>
+<summary>Tự kiểm · Callback nhanh nhưng browser vẽ chậm</summary><p>Giả sử callback bắt đầu ở 5 ms, kết thúc ở 15 ms và loading xuất hiện lúc 190 ms. Khoảng cần xem trước là presentation delay, khoảng 175 ms. Kiểm những gì xảy ra giữa lúc callback kết thúc và khung hình được vẽ trước khi sửa handler hay API.</p>
+</details><h3 id="bảo-mật-ở-ranh-giới-browser-và-server">Bảo mật ở ranh giới browser và server</h3>
 <p><strong>Origin</strong> gồm giao thức, tên máy và cổng. <strong>CORS</strong> quy định khi nào trình duyệt cho JavaScript đọc phản hồi từ origin khác. Server vẫn phải kiểm quyền cho yêu cầu. <strong>CSP</strong> giới hạn tài nguyên trang được phép tải hoặc chạy, giúp giảm rủi ro XSS. <a href="14-networking.html#http-cache--freshness-v%C3%A0-x%C3%A1c-nh%E1%BA%ADn-l%E1%BA%A1i">HTTP cache và xác nhận lại</a> · <a href="14-networking.html#5--proxy-load-balancing-cdn-v%C3%A0-cors">CORS</a> · <a href="18-web-security.html">Session, XSS và CSRF</a></p>
 <h3 id="accessibility">Accessibility</h3>
 <p>Dùng các phần tử HTML đúng chức năng, như <code>button</code> cho thao tác và <code>label</code> cho trường nhập. Kiểm tra người dùng có thể di chuyển bằng Tab, kích hoạt nút từ bàn phím và biết mình đang ở đâu sau khi trang thay đổi. Với widget tùy chỉnh, kiểm thêm vai trò và cách điều khiển theo mẫu ARIA. <a href="https://www.w3.org/WAI/ARIA/apg/">W3C · ARIA Authoring Practices</a></p>

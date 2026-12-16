@@ -16,23 +16,34 @@
 <p><strong>Ôn chứng chỉ.</strong> <a href="claude-certification.html">Claude Certified Architect – Foundations</a> có mục lục riêng theo 5 domain của kỳ thi.</p>
 <p><a id="cơ-chế-theo-câu-hỏi"></a></p>
 <h2 id="mục-lục-môn">Mục lục môn</h2>
+<h3 id="bài-14--giao-tiếp-với-model">Bài 1–4 · Giao tiếp với model</h3>
 <ol>
 <li><a href="../23-llm-application.html#01--llm-inference">LLM inference</a> · Model tạo câu trả lời như thế nào.</li>
 <li><a href="../23-llm-application.html#02--structured-outputs">Structured outputs</a> · Kiểm tra cú pháp JSON, cấu trúc dữ liệu theo schema và bằng chứng cho từng nhận định.</li>
 <li><a href="../23-llm-application.html#03--tool-calling-v%C3%A0-mcp">Tool calling</a> · Mô hình đề xuất thao tác. Ứng dụng kiểm tra đối số và quyền trước khi gọi công cụ.</li>
-<li><a href="../23-llm-application.html#04--streaming-v%C3%A0-cancellation">Streaming</a> · Nhận kết quả dần và dừng khi cần.</li>
+<li><a href="../23-llm-application.html#04--streaming-v%C3%A0-cancellation">Streaming</a> · Nhận kết quả dần, dừng khi cần và <a href="../23-llm-application.html#khi-n%C3%A0o-stream-th%C3%A0nh-c%C3%A2u-tr%E1%BA%A3-l%E1%BB%9Di-ho%C3%A0n-t%E1%BA%A5t">kiểm stream đã hoàn tất chưa</a>.</li>
+</ol>
+<h3 id="bài-57--rag-và-bằng-chứng">Bài 5–7 · RAG và bằng chứng</h3>
+<ol start="5">
 <li><a href="../24-rag-retrieval-grounding.html#05--ingestion">Ingestion</a> · Chuẩn bị tài liệu vào kho tìm kiếm.</li>
 <li><a href="../24-rag-retrieval-grounding.html#06--retrieval">Retrieval</a> · Tìm đoạn phù hợp và gộp thứ hạng từ hai cách tìm.</li>
 <li><a href="../24-rag-retrieval-grounding.html#07--grounded-generation">Grounding</a> · Trả lời dựa trên nguồn và xử lý khi nguồn chưa đủ.</li>
+</ol>
+<h3 id="bài-89--agent-và-workflow">Bài 8–9 · Agent và workflow</h3>
+<ol start="8">
 <li><a href="../25-ai-agents-workflows.html#08--agent-loop">Agent loop</a> · Thực hiện từng bước, giữ trạng thái và biết khi nào dừng.</li>
 <li><a href="../25-ai-agents-workflows.html#09--durable-workflow">Workflow</a> · Phê duyệt, phục hồi và tránh lặp tác động.</li>
-<li><a href="../26-ai-production.html#10--evaluation">Evaluation</a> · Kiểm tra bản mới sửa được lỗi nào và có làm hỏng trường hợp từng xử lý đúng hay không.</li>
+</ol>
+<h3 id="bài-1012--kiểm-thử-và-vận-hành">Bài 10–12 · Kiểm thử và vận hành</h3>
+<ol start="10">
+<li><a href="../26-ai-production.html#10--evaluation">Evaluation</a> · Chấm theo từng loại lỗi. <a href="../26-ai-production.html#ch%E1%BA%A5m-m%E1%BB%99t-l%C6%B0%E1%BB%A3t-tr%E1%BA%A3-l%E1%BB%9Di-b%E1%BB%8B-ng%E1%BA%AFt">Kiểm ca mất kết nối sau khi đã hiện chữ</a>.</li>
 <li><a href="../26-ai-production.html#11--reliability-v%C3%A0-safety">Reliability và safety</a> · Giới hạn quyền và xử lý lỗi.</li>
 <li><a href="../26-ai-production.html#12--observability-v%C3%A0-cost">Observability và chi phí</a> · Theo dõi độ trễ, lỗi và chi phí cho mỗi tác vụ hoàn thành đúng yêu cầu.</li>
 </ol>
 <h2 id="thực-hành-và-đọc-sâu">Thực hành và đọc sâu</h2>
 <ul>
 <li>Sau bài Retrieval, dùng <a href="../22-applied-ai-start.html">tình huống trợ lý trả lời chính sách</a> để lần theo lỗi rồi chạy <a href="../27-ai-retrieval-lab.py" download="">lab tìm tài liệu</a>.</li>
+<li>Sau bài Streaming, xem <a href="../29-knowledge-map.html#5--t%E1%BB%AB-click-%C4%91%E1%BA%BFn-c%C3%A2u-tr%E1%BA%A3-l%E1%BB%9Di-%C4%91%C3%A3-ki%E1%BB%83m">sơ đồ từ click đến câu trả lời đã kiểm</a> để phân biệt lỗi đường truyền với lỗi kiểm kết quả.</li>
 <li>Sau bài LLM inference, xem <a href="../31-llm-kv-cache-context.html">KV cache</a> để tính bộ nhớ mà một lượt sinh dùng.</li>
 <li>Sau bài Workflow, đọc <a href="../44-agent-control-plane.html">cách khôi phục khi worker dừng</a> để phân biệt quyền xử lý với kết quả ở hệ thống đích.</li>
 <li>Học tiếp <a href="../51-agentic-architecture.html#m%E1%BB%A5c-l%E1%BB%A5c">Agentic Architecture &amp; Orchestration</a> để hiểu coordinator, subagents, hooks và session. Chương trình bày song ngữ, có sơ đồ và <a href="../51-agentic-architecture.html#flashcards">21 flashcards</a>.</li>

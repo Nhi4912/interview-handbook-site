@@ -134,6 +134,7 @@
     C --&gt;|"lock dependencies"| D["6 · Deadlocks"]
 </code></pre>
 <p>Hai process có address space riêng. Chương 4 giải thích cách chúng trao đổi dữ liệu qua pipe hoặc shared memory, và bên đọc phải chờ khi nào. <a href="../os/04-ipc.html">Theo dõi một pipe đến EOF</a></p>
+<p>Khi chẩn đoán độ trễ, ghi rõ hàng đợi nào đang giữ công việc. Trên server, thread có thể đã runnable nhưng còn chờ scheduler cấp CPU. Trên browser, callback có thể còn đợi main thread chạy xong task trước. Hai lượt chờ cần số đo ở hai nơi. <a href="../08-system-connections.html#b%C3%A0i-ch%E1%BA%A9n-%C4%91o%C3%A1n-v%E1%BB%9Bi-d%E1%BB%AF-ki%E1%BB%87n">Server · Đọc run queue và quota</a> · <a href="../35-frontend-advanced.html#t%C3%A1ch-inp-kh%E1%BB%8Fi-th%E1%BB%9Di-gian-ch%E1%BB%9D-api">Browser · Đọc input delay</a></p>
 <pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
     A["7 · Memory Management"] --&gt;|"resolve an access"| B["8 · Virtual Memory"]
     B --&gt;|"file-backed pages"| C["9 · File Systems"]

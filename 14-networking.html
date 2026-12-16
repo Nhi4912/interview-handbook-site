@@ -27,7 +27,7 @@
 <li><a href="#1--network-basics">Network basics</a> · IP và MAC giúp đi đến đích qua từng chặng như thế nào?</li>
 <li><a href="#2--transport">Transport</a> · Port đưa dữ liệu vào ứng dụng nào? TCP, UDP và QUIC khác nhau ở đâu? <a href="#rtt-bandwidth-v%C3%A0-throughput-%C4%91o-g%C3%AC">RTT, bandwidth và throughput</a>.</li>
 <li><a href="#3--dns-tls-v%C3%A0-http">DNS, TLS và HTTP</a> · Browser tìm server, xác thực kết nối và đọc đơn 42 như thế nào? <a href="#http11-http2-v%C3%A0-http3--nhi%E1%BB%81u-request-chia-s%E1%BA%BB-k%E1%BA%BFt-n%E1%BB%91i-th%E1%BA%BF-n%C3%A0o">Khi nào một response phải chờ response khác?</a> <a href="#http2--stream-c%C3%B2n-ch%E1%BB%97-k%E1%BA%BFt-n%E1%BB%91i-c%C3%B2n-ch%E1%BB%97-kh%C3%B4ng">Hai cửa sổ điều tiết dữ liệu của HTTP/2</a> <a href="#http-cache--freshness-v%C3%A0-x%C3%A1c-nh%E1%BA%ADn-l%E1%BA%A1i">Khi nào browser dùng lại response đã lưu?</a></li>
-<li><a href="#4--web-communication">Web communication</a> · Lấy dữ liệu một lần hay tiếp tục nhận cập nhật? <a href="#sse--n%E1%BB%91i-l%E1%BA%A1i-t%E1%BB%AB-event-n%C3%A0o">Nối lại SSE sau khi mất kết nối</a></li>
+<li><a href="#4--web-communication">Web communication</a> · Lấy dữ liệu một lần hay tiếp tục nhận cập nhật? <a href="#sse--v%C3%AC-sao-c%C3%B3-200-m%C3%A0-event-ch%C6%B0a-t%E1%BB%9Bi">Theo một event qua proxy</a> · <a href="#sse--n%E1%BB%91i-l%E1%BA%A1i-t%E1%BB%AB-event-n%C3%A0o">Nối lại sau khi mất kết nối</a></li>
 <li><a href="#5--proxy-load-balancing-cdn-v%C3%A0-cors">Hạ tầng mạng</a> · CDN, proxy và load balancer làm gì? CORS được kiểm tra ở đâu?</li>
 </ol>
 <p><a href="#%C4%91%E1%BB%8Dc-c%C3%A1c-m%E1%BB%91c-c%E1%BB%A7a-m%E1%BB%99t-https-request">Bài thực hành đo DNS, TLS và TTFB</a></p>
@@ -207,6 +207,8 @@
 <h3 id="dns--tên-server-và-địa-chỉ-ip">DNS · Tên server và địa chỉ IP</h3>
 <p>Trong <code>https://orders.example.com/orders/42</code>, <code>https</code> là <strong>scheme</strong>, <code>orders.example.com</code> là <strong>hostname</strong> và <code>/orders/42</code> là <strong>path</strong>. Scheme cho browser biết cách kết nối. Hostname cho biết tên server cần liên hệ. Path cho server biết tài nguyên cần xử lý. Nếu URL không ghi port, HTTPS mặc định dùng 443.</p>
 <p><strong>DNS</strong> là hệ thống tra thông tin theo tên. Browser cần địa chỉ cho hostname, nên dùng kết quả đã cache hoặc nhờ <strong>DNS resolver</strong> tra record. Record <strong>A</strong> trả địa chỉ IPv4. Record <strong>AAAA</strong> trả địa chỉ IPv6. Nếu chưa có kết quả phù hợp, resolver tìm tới DNS server có thẩm quyền trả lời cho tên đó (<strong>authoritative DNS server</strong>). DNS tra hostname. Path <code>/orders/42</code> sẽ được gửi sau trong HTTP request. <a href="https://www.rfc-editor.org/rfc/rfc1034.html">RFC 1034 · DNS concepts</a> · <a href="https://www.rfc-editor.org/rfc/rfc3596.html">RFC 3596 · AAAA</a></p>
+<p><strong>Khi đổi địa chỉ máy chủ.</strong> Một record có <strong>TTL</strong>, thời gian cache được phép giữ bản ghi. Giả sử resolver vừa nhận A record có TTL 300 giây. Một phút sau, bạn đổi A record trên authoritative server. Resolver còn có thể trả địa chỉ cũ khoảng bốn phút theo TTL ban đầu, nếu nó vẫn giữ bản ghi đó và không làm mới sớm. Hạ TTL sau khi đổi chỉ có tác dụng khi resolver nhận bản ghi mới. Nếu hostname là alias <code>CNAME</code>, theo cả tên đích và địa chỉ đang được cache của tên đó. <a href="https://www.rfc-editor.org/rfc/rfc1034.html#section-3.6">RFC 1034 · TTL và aliases</a></p>
+<p>Trước khi tìm lỗi ở TLS hoặc API, kiểm tra hostname đang phân giải ra IP nào ở phía gặp lỗi. Nếu IP đúng mà browser vẫn báo certificate, xem <a href="#tls--k%E1%BA%BFt-n%E1%BB%91i-%C4%91%C3%BAng-server-v%C3%A0-b%E1%BA%A3o-v%E1%BB%87-d%E1%BB%AF-li%E1%BB%87u">bước xác thực hostname</a>.</p>
 <h3 id="tls--kết-nối-đúng-server-và-bảo-vệ-dữ-liệu">TLS · Kết nối đúng server và bảo vệ dữ liệu</h3>
 <p>Sau khi có IP, browser mở hoặc dùng lại một kết nối phù hợp. <strong>TLS</strong> giúp browser xác thực server và bảo vệ dữ liệu khỏi bị đọc hoặc sửa giữa hai đầu của TLS. Trong một handshake mới điển hình, browser xác minh certificate hợp lệ và khớp với hostname <code>orders.example.com</code>. Hai bên thiết lập khóa dùng cho kết nối.</p>
 <p>HTTP/1.1 và HTTP/2 qua HTTPS dùng TLS trên TCP. HTTP/3 dùng QUIC, nơi TLS 1.3 tham gia vào quá trình thiết lập kết nối. <a href="https://www.rfc-editor.org/rfc/rfc8446.html">RFC 8446 · TLS 1.3</a> · <a href="https://www.rfc-editor.org/rfc/rfc9001.html#section-3">RFC 9001 · QUIC và TLS</a> · <a href="https://www.rfc-editor.org/rfc/rfc9114.html#section-3.2">RFC 9114 · HTTP/3</a></p>
@@ -379,7 +381,40 @@ Accept: application/json
     D --&gt; E["Event · delivered"]
 </code></pre>
 <p><strong>gRPC</strong> thường dùng giữa các service. Client gọi một method từ interface đã định nghĩa trước, ví dụ <code>GetOrder</code>. Mỗi method có kiểu request và response. Giao diện có thể dùng cho một lần gọi hoặc streaming. Khi triển khai, kiểm tra deadline, phiên bản interface và hỗ trợ HTTP/2 trên đường kết nối. <a href="https://grpc.io/docs/what-is-grpc/core-concepts/">gRPC · Core concepts</a></p>
-<h3 id="sse--nối-lại-từ-event-nào">SSE · Nối lại từ event nào?</h3>
+<h3 id="sse--vì-sao-có-200-mà-event-chưa-tới">SSE · Vì sao có 200 mà event chưa tới?</h3>
+<p>Trợ lý chính sách trả lời bằng nhiều event. Browser có thể nhận status <code>200</code> và headers ngay khi stream mở. Trong body, SSE dùng dòng trống để kết thúc một event. Hai lần đọc từ mạng có thể chia đôi một event, hoặc một lần đọc có thể chứa nhiều event. Nếu nhận từng phần qua <code>fetch</code>, client cần giữ phần chưa đủ khung cho lần đọc kế tiếp. <code>EventSource</code> tự xử lý định dạng SSE. <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#parsing-an-event-stream">HTML Standard · Cách phân tích event stream</a></p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Một SSE event từ origin đến ứng dụng
+    accDescr: Origin gửi header và có thể phát event ở những thời điểm khác nhau. Proxy có thể giữ body trước khi chuyển. Client ghép dữ liệu và chỉ chuyển event cho ứng dụng khi có dòng trống kết thúc.
+    O["Origin ghi event có dòng trống cuối"] --&gt;|"Trên chặng origin đến proxy"| P["Proxy chuyển tiếp hoặc giữ body"]
+    P --&gt;|"Byte tới client"| C["Client nhận và ghép dữ liệu"]
+    C --&gt;|"Đã có dòng trống kết thúc"| E["Ứng dụng nhận event"]
+</code></pre>
+<p>So hai lượt thử với cùng đầu vào và cấu hình ứng dụng. Các số dưới đây là dữ liệu minh họa, tính từ lúc bắt đầu mỗi lượt.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Mốc</th>
+<th align="right" scope="col">Đi trực tiếp đến origin</th>
+<th align="right" scope="col">Đi qua reverse proxy</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Client nhận status và headers</td>
+<td align="right">140 ms</td>
+<td align="right">140 ms</td>
+</tr>
+<tr>
+<td>Client nhận event nội dung đầu</td>
+<td align="right">240 ms</td>
+<td align="right">740 ms</td>
+</tr>
+</tbody></table></div>
+<p>Điểm cần kiểm là khoảng sau headers. So timestamp ghi và flush event ở origin với mốc client nhận body. Nếu origin phát sớm trong cả hai lượt nhưng đường qua proxy trả dồn nhiều event, thử lại qua cùng proxy với cấu hình buffering phù hợp cho route streaming. Dữ kiện này giúp khoanh vùng chứ vẫn cần kiểm chặng mạng và các proxy khác nếu có. <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_buffering">NGINX · Response buffering</a></p>
+<p><strong>Buffering</strong> làm các phần body đến dồn. <strong>Idle read timeout</strong> có thể đóng kết nối nếu trong một khoảng không đọc được byte nào từ upstream. Ví dụ, <code>proxy_read_timeout</code> của NGINX tính giữa hai lần đọc từ upstream. Một dòng comment SSE có thể làm heartbeat trên chặng nhận được byte đó. Đo cả hai phía proxy để biết heartbeat có được chuyển tiếp hay đang bị giữ. <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_read_timeout">NGINX · Proxy read timeout</a> · <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#authoring-notes">HTML Standard · SSE authoring notes</a></p>
+<details>
+<summary>Tự kiểm · Body tới sớm nhưng ứng dụng chưa nhận event</summary><p>Nếu byte đã tới client mà chưa có dòng trống kết thúc, xem lại cách server đóng khung event. Nếu khung đã đủ nhưng chữ chưa hiện, tách lúc handler nhận event khỏi lúc browser vẽ. Khi chữ đã hiện mà thiếu mốc kết thúc, kiểm trạng thái ứng dụng trước khi báo hoàn tất. <a href="35-frontend-advanced.html#t%C3%A1ch-inp-kh%E1%BB%8Fi-th%E1%BB%9Di-gian-ch%E1%BB%9D-api">Frontend · Timeline của một lần bấm</a> · <a href="23-llm-application.html#khi-n%C3%A0o-stream-th%C3%A0nh-c%C3%A2u-tr%E1%BA%A3-l%E1%BB%9Di-ho%C3%A0n-t%E1%BA%A5t">Applied AI · Stream hoàn tất khi nào?</a></p>
+</details><h3 id="sse--nối-lại-từ-event-nào">SSE · Nối lại từ event nào?</h3>
 <p>Browser theo dõi đơn 42 bằng <code>EventSource</code>. Event cuối browser nhận có trường <code>id: 41</code>. Kết nối đứt khi server được thay phiên bản. Trong lúc đó, lịch sử của đơn có thêm event 42 và 43. Khi chính <code>EventSource</code> ấy tự nối lại, browser gửi <code>Last-Event-ID: 41</code>. Server dùng mã này để tìm phần cần gửi tiếp. <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#the-last-event-id-header">HTML Standard · Last-Event-ID</a></p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>

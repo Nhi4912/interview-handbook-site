@@ -81,7 +81,37 @@
 <p><strong>Streaming</strong> gửi kết quả từng phần để người dùng thấy nội dung sớm. Đo riêng thời gian đến token đầu tiên (<strong>TTFT</strong>), thời gian đến phần đầu hiển thị trên màn hình và tổng thời gian hoàn tất. Muốn tìm nguyên nhân chậm, đo thời gian xếp hàng, prefill, khoảng cách giữa các token, thời gian hiển thị và thời gian gọi công cụ.</p>
 <p>Khi người dùng đóng kết nối, ứng dụng truyền yêu cầu hủy qua các thành phần có hỗ trợ, giải phóng tài nguyên và ghi trạng thái thực tế. Thao tác mà cơ sở dữ liệu hoặc dịch vụ phía sau đã xác nhận ghi vẫn có hiệu lực.</p>
 <p>Một đối tượng JSON hoặc các đối số của công cụ có thể đến trong nhiều phần. Ứng dụng ghép các phần theo quy ước của giao thức rồi mới kiểm tra và chạy lệnh khi đủ dữ liệu và quyền. SSE phù hợp với luồng một chiều. Để tiếp tục từ chỗ bị ngắt, cần biết API đánh mã sự kiện ra sao, giữ chúng bao lâu và hỗ trợ phát lại từ đâu. <a href="14-networking.html#4--web-communication">Networking và SSE</a></p>
-<p><strong>Điểm dừng:</strong> đóng tài liệu và nói một ví dụ trong đó output đủ schema nhưng vẫn sai. Buổi sau học <a href="24-rag-retrieval-grounding.html">RAG</a>.</p>
+<h3 id="khi-nào-stream-thành-câu-trả-lời-hoàn-tất">Khi nào stream thành câu trả lời hoàn tất?</h3>
+<p>Trợ lý trả hàng đang trả lời “30 ngày kể từ lúc giao”. Đầu tiên API mở stream. Sau đó app nhận được chữ “30 ngày”. Lúc này app còn phải biết model đã dừng vì lý do gì, câu trả lời có đủ nội dung và nguồn xác nhận hay chưa. <a href="https://platform.claude.com/docs/en/build-with-claude/streaming">Claude API · Các sự kiện streaming</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">App nhận được gì?</th>
+<th scope="col">App có thể kết luận gì?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Headers <code>200</code> và một phần nội dung</td>
+<td>Stream đã bắt đầu. Nếu chính sách sản phẩm cho phép hiển thị sớm, đánh dấu nội dung đang sinh.</td>
+</tr>
+<tr>
+<td>Phần dữ liệu cuối, tín hiệu kết thúc đúng giao thức và lý do dừng hợp lệ cho tác vụ</td>
+<td>Có thể chuyển sang bước kiểm đầu ra. Với câu hỏi trả hàng, kiểm đủ mốc “kể từ lúc giao” và nguồn hỗ trợ con số 30.</td>
+</tr>
+<tr>
+<td>Lỗi giữa stream, hoặc kết nối đóng trước tín hiệu kết thúc mà hợp đồng yêu cầu</td>
+<td>Đánh dấu gián đoạn. Có thể giữ phần xem trước kèm trạng thái chưa hoàn tất, tùy giao diện.</td>
+</tr>
+<tr>
+<td>Model kết thúc vì hết giới hạn token, yêu cầu gọi tool hoặc từ chối</td>
+<td>Chọn nhánh tương ứng. Thiếu token cần xử lý đầu ra bị cắt. Tool call chuyển sang bước kiểm quyền và thực thi. Refusal dùng thông báo phù hợp.</td>
+</tr>
+</tbody></table></div>
+<p>Với Claude Messages API, <code>message_delta</code> cung cấp <code>stop_reason</code> và <code>message_stop</code> báo cuối lượt. Một lượt kết thúc vì <code>max_tokens</code> vẫn có thể thiếu dữ liệu để dùng. Khi stream báo lỗi, SDK có thể trả lỗi lúc đọc thay vì để app nhận event lỗi thô. Dùng quy ước của API đang tích hợp; nếu backend đặt giao thức riêng cho browser, hãy định nghĩa rõ event nào xác nhận app đã kiểm kết quả. <a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">Claude API · Stop reasons</a> · <a href="#khi-n%C3%A0o-%E1%BB%A9ng-d%E1%BB%A5ng-c%C3%B3-th%E1%BB%83-d%C3%B9ng-m%E1%BB%99t-k%E1%BA%BFt-qu%E1%BA%A3-json">Kiểm schema và nguồn</a></p>
+<p>Ở ví dụ này, giả sử giao thức <strong>giữa app và browser</strong> có ba event là <code>text</code>, <code>completed</code> và <code>failed</code>. Backend chỉ gửi <code>completed</code> sau khi đã kiểm lý do dừng và đối chiếu nguồn. Browser dùng event đó để chuyển sang trạng thái hoàn tất. Nếu ngắt giữa chừng và chưa có mốc kết thúc, UI hiển thị chưa hoàn tất. Nếu luồng từng gọi tool có tác động, app tra trạng thái theo operation ID trước khi gửi lại. <a href="25-ai-agents-workflows.html#09--durable-workflow">Durable workflow</a></p>
+<details>
+<summary>Tự kiểm · Đã thấy 30 ngày nhưng stream đứt trước nguồn</summary><p>Đánh dấu lần trả lời chưa hoàn tất vì chưa nhận được tín hiệu xác nhận theo hợp đồng của app. Tạo một ca eval cho lỗi xảy ra sau event nội dung đầu và kiểm xem UI có giữ trạng thái này hay báo thành công sớm. <a href="26-ai-production.html#ch%E1%BA%A5m-m%E1%BB%99t-l%C6%B0%E1%BB%A3t-tr%E1%BA%A3-l%E1%BB%9Di-b%E1%BB%8B-ng%E1%BA%AFt">Chấm một lượt trả lời bị ngắt</a></p>
+</details><p><strong>Điểm dừng:</strong> đóng tài liệu và nói một ví dụ trong đó output đủ schema nhưng vẫn sai. Buổi sau học <a href="24-rag-retrieval-grounding.html">RAG</a>.</p>
 </section><section class="lesson-panel" id="phong-van"><h2>Câu hỏi phỏng vấn</h2><details>
 <summary>Đáp án phỏng vấn · How does safe tool calling work?</summary><blockquote lang="en">
 The model proposes a call. The application validates its arguments, enforces the caller’s permissions, and executes bounded tools. For operations with side effects, I store a stable operation ID and confirm durable state before retrying. Streaming can display partial text while actions wait for a complete, authorized command.

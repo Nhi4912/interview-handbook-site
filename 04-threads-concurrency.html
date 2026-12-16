@@ -13,7 +13,7 @@
 <p class="chapter-context"><a href="tracks/operating-systems.html">Hệ điều hành</a></p><p><a id="04--threads--concurrency"></a></p>
 <p><a id="04--luồng-và-đồng-thời-threads--concurrency"></a></p>
 <p><a id="chương-4--luồng-và-đồng-thời"></a></p>
-<h1 id="chương-5--synchronization">Chương 5 · Synchronization</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet"><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--shared-state-and-races">Phần 1 · Shared state and races</a><ul><li><a href="#mục-11--reconstruct-a-lost-update">Mục 1.1 · Reconstruct a lost update</a></li></ul></li><li><a href="#phần-2--synchronization-primitives">Phần 2 · Synchronization primitives</a><ul><li><a href="#mục-21--mutexes-atomics-and-visibility">Mục 2.1 · Mutexes, atomics and visibility</a></li></ul></li><li><a href="#phần-3--contention-and-correctness-under-load">Phần 3 · Contention and correctness under load</a><ul><li><a href="#mục-31--measure-lock-hold-time-and-wait-time">Mục 3.1 · Measure lock hold time and wait time</a></li><li><a href="#mục-32--worked-example--one-load-per-cache-key">Mục 3.2 · Worked example · One load per cache key</a></li><li><a href="#mục-33--worked-example--protect-two-fields-together">Mục 3.3 · Worked example · Protect two fields together</a></li></ul></li><li><a href="#ôn-tập-chương-5">Ôn tập chương 5</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li></ul></li></ul></details></nav>
+<h1 id="chương-5--synchronization">Chương 5 · Synchronization</h1><div class="lesson-tabs" role="tablist" aria-label="Nội dung bài học" hidden><button type="button" role="tab" id="tab-ly-thuyet" aria-controls="ly-thuyet">Lý thuyết</button><button type="button" role="tab" id="tab-phong-van" aria-controls="phong-van">Câu hỏi phỏng vấn</button></div><section class="lesson-panel" id="ly-thuyet"><nav class="book-outline" aria-label="Mục lục chương"><details><summary>Mục lục chương</summary><ul><li><a href="#phần-1--shared-state-and-races">Phần 1 · Shared state and races</a><ul><li><a href="#mục-11--reconstruct-a-lost-update">Mục 1.1 · Reconstruct a lost update</a></li></ul></li><li><a href="#phần-2--synchronization-primitives">Phần 2 · Synchronization primitives</a><ul><li><a href="#mục-21--mutexes-atomics-and-visibility">Mục 2.1 · Mutexes, atomics and visibility</a></li><li><a href="#mục-22--condition-variable--thức-dậy-rồi-kiểm-gì">Mục 2.2 · Condition variable · Thức dậy rồi kiểm gì?</a></li></ul></li><li><a href="#phần-3--contention-and-correctness-under-load">Phần 3 · Contention and correctness under load</a><ul><li><a href="#mục-31--measure-lock-hold-time-and-wait-time">Mục 3.1 · Measure lock hold time and wait time</a></li><li><a href="#mục-32--worked-example--one-load-per-cache-key">Mục 3.2 · Worked example · One load per cache key</a></li><li><a href="#mục-33--worked-example--protect-two-fields-together">Mục 3.3 · Worked example · Protect two fields together</a></li></ul></li><li><a href="#ôn-tập-chương-5">Ôn tập chương 5</a><ul><li><a href="#tóm-tắt-và-thực-hành">Tóm tắt và thực hành</a></li></ul></li></ul></details></nav>
 <p lang="en">Two threads each add one to a counter and the result increases once. Reconstruct the interleaving before choosing a lock, an atomic operation or a coordination primitive.</p><p><a id="trong-chương-này"></a></p>
 <p>Counter có giá trị 10. Thread A đọc 10 và tính ra 11. Trước khi A ghi, thread B cũng đọc 10 và tính ra 11. Cả hai ghi 11, nên một lần tăng bị mất. Để tránh <strong>lost update</strong>, bảo vệ cả chuỗi đọc, tính, ghi hoặc dùng một atomic increment phù hợp.</p>
 <p><a id="phần-1--dữ-liệu-dùng-chung"></a></p>
@@ -87,6 +87,34 @@ T2:        read stock=1 ── check &gt;=1 ───────── write st
 <p>Khi A sửa state rồi nhả mutex, B lấy đúng mutex đó sau A thì có thể đọc state đã cập nhật theo quy tắc của memory model. C++ <code>memory_order_relaxed</code> có thể đủ cho counter độc lập nếu chỉ cần atomicity. Nếu A dùng flag để báo một payload đã sẵn sàng, A có thể dùng store-release và B dùng load-acquire đọc đúng giá trị flag đó. Protocol còn phải giữ payload ổn định trong lúc B đọc. <a href="https://eel.is/c%2B%2Bdraft/thread.mutex.requirements.mutex">C++ draft · Mutex requirements</a></p>
 <p><strong>Shared cache</strong>. Một LRU cache cập nhật hash map và linked list trong cùng logical operation. Một lock bảo vệ cả hai đơn giản và cho invariant rõ. Sharding giảm tranh chấp nhưng làm LRU mang tính cục bộ và cần phân bổ capacity. Giữ lock khi tải dữ liệu từ mạng khuếch đại thời gian chờ. Có thể dùng per-key in-flight deduplication và chỉ giữ lock khi publish kết quả. Cần định nghĩa hành vi khi tải lỗi hay bị hủy.</p>
 <p><strong>Bounded pool</strong>. Xác định queue limit, cách từ chối hoặc chậm lại, và thread nào thực sự làm I/O. Input vượt service rate lâu thì queue tăng. Thêm threads giúp khi nhiều worker chờ và dependency còn capacity. Nếu CPU hoặc lock đã bão hòa, tăng worker có thể tăng queueing, context switch và bộ nhớ stack. Đối chiếu phần lập lịch ở <a href="03-cpu-scheduling.html">bài 03</a>.</p>
+<h3 id="mục-22--condition-variable--thức-dậy-rồi-kiểm-gì">Mục 2.2 · Condition variable · Thức dậy rồi kiểm gì?</h3>
+<p>Một queue có hai worker và hiện đang rỗng. <strong>Predicate</strong> là điều kiện cho phép worker lấy việc. Ở đây, predicate là <code>size &gt; 0</code>. Mutex bảo vệ việc đọc và sửa <code>size</code>. <strong>Condition variable</strong> cho phép worker ngủ và được báo để quay lại kiểm predicate.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Lượt</th>
+<th scope="col">Điều vừa xảy ra</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Worker A giữ mutex, thấy queue rỗng và gọi <code>Wait</code>. Thao tác đợi nhả mutex để producer có thể thêm việc.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Producer thêm một việc dưới mutex rồi báo A.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Worker B lấy được mutex trước A và lấy mất việc đó.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>A lấy lại mutex, thấy queue lại rỗng nên tiếp tục đợi.</td>
+</tr>
+</tbody></table></div>
+<p>Đặt <code>Wait</code> trong vòng <code>while</code> hoặc <code>for</code> kiểm predicate. Trong Go, <code>sync.Cond.Wait</code> chỉ trở về sau <code>Signal</code> hoặc <code>Broadcast</code>, nhưng ví dụ trên vẫn cần kiểm lại. Một số API, như POSIX condition variables, còn cho phép <em>spurious wakeup</em>. Quy tắc dùng được ở cả hai nơi là kiểm trạng thái đã được bảo vệ ngay trước khi lấy việc. <a href="https://pkg.go.dev/sync#Cond.Wait">Go · Cond.Wait</a> · <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf">OSTEP · Condition variables</a></p>
+<p><strong>Tự kiểm.</strong> Nếu A tự nhả mutex, rồi mới đăng ký đợi bằng một thao tác khác, producer có thể thêm việc và gửi tín hiệu trong khoảng giữa. A có thể ngủ dù queue đã có việc. API condition wait phối hợp việc nhả lock với việc vào trạng thái đợi để tránh khoảng hở này khi cả hai phía dùng đúng protocol. <a href="07-deadlocks-sync.html#producer-consumer-c%C3%B3-gi%E1%BB%9Bi-h%E1%BA%A1n">Bounded producer–consumer</a></p>
 <p><a id="phần-3--phân-tích-hệ-thống-khi-nhiều-luồng-tranh-nhau"></a></p>
 <h2 id="phần-3--contention-and-correctness-under-load">Phần 3 · Contention and correctness under load</h2>
 <p><a id="production-và-lỗi-suy-luận"></a></p>

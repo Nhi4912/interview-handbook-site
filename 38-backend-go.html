@@ -115,6 +115,41 @@ func check() error {
 <p><strong>Tự kiểm.</strong> Một phiên bản handler thay <code>r.Context()</code> bằng <code>context.Background()</code> khi gọi repository. Browser hủy stream. Truy vấn có nhận tín hiệu hủy từ request không?</p>
 <details>
 <summary>Đối chiếu · Đường truyền cancellation bị ngắt ở đâu?</summary><p>Repository đang dùng một context riêng, nên việc hủy request không đi tới truy vấn qua context đó. Truyền context bắt đầu từ <code>r.Context()</code>, rồi đặt timeout ngắn hơn ở tầng cần giới hạn nếu cần. Với báo cáo phải chạy tiếp sau khi server đã nhận job, lưu job bền và cấp context riêng trong worker. <a href="37-system-design.html#%C4%91%C3%B3ng-tab-r%E1%BB%93i-job-t%E1%BA%A1o-b%C3%A1o-c%C3%A1o-c%C3%B3-d%E1%BB%ABng-kh%C3%B4ng">System Design · Vòng đời của job tạo báo cáo</a></p>
+</details><h3 id="hủy-request-rồi-worker-có-thoát-được-không">Hủy request rồi, worker có thoát được không?</h3>
+<p>API xem trước báo cáo có hai chỗ worker. Mỗi việc có channel riêng để nhận kết quả. Nếu channel không có buffer, lệnh gửi chỉ tiếp tục khi có bên nhận. Handler có thể nhận tín hiệu hủy rồi trả về vào lúc worker vẫn đang tính. Sau đó worker tính xong và kẹt ở lệnh gửi khi handler đã rời đi.</p>
+<p>Truyền context vào phần tính để có thể dừng sớm. Tại bước gửi, cho worker một đường thoát thứ hai. Hàm dưới đây giả sử chỉ có một bên gửi và phía nhận không đóng channel.</p>
+<pre tabindex="0"><code class="language-go">func deliverPreview(ctx context.Context, result chan&lt;- string, preview string) {
+	select {
+	case result &lt;- preview:
+	case &lt;-ctx.Done():
+		return
+	}
+}
+</code></pre>
+<p>Nếu gửi không thể tiến triển và context đã hủy, nhánh hủy cho hàm thoát. Nếu cả hai nhánh sẵn sàng, Go có thể chọn một trong hai. Thiết kế bước gửi kết quả để chấp nhận khả năng đó. Với việc ghi dữ liệu, kiểm quyền và trạng thái tại điểm thực hiện side effect. <a href="https://go.dev/blog/pipelines">Go · Pipelines and cancellation</a> · <a href="https://go.dev/ref/spec#Select_statements">Go · Select statements</a></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Hủy xảy ra khi nào?</th>
+<th scope="col">Việc cần xử lý</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Trước lúc được nhận vào queue</td>
+<td>Dùng đường hủy khi chờ gửi. Nếu gửi và hủy cùng sẵn sàng, worker vẫn cần kiểm context khi lấy việc.</td>
+</tr>
+<tr>
+<td>Sau khi đã vào queue</td>
+<td>Một job nằm trong channel sẽ tiếp tục chiếm chỗ cho tới khi được lấy ra. Worker kiểm context trước khi bắt đầu phần tính tốn tài nguyên.</td>
+</tr>
+<tr>
+<td>Trong lúc tính hoặc gửi kết quả</td>
+<td>Truyền context cho dependency, kiểm lúc có thể dừng và luôn trả permit hoặc kết nối theo quyền sở hữu.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Đọc sâu.</strong> Buffer một chỗ đủ để chứa một kết quả duy nhất nếu mỗi request có channel riêng và worker chỉ gửi một lần. Cách này ngăn worker kẹt ở lần gửi đó. Vẫn cần đường hủy cho phép tính và các lời gọi bên dưới. Với luồng nhiều kết quả, chọn cách dừng hoặc drain có chủ đích. <a href="37-system-design.html#%C4%91%C3%B3ng-tab-r%E1%BB%93i-job-t%E1%BA%A1o-b%C3%A1o-c%C3%A1o-c%C3%B3-d%E1%BB%ABng-kh%C3%B4ng">System Design · Hai hợp đồng chạy báo cáo</a></p>
+<details>
+<summary>Tự kiểm · Handler đã thoát nhưng worker pool vẫn đầy</summary><p>Dùng goroutine profile để xem worker đang ở lệnh gửi channel, đang đợi I/O hay đang giữ tài nguyên. Trong test, bố trí hủy request trước khi gửi một kết quả qua channel không có receiver, rồi xác nhận worker hoàn tất và trả slot. Dùng tín hiệu test để chốt thứ tự, có timeout làm giới hạn cho test.</p>
 </details><h2 id="từ-http-đến-postgresql-và-redis">Từ HTTP đến PostgreSQL và Redis</h2>
 <ul>
 <li><p><strong>Tầng HTTP.</strong> Route và middleware dùng <code>net/http</code> để nhận yêu cầu, gắn mã theo dõi, giới hạn kích thước body, đọc JSON, xác thực và áp thời hạn xử lý.</p>

@@ -117,7 +117,8 @@ console.log("B");
 <p><strong>Tự kiểm.</strong> B làm xong và worker lấy C ra khỏi channel. Nếu không có request khác chen vào, lúc này F có thể được nhận không? Có bao nhiêu công việc đang chạy và bao nhiêu việc đang chờ sau khi nhận F?</p>
 <details>
 <summary>Đối chiếu · Số worker và số chỗ đợi thay đổi thế nào?</summary><p>Có một chỗ đợi vừa trống nên F vào được. A và C đang chạy. D, E và F đang chờ, tổng cộng <strong>2 việc chạy và 3 việc đợi</strong>. Việc F vừa được nhận vào channel sẽ chạy khi một worker đến lượt lấy nó. <a href="37-system-design.html#queue-%C4%91%E1%BA%A7y--ch%E1%BB%9D-hay-tr%E1%BA%A3-l%E1%BB%97i">System Design · Quyết định tại chỗ nhận request</a></p>
-</details><h2 id="3--runtime-và-memory">3 · Runtime và memory</h2>
+</details><p>Sau khi lấy việc khỏi queue, worker còn phải tính và chuyển kết quả. Đọc <a href="38-backend-go.html#h%E1%BB%A7y-request-r%E1%BB%93i-worker-c%C3%B3-tho%C3%A1t-%C4%91%C6%B0%E1%BB%A3c-kh%C3%B4ng">ca handler đã hủy trong lúc worker chuẩn bị gửi</a> để biết khi nào slot chạy thực sự trống.</p>
+<h2 id="3--runtime-và-memory">3 · Runtime và memory</h2>
 <p>Để chạy mã trên CPU, mỗi ngôn ngữ có thể kết hợp biên dịch, thông dịch và biên dịch ngay lúc chạy (JIT). Bộ công cụ Go thường biên dịch trước ra tệp thực thi.</p>
 <p>Bộ máy JavaScript có thể thông dịch bytecode rồi dùng JIT tối ưu những đoạn chạy thường xuyên. Runtime còn quản lý bộ nhớ, thu gom rác và điều phối goroutine hoặc hàng công việc tùy ngôn ngữ.</p>
 <p><strong>Stack và heap.</strong> Mỗi lời gọi hàm thường có một khung trên stack. Đối tượng trên heap có thể tồn tại sau khi hàm kết thúc. Trình biên dịch Go phân tích xem một giá trị có còn được dùng ngoài phạm vi hiện tại không (<em>escape analysis</em>) để chọn nơi cấp phát.</p>

@@ -126,7 +126,7 @@ close():
   notify_all(not_full)
   release(mutex)
 </code></pre>
-<p>Khi thread gọi <code>wait</code> trên condition variable, nó nhả mutex để thread khác có thể sửa queue. Sau khi thức dậy và lấy lại mutex, thread kiểm tra lại điều kiện. Một consumer khác có thể đã lấy item trước, hoặc <code>wait</code> có thể trả về dù chưa có tín hiệu (<strong>spurious wakeup</strong>).</p>
+<p>Khi thread gọi <code>wait</code> trên condition variable, nó nhả mutex để thread khác có thể sửa queue. Sau khi thức dậy và lấy lại mutex, thread kiểm tra lại điều kiện. Một consumer khác có thể đã lấy item trước. Với API cho phép <strong>spurious wakeup</strong>, chẳng hạn POSIX condition variables, <code>wait</code> còn có thể trả về dù chưa có tín hiệu. <a href="04-threads-concurrency.html#m%E1%BB%A5c-22--condition-variable--th%E1%BB%A9c-d%E1%BA%ADy-r%E1%BB%93i-ki%E1%BB%83m-g%C3%AC">Theo bốn lượt giữa hai worker</a></p>
 <p>Kiểm tra và cập nhật điều kiện dùng cùng mutex. Khi queue đóng, consumer vẫn lấy được các item còn lại. Producer đang chờ được đánh thức để dừng ghi. Trong mã thực tế, dùng scoped locking và xử lý cancellation hoặc timeout theo quy tắc của queue.</p>
 <p><a id="phần-3--ngăn-bế-tắc-và-phục-hồi"></a></p>
 <h2 id="phần-3--prevention-avoidance-and-recovery">Phần 3 · Prevention, avoidance and recovery</h2>

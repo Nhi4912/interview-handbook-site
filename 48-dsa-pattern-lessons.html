@@ -12,7 +12,11 @@
 <main class="chapter" id="noi-dung" tabindex="-1">
 <p class="chapter-context"><a href="36-dsa-interview.html">DSA</a></p><p><a id="dsa--bốn-bài-giải-để-hiểu-điều-kiện-chọn-thuật-toán"></a></p>
 <h1 id="dsa--bài-giải-để-hiểu-điều-kiện-chọn-thuật-toán">DSA · Bài giải để hiểu điều kiện chọn thuật toán</h1>
-<p>Chọn <strong>một</strong> bài theo điều kiện bạn hay bỏ sót. Xem đầu vào, chạy tay ví dụ rồi thử lại khi đề đổi một điều kiện. <a href="36-dsa-interview.html">Mười nhóm DSA và các bài luyện</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#bài-1--binary-search-tìm-điểm-đầu-tiên-đủ-điều-kiện">Bài 1 · Binary search tìm điểm đầu tiên đủ điều kiện</a></li><li><a href="#bài-2--heap-giữ-top-k-khi-dữ-liệu-tới-lần-lượt">Bài 2 · Heap giữ top K khi dữ liệu tới lần lượt</a></li><li><a href="#bài-3--topological-sort-xuất-phát-từ-việc-chưa-có-phụ-thuộc">Bài 3 · Topological sort xuất phát từ việc chưa có phụ thuộc</a></li><li><a href="#bài-4--dynamic-programming-khi-lựa-chọn-hiện-tại-cần-xét-phần-còn-lại">Bài 4 · Dynamic programming khi lựa chọn hiện tại cần xét phần còn lại</a></li><li><a href="#bài-5--đường-ngắn-nhất--bfs-hay-dijkstra">Bài 5 · Đường ngắn nhất · BFS hay Dijkstra?</a></li><li><a href="#bài-6--union-find--hai-đỉnh-đã-nối-với-nhau-chưa">Bài 6 · Union-Find · Hai đỉnh đã nối với nhau chưa?</a></li></ul></details></nav>
+<p>Chọn <strong>một</strong> bài theo điều kiện bạn hay bỏ sót. Xem đầu vào, chạy tay ví dụ rồi thử lại khi đề đổi một điều kiện. <a href="36-dsa-interview.html">Mười nhóm DSA và các bài luyện</a></p><nav class="page-toc" aria-label="Trong bài này"><details><summary>Trong bài này</summary><ul><li><a href="#bài-1--binary-search-tìm-điểm-đầu-tiên-đủ-điều-kiện">Bài 1 · Binary search tìm điểm đầu tiên đủ điều kiện</a></li><li><a href="#bài-2--heap-giữ-top-k-khi-dữ-liệu-tới-lần-lượt">Bài 2 · Heap giữ top K khi dữ liệu tới lần lượt</a></li><li><a href="#bài-3--topological-sort-xuất-phát-từ-việc-chưa-có-phụ-thuộc">Bài 3 · Topological sort xuất phát từ việc chưa có phụ thuộc</a></li><li><a href="#bài-4--dynamic-programming-khi-lựa-chọn-hiện-tại-cần-xét-phần-còn-lại">Bài 4 · Dynamic programming khi lựa chọn hiện tại cần xét phần còn lại</a></li><li><a href="#bài-5--đường-ngắn-nhất--bfs-hay-dijkstra">Bài 5 · Đường ngắn nhất · BFS hay Dijkstra?</a></li><li><a href="#bài-6--union-find--hai-đỉnh-đã-nối-với-nhau-chưa">Bài 6 · Union-Find · Hai đỉnh đã nối với nhau chưa?</a></li><li><a href="#bài-7--lru-cache-với-hash-map-và-linked-list">Bài 7 · LRU cache với hash map và linked list</a></li></ul></details></nav>
+<ul>
+<li><strong>Chọn và giữ ứng viên.</strong> <a href="#b%C3%A0i-1--binary-search-t%C3%ACm-%C4%91i%E1%BB%83m-%C4%91%E1%BA%A7u-ti%C3%AAn-%C4%91%E1%BB%A7-%C4%91i%E1%BB%81u-ki%E1%BB%87n">Binary search</a> · <a href="#b%C3%A0i-2--heap-gi%E1%BB%AF-top-k-khi-d%E1%BB%AF-li%E1%BB%87u-t%E1%BB%9Bi-l%E1%BA%A7n-l%C6%B0%E1%BB%A3t">Heap và top K</a> · <a href="#b%C3%A0i-7--lru-cache-v%E1%BB%9Bi-hash-map-v%C3%A0-linked-list">LRU cache</a></li>
+<li><strong>Đồ thị và bài toán con.</strong> <a href="#b%C3%A0i-3--topological-sort-xu%E1%BA%A5t-ph%C3%A1t-t%E1%BB%AB-vi%E1%BB%87c-ch%C6%B0a-c%C3%B3-ph%E1%BB%A5-thu%E1%BB%99c">Topological sort</a> · <a href="#b%C3%A0i-4--dynamic-programming-khi-l%E1%BB%B1a-ch%E1%BB%8Dn-hi%E1%BB%87n-t%E1%BA%A1i-c%E1%BA%A7n-x%C3%A9t-ph%E1%BA%A7n-c%C3%B2n-l%E1%BA%A1i">Dynamic programming</a> · <a href="#b%C3%A0i-5--%C4%91%C6%B0%E1%BB%9Dng-ng%E1%BA%AFn-nh%E1%BA%A5t--bfs-hay-dijkstra">BFS và Dijkstra</a> · <a href="#b%C3%A0i-6--union-find--hai-%C4%91%E1%BB%89nh-%C4%91%C3%A3-n%E1%BB%91i-v%E1%BB%9Bi-nhau-ch%C6%B0a">Union-Find</a></li>
+</ul>
 <h2 id="bài-1--binary-search-tìm-điểm-đầu-tiên-đủ-điều-kiện">Bài 1 · Binary search tìm điểm đầu tiên đủ điều kiện</h2>
 <p>Giá của các gói đã xếp tăng dần là <code>[5, 8, 8, 13]</code>. Tìm vị trí đầu tiên có giá từ 8 trở lên. Quét từ đầu sẽ đúng. Ta có thể bỏ qua gần một nửa sau mỗi lần so sánh vì điều kiện “giá ≥ 8” có dạng một đoạn sai nối với một đoạn đúng. Một trong hai đoạn có thể rỗng.</p>
 <p><strong>Bất biến.</strong> Mọi vị trí trước <code>lo</code> đều có giá dưới đích. Mọi vị trí có thật từ <code>hi</code> trở đi đều đạt đích. Vùng <code>[lo, hi)</code> còn chưa được phân loại. Ban đầu <code>lo = 0</code> và <code>hi = prices.length</code>, nên chưa loại vị trí nào ở hai đầu.</p>
@@ -114,6 +118,99 @@
 <p>Dùng Union-Find để kiểm hai đỉnh có thuộc cùng thành phần liên thông sau khi thêm cạnh. Nếu cần in đường đi cụ thể, duyệt đồ thị rồi lần ngược theo các đỉnh cha. Với union theo kích thước và path compression, chi phí trung bình dồn (amortized) cho mỗi thao tác là <code>O(α(n))</code>, trong đó <code>α</code> tăng rất chậm. <a href="https://github.com/Nhi4912/interview-2025/blob/a630ea6111981453c98df76510492ad2cc5f698b/docs/leetcode/_archive/tree-graph/problems/115-redundant-connection.md">interview-2025 · Redundant Connection</a> · <a href="https://algs4.cs.princeton.edu/15uf/">Princeton · Union-Find</a></p>
 <details>
 <summary>Tự kiểm · Nếu cạnh cuối là A–D?</summary><p>Nếu D vẫn là một nhóm riêng, <code>find(A)</code> và <code>find(D)</code> khác nhau. Cạnh A–D nối hai nhóm và chưa tạo vòng.</p>
-</details><p><strong>Buổi ôn.</strong> Che tên thuật toán và nêu điều kiện làm lời giải hợp lệ. Với đồ thị, hỏi đề cần ít cạnh nhất, tổng chi phí, thứ tự phụ thuộc hay chỉ kiểm tra kết nối. <a href="46-science-of-learning.html">Cách ôn và nhận phản hồi</a></p>
+</details><h2 id="bài-7--lru-cache-với-hash-map-và-linked-list">Bài 7 · LRU cache với hash map và linked list</h2>
+<p>Cache chỉ có ba chỗ. Khi có key mới mà cache đầy, <strong>Least Recently Used (LRU)</strong> bỏ key có lần dùng gần nhất xa nhất. Một lần <code>get</code> thành công hoặc <code>put</code> cập nhật key đều làm key đó thành mục vừa dùng. Bài này bỏ qua TTL và truy cập đồng thời để theo dõi đúng thứ tự.</p>
+<p>Một <strong>hash map</strong> đưa ta tới node của key cần đọc. <strong>Doubly linked list</strong> giữ thứ tự và cho phép tháo một node đã biết qua hai liên kết <code>prev</code> và <code>next</code>. Nếu chỉ có list, ta phải đi từng node để tìm key. Nếu chỉ có hash map thông thường, ta cần thêm cách biết mục nào lâu chưa dùng nhất. <a href="https://shd.mit.edu/2026/lectures/readings/6191-fall2023/L18.pdf#page=15">MIT 6.191 · LRU bằng map và doubly linked list</a></p>
+<p><strong>Bất biến.</strong> Map và list chứa đúng cùng tập key, mỗi key có một node. Đầu list là mục lâu chưa dùng nhất. Cuối list là mục vừa dùng nhất.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Tra A bằng map rồi dời A về cuối list
+    accDescr: Ban đầu thứ tự cũ đến mới là A B C. Map trỏ trực tiếp tới node A. Lượt get A đưa A về cuối nên thứ tự thành B C A. Khi thêm D, B nhường chỗ.
+    MAP["Map tìm node A"] --&gt; ACT["get A tháo node A rồi đưa về cuối"]
+    BEFORE["A · B · C"] --&gt; ACT
+    ACT --&gt; AFTER["B · C · A"]
+    AFTER --&gt;|"Thêm D khi đã đầy · bỏ B"| NEXT["C · A · D"]
+</code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Thao tác</th>
+<th scope="col">List từ lâu chưa dùng đến vừa dùng</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Đã nạp A, B và C</td>
+<td>A · B · C</td>
+</tr>
+<tr>
+<td><code>get(A)</code></td>
+<td>B · C · A</td>
+</tr>
+<tr>
+<td><code>put(D)</code> khi đã đầy</td>
+<td>C · A · D</td>
+</tr>
+<tr>
+<td><code>get(A)</code></td>
+<td>C · D · A</td>
+</tr>
+</tbody></table></div>
+<p>Hai node giả <code>head</code> và <code>tail</code> đánh dấu hai đầu để việc tháo và gắn node dùng cùng cách, kể cả khi chỉ có một mục. <code>get</code> trả thêm cờ <code>hit</code> để phân biệt miss với một giá trị đã lưu là <code>undefined</code>.</p>
+<pre tabindex="0"><code class="language-js">function createLruCache(capacity) {
+  if (!Number.isSafeInteger(capacity) || capacity &lt; 0) {
+    throw new RangeError('capacity must be a nonnegative integer');
+  }
+
+  const entries = new Map();
+  const head = {};
+  const tail = {prev: head};
+  head.next = tail;
+
+  function detach(node) {
+    node.prev.next = node.next;
+    node.next.prev = node.prev;
+  }
+
+  function appendMostRecent(node) {
+    node.prev = tail.prev;
+    node.next = tail;
+    tail.prev.next = node;
+    tail.prev = node;
+  }
+
+  return {
+    get(key) {
+      const node = entries.get(key);
+      if (!node) return {hit: false};
+      detach(node);
+      appendMostRecent(node);
+      return {hit: true, value: node.value};
+    },
+
+    put(key, value) {
+      const existing = entries.get(key);
+      if (existing) {
+        existing.value = value;
+        detach(existing);
+        appendMostRecent(existing);
+        return;
+      }
+
+      const node = {key, value};
+      entries.set(key, node);
+      appendMostRecent(node);
+      if (entries.size &gt; capacity) {
+        const oldest = head.next;
+        detach(oldest);
+        entries.delete(oldest.key);
+      }
+    },
+  };
+}
+</code></pre>
+<p>Mỗi thao tác cập nhật một số cố định liên kết. Với giả định tra và cập nhật hash map tốn O(1) theo kỳ vọng, <code>get</code> và <code>put</code> đều tốn O(1) theo kỳ vọng. Bộ nhớ là O(capacity). Khi bỏ node khỏi list, phải xóa cả entry trong map.</p>
+<details>
+<summary>Tự kiểm · put A lần hai khi cache đã đầy</summary><p>Giả sử cache có hai chỗ và đang giữ A · B. Cập nhật giá trị A cho ra B · A, vẫn có hai node. Thêm C sau đó sẽ bỏ B. Test thêm capacity 0, capacity 1, get miss, giá trị <code>undefined</code> và nhiều lần đọc liên tiếp một key.</p>
+</details><p><strong>Đọc sâu.</strong> <code>get</code> thành công làm đổi thứ tự. Nếu nhiều thread dùng chung cache, phải bảo vệ cả map lẫn list, kể cả trên đường đọc. Khi dùng Redis, TTL và eviction là hai quyết định riêng ở lớp dịch vụ. <a href="38-backend-go.html#cache-aside--v%C3%AC-sao-redis-miss">Backend · TTL, eviction và invalidation</a> · <a href="os/08-virtual-memory.html#m%E1%BB%A5c-22--worked-example--three-frames">OS · Ba frame với cùng thứ tự truy cập</a></p>
+<p><strong>Buổi ôn.</strong> Che tên thuật toán và nêu điều kiện làm lời giải hợp lệ. Với đồ thị, hỏi đề cần ít cạnh nhất, tổng chi phí, thứ tự phụ thuộc hay chỉ kiểm tra kết nối. <a href="46-science-of-learning.html">Cách ôn và nhận phản hồi</a></p>
 
 </main></div></body></html>

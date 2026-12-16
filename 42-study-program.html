@@ -34,6 +34,7 @@
 <li><strong>Đổi gói rồi vẫn thấy bản cũ.</strong> Theo <a href="15-database.html#commit-xong-v%C3%AC-sao-replica-c%C3%B2n-tr%E1%BA%A3-b%E1%BA%A3n-c%C5%A9">WAL và snapshot trên replica</a>, sau đó thiết kế <a href="37-system-design.html#cap--khi-hai-v%C3%B9ng-m%E1%BA%A5t-li%C3%AAn-l%E1%BA%A1c">cách đọc khi hai vùng mất liên lạc</a>.</li>
 <li><strong>Trợ lý đọc hóa đơn sai số tiền.</strong> Phân biệt JSON đúng cấu trúc với giá trị đúng theo nguồn trong <a href="23-llm-application.html#02--structured-outputs">Applied AI</a>. Sau đó dùng <a href="tracks/claude-certification.html#c%C3%A1ch-%C4%91%E1%BB%8Dc-theo-t%C3%ACnh-hu%E1%BB%91ng">tình huống trích dữ liệu</a> để nối schema, validation và human review.</li>
 <li><strong>Trợ lý tra chính sách chậm hoặc bị ngắt.</strong> Theo <a href="29-knowledge-map.html#5--t%E1%BB%AB-click-%C4%91%E1%BA%BFn-c%C3%A2u-tr%E1%BA%A3-l%E1%BB%9Di-%C4%91%C3%A3-ki%E1%BB%83m">sơ đồ click → SSE → câu trả lời đã kiểm</a> để chọn bài Frontend, Networking hoặc Applied AI theo dấu hiệu quan sát được.</li>
+<li><strong>Nhiều request cùng hụt cache.</strong> Tính <a href="48-dsa-pattern-lessons.html#b%C3%A0i-7--lru-cache-v%E1%BB%9Bi-hash-map-v%C3%A0-linked-list">LRU bằng map và list</a>, rồi dùng <a href="29-knowledge-map.html#6--m%E1%BB%99t-l%C6%B0%E1%BB%A3t-cache-miss-d%E1%BA%ABn-%C4%91%E1%BA%BFn-%C4%91%C3%A2u">sơ đồ OS → cache ứng dụng → DB</a> để phân biệt page fault, Redis eviction và lượt đọc DB tăng.</li>
 </ul>
 <h2 id="13-phần-của-roadmap">13 phần của roadmap</h2>
 <div class="table-scroll" tabindex="0"><table>

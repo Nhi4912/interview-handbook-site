@@ -166,6 +166,48 @@ func check() error {
 </details><details>
 <summary>Đáp án · Vì sao tăng pool không luôn giúp API nhanh hơn?</summary><p>Thời gian chờ mượn kết nối tăng có thể do pool quá nhỏ, cũng có thể do một truy vấn giữ kết nối quá lâu. Nếu DB đã bão hòa, cấp thêm kết nối còn làm các truy vấn tranh tài nguyên.</p>
 <p>Ở cùng mức tải, so thời gian chờ mượn kết nối, thời gian chạy truy vấn, mức bão hòa của DB, p99 và thông lượng. Kiểm tra chỗ chờ khóa và kế hoạch truy vấn trước khi tăng kích thước pool.</p>
+</details><h3 id="cache-aside--vì-sao-redis-miss">Cache-aside · Vì sao Redis miss?</h3>
+<p>API <code>GET /catalog/A</code> đọc mô tả sản phẩm. PostgreSQL giữ bản gốc. Với <strong>cache-aside</strong>, app tự tra Redis. Nếu key có giá trị còn dùng được theo chính sách của API, app dùng bản đó. Nếu cache miss, app đọc PostgreSQL và lưu bản vừa đọc vào Redis với hạn dùng. Ví dụ dùng catalog công khai. Với giá phụ thuộc tenant hoặc người dùng, kiểm quyền trên server và tạo key bao gồm phạm vi có thể dùng chung dữ liệu.</p>
+<pre tabindex="0" class="diagram-source"><code class="language-mermaid">flowchart TD
+    accTitle: Một lần đọc catalog qua Redis và PostgreSQL
+    accDescr: API tra Redis theo đúng key. Cache hit trả bản lưu còn dùng được. Cache miss dẫn tới PostgreSQL, sau đó app có thể lưu lại kết quả với TTL.
+    A["API đọc mô tả sản phẩm"] --&gt; Q{"Redis có key còn dùng được?"}
+    Q --&gt;|"Hit"| R["Trả kết quả theo API contract"]
+    Q --&gt;|"Miss"| D["Đọc PostgreSQL"]
+    D --&gt;|"Có kết quả và được phép cache"| C["Lưu với TTL"]
+    C --&gt; R
+</code></pre>
+<p>Một key từng có mặt có thể biến mất vì các lý do sau.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Cơ chế</th>
+<th scope="col">Điều gì kích hoạt?</th>
+<th scope="col">Bắt đầu kiểm ở đâu?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Expiration</strong></td>
+<td>Key đạt hạn sử dụng đã đặt. <strong>TTL</strong> là thời gian còn lại trước mốc đó.</td>
+<td>So mốc hết hạn, <code>expired_keys</code> và cache miss trong cùng cửa sổ.</td>
+</tr>
+<tr>
+<td><strong>Eviction</strong></td>
+<td>Redis cần giải phóng bộ nhớ theo <code>maxmemory</code> và policy đã chọn. Key còn TTL vẫn có thể bị bỏ nếu thuộc tập được chọn.</td>
+<td>So <code>evicted_keys</code>, mức dùng bộ nhớ và eviction policy.</td>
+</tr>
+<tr>
+<td><strong>Invalidation</strong></td>
+<td>Ứng dụng chủ động xóa hoặc đổi key sau khi dữ liệu gốc đổi.</td>
+<td>Theo log cập nhật catalog và xem có lượt đọc đang giữ bản cũ rồi ghi lại vào cache không.</td>
+</tr>
+</tbody></table></div>
+<p>Ví dụ Redis dùng <code>allkeys-lru</code>. Khi áp lực bộ nhớ tăng, policy chọn xấp xỉ các key lâu chưa được dùng trong tập ứng viên. TTL hoạt động độc lập. Redis cũng có policy chỉ chọn key có hạn dùng hoặc từ chối các lệnh ghi cần thêm bộ nhớ. Kiểm cấu hình trước khi dự đoán eviction. <a href="https://redis.io/docs/latest/commands/expire/">Redis · Expiration</a> · <a href="https://redis.io/docs/latest/develop/reference/eviction/">Redis · Key eviction</a> · <a href="37-system-design.html#v%C3%AC-sao-%C4%91%E1%BB%8Dc-l%E1%BA%A1i-v%E1%BA%ABn-th%E1%BA%A5y-plan-c%C5%A9">System Design · Race khi xóa cache sau commit</a></p>
+<h4 id="cache-stampede--vì-sao-một-key-gây-nhiều-lượt-đọc-db">Cache stampede · Vì sao một key gây nhiều lượt đọc DB?</h4>
+<p>Giả sử key của sản phẩm A vừa hết hạn. Trong lúc lần đọc DB đầu tiên chưa trả về, 80 request cho cùng key đều gặp miss. Nếu handler nào cũng đọc riêng, có thể có 80 lượt đọc. <strong>Cache stampede</strong> xảy ra khi nhiều request cùng đi lấy lại dữ liệu vừa vắng mặt.</p>
+<p>Gom các lượt đọc cùng key đang chạy (<em>request coalescing</em>) cho phép một lượt tải chia sẻ kết quả cho nhiều request trong cùng tiến trình. Trong Go có thể dùng một <code>singleflight.Group</code>. Nếu service có bốn replica, mỗi replica có thể mở một lượt tải riêng. Giữ deadline cho tác vụ tải chung và cho mỗi request dừng đợi khi cần. Khi nhiều key nóng có thể hết hạn cùng lúc, thêm jitter vào TTL trong khoảng độ tươi cho phép giúp dàn đều mốc hết hạn. <a href="https://pkg.go.dev/golang.org/x/sync/singleflight">Go · singleflight</a> · <a href="#%C4%91%E1%BB%8Dc-hai-l%E1%BA%A7n-%C4%91o-c%E1%BB%A7a-connection-pool">Đọc số liệu connection pool</a></p>
+<details>
+<summary>Tự kiểm · Sau khi thêm replica, DB vẫn nhận nhiều query cho key A</summary><p>Group nằm trong từng process, nên request ở hai replica có thể tạo hai lượt tải khác nhau. Đo theo cache key và replica, rồi so tổng số query, pool wait và p95 trong cùng một burst. Nếu nguồn chính đã quá tải, giữ giới hạn tải xuống DB cả khi Redis không phục vụ.</p>
 </details><h2 id="lab-go-nhỏ--kiểm-contract-của-handler">Lab Go nhỏ · Kiểm contract của handler</h2>
 <p>Trong thư mục tạm, chạy <code>go mod init example.com/planlab</code>. Tạo <code>plan_test.go</code> từ block dưới, sau đó chạy <code>go test -race ./...</code>. Handler mẫu trả thông tin plan cố định. Dự đoán hai ca test trước khi chạy.</p>
 <pre tabindex="0"><code class="language-go">package planlab
